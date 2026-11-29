@@ -10,6 +10,7 @@ import {
 } from '@/lib/workshopMetrics';
 import { abcCurve, marginByService, partsSharePct, refMinutesOf, revenueByService, salesOfService, servicesExecuted, type AbcClass, type AbcRow, type MarginRow, type ServiceSale } from '@/lib/serviceCatalog';
 import { fmtHours } from '@/lib/teamCost';
+import OthersServices from '@/components/finance/OthersServices';
 import PartsLaborBar from '@/components/finance/PartsLaborBar';
 import ShowcaseReminder from '@/components/showcase/ShowcaseReminder';
 import { fetchAll } from '@/lib/fetchAll';
@@ -204,10 +205,11 @@ export default function Painel() {
                 {revenueRows.length === 0 ? (
                   <p className="text-sm text-steel-400">Sem serviços no período.</p>
                 ) : revenueRows.map(r => {
-                  // "Outros serviços (n)" junta vários: não dá para filtrar por ele
+                  // "Outros serviços (n)" junta vários: abre a lista; não dá para filtrar por ele
+                  if (r.children?.length) return <OthersServices key={r.name} row={r} total={m.services.total} />;
                   const pickable = m.services.rows.some(x => x.name === r.name);
                   const on = service === r.name;
-                  const row = <Split label={r.name} value={r.revenue} total={m.services.total}
+                  const row = <Split arrow={pickable} label={r.name} value={r.revenue} total={m.services.total}
                     color={on ? 'bg-brand-600' : r.identified ? 'bg-brand-500' : 'bg-steel-300'} />;
                   return pickable ? (
                     <button key={r.name} type="button" onClick={() => setService(on ? '' : r.name)} aria-pressed={on}
@@ -387,12 +389,12 @@ function Kpi({ label, value, delta, note, highlight = false }: {
   );
 }
 
-function Split({ label, value, total, color }: { label: string; value: number; total: number; color: string }) {
+function Split({ label, value, total, color, arrow }: { label: string; value: number; total: number; color: string; arrow?: boolean }) {
   const pct = total ? (value / total) * 100 : 0;
   return (
     <div className="mb-3.5 last:mb-0">
       <div className="flex items-start justify-between gap-3">
-        <span className="text-sm text-steel-700 leading-snug min-w-0 break-words">{label}</span>
+        <span className="text-sm text-steel-700 leading-snug min-w-0 break-words">{arrow && <span className="inline-block text-steel-400 text-xs mr-1.5">▶</span>}{label}</span>
         <span className="text-sm font-bold shrink-0 tabular-nums">{fmtBRL(value)}</span>
       </div>
       <div className="flex items-center gap-2 mt-1.5">
