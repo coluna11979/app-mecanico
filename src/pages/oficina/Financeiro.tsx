@@ -10,6 +10,7 @@ import { brl } from '@/lib/cash';
 import { fetchAll } from '@/lib/fetchAll';
 import { daysUntil } from '@/lib/purchasing';
 import { change, previousRange, salesOf, type PanelItem } from '@/lib/workshopMetrics';
+import OthersServices from '@/components/finance/OthersServices';
 import { partsSharePct, revenueByService, servicesExecuted } from '@/lib/serviceCatalog';
 import PeriodPicker, { PRESETS, PREV_LABEL, usePeriod, type Preset } from '@/components/PeriodPicker';
 import ReceivablesTab from '@/components/finance/ReceivablesTab';
@@ -453,7 +454,9 @@ export default function Financeiro() {
                 {cur.sales.revenue <= 0 ? <p className="text-sm text-steel-400">Nenhuma OS concluída no período.</p> : (
                   <>
                     <p className="text-[11px] text-steel-400 mb-3 -mt-1">Por tipo de serviço executado (peças + mão de obra de cada serviço)</p>
-                    {svcRows.map(r => (
+                    {svcRows.map(r => r.children?.length ? (
+                      <OthersServices key={r.name} row={r} total={svc.total} />
+                    ) : (
                       <Split key={r.name} label={r.name} value={r.revenue} total={svc.total} color={r.identified ? 'bg-brand-500' : 'bg-steel-300'} />
                     ))}
                     {svc.total > 0 && (
