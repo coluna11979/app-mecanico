@@ -5,6 +5,7 @@
  * - regra com colaborador + valor → valor fixo para essa pessoa quando ela fez o item,
  *   a cada `per_units` unidades (ex.: R$ 10 a cada 2 cambagens);
  * - regra com colaborador + % (migration 0134) → essa % do valor do item para quem fez (ex.: 10% do alinhamento).
+ * - regra SEM colaborador com % ou valor (0219, tela do serviço) → paga quem fez o item, seja quem for.
  *   Se a mesma pessoa tiver as duas, vale a maior (igual à view).
  */
 import { supabase } from '@/lib/supabase';
@@ -36,7 +37,8 @@ export const isExcluded = (desc: string, rules: ItemRule[]) => rules.some(r => m
 export function itemExtra(desc: string, mechanicId: string, qty: number, lineTotal: number, rules: ItemRule[]): { value: number; label: string } {
   let best = { value: 0, label: '' };
   for (const r of rules) {
-    if (r.mechanic_id !== mechanicId || !matches(desc, r)) continue;
+    // Regra da pessoa, ou regra do serviço (sem pessoa) que paga quem fez
+    if ((r.mechanic_id !== null && r.mechanic_id !== mechanicId) || !mechanicId || !matches(desc, r)) continue;
     if (r.amount > 0) {
       const v = Math.floor(qty / Math.max(1, r.per_units)) * r.amount;
       if (v > best.value) best = { value: v, label: `${brl2(v)} fixo` };
