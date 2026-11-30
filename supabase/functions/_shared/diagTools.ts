@@ -12,7 +12,7 @@ export const DIAG_TOOLS: Record<string, ToolDef> = {
         'Procura na base de OS da própria oficina (e das outras lojas do mesmo dono) o que já foi feito em carros do MESMO MODELO.',
         'Devolve: quantas OS do modelo; serviços mais feitos e peças mais trocadas nesse modelo (com quantas vezes o cliente VOLTOU depois = retorno de garantia); e, se você mandar palavras, os casos em que elas aparecem (no relato, observação, serviços ou peças) e o que foi feito neles, com exemplos.',
         'palavras: sintomas e sistemas/peças suspeitos em português simples e curtos (ex.: ["marcha lenta","falha","bico","bobina","vela"] ou ["cambio","barulho","marcha"]). Mande variações (singular, sem acento não importa).',
-        'Use SEMPRE que souber o modelo do carro, antes de montar a lista de causas, e cite os números ("nas 54 OS de Fox da loja, …"). Se o modelo tiver poucas OS, diga que a base é pequena e use o conhecimento técnico geral.',
+        'É só um REFORÇO do seu conhecimento técnico: consulte quando souber o modelo, mas só cite um caso se for realmente igual (mesmo modelo e mesmo sintoma/código), no formato "tivemos um caso parecido na OS X: … trocado …". Não use números da loja como diagnóstico; se não houver caso igual, não mencione a base.',
       ].join(' '),
       input_schema: {
         type: 'object', additionalProperties: false, required: ['modelo'],
