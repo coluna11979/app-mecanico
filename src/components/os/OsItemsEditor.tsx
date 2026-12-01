@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { engineHint } from '@/lib/plateToCar';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -188,6 +188,9 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
   const [kitBusy, setKitBusy]   = useState(false);
   const [suggestions, setSugg]  = useState<Suggestion[]>([]);
   const [margin, setMargin]     = useState<Margins>({ base: DEFAULT_MARGIN, byCategory: {} });
+  const marginRef = useRef(margin); marginRef.current = margin;
+  /** Quando as peças foram carregadas pela última vez (para buscar só as novas/alteradas depois) */
+  const partsSyncedAt = useRef(new Date().toISOString());
   /** Cadastro rápido de peça: key = linha que vai receber a peça (null = cria linha nova) */
   const [quick, setQuick]       = useState<{ key: string | null; name: string; qty: number; cat?: string | null } | null>(null);
   const [team, setTeam]         = useState<TeamMember[]>([]);
@@ -333,6 +336,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
       setTopServices([...freq.values()].filter(f => f.n >= 2).sort((a, b) => b.n - a.n).map(f => f.name));
       setMargin(margin);
       setPartVeh(pv);
+      partsSyncedAt.current = new Date().toISOString();
     })();
     return () => { alive = false; };
   }, [workshopId]);
@@ -374,8 +378,33 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
     const names = new Set(fresh.map(f => f.description.toLowerCase()));
     setSugg(prev => [...prev.filter(x => x.kind !== 'labor' || (!x.fromTable && !names.has(x.description.toLowerCase()))), ...fresh]);
   }
+  // Nota lançada / peça cadastrada com esta OS aberta: traz só as peças novas ou alteradas desde o último carregamento
+  async function refreshParts() {
+    const since = new Date(new Date(partsSyncedAt.current).getTime() - 60_000).toISOString();
+    const now = new Date().toISOString();
+    const { data } = await supabase.from('workshop_parts')
+      .select('id, name, code, category, subcategory, cost, margin_percent, sale_price, stock_qty, unit, universal, active')
+      .eq('workshop_id', workshopId).gte('updated_at', since).limit(500);
+    partsSyncedAt.current = now;
+    if (!data?.length) return;
+    type P = Pick<WorkshopPart, 'id' | 'name' | 'code' | 'category' | 'subcategory' | 'cost' | 'margin_percent' | 'sale_price' | 'stock_qty' | 'unit' | 'universal'> & { active: boolean };
+    const rowsP = data as unknown as P[];
+    const ids = new Set(rowsP.map(p => p.id));
+    const fresh = rowsP.filter(p => p.active).map<Suggestion>(p => ({
+      description: p.name.trim(), kind: 'part', unit_price: salePriceOf(p, marginRef.current), part_id: p.id, code: p.code, cost: Number(p.cost), stock: Number(p.stock_qty), unit: p.unit,
+      category: p.category ?? undefined, pcat: p.category ?? undefined, psub: p.subcategory ?? undefined,
+      search: `${p.category ?? ''} ${TIRE_RE.test(norm(p.name)) ? 'pneu pneus' : ''}`, universal: TIRE_RE.test(norm(p.name)) }));
+    setSugg(prev => [...prev.filter(x => !x.part_id || !ids.has(x.part_id)), ...fresh]);
+    const { data: vs } = await supabase.from('workshop_part_vehicles').select('*').in('part_id', [...ids]);
+    setPartVeh(m => {
+      const next = new Map(m ?? []);
+      for (const id of ids) next.delete(id);
+      for (const v of (vs ?? []) as PartVehicle[]) next.set(v.part_id, [...(next.get(v.part_id) ?? []), v]);
+      return next;
+    });
+  }
   useEffect(() => {
-    const onFocus = () => { refreshServices(); };
+    const onFocus = () => { refreshServices(); refreshParts(); };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, [workshopId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -932,7 +961,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
         </div>
         {!readOnly && (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => { refreshServices(); setSheet(saleMode ? { kind: 'sale' } : { kind: 'top' }); }}
+            <button type="button" onClick={() => { refreshServices(); refreshParts(); setSheet(saleMode ? { kind: 'sale' } : { kind: 'top' }); }}
               className="min-h-[44px] text-base font-bold px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition">
               ＋ Adicionar
             </button>
