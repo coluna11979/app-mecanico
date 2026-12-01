@@ -239,7 +239,7 @@ function Chip({ on, warn, onClick, children }: { on: boolean; warn?: boolean; on
 
 function InvoiceDetail({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
   const [inv, setInv]     = useState<(PurchaseInvoice & { supplier: { name: string } | null }) | null>(null);
-  const [items, setItems] = useState<PurchaseItem[]>([]);
+  const [items, setItems] = useState<(PurchaseItem & { part?: { code: string | null } | null })[]>([]);
   const [pays, setPays]   = useState<Payable[]>([]);
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState('');
@@ -248,11 +248,11 @@ function InvoiceDetail({ id, onClose, onChanged }: { id: string; onClose: () => 
   const load = useCallback(async () => {
     const [i, it, p] = await Promise.all([
       supabase.from('purchase_invoices').select('*, supplier:suppliers(name)').eq('id', id).maybeSingle(),
-      supabase.from('purchase_items').select('*').eq('invoice_id', id),
+      supabase.from('purchase_items').select('*, part:workshop_parts(code)').eq('invoice_id', id),
       supabase.from('payables').select('*').eq('invoice_id', id).order('due_date'),
     ]);
     setInv(i.data as never);
-    setItems((it.data as PurchaseItem[]) ?? []);
+    setItems((it.data as unknown as (PurchaseItem & { part?: { code: string | null } | null })[]) ?? []);
     setPays((p.data as Payable[]) ?? []);
   }, [id]);
   useEffect(() => { load(); }, [load]);
@@ -297,7 +297,10 @@ function InvoiceDetail({ id, onClose, onChanged }: { id: string; onClose: () => 
               <ul className="divide-y divide-steel-100 text-sm">
                 {items.map(i => (
                   <li key={i.id} className="py-1.5 flex justify-between gap-3">
-                    <span className="min-w-0 truncate">{fmtQty(i.quantity)} × {i.description}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate">{fmtQty(i.quantity)} × {i.description}</span>
+                      {i.part?.code && <span className="block text-[11px] text-steel-500">Código <strong className="text-steel-700">{i.part.code}</strong></span>}
+                    </span>
                     {(() => {
                       const onNote = i.note_cost != null ? Number(i.note_cost) : Number(i.unit_cost);
                       const real = Number(i.unit_cost);

@@ -60,6 +60,8 @@ export type ServiceExecuted = {
   identified: boolean;
   /** Custo de compra das peças do serviço e quantas peças vendidas estão sem custo cadastrado */
   partsCost?: number; partsNoCost?: number;
+  /** Só na linha "Outros serviços": os serviços que ela junta, do maior para o menor */
+  children?: ServiceExecuted[];
 };
 export const UNKNOWN_SERVICE = 'Serviço não identificado';
 
@@ -159,7 +161,7 @@ export function revenueByService(rows: ServiceExecuted[], top = 6) {
   const unknown = byValue.filter(r => !r.identified);
   const rest = known.slice(top);
   const out = known.slice(0, top);
-  if (rest.length) out.push({ name: `Outros serviços (${rest.length})`, orders: 0, revenue: rest.reduce((t, x) => t + x.revenue, 0), parts: 0, labor: 0, identified: true });
+  if (rest.length) out.push({ name: `Outros serviços (${rest.length})`, orders: 0, revenue: rest.reduce((t, x) => t + x.revenue, 0), parts: 0, labor: 0, identified: true, children: rest });
   return [...out, ...unknown];
 }
 

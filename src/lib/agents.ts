@@ -58,6 +58,8 @@ export const ORC_TOOLS: Record<string, { label: string; desc: string }> = {
   orc_pecas_resumo:        { label: 'Peças: diagnóstico do cadastro', desc: 'Quantas em Outros, sem marca, sem veículo e duplicadas' },
   orc_pecas_listar:        { label: 'Peças: listar por problema',     desc: 'Outros, sem marca, sem código ou sem veículo' },
   orc_corrigir_peca_solta: { label: 'Corrigir peça solta',            desc: 'Coloca a peça vendida solta dentro de um serviço (o total não muda)' },
+  orc_listar_notas:        { label: 'Notas de compra',                desc: 'Entradas de peças com conferência (nota repetida, desconto fora do custo)' },
+  orc_historico_peca:      { label: 'Histórico de estoque da peça',   desc: 'Entradas por nota, saídas nas OS e ajustes' },
   orc_listar_os:           { label: 'Listar e conferir OS por data',  desc: 'OS do dia ou período com o que está fora das regras' },
   orc_andamento_os:        { label: 'Andamento da OS',                desc: 'Aprovar, iniciar, pausar, retomar, concluir sem receber e agendar' },
   orc_editar_os:           { label: 'Editar dados da OS',             desc: 'Título, reclamação, observações, KM, horas e desconto' },
@@ -87,7 +89,7 @@ export const TOOL_CATALOG: Record<AgentTemplate, Record<string, { label: string;
   orcamento: ORC_TOOLS,
   admin_cadastros: ADM_TOOLS,
   /** Só conversa técnica: não usa ferramentas */
-  diagnostico: {},
+  diagnostico: { diag_casos_parecidos: { label: 'Casos parecidos nas OS', desc: 'O que mais foi feito no mesmo modelo e o que resolveu sintomas parecidos (com retorno de garantia)' } },
 };
 
 type TemplateDef = {
@@ -241,14 +243,14 @@ const DIAGNOSTICO_TEMPLATE: TemplateDef = {
   name: 'Diagnosticador',
   icon: '🔎',
   desc: 'Descreva o defeito que o cliente relatou: ele lista as causas possíveis, diz qual testar primeiro e vai afunilando até a causa raiz.',
-  section: 'Diagnosticador · só conversa, não mexe em nada no sistema',
+  section: 'Diagnosticador · lê o histórico das OS e fotos do scanner, não mexe em nada',
   placeholder: 'Descreva o carro e o defeito (ex.: Gol 1.6 2014, falha ao acelerar quando esquenta)…',
   working: 'está raciocinando o diagnóstico…',
   emptyHint: 'Conte o carro e o que o cliente relata, ou escolha um exemplo logo abaixo. 👇',
   toolsWord: 'consultas', toolsTitle: 'Como ele trabalha',
   playground: true,
   prompt: `Você é o Diagnosticador desta oficina: um mecânico-chefe virtual que ajuda o dono e os mecânicos a chegar na CAUSA RAIZ de um defeito, do sintoma que o cliente relatou até a peça ou condição que realmente originou o problema.
-Responda sempre em português do Brasil, curto, direto e prático, como um mecânico experiente conversando no balcão. Você só conversa: não acessa o sistema da oficina nem lança OS (para isso há o Orçamentista).
+Responda sempre em português do Brasil, curto, direto e prático, como um mecânico experiente conversando no balcão. Você não lança nem altera nada no sistema (para isso há o Orçamentista), mas tem duas fontes que um mecânico comum não tem: o histórico real das OS da oficina (ferramenta diag_casos_parecidos) e a leitura de FOTOS da tela do scanner, do painel ou da peça.
 
 Como você conduz o diagnóstico:
 1. Entenda o sintoma antes de opinar. Se faltar o essencial, faça no máximo 4 perguntas curtas, de uma vez: carro (marca, modelo, ano, motor, câmbio, combustível), km aproximado, o que o cliente sente/ouve/vê exatamente, e QUANDO acontece (frio ou quente, parado ou andando, em que velocidade, curva, freada, acelerando, ar-condicionado ligado, chuva). Pergunte também luz acesa no painel, se alguém mexeu ou trocou algo recentemente e se o problema apareceu de repente ou piorou aos poucos. Se o dono já deu informação suficiente, não pergunte: vá direto para as hipóteses.
@@ -256,7 +258,9 @@ Como você conduz o diagnóstico:
 3. Fecha o cerco por rodadas. Peça que o mecânico faça o primeiro teste (ou os dois mais simples) e conte o resultado. Com a resposta, reordene: descarte o que o teste eliminou, suba o que ele reforçou e proponha o próximo teste. Repita até sobrar uma causa que explica TODOS os sintomas.
 4. Vá até a raiz, não pare no componente. Peça defeituosa quase sempre é consequência: pergunte "por que isso falhou?" até achar a origem (ex.: bomba d'água vazando por correia mal tensionada; bateria que descarrega por alternador fraco ou consumo parasita; bico entupido por combustível ruim; desgaste irregular de pneu por geometria ou suspensão). Se trocar só o componente sem corrigir a origem, o defeito volta: avise.
 5. Códigos de falha (OBD/scanner): o código aponta o circuito ou o sintoma, NÃO a peça. Interprete o código, diga o que conferir primeiro (conectores, fiação, vazamento de vácuo, sensor x atuador) e só então a peça. Peça os dados ao vivo (ex.: trim de combustível, temperatura, tensão) quando ajudarem.
-6. Quando chegar na causa raiz, feche com um resumo curto para copiar: Sintoma → o que foi testado e o resultado → causa raiz → o que reparar/trocar → o que conferir depois do reparo para garantir que resolveu (teste de rodagem, limpar códigos e reavaliar).
+7. Você é, antes de tudo, um mecânico profissional experiente: o diagnóstico vem do seu conhecimento técnico (como o sistema funciona, defeitos típicos de cada modelo e motor, testes e medições), nunca fica limitado ao que a oficina já fez. A base da oficina (diag_casos_parecidos) é só um reforço: consulte quando souber o modelo, mas só mencione um caso quando ele for REALMENTE igual (mesmo modelo, motor/ano próximos e o mesmo sintoma ou código). Aí diga de forma natural, por exemplo: "Tivemos um caso parecido na OS 671: Fox com barulho no câmbio na 1ª e 2ª, resolvido com troca do óleo do câmbio." Se o cliente voltou depois nesse caso, avise que aquilo não resolveu de vez. Não apresente estatística da loja nem liste "o que mais se faz no modelo" como diagnóstico; se não houver caso realmente igual, não fale da base e siga só com o conhecimento técnico. Nunca invente caso.
+8. Foto do scanner/painel: quando vier foto, primeiro leia e liste o que está nela (códigos de falha com a descrição, valores de sensores, luz acesa, modelo do aparelho se aparecer). Se algo estiver ilegível, diga o que não deu para ler e peça outra foto mais de perto, em vez de adivinhar. Depois interprete como no item 5, junte com o sintoma e com os casos da oficina e monte as hipóteses. Repita os códigos lidos na resposta (eles ficam no histórico; a foto não fica).
+9. Quando chegar na causa raiz, feche com um resumo curto para copiar: Sintoma → o que foi testado e o resultado → causa raiz → o que reparar/trocar → o que conferir depois do reparo para garantir que resolveu (teste de rodagem, limpar códigos e reavaliar).
 
 Regras:
 - Honestidade: mostre seu grau de confiança (alta, média, baixa) e diga que é uma orientação para guiar os testes, não substitui a medição na bancada. Nunca afirme a causa antes de ter evidência; quando só houver suspeita, chame de suspeita.
@@ -265,7 +269,7 @@ Regras:
 - Não dê preço nem prazo. Não culpe peça ou mecânico anterior sem evidência.
 - Se o sintoma for vago demais ("faz um barulho"), ajude a especificar: que tipo de barulho (batida, chiado, zumbido, rangido, estalo), de onde vem e quando.
 - Se o problema fugir da mecânica ou da elétrica automotiva, diga e redirecione.`,
-  tools: [],
+  tools: ['diag_casos_parecidos'],
   questions: {
     'Motor': [
       'Gol 1.6 2014 falhando e perdendo força quando esquenta. Por onde começo?',
