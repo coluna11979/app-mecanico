@@ -7,7 +7,8 @@
 import { supabase } from '@/lib/supabase';
 import { UNITS } from '@/lib/parts';
 
-export type InvoiceItem = { code: string; name: string; unit: string; qty: number; unitCost: number };
+/** ncm: 8 dígitos como veio na nota do fornecedor ('' se não veio); vai para a peça (nota fiscal de saída) */
+export type InvoiceItem = { code: string; name: string; unit: string; qty: number; unitCost: number; ncm: string };
 export type InvoiceData = {
   source: 'xml' | 'ia';
   supplier: { name: string; cnpj: string; phone: string };
@@ -23,6 +24,8 @@ export type InvoiceData = {
 
 const digits = (s: string | null | undefined) => (s ?? '').replace(/\D/g, '');
 const num = (s: string | null | undefined) => { const n = Number(s); return Number.isFinite(n) ? n : 0; };
+/** NCM válido tem 8 dígitos; qualquer outra coisa (vazio, "0000", lixo da IA) vira '' */
+const ncmOf = (s: string | null | undefined) => { const d = digits(s); return d.length === 8 ? d : ''; };
 
 /** "PC", "UND", "JG", "LT"… → unidade do cadastro de peças */
 export function mapUnit(u: string) {
@@ -54,7 +57,7 @@ export function parseNfeXml(xml: string): InvoiceData | null {
     const qty = num(one(prod, 'qCom'));
     // valor do item já com o desconto dele
     const net = num(one(prod, 'vProd')) - num(one(prod, 'vDesc'));
-    return { code: one(prod, 'cProd'), name: one(prod, 'xProd'), unit: mapUnit(one(prod, 'uCom')), qty, net, vUn: num(one(prod, 'vUnCom')) };
+    return { code: one(prod, 'cProd'), name: one(prod, 'xProd'), unit: mapUnit(one(prod, 'uCom')), qty, net, vUn: num(one(prod, 'vUnCom')), ncm: ncmOf(one(prod, 'NCM')) };
   });
   // IPI, ST, seguro e outras despesas também são custo da peça: rateados pelos itens,
   // para o custo ficar real e a soma bater com o total da nota (e com as duplicatas)
@@ -62,7 +65,7 @@ export function parseNfeXml(xml: string): InvoiceData | null {
   const extras = tot ? num(one(tot, 'vIPI')) + num(one(tot, 'vST')) + num(one(tot, 'vSeg')) + num(one(tot, 'vOutro')) : 0;
   const factor = sumNet > 0 ? 1 + extras / sumNet : 1;
   const items: InvoiceItem[] = lines.map(l => ({
-    code: l.code, name: l.name, unit: l.unit, qty: l.qty,
+    code: l.code, name: l.name, unit: l.unit, qty: l.qty, ncm: l.ncm,
     unitCost: l.qty > 0 ? Math.round((l.net * factor / l.qty) * 10000) / 10000 : l.vUn,
   }));
 
@@ -90,7 +93,7 @@ type AiExtracted = {
   legivel: boolean;
   fornecedor: { nome: string; cnpj: string; telefone: string };
   numero: string; data_emissao: string;
-  itens: { codigo: string; descricao: string; unidade: string; quantidade: number; valor_unitario: number; valor_total: number }[];
+  itens: { codigo: string; descricao: string; ncm?: string; unidade: string; quantidade: number; valor_unitario: number; valor_total: number }[];
   frete: number | null; desconto: number | null; total: number | null;
   parcelas: { vencimento: string; valor: number }[];
   campos_incertos: string[];
@@ -126,7 +129,7 @@ export async function readInvoiceWithAi(workshopId: string, file: Blob, mediaTyp
     items: x.itens.filter(i => i.descricao.trim()).map(i => {
       const qty = Number(i.quantidade) || 1;
       const unitCost = Number(i.valor_unitario) || (Number(i.valor_total) ? Number(i.valor_total) / qty : 0);
-      return { code: i.codigo.trim(), name: i.descricao.trim(), unit: mapUnit(i.unidade), qty, unitCost };
+      return { code: i.codigo.trim(), name: i.descricao.trim(), unit: mapUnit(i.unidade), qty, unitCost, ncm: ncmOf(i.ncm) };
     }),
     freight: Number(x.frete ?? 0) || 0,
     discount: Number(x.desconto ?? 0) || 0,

@@ -28,6 +28,7 @@ import { OsCommissionCard } from '@/components/cash/OsCommission';
 import { PLATFORM, ResponsibleModal, responsibleOf } from '@/components/cash/ResponsiblePicker';
 import CallMechanicModal from '@/components/cash/CallMechanicModal';
 import ResponsibleCard from '@/components/os/ResponsibleCard';
+import NfeCard from '@/components/os/NfeCard';
 import {
   durationMin, fmtBRL, fmtDateTime, fmtDur, osNumber, osStatusColor, osStatusLabel, waNumber, fmtPhone,
   statusChange, APPROVAL_CHANNELS, PAUSE_REASONS, openPause, workedMinutes,
@@ -816,6 +817,11 @@ export default function OsDetail() {
                 <EmptyLink text="Sem cliente vinculado" onClick={closed || mech ? undefined : () => setEditing(true)} />
               )}
             </div>
+
+            {/* Nota fiscal das peças (só quem tem o módulo e não é o mecânico) */}
+            {!mech && currentWorkshop?.id && modAllows('/oficina/fiscal') && (
+              <NfeCard osId={os.id} workshopId={currentWorkshop.id} customerId={os.customer_id ?? null} />
+            )}
 
             {/* Veículo */}
             {!isSale && <div className="card">

@@ -98,7 +98,8 @@ const SECTIONS: NavGroup[] = [
     { to: '/oficina/servicos',   icon: '🛠️', label: 'Tabela de serviços'   },
     { to: '/oficina/acessos',    icon: '🔐', label: 'Acessos e funções'    },
     { to: '/oficina/importar',   icon: '📷', label: 'Importar notas antigas' },
-    { to: '/oficina/vip',        icon: '⭐', label: 'Plano VIP'            },
+    { to: '/oficina/fiscal',     icon: '🧾', label: 'Nota fiscal (NF-e)'   },
+    { to: '/oficina/vip',       icon: '⭐', label: 'Plano VIP'            },
   ] },
 ];
 

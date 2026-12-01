@@ -24,6 +24,8 @@ type Row = {
   key: string; part_id: string | null; code: string; name: string; unit: string; quantity: string; unit_cost: string; split?: number;
   /** Categoria escolhida à mão para a peça nova ('' = a automática do banco) */
   category?: PartCategory | '';
+  /** NCM do item na nota do fornecedor (8 dígitos): vai para a peça (a nota do fornecedor vale mais que a tabela) */
+  ncm?: string;
   /** Carros em que a peça serve: lidos da descrição, editáveis (peça nova ou sem carro cadastrado) */
   vehicles?: VehicleDraft[]; vehEdited?: boolean;
 };
@@ -247,6 +249,7 @@ export default function CompraNova() {
       const box = it.unitCost > 0 && it.qty > 0 ? boxSizeOf(it.name) : null;
       return {
         key: `r${++seq}`, part_id: p?.id ?? null, code: it.code || p?.code || '', name: p ? p.name : stripCode(nm, it.code),
+        ...(it.ncm ? { ncm: it.ncm } : {}),
         // peça nova ou ainda sem carro: já sugere os carros que a descrição cita
         ...(!p || !partVeh.get(p.id)?.length ? { vehicles: detectVehicles(p ? p.name : stripCode(nm, it.code)) } : {}),
         unit: box ? 'un' : p ? p.unit : it.unit,
@@ -347,9 +350,26 @@ export default function CompraNova() {
     if (failed) toast.error(`Nota lançada, mas ${failed} categoria(s)/carro(s) não foram salvos. Ajuste em Peças.`);
   }
 
+  /** NCM lido na nota do fornecedor → peça. A nota do fornecedor vale mais que a tabela: substitui o NCM que a peça já tinha. */
+  async function saveNcm(invoiceId: string) {
+    const todo = rows.filter(r => r.name.trim() && /^\d{8}$/.test(r.ncm ?? ''));
+    if (!todo.length) return;
+    const { data: its } = await supabase.from('purchase_items').select('description, part_id').eq('invoice_id', invoiceId);
+    const byDesc = new Map(((its ?? []) as { description: string; part_id: string }[]).map(i => [i.description.trim().toLowerCase(), i.part_id]));
+    let failed = 0;
+    for (const r of todo) {
+      const partId = r.part_id || byDesc.get(r.name.trim().toLowerCase());
+      if (!partId) continue;
+      const { error } = await supabase.from('workshop_parts').update({ ncm: r.ncm }).eq('id', partId).or(`ncm.is.null,ncm.neq.${r.ncm}`);
+      if (error) failed++;
+    }
+    if (failed) toast.error(`Nota lançada, mas o NCM de ${failed} peça(s) não foi salvo. Preencha em Nota fiscal › Peças.`);
+  }
+
   async function finishQueued(invoiceId: string) {
     await saveSupplierCodes(invoiceId);
     await saveOrganization(invoiceId);
+    await saveNcm(invoiceId);
     if (queued) {
       await supabase.from('purchase_imports')
         .update({ status: 'confirmed', invoice_id: invoiceId, confirmed_at: new Date().toISOString() }).in('id', queued.map(q => q.imp.id));
@@ -568,7 +588,11 @@ export default function CompraNova() {
                   <div className="col-span-12 md:col-span-5">
                     <input className="input !py-2 text-sm" list="compra-pecas" placeholder="Nome da peça (do cadastro ou uma nova)"
                       value={r.name} onChange={e => update(r.key, { name: e.target.value })} />
-                    {r.code && <div className="text-[11px] text-steel-400 mt-0.5 pl-1">Cód. fornecedor: {r.code}</div>}
+                    {(r.code || r.ncm) && (
+                      <div className="text-[11px] text-steel-400 mt-0.5 pl-1">
+                        {r.code && <>Cód. fornecedor: {r.code}</>}{r.code && r.ncm && ' · '}{r.ncm && <>NCM {r.ncm}</>}
+                      </div>
+                    )}
                   </div>
                   <div className="col-span-4 md:col-span-2 flex gap-1">
                     <input className="input !py-2 text-sm text-right" inputMode="decimal" value={r.quantity}
