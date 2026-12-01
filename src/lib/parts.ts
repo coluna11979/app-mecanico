@@ -18,6 +18,8 @@ export type WorkshopPart = {
   universal: boolean; active: boolean; created_at: string; updated_at: string;
   /** De onde veio: 'planilha' = cadastro importado do sistema antigo; null = cadastro normal */
   origin?: string | null;
+  /** Dados fiscais para a NF-e de saída (8 dígitos; CFOP/CSOSN vazios usam o padrão da loja) */
+  ncm?: string | null; cfop?: string | null; csosn?: string | null;
 };
 
 /**

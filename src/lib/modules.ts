@@ -9,7 +9,7 @@ export type ModuleKey =
   | 'pecas' | 'compras' | 'consulta'
   | 'equipe' | 'fechamentos'
   | 'plataforma'
-  | 'servicos' | 'acessos' | 'importar' | 'vip';
+  | 'servicos' | 'acessos' | 'importar' | 'vip' | 'fiscal';
 
 export const MODULES: Record<ModuleKey, {
   label: string; icon: string; desc: string;
@@ -39,6 +39,7 @@ export const MODULES: Record<ModuleKey, {
   acessos:      { label: 'Acessos e modo balcão', icon: '🔐', desc: 'PIN dos colaboradores e funções',            routes: ['/oficina/acessos'] },
   importar:     { label: 'Importar notas antigas', icon: '📷', desc: 'Importar notas/orçamentos por foto',        routes: ['/oficina/importar'] },
   vip:          { label: 'Plano VIP',          icon: '⭐', desc: 'Página do plano VIP',                           routes: ['/oficina/vip'] },
+  fiscal:       { label: 'Nota fiscal (NF-e)', icon: '🧾', desc: 'Emitir NF-e das peças pela Focus NFe: dados fiscais, NCM das peças e notas emitidas', routes: ['/oficina/fiscal'] },
 };
 
 /** Agrupado como no menu da oficina, para a tela do superadmin */
@@ -49,14 +50,14 @@ export const MODULE_GROUPS: { label: string; keys: ModuleKey[] }[] = [
   { label: 'Estoque e compras', keys: ['pecas', 'compras', 'consulta'] },
   { label: 'Equipe',            keys: ['equipe', 'fechamentos', 'acessos'] },
   { label: 'Plataforma',        keys: ['plataforma'] },
-  { label: 'Configurações',     keys: ['servicos', 'importar', 'vip'] },
+  { label: 'Configurações',     keys: ['servicos', 'importar', 'vip', 'fiscal'] },
 ];
 
 export const MODULE_KEYS = Object.keys(MODULES) as ModuleKey[];
 
 /** Módulos opcionais: nascem desligados e o superadmin liga só para as oficinas escolhidas
  *  (ficam em workshop_modules.enabled_modules; o resto continua "ligado até desligar"). */
-export const OPT_IN_MODULES: readonly ModuleKey[] = ['inbox', 'avaliacoes', 'agentes', 'site', 'vip', 'consulta'];
+export const OPT_IN_MODULES: readonly ModuleKey[] = ['inbox', 'avaliacoes', 'agentes', 'site', 'vip', 'consulta', 'fiscal'];
 export const isOptIn = (k: string) => (OPT_IN_MODULES as readonly string[]).includes(k);
 
 

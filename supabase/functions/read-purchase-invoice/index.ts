@@ -41,9 +41,10 @@ const SCHEMA = {
       type: 'array',
       items: {
         type: 'object', additionalProperties: false,
-        required: ['codigo', 'descricao', 'unidade', 'quantidade', 'valor_unitario', 'valor_total'],
+        required: ['codigo', 'descricao', 'ncm', 'unidade', 'quantidade', 'valor_unitario', 'valor_total'],
         properties: {
           codigo: str, descricao: str, unidade: str,
+          ncm: { ...str, description: 'NCM/SH do item, só os 8 dígitos; "" se a coluna não existir ou estiver ilegível' },
           quantidade: { type: 'number' }, valor_unitario: { type: 'number' }, valor_total: { type: 'number' },
         },
       },
@@ -68,7 +69,7 @@ const PROMPT = `Este arquivo é uma nota fiscal (DANFE) ou nota de compra de pe�
 Extraia exatamente o que está escrito:
 - fornecedor: razão social ou nome fantasia do EMITENTE, CNPJ e telefone (só dígitos). Nunca use os dados do destinatário.
 - numero: número da NF-e sem zeros à esquerda ("000.012.345" → "12345"). data_emissao em AAAA-MM-DD.
-- itens: um por produto, na ordem da nota. codigo = código do produto do fornecedor; descricao = descrição completa; unidade como está (UN, PC, JG, KIT, L, CX…); quantidade; valor_unitario e valor_total do item.
+- itens: um por produto, na ordem da nota. codigo = código do produto do fornecedor; descricao = descrição completa; unidade como está (UN, PC, JG, KIT, L, CX…); quantidade; valor_unitario e valor_total do item; ncm = coluna NCM/SH do item (só os 8 dígitos, sem pontos).
 - Valores como número: "1.250,00" → 1250.
 - frete, desconto e total (valor total da nota) — null se não houver.
 - parcelas: a seção FATURA / DUPLICATAS (vencimento e valor de cada uma). Lista vazia se não houver.

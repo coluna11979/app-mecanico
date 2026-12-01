@@ -807,6 +807,7 @@ function PartForm({ wid, part, margins, vehicles, brandOptions, modelOptionsFor,
   const [name, setName]         = useState(part?.name ?? '');
   const [code, setCode]         = useState(part?.code ?? '');
   const [brand, setBrand]       = useState(part?.brand ?? '');
+  const [ncm, setNcm]           = useState(part?.ncm ?? '');
   const [unit, setUnit]         = useState(part?.unit ?? 'un');
   // '' = automática: o banco escolhe pelo nome da peça
   const [category, setCategory] = useState<PartCategory | ''>(part?.category ?? '');
@@ -852,12 +853,15 @@ function PartForm({ wid, part, margins, vehicles, brandOptions, modelOptionsFor,
     const counted = parseMoney(stock || '0');
     if (!Number.isFinite(min) || min < 0) return toast.error('Estoque mínimo inválido');
     if (!Number.isFinite(counted) || counted < 0) return toast.error('Quantidade em estoque inválida');
+    const ncmDigits = ncm.replace(/\D/g, '');
+    if (ncmDigits && ncmDigits.length !== 8) return toast.error('O NCM precisa ter 8 dígitos');
 
     const row = {
       workshop_id: wid,
       name: name.trim(),
       code: code.trim() || null,
       brand: brand.trim() || null,
+      ncm: ncmDigits || null,
       unit,
       category: category || null,
       subcategory: category ? sub || null : null,
@@ -912,6 +916,10 @@ function PartForm({ wid, part, margins, vehicles, brandOptions, modelOptionsFor,
             <div>
               <label className="label">Marca</label>
               <input className="input" placeholder="Ex.: Cobreq" value={brand} onChange={e => setBrand(e.target.value)} />
+            </div>
+            <div>
+              <label className="label">NCM (nota fiscal)</label>
+              <input className="input" inputMode="numeric" placeholder="8 dígitos" value={ncm} onChange={e => setNcm(e.target.value)} />
             </div>
             <div>
               <label className="label">Unidade</label>

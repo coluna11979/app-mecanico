@@ -73,6 +73,7 @@ import WorkshopInboxDashboard from './pages/oficina/InboxDashboard';
 import Agentes from './pages/oficina/Agentes';
 import Avaliacoes from './pages/oficina/Avaliacoes';
 import WorkshopFornecedores from './pages/oficina/Fornecedores';
+import WorkshopFiscal from './pages/oficina/Fiscal';
 import WorkshopCompras from './pages/oficina/Compras';
 import WorkshopCompraNova from './pages/oficina/CompraNova';
 import WorkshopComprasImportar from './pages/oficina/ComprasImportar';
@@ -232,6 +233,7 @@ export default function App() {
       <Route path="/oficina/inbox/painel" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxDashboard /></ProtectedRoute>} />
       <Route path="/oficina/agentes" element={<ProtectedRoute allow={['workshop']}><Agentes /></ProtectedRoute>} />
       <Route path="/oficina/avaliacoes" element={<ProtectedRoute allow={['workshop']}><Avaliacoes /></ProtectedRoute>} />
+      <Route path="/oficina/fiscal" element={<ProtectedRoute allow={['workshop']}><WorkshopFiscal /></ProtectedRoute>} />
       <Route path="/oficina/fornecedores" element={<ProtectedRoute allow={['workshop']}><WorkshopFornecedores /></ProtectedRoute>} />
       <Route path="/oficina/compras" element={<ProtectedRoute allow={['workshop']}><WorkshopCompras /></ProtectedRoute>} />
       <Route path="/oficina/compras/nova" element={<ProtectedRoute allow={['workshop']}><WorkshopCompraNova /></ProtectedRoute>} />
@@ -289,7 +291,7 @@ export default function App() {
       <Route path="/admin/repasses"      element={<ProtectedRoute allow={['admin']}><AdminRepasses /></ProtectedRoute>} />
       <Route path="/admin/carteiras"     element={<ProtectedRoute allow={['admin']}><AdminCarteiras /></ProtectedRoute>} />
       <Route path="/admin/investidores" element={<ProtectedRoute allow={['admin']}><AdminInvestidores /></ProtectedRoute>} />
-      <Route path="/investidor" element={<ProtectedRoute allow={['investor', 'admin']}><InvestorPanel /></ProtectedRoute>} />
+      <Route path="/investidor" element={<ProtectedRoute allow={['investor', 'admin']}><InvestorPanel /></ProtectedRoute>} />
       <Route path="/investir" element={<InvestorInterest />} />
       <Route path="/admin/financeiro"    element={<ProtectedRoute allow={['admin']}><AdminFinancial /></ProtectedRoute>} />
       <Route path="/admin/avisos"        element={<ProtectedRoute allow={['admin']}><AdminAvisos /></ProtectedRoute>} />
