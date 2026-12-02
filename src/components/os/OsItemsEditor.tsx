@@ -8,7 +8,7 @@ import { DEFAULT_MARGIN, fmtPct, fmtQty, loadAllParts, loadMargins, marginOf, sa
 import AddSheet, { type CarKit, type SheetMode } from './AddSheet';
 import QuickPartModal from '@/components/parts/QuickPartModal';
 import { RULE } from '@/lib/commission';
-import { loadItemRules, serviceCommission, type ItemRule } from '@/lib/commissionRules';
+import { itemExtra, loadItemRules, serviceCommission, type ItemRule } from '@/lib/commissionRules';
 import { groupBy, loadServiceCharges, norm, type PriceSummary } from '@/lib/servicePrices';
 import { pickKitRows, type KitDbRow } from '@/lib/osKits';
 import { useServiceCategories } from '@/lib/serviceCategories';
@@ -261,7 +261,17 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
     const who = r.mechanic_id === PLATFORM_ITEM ? PLATFORM_ITEM : r.mechanic_id || osMechanicId || '';
     if (who === PLATFORM_ITEM) return { who, value: 0, base: '', typed: false, none: 'mecânico da plataforma — sem comissão da equipe' };
     if (!who) return { who: null, value: 0, base: '', typed: false, none: 'escolha quem fez' };
-    if (team.find(m => m.id === who)?.no_commission) return { who, value: 0, base: '', typed: false, none: 'salário fixo — sem comissão' };
+    if (team.find(m => m.id === who)?.no_commission) {
+      // Salário fixo: só as regras por item dele (ex.: 10% do alinhamento)
+      const its = [r, ...rows.filter(x => x.kind === 'part' && groups.get(x.key)?.key === r.key)];
+      let v = 0; const lb: string[] = [];
+      for (const it of its) {
+        const q = parseMoney(it.quantity); const fx = itemExtra(it.description, who, q, q * parseMoney(it.unit_price || '0'), itemRules.filter(x => x.mechanic_id));
+        if (fx.value > 0) { v += fx.value; lb.push(fx.label); }
+      }
+      return v > 0 ? { who, value: Math.round(v * 100) / 100, base: `salário fixo + regra por item: ${lb.join(' + ')}`, typed: false }
+        : { who, value: 0, base: '', typed: false, none: 'salário fixo — sem comissão' };
+    }
     if (team.find(m => m.id === who)?.commission_revenue_only) return { who, value: 0, base: '', typed: false, none: 'ganha só % do faturamento — sem comissão por item' };
     if (r.comm.trim()) return { who, value: Math.max(0, parseMoney(r.comm)), base: 'definido na OS', typed: true };
     const parts = rows.filter(x => x.kind === 'part' && groups.get(x.key)?.key === r.key)

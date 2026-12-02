@@ -38,6 +38,8 @@ const modeOf = (value: number, total: number): Mode =>
 export function useOsCommission(osId: string, a: Assign, team: Team = []) {
   /** Salário fixo não entra na comissão */
   const fixed = useMemo(() => new Set(team.filter(t => t.no_commission || t.commission_revenue_only).map(t => t.id)), [team]);
+  /** Salário fixo (sem 4%/10%): ainda ganha as regras por item cadastradas para ele */
+  const salaryOnly = useMemo(() => new Set(team.filter(t => t.no_commission).map(t => t.id)), [team]);
   const [loaded, setLoaded]   = useState(false);
   const [wasManual, setWasManual] = useState(false);
   const [brought, setBrought] = useState(false);
@@ -82,8 +84,20 @@ export function useOsCommission(osId: string, a: Assign, team: Team = []) {
     const by = new Map<string, { value: number; base: string[] }>();
     for (const l of a.assignables) {
       const w = a.who[l.id];
-      if (!w || w === PLATFORM || fixed.has(w)) continue;
+      if (!w || w === PLATFORM) continue;
       const parts = a.partsOf.get(l.id) ?? [];
+      // Salário fixo: só as regras por item dele; só % do faturamento: nada por item
+      if (fixed.has(w)) {
+        if (!salaryOnly.has(w)) continue;
+        const e = by.get(w) ?? { value: 0, base: [] };
+        for (const it of [l, ...parts]) {
+          // só regra com o nome dele (regra "para quem fizer" não paga salário fixo)
+          const fx = itemExtra(it.description, w, Number(it.quantity), amt(it), itemRules.filter(x => x.mechanic_id));
+          if (fx.value > 0) { e.value += fx.value; e.base.push(`${fx.label} (${it.description})`); }
+        }
+        if (e.value > 0) by.set(w, e);
+        continue;
+      }
       const type = l.kind === 'part' ? 'servico' : l.service_type ?? (parts.length ? 'servico' : 'mao_de_obra');
       const e = by.get(w) ?? { value: 0, base: [] };
       // Comissão digitada no serviço (na OS) substitui a regra desse serviço e das peças dele
@@ -166,7 +180,7 @@ export function useOsCommission(osId: string, a: Assign, team: Team = []) {
 
   /** Valor da pessoa: % padrão sobre o total da OS, ou o valor fechado digitado */
   /** Mecânico da plataforma e salário fixo não recebem comissão da equipe */
-  const noComm = (r: Row) => r.mechanic_id === PLATFORM || fixed.has(r.mechanic_id);
+  const noComm = (r: Row) => r.mechanic_id === PLATFORM || (fixed.has(r.mechanic_id) && !salaryOnly.has(r.mechanic_id));
   const valueOf = (r: Row) => {
     if (noComm(r)) return 0;
     if (r.mode === 'regra') return ruleOf(r).value;
@@ -325,7 +339,9 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl bo
               )}
               {r.mechanic_id && (r.mechanic_id === PLATFORM || isFixed(r.mechanic_id)) ? (
                 <div className="text-[11px] text-steel-500">
-                  {r.mechanic_id === PLATFORM ? '🌐 Mecânico da plataforma — sem comissão da equipe (o pagamento é feito pela plataforma).' : 'Salário fixo — sem comissão por OS.'}
+                  {r.mechanic_id === PLATFORM ? '🌐 Mecânico da plataforma — sem comissão da equipe (o pagamento é feito pela plataforma).'
+                    : c.valueOf(r) > 0 ? `Salário fixo — só a regra por item com o nome dele: ${brl(c.valueOf(r))}${c.ruleOf ? ` (${c.ruleOf(r).base})` : ''}.`
+                    : 'Salário fixo — sem comissão por OS.'}
                 </div>
               ) : (
               <div className="flex flex-wrap gap-1.5 items-center">
