@@ -266,7 +266,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
       const its = [r, ...rows.filter(x => x.kind === 'part' && groups.get(x.key)?.key === r.key)];
       let v = 0; const lb: string[] = [];
       for (const it of its) {
-        const q = parseMoney(it.quantity); const fx = itemExtra(it.description, who, q, q * parseMoney(it.unit_price || '0'), itemRules);
+        const q = parseMoney(it.quantity); const fx = itemExtra(it.description, who, q, q * parseMoney(it.unit_price || '0'), itemRules.filter(x => x.mechanic_id));
         if (fx.value > 0) { v += fx.value; lb.push(fx.label); }
       }
       return v > 0 ? { who, value: Math.round(v * 100) / 100, base: `salário fixo + regra por item: ${lb.join(' + ')}`, typed: false }

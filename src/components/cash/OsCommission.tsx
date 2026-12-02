@@ -91,7 +91,8 @@ export function useOsCommission(osId: string, a: Assign, team: Team = []) {
         if (!salaryOnly.has(w)) continue;
         const e = by.get(w) ?? { value: 0, base: [] };
         for (const it of [l, ...parts]) {
-          const fx = itemExtra(it.description, w, Number(it.quantity), amt(it), itemRules);
+          // só regra com o nome dele (regra "para quem fizer" não paga salário fixo)
+          const fx = itemExtra(it.description, w, Number(it.quantity), amt(it), itemRules.filter(x => x.mechanic_id));
           if (fx.value > 0) { e.value += fx.value; e.base.push(`${fx.label} (${it.description})`); }
         }
         if (e.value > 0) by.set(w, e);
@@ -338,7 +339,9 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl bo
               )}
               {r.mechanic_id && (r.mechanic_id === PLATFORM || isFixed(r.mechanic_id)) ? (
                 <div className="text-[11px] text-steel-500">
-                  {r.mechanic_id === PLATFORM ? '🌐 Mecânico da plataforma — sem comissão da equipe (o pagamento é feito pela plataforma).' : 'Salário fixo — sem comissão por OS.'}
+                  {r.mechanic_id === PLATFORM ? '🌐 Mecânico da plataforma — sem comissão da equipe (o pagamento é feito pela plataforma).'
+                    : c.valueOf(r) > 0 ? `Salário fixo — só a regra por item com o nome dele: ${brl(c.valueOf(r))}${c.ruleOf ? ` (${c.ruleOf(r).base})` : ''}.`
+                    : 'Salário fixo — sem comissão por OS.'}
                 </div>
               ) : (
               <div className="flex flex-wrap gap-1.5 items-center">

@@ -514,7 +514,7 @@ function CommissionBox({ value, onChange, parts, onParts, revenue, onRevenue, ow
         <input type="checkbox" className="mt-0.5" checked={fixed} onChange={e => onFixed(e.target.checked)} />
         <span>
           <span className="text-sm font-semibold">Só salário fixo — sem nenhuma comissão</span>
-          <span className="block text-[11px] text-steel-500">Marcado: ele recebe o salário (aba Pagamento) e não ganha 4% / 10% nem % do faturamento. Regras por item cadastradas para ele em Comissões (ex.: 10% do alinhamento) continuam valendo. O que ele fizer continua aparecendo nos relatórios.</span>
+          <span className="block text-[11px] text-steel-500">Marcado: ele recebe o salário (aba Pagamento) e não ganha 4% / 10% nem % do faturamento. Só as regras por item com o nome dele em Comissões (ex.: Edson: 10% do alinhamento) continuam valendo. O que ele fizer continua aparecendo nos relatórios.</span>
         </span>
       </label>
       {!fixed && <>
