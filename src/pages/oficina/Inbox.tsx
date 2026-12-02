@@ -388,6 +388,7 @@ export default function WorkshopInbox() {
                   connected={connected}
                   onBack={() => setSelectedId(null)}
                   onToggleClient={() => setShowClient(s => !s)}
+                  clientOpen={showClient}
                   onResolve={r => resolve(selected, r)}
                   onConnect={() => setConnectOpen(true)}
                   sectors={usingSectors ? sectors.active : undefined}
@@ -395,8 +396,8 @@ export default function WorkshopInbox() {
                   onArchive={mode => archive(selected, mode)}
                 />
               </section>
-              {/* Painel do cliente: fixo no monitor grande, gaveta nas telas menores */}
-              <aside className={`${showClient ? 'flex' : 'hidden'} xl:flex w-full md:w-[320px] shrink-0 border-l border-steel-100 flex-col`}>
+              {/* Painel do cliente: fechado por padrão; abre ao clicar no contato */}
+              <aside className={`${showClient ? 'flex' : 'hidden'} w-full md:w-[320px] shrink-0 border-l border-steel-100 flex-col`}>
                 <ClientPanel
                   chat={selected}
                   workshopId={wid}

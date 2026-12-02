@@ -17,9 +17,9 @@ import { QuickRepliesModal, QuickReplySuggest, fillReply, matchReplies, useQuick
 const PAGE = 60;
 
 /** Conversa aberta: mensagens em tempo real + caixa de resposta */
-export default function ChatView({ chat, workshopId, connected, onBack, onToggleClient, onResolve, onConnect, sectors, onTransfer, onArchive }: {
+export default function ChatView({ chat, workshopId, connected, onBack, onToggleClient, clientOpen, onResolve, onConnect, sectors, onTransfer, onArchive }: {
   chat: WaChat; workshopId: string; connected: boolean;
-  onBack: () => void; onToggleClient: () => void;
+  onBack: () => void; onToggleClient: () => void; clientOpen?: boolean;
   onResolve: (resolved: boolean) => void; onConnect: () => void;
   /** Setores ativos da oficina (sem = Inbox sem setores) */
   sectors?: Sector[];
@@ -96,8 +96,8 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
       <div className="relative flex items-center gap-2 px-3 sm:px-4 py-2.5 border-b border-steel-100 bg-white shrink-0">
         <button type="button" onClick={onBack} className="lg:hidden h-8 w-8 rounded-lg bg-steel-100 grid place-items-center text-steel-600 shrink-0" aria-label="Voltar">←</button>
         <ChatAvatar chat={chat} size={40} />
-        <button type="button" onClick={onToggleClient} className="flex-1 min-w-0 text-left">
-          <p className="font-bold text-steel-900 truncate">{chatTitle(chat)}</p>
+        <button type="button" onClick={onToggleClient} className="flex-1 min-w-0 text-left group" title={clientOpen ? 'Fechar dados do contato' : 'Ver dados do contato'}>
+          <p className="font-bold text-steel-900 truncate group-hover:text-brand-600">{chatTitle(chat)}</p>
           <p className="text-xs text-steel-500 truncate whitespace-nowrap">{fmtPhone(chat.phone)}</p>
         </button>
         {waitMin > 0 && (
@@ -120,7 +120,7 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
         ) : (
           <button type="button" onClick={() => onResolve(false)} className="btn-ghost !py-1.5 !px-3 text-xs shrink-0">↺ Reabrir</button>
         )}
-        <button type="button" onClick={onToggleClient} className="xl:hidden btn-ghost !py-1.5 !px-2.5 text-xs shrink-0" title="Dados do cliente">👤</button>
+        <button type="button" onClick={onToggleClient} className={`btn-ghost !py-1.5 !px-2.5 text-xs shrink-0 ${clientOpen ? '!bg-brand-50 !text-brand-700' : ''}`} title="Dados do contato">👤</button>
       </div>
 
       {chat.archived_at && (
