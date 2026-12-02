@@ -157,8 +157,8 @@ export function commissionFor(m: CommissionMech, done: Done | undefined, revenue
   const rev = p.revenue > 0 ? r2(revenue) : 0;
   const manual = r2(done?.manual ?? 0);
   const fixed = r2(done?.fixed ?? 0);
-  // Salário fixo: mostra o que fez, mas não ganha comissão
-  if (m.no_commission) return { labor: r2(labor + (done?.vLabor ?? 0)), laborOwn, parts: r2(parts + (done?.vParts ?? 0)), svc, mo, revenue: 0, manual: 0, fixed: 0, revCommission: 0, commission: 0 };
+  // Salário fixo: sem 4%/10% nem % do faturamento; só as regras por item cadastradas para ele (ex.: 10% do alinhamento)
+  if (m.no_commission) return { labor: r2(labor + (done?.vLabor ?? 0)), laborOwn, parts: r2(parts + (done?.vParts ?? 0)), svc, mo, revenue: 0, manual: 0, fixed, revCommission: 0, commission: fixed };
   // Só % do faturamento: mostra o que fez, mas a comissão é só a % sobre o faturamento da loja
   if (m.commission_revenue_only) return { labor: r2(labor + (done?.vLabor ?? 0)), laborOwn, parts: r2(parts + (done?.vParts ?? 0)), svc, mo, revenue: rev, manual: 0, fixed: 0, revCommission: r2(rev * p.revenue / 100), commission: r2(rev * p.revenue / 100) };
   return {
@@ -179,7 +179,7 @@ export const workedIn = (c: Pick<CommissionCalc, 'labor' | 'laborOwn' | 'parts' 
  * Quem ganha % do faturamento e não fez serviço no período (ex.: gerente) → só "1,5% do faturamento".
  */
 export function commissionRule(m: CommissionMech, ctx?: { worked: boolean; manual?: boolean }) {
-  if (m.no_commission) return 'Salário fixo — sem comissão';
+  if (m.no_commission) return 'Salário fixo — só regras por item';
   const p = pcts(m);
   if (m.commission_revenue_only) return `${pctStr(p.revenue)} do faturamento`;
   if (ctx && !ctx.worked && p.revenue > 0) return `${pctStr(p.revenue)} do faturamento`;
