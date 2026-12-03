@@ -13,6 +13,7 @@ import {
 } from '@/lib/commissionClosing';
 import { Restricted } from './Fornecedores';
 import ItemRulesCard from '@/components/team/ItemRulesCard';
+import CommissionRuleCard from '@/components/team/CommissionRuleCard';
 import TeamTabs from '@/components/team/TeamTabs';
 import CommissionDaily from '@/components/team/CommissionDaily';
 
@@ -293,6 +294,7 @@ export default function Comissoes() {
           </div>
         )}
 
+        {wid && <CommissionRuleCard wid={wid} />}
         {wid && <ItemRulesCard wid={wid} />}
 
         <p className="text-xs text-steel-400 leading-relaxed">

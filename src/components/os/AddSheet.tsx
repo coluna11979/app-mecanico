@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { RULE } from '@/lib/commission';
 import { CATEGORY_SUBS, PART_CATEGORIES, fmtQty, inCategory, subOf } from '@/lib/parts';
 import { fmtBRL } from './osHelpers';
 import type { Suggestion } from './OsItemsEditor';
@@ -250,7 +251,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
                 <span className="h-11 w-11 shrink-0 rounded-xl bg-brand-500 text-white grid place-items-center text-xl font-bold">＋</span>
                 <span className="flex-1 min-w-0">
                   <span className="block text-[15px] font-bold text-brand-900">Peça + serviço</span>
-                  <span className="block text-xs text-steel-600">Mão de obra com as peças dentro · você digita o valor na OS · comissão 4% sobre o item</span>
+                  <span className="block text-xs text-steel-600">Mão de obra com as peças dentro · você digita o valor na OS · comissão {RULE.service}% sobre o item</span>
                 </span>
               </button>
             </li>

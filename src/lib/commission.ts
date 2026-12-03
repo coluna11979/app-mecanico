@@ -1,7 +1,7 @@
 /**
  * Comissão da equipe.
  *
- * REGRA ATUAL — igual para todas as lojas, trabalho finalizado a partir de 01/10/2026 (migration 0062):
+ * REGRA ATUAL — cada loja define as % dela (padrão 4% / 10%, tabela workshop_commission_rule), trabalho finalizado a partir de 01/10/2026 (migration 0062):
  * - "Mão de obra" (serviço sem peça) → 10% do valor, para quem fez;
  * - "Serviço" + as peças logo abaixo dele na OS → 4% sobre a soma, para quem fez o serviço;
  * - % sobre o faturamento da loja (gerente) continua vindo da ficha.
@@ -59,8 +59,33 @@ export type CommissionBaseRow = {
   fixed?: number;
 };
 
-/** Regra atual, igual para todas as lojas */
-export const RULE = { service: 4, labor: 10 } as const;
+/** Padrão quando a loja ainda não definiu a regra dela */
+export const DEFAULT_RULE = { service: 4, labor: 10 } as const;
+
+/**
+ * Regra da loja aberta no painel (% de serviço + peças e % de mão de obra). Começa no padrão e é trocada
+ * pelo WorkshopLayout ao abrir/trocar de loja (loadCommissionRule); as contas leem daqui.
+ */
+export const RULE: { service: number; labor: number } = { ...DEFAULT_RULE };
+
+const ruleListeners = new Set<() => void>();
+/** Avisa quando a regra da loja muda (o layout refaz a tela com a regra nova) */
+export const onCommissionRuleChange = (fn: () => void) => { ruleListeners.add(fn); return () => { ruleListeners.delete(fn); }; };
+
+/** Aplica a regra; devolve true se mudou algo */
+export function setCommissionRule(r: { service: number; labor: number }) {
+  if (RULE.service === r.service && RULE.labor === r.labor) return false;
+  RULE.service = r.service; RULE.labor = r.labor;
+  ruleListeners.forEach(fn => fn());
+  return true;
+}
+
+/** Regra de comissão da loja (sem linha = padrão 4% / 10%) */
+export async function loadCommissionRule(wid: string): Promise<{ service: number; labor: number }> {
+  const { data } = await supabase.from('workshop_commission_rule').select('service_percent, labor_percent').eq('workshop_id', wid).maybeSingle();
+  const r = data as { service_percent: number; labor_percent: number } | null;
+  return r ? { service: Number(r.service_percent), labor: Number(r.labor_percent) } : { ...DEFAULT_RULE };
+}
 
 /**
  * O que o colaborador fez no período.
