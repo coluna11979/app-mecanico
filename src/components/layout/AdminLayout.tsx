@@ -21,6 +21,7 @@ const NAV_GROUPS: NavGroup[] = [
   { label: 'Captação', items: [
     { to: '/admin/leads', label: 'Leads', icon: IconTarget,
       badge: b => b.leadsEmPipeline, badgeTone: 'neutral' },
+    { to: '/admin/vendas', label: 'Assistente de vendas', icon: IconSpark },
      { to: '/admin/marketing', label: 'Marketing',     icon: IconMegaphone },
     { to: '/admin/material-grafico', label: 'Material gráfico', icon: IconPrinter },
     { to: '/admin/kit-marca', label: 'Kit da marca', icon: IconPalette },
