@@ -378,7 +378,7 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl bo
           )}
           <button type="button" onClick={() => c.setRows(rs => [...rs, { key: ++seq, mechanic_id: '', mode: assign ? 'regra' : 'fixo', amount: '' }])}
             className="text-sm font-semibold text-brand-600">+ Incluir pessoa</button>
-          <p className="text-[11px] text-steel-500">Regra = 4% em serviço com peças e 10% em só mão de obra, item a item, nos itens marcados da pessoa. Valor fechado = o valor que você digitar (substitui a regra só nesta OS).</p>
+          <p className="text-[11px] text-steel-500">Regra = {RULE.service}% em serviço com peças e {RULE.labor}% em só mão de obra, item a item, nos itens marcados da pessoa. Valor fechado = o valor que você digitar (substitui a regra só nesta OS).</p>
         </div>
       )}
 

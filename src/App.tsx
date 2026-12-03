@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { Toaster } from './components/ui/Toast';
 import { useAuth } from './contexts/AuthContext';
+import { loadCommissionRule, onCommissionRuleChange, setCommissionRule, RULE } from './lib/commission';
 import { pixelPageView } from './lib/metaPixel';
 
 import Landing from './pages/public/Landing';
@@ -161,11 +162,22 @@ export default function App() {
   // Trocou de loja: a tela aberta é refeita do zero com a loja nova (senão ela segue mostrando
   // os dados e o formulário da loja anterior até o usuário sair dela)
   const { currentWorkshop } = useAuth();
+  // Regra de comissão da loja aberta: carrega ao entrar/trocar de loja; se for diferente do padrão (ou da
+  // loja anterior), a tela é refeita com ela. Também refaz quando a loja salva uma regra nova.
+  const [, setRuleTick] = useState(0);
+  const shopId = currentWorkshop?.id ?? null;
+  useEffect(() => onCommissionRuleChange(() => setRuleTick(t => t + 1)), []);
+  useEffect(() => {
+    if (!shopId) return;
+    let alive = true;
+    loadCommissionRule(shopId).then(r => { if (alive) setCommissionRule(r); }).catch(() => {});
+    return () => { alive = false; };
+  }, [shopId]);
   return (
     <>
     <UpdatePrompt />
     <Toaster />
-    <Routes key={currentWorkshop?.id ?? 'sem-loja'}>
+    <Routes key={`${shopId ?? 'sem-loja'}:${RULE.service}:${RULE.labor}`}>
       {/* Público */}
       {/* App instalado não mostra a página de apresentação: vai direto ao login (o iPhone e apps
           instalados antes ignoram o start_url do manifesto, por isso o desvio também aqui) */}

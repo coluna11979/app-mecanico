@@ -10,8 +10,8 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  * Escolher a categoria usa o nome dela ("Freios"); escolher um serviço usa o nome do serviço.
  * O texto continua livre: dá para digitar qualquer coisa.
  */
-export default function ServiceTitleInput({ workshopId, value, onChange, className }: {
-  workshopId: string; value: string; onChange: (v: string) => void; className?: string;
+export default function ServiceTitleInput({ workshopId, value, onChange, className, placeholder }: {
+  workshopId: string; value: string; onChange: (v: string) => void; className?: string; placeholder?: string;
 }) {
   const [list, setList] = useState<Svc[]>([]);
   const [open, setOpen] = useState(false);
@@ -50,7 +50,7 @@ export default function ServiceTitleInput({ workshopId, value, onChange, classNa
 
   return (
     <div ref={box} className="relative">
-      <input className={className} placeholder="Serviço * (ex.: Troca de embreagem) — busque na tabela de serviços"
+      <input className={className} placeholder={placeholder ?? 'Serviço * (ex.: Troca de embreagem) — busque na tabela de serviços'}
         value={value}
         onFocus={() => { setOpen(true); setTyped(false); }}
         onChange={e => { onChange(e.target.value); setTyped(true); setOpen(true); }} />

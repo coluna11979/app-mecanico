@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
 import { fmtBRL, moneyInput, parseMoney } from '@/components/os/osHelpers';
+import ServiceTitleInput from '@/components/imports/ServiceTitleInput';
+import { RULE } from '@/lib/commission';
 import { loadItemRules, type ItemRule } from '@/lib/commissionRules';
 
 /**
@@ -82,7 +84,7 @@ export default function ItemRulesCard({ wid }: { wid: string }) {
       {open && (
         <div className="mt-4 space-y-4">
           {rules === null ? <div className="h-16 bg-steel-50 rounded-xl animate-pulse" /> : byKeyword.length === 0 ? (
-            <p className="text-sm text-steel-400">Nenhuma regra: todos os itens seguem 4% serviço + peças e 10% mão de obra.</p>
+            <p className="text-sm text-steel-400">Nenhuma regra: todos os itens seguem {RULE.service}% serviço + peças e {RULE.labor}% mão de obra.</p>
           ) : (
             <ul className="divide-y divide-steel-100 border border-steel-100 rounded-xl overflow-hidden">
               {byKeyword.map(([k, list]) => {
@@ -111,10 +113,12 @@ export default function ItemRulesCard({ wid }: { wid: string }) {
           <div className="rounded-xl bg-steel-50 p-3 space-y-2">
             <div className="text-xs font-semibold text-steel-700">+ Nova regra</div>
             <div className="grid sm:grid-cols-2 gap-2">
-              <label className="text-[11px] text-steel-500">Palavra no nome do item *
-                <input className="input !py-2 text-sm mt-0.5" placeholder="Ex.: alinhamento" value={form.keyword}
-                  onChange={e => setForm(f => ({ ...f, keyword: e.target.value }))} />
-              </label>
+              <div className="text-[11px] text-steel-500">Serviço ou palavra no nome do item *
+                <div className="mt-0.5">
+                  <ServiceTitleInput workshopId={wid} className="input !py-2 text-sm w-full" placeholder="Busque na tabela de serviços ou escreva (ex.: alinhamento)"
+                    value={form.keyword} onChange={v => setForm(f => ({ ...f, keyword: v }))} />
+                </div>
+              </div>
               <label className="text-[11px] text-steel-500">Quem ganha nesse item (opcional)
                 <select className="input !py-2 text-sm mt-0.5" value={form.mechanic} onChange={e => setForm(f => ({ ...f, mechanic: e.target.value }))}>
                   <option value="">Ninguém — só tira da comissão</option>
