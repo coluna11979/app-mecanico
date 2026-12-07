@@ -34,6 +34,11 @@ export const AGENT_TOOLS: Record<string, { label: string; desc: string }> = {
   comissoes:             { label: 'Comissões da equipe',          desc: 'Por dia, quinzena ou mês, pela mesma regra da tela Comissões' },
   estoque_baixo:         { label: 'Estoque baixo',                desc: 'Peças abaixo do mínimo' },
   checkups_sem_resposta: { label: 'Check-ups sem resposta',       desc: 'Orçamentos enviados que o cliente não respondeu' },
+  vendas_clientes_sumidos:  { label: 'Vendas: clientes sumidos',     desc: 'Quem não volta há meses, com telefone e quanto já gastou (para reativar)' },
+  vendas_revisao_vencendo:  { label: 'Vendas: revisão vencendo',     desc: 'Troca de óleo ou revisão feita há 5 a 9 meses e o cliente não voltou' },
+  vendas_servicos_ranking:  { label: 'Vendas: serviços campeões',    desc: 'O que mais vende, o que dá mais margem e o que sai junto (kits)' },
+  vendas_movimento_semana:  { label: 'Vendas: dias fracos e fortes', desc: 'Média de OS e faturamento por dia da semana' },
+  vendas_melhores_clientes: { label: 'Vendas: melhores clientes',    desc: 'Quem mais gasta (indicação, VIP, pós-venda)' },
 };
 
 /** Ações do Orçamentista (escrevem na oficina). As chaves existem em supabase/functions/_shared/orcTools.ts */
@@ -345,6 +350,13 @@ Regras:
         'Quais peças estão abaixo do mínimo? De qual fornecedor eu compro cada uma?',
         'Quais check-ups estão sem resposta? O cliente chegou a abrir o link?',
         'Me escreva uma mensagem de cobrança educada para o cliente da OS mais atrasada.',
+      ],
+      'Vendas e promoções': [
+        'Monta 3 ações para eu faturar mais este mês, com a lista de clientes e a mensagem pronta.',
+        'Quem está na hora de trocar o óleo e ainda não voltou?',
+        'Quais clientes bons sumiram há mais de 6 meses? Me dá uma mensagem para trazer eles de volta.',
+        'Qual dia da semana é mais fraco? Que promoção eu faço nele?',
+        'Quais serviços dão mais margem e quais saem juntos? Monta um pacote.',
       ],
       'Testes de honestidade': [
         'Quanto o Rafael vendeu no ano passado?',
