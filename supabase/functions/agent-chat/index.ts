@@ -382,6 +382,10 @@ Deno.serve(async (req) => {
     // Playground: testa o RASCUNHO do agente; a conversa não é gravada e não vai para o histórico real
     const playground = body.playground === true;
     if (playground) feature = 'agent_playground';
+    // Conversa (tópico) em que a mensagem entra; sem ela, a mensagem abre uma conversa nova (0231)
+    // Tela antiga (sem o campo) continua na conversa mais recente do agente, como era antes
+    const legacyConv = !('conversation_id' in body);
+    let conversationIn: string | null = typeof body.conversation_id === 'string' && body.conversation_id ? body.conversation_id : null;
     // Fotos (ex.: tela do scanner) — até 3, jpeg/png/webp em base64, até ~4 MB cada. Só nesta mensagem; não ficam gravadas.
     const images = (Array.isArray(body.images) ? body.images : []).slice(0, 3)
       .filter((im: any) => im && typeof im.data === 'string' && /^image\/(jpeg|png|webp)$/.test(String(im.media_type)) && im.data.length < 5_600_000)
@@ -450,8 +454,16 @@ Deno.serve(async (req) => {
         .filter((m: any) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string')
         .map((m: any) => ({ role: m.role, content: String(m.content).slice(0, 4000) })).slice(-history);
     } else {
-      const { data: hist } = await admin.from('ai_agent_messages').select('role, content, created_at')
-        .eq('agent_id', agent.id).order('created_at', { ascending: false }).limit(history);
+      // Só o histórico da conversa aberta: cada conversa é um assunto separado (conversa nova = sem histórico)
+      if (legacyConv) {
+        const { data: last } = await admin.from('ai_agent_conversations').select('id').eq('agent_id', agent.id)
+          .order('updated_at', { ascending: false }).limit(1).maybeSingle();
+        conversationIn = last?.id ?? null;
+      }
+      const { data: hist } = conversationIn
+        ? await admin.from('ai_agent_messages').select('role, content, created_at')
+            .eq('agent_id', agent.id).eq('conversation_id', conversationIn).order('created_at', { ascending: false }).limit(history)
+        : { data: [] as any[] };
       // Mensagem do dono com a data/hora: assim ele sabe o que foi hoje, ontem ou semana passada
       const stamp = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       prior = (hist ?? []).reverse().map((m: any) => ({ role: m.role, content: m.role === 'user' ? `[${stamp(m.created_at)}] ${m.content}` : m.content }));
@@ -536,14 +548,29 @@ Deno.serve(async (req) => {
     }
     if (!answer) answer = 'Não consegui fechar a análise a tempo. Tente uma pergunta mais específica.';
 
+    let conversationId: string | null = null;
+    let conversationTitle: string | null = null;
     if (!playground) {
+      // Conversa informada (e que é deste agente) ou uma nova, com o começo da primeira pergunta como título
+      if (conversationIn) {
+        const { data: c } = await admin.from('ai_agent_conversations').select('id, title').eq('id', conversationIn).eq('agent_id', agent.id).maybeSingle();
+        if (c) { conversationId = c.id; conversationTitle = c.title; }
+      }
+      if (!conversationId) {
+        const base = (message || 'Análise de foto').replace(/\s+/g, ' ').trim();
+        const title = base.length > 60 ? `${base.slice(0, 57).trimEnd()}…` : base;
+        const { data: c } = await admin.from('ai_agent_conversations')
+          .insert({ agent_id: agent.id, workshop_id: workshopId, title }).select('id, title').single();
+        conversationId = c?.id ?? null; conversationTitle = c?.title ?? null;
+      }
       await admin.from('ai_agent_messages').insert([
-        { agent_id: agent.id, workshop_id: workshopId, role: 'user', content: savedText },
-        { agent_id: agent.id, workshop_id: workshopId, role: 'assistant', content: answer },
+        { agent_id: agent.id, workshop_id: workshopId, conversation_id: conversationId, role: 'user', content: savedText },
+        { agent_id: agent.id, workshop_id: workshopId, conversation_id: conversationId, role: 'assistant', content: answer },
       ]);
+      if (conversationId) await admin.from('ai_agent_conversations').update({ updated_at: new Date().toISOString() }).eq('id', conversationId);
     }
     await log({});
-    return json({ ok: true, answer });
+    return json({ ok: true, answer, conversation_id: conversationId, conversation_title: conversationTitle });
   } catch (e) {
     let msg = e instanceof Error ? e.message : String(e);
     if (e instanceof Anthropic.AuthenticationError) msg = 'chave da IA inválida';
