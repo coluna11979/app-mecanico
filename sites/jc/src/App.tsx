@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { GRUPO, LOJAS, PACOTES, SERVICOS, SERVICOS_FORM, msgLoja, track, wa, type Loja } from './config';
+import { GRUPO, LOJA, PACOTES, SERVICOS, SERVICOS_FORM, msgLoja, track, wa, type Loja } from './config';
 import { Icon } from './icons';
 
 /* =====================================================================
-   Site das duas lojas: Jota Car (nº 9000) + JC Pneus (nº 10003)
-   Estrutura: topo com escolha da loja · números · serviços · agendamento ·
-   avaliações · unidades com mapa · dúvidas · rodapé
+   Site da Jota Car (Estrada do M'Boi Mirim, 9000)
+   (A JC Pneus saiu da página por decisão do dono, 07/12.)
+   Estrutura: topo com WhatsApp · números · pacotes · serviços · agendamento ·
+   avaliação · a loja · dúvidas · rodapé
    ===================================================================== */
 
 const Eyebrow = ({ children, dark = true }: { children: ReactNode; dark?: boolean }) => (
@@ -47,7 +48,7 @@ const LINKS = [
   { href: '#servicos', label: 'Serviços' },
   { href: '#agendar', label: 'Agendar' },
   { href: '#avaliacoes', label: 'Avaliações' },
-  { href: '#unidades', label: 'Unidades' },
+  { href: '#loja', label: 'A loja' },
 ];
 
 function Header() {
@@ -61,27 +62,23 @@ function Header() {
 
   return (
     <>
-      {/* faixa de contato das duas lojas */}
+      {/* faixa de contato */}
       <div className="hidden border-b border-line bg-black text-[13px] text-slate md:block">
         <div className="mx-auto flex h-9 max-w-[1200px] items-center justify-between px-6">
-          <span>Duas lojas na Estrada do M'Boi Mirim · Zona Sul de São Paulo</span>
-          <span className="flex gap-6">
-            {LOJAS.map((l) => (
-              <a key={l.id} href={`tel:+${l.whatsapp}`} onClick={() => track(`tel_topo_${l.id}`, 'tel:')} className="hover:text-white">
-                <strong className="text-white">{l.apelido}:</strong> {l.telefone}
-              </a>
-            ))}
-          </span>
+          <span>{LOJA.endereco} · Zona Sul de São Paulo</span>
+          <a href={`tel:+${LOJA.whatsapp}`} onClick={() => track('tel_topo', 'tel:')} className="hover:text-white">
+            <strong className="text-white">WhatsApp:</strong> {LOJA.telefone}
+          </a>
         </div>
       </div>
 
       <header className="sticky top-0 z-50 border-b border-line bg-ink/95 backdrop-blur">
         <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-4 px-6">
-          <a href="#topo" className="flex items-center gap-3" aria-label="Jota Car e JC Pneus, voltar ao topo">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold font-display text-[17px] font-extrabold text-ink">JC</span>
+          <a href="#topo" className="flex items-center gap-3" aria-label="Jota Car, voltar ao topo">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold font-display text-[19px] font-extrabold text-ink">J</span>
             <span className="leading-tight">
-              <span className="block font-display text-[16px] font-extrabold tracking-tight">Jota Car <span className="text-gold">+</span> JC Pneus</span>
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate">Centro automotivo</span>
+              <span className="block font-display text-[16px] font-extrabold tracking-tight">Jota Car</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate">Serviços automotivos</span>
             </span>
           </a>
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Seções">
@@ -115,7 +112,7 @@ function Header() {
 }
 
 /* ---------------------------------------------------------------------
-   Topo: proposta + escolha da loja (o coração do padrão)
+   Topo: proposta + WhatsApp da loja
    --------------------------------------------------------------------- */
 function Hero() {
   return (
@@ -129,14 +126,14 @@ function Hero() {
       <div className="mx-auto grid max-w-[1200px] gap-12 px-6 pb-20 pt-14 lg:grid-cols-[1.1fr_.9fr] lg:items-center lg:pb-28 lg:pt-20">
         <div>
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-gold/15 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-gold ring-1 ring-gold/30">{GRUPO.anos} anos de mercado</span>
-            <span className="rounded-full bg-white/5 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-white/80 ring-1 ring-white/10">2 lojas na M'Boi Mirim</span>
+            <span className="rounded-full bg-gold/15 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-gold ring-1 ring-gold/30">Nota {LOJA.google.nota} no Google</span>
+            <span className="rounded-full bg-white/5 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-white/80 ring-1 ring-white/10">M'Boi Mirim, 9000</span>
           </div>
           <h1 id="hero-title" className="mt-6 text-[38px] font-extrabold leading-[1.05] tracking-tight sm:text-[52px] lg:text-[60px]">
             Mecânica, pneus e alinhamento <span className="text-gold">com quem conhece o seu carro.</span>
           </h1>
           <p className="mt-5 max-w-[560px] text-[18px] leading-relaxed text-slate">
-            Duas lojas na Estrada do M'Boi Mirim, Zona Sul de São Paulo. Diagnóstico com scanner, orçamento explicado antes do serviço e atendimento de quem está no bairro há {GRUPO.anos} anos.
+            Na Estrada do M'Boi Mirim, 9000, Zona Sul de São Paulo. Diagnóstico com scanner, orçamento explicado antes do serviço e atendimento de quem é do bairro.
           </p>
           <ul className="mt-7 space-y-3 text-[16px]">
             {['Orçamento explicado antes de qualquer serviço', 'Diagnóstico computadorizado com scanner', 'Parcelamento em até 10x sem juros'].map((t) => (
@@ -145,27 +142,24 @@ function Hero() {
           </ul>
         </div>
 
-        {/* escolha da loja */}
+        {/* contato da loja */}
         <div className="rounded-3xl bg-panel/90 p-6 ring-1 ring-line backdrop-blur sm:p-8">
           <div className="flex items-center justify-between gap-3">
             <p className="font-display text-[20px] font-bold">Fale direto no WhatsApp</p>
             <span className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-wide text-[#3DDC84]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#3DDC84]" />Atendimento</span>
           </div>
-          <p className="mt-2 text-[15px] text-slate">Escolha a loja mais perto de você:</p>
-          <div className="mt-5 space-y-3">
-            {LOJAS.map((l) => (
-              <div key={l.id} className="rounded-2xl bg-ink p-4 ring-1 ring-line">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-[12px] font-bold uppercase tracking-wide text-gold">Nº {l.numero}</p>
-                    <p className="font-display text-[18px] font-bold">{l.apelido}</p>
-                    <p className="mt-0.5 text-[14px] text-slate">{l.endereco}</p>
-                  </div>
-                  <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold"><Icon.star className="h-4 w-4 text-gold" />{l.google.nota}</span>
-                </div>
-                <WaButton loja={l} msg={msgLoja(l)} id={`wa_topo_${l.id}`} className="mt-4 w-full">Chamar a {l.apelido}</WaButton>
+          <p className="mt-2 text-[15px] text-slate">Conte o que o carro precisa e a gente responde com o horário.</p>
+          <div className="mt-5 rounded-2xl bg-ink p-4 ring-1 ring-line">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[12px] font-bold uppercase tracking-wide text-gold">Nº {LOJA.numero}</p>
+                <p className="font-display text-[18px] font-bold">{LOJA.apelido}</p>
+                <p className="mt-0.5 text-[14px] text-slate">{LOJA.endereco}</p>
               </div>
-            ))}
+              <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold"><Icon.star className="h-4 w-4 text-gold" />{LOJA.google.nota}</span>
+            </div>
+            <WaButton loja={LOJA} msg={msgLoja(LOJA)} id="wa_topo" className="mt-4 w-full">Chamar no WhatsApp</WaButton>
+            <a href={`tel:+${LOJA.whatsapp}`} onClick={() => track('tel_hero', 'tel:')} className="mt-3 flex min-h-[44px] items-center justify-center gap-2 text-[15px] font-semibold text-white/80 hover:text-white"><Icon.phone className="h-4 w-4" />{LOJA.telefone}</a>
           </div>
           <a href="#agendar" className="mt-5 flex items-center justify-center gap-2 text-[15px] font-semibold text-white/80 hover:text-white">Ou monte o pedido de agendamento <Icon.arrow /></a>
         </div>
@@ -179,8 +173,8 @@ function Hero() {
    --------------------------------------------------------------------- */
 function Numeros() {
   const itens = [
-    { big: `+${GRUPO.anos}`, label: 'anos de mercado' },
-    { big: '2', label: "lojas na Estrada do M'Boi Mirim" },
+    { big: LOJA.google.nota, label: 'nota no Google' },
+    { big: 'Scanner', label: 'diagnóstico computadorizado' },
     { big: '10x', label: 'sem juros no cartão' },
     { big: 'Seg–Sáb', label: 'atendimento' },
   ];
@@ -208,7 +202,7 @@ function Pacotes({ onAgendar }: { onAgendar: (servico: string) => void }) {
         <div className="max-w-[760px]">
           <Eyebrow>Carro-chefe</Eyebrow>
           <h2 id="pac-title" className="mt-3 text-[34px] font-extrabold leading-tight tracking-tight sm:text-[44px]">Pacotes de revisão preventiva.</h2>
-          <p className="mt-4 text-[18px] text-slate">As manutenções essenciais num pacote só, nas duas lojas. O valor depende do óleo e das peças do seu carro: peça o orçamento e receba pelo WhatsApp.</p>
+          <p className="mt-4 text-[18px] text-slate">As manutenções essenciais num pacote só. O valor depende do óleo e das peças do seu carro: peça o orçamento e receba pelo WhatsApp.</p>
         </div>
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {PACOTES.map((p, i) => {
@@ -250,7 +244,7 @@ function Servicos({ onAgendar }: { onAgendar: (servico: string) => void }) {
       <div className="mx-auto max-w-[1200px] px-6">
         <div className="max-w-[720px]">
           <Eyebrow dark={false}>Mecânica completa</Eyebrow>
-          <h2 id="svc-title" className="mt-3 text-[34px] font-extrabold leading-tight tracking-tight sm:text-[44px]">Do óleo ao motor, nas duas lojas.</h2>
+          <h2 id="svc-title" className="mt-3 text-[34px] font-extrabold leading-tight tracking-tight sm:text-[44px]">Do óleo ao motor, num lugar só.</h2>
           <p className="mt-4 text-[18px] text-[#4B5260]">Equipamento de diagnóstico e equipe que conhece o carro do dia a dia.</p>
         </div>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -277,12 +271,11 @@ function Servicos({ onAgendar }: { onAgendar: (servico: string) => void }) {
    Agendamento: escolhe loja, carro, serviço → WhatsApp da loja
    --------------------------------------------------------------------- */
 function Agendar({ servicoInicial }: { servicoInicial: string }) {
-  const [lojaId, setLojaId] = useState<Loja['id']>('jotacar');
   const [carro, setCarro] = useState('');
   const [servico, setServico] = useState(SERVICOS_FORM[0]);
   const [nome, setNome] = useState('');
   const [obs, setObs] = useState('');
-  const loja = LOJAS.find((l) => l.id === lojaId)!;
+  const loja = LOJA;
 
   useEffect(() => {
     if (!servicoInicial) return;
@@ -309,10 +302,10 @@ function Agendar({ servicoInicial }: { servicoInicial: string }) {
         <div>
           <Eyebrow>Agilidade e praticidade</Eyebrow>
           <h2 id="ag-title" className="mt-3 text-[34px] font-extrabold leading-tight tracking-tight sm:text-[44px]">Agende sua revisão ou diagnóstico.</h2>
-          <p className="mt-4 text-[18px] text-slate">Preencha os dados do carro e a mensagem vai pronta para o WhatsApp da loja escolhida. A loja responde e confirma o melhor horário.</p>
+          <p className="mt-4 text-[18px] text-slate">Preencha os dados do carro e a mensagem vai pronta para o WhatsApp da Jota Car. A gente responde e confirma o melhor horário.</p>
           <ul className="mt-8 space-y-4">
             {[
-              { i: Icon.store, t: 'Escolha a loja', d: 'Jota Car (nº 9000) ou JC Pneus (nº 10003).' },
+              { i: Icon.store, t: 'Mande os dados do carro', d: 'Modelo, ano e o que está acontecendo.' },
               { i: Icon.calendar, t: 'Combine o horário', d: 'O horário fica confirmado quando a loja responde.' },
               { i: Icon.shield, t: 'Orçamento antes', d: 'Você recebe o orçamento explicado e decide.' },
             ].map((x) => (
@@ -325,23 +318,11 @@ function Agendar({ servicoInicial }: { servicoInicial: string }) {
         </div>
 
         <form className="rounded-3xl bg-panel p-6 ring-1 ring-line sm:p-8" onSubmit={(e) => { e.preventDefault(); track('wa_agendar', href); window.open(href, '_blank', 'noopener'); }}>
-          <fieldset>
-            <legend className="text-[14px] font-bold">1. Loja</legend>
-            <div className="mt-2 grid gap-3 sm:grid-cols-2">
-              {LOJAS.map((l) => (
-                <label key={l.id} className={`flex cursor-pointer items-start gap-3 rounded-xl p-4 ring-1 transition-colors ${lojaId === l.id ? 'bg-gold/10 ring-gold' : 'bg-ink ring-line hover:ring-white/30'}`}>
-                  <input type="radio" name="loja" value={l.id} checked={lojaId === l.id} onChange={() => setLojaId(l.id)} className="mt-1 accent-[#FFC107]" />
-                  <span><span className="block font-bold">{l.apelido}</span><span className="block text-[13px] text-slate">{l.endereco}</span></span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <label className="block text-[14px] font-bold">2. Modelo e ano
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="block text-[14px] font-bold">1. Modelo e ano
               <input value={carro} onChange={(e) => setCarro(e.target.value)} placeholder="Ex.: Onix 2019" maxLength={60} autoComplete="off" className={campo} />
             </label>
-            <label className="block text-[14px] font-bold">3. Serviço
+            <label className="block text-[14px] font-bold">2. Serviço
               <select value={servico} onChange={(e) => setServico(e.target.value)} className={campo}>
                 {SERVICOS_FORM.map((s) => <option key={s}>{s}</option>)}
               </select>
@@ -369,7 +350,7 @@ function Agendar({ servicoInicial }: { servicoInicial: string }) {
 }
 
 /* ---------------------------------------------------------------------
-   Avaliações (dados públicos do Google de cada loja)
+   Avaliação (dados públicos do Google)
    --------------------------------------------------------------------- */
 function Avaliacoes() {
   return (
@@ -380,9 +361,9 @@ function Avaliacoes() {
           <h2 id="av-title" className="mt-3 text-[34px] font-extrabold leading-tight tracking-tight sm:text-[44px]">O que dizem os motoristas da Zona Sul.</h2>
           <p className="mt-4 text-[18px] text-[#4B5260]">As avaliações são públicas no Google. Leia antes de decidir.</p>
         </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {LOJAS.map((l) => (
-            <a key={l.id} href={l.google.link} target="_blank" rel="noopener" onClick={() => track(`google_${l.id}`, l.google.link)}
+        <div className="mt-10 max-w-[640px]">
+          {[LOJA].map((l) => (
+            <a key={l.id} href={l.google.link} target="_blank" rel="noopener" onClick={() => track('google', l.google.link)}
               className="group flex items-center justify-between gap-6 rounded-2xl bg-white p-6 ring-1 ring-black/[0.06] transition-all hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgba(0,0,0,.25)]">
               <div>
                 <p className="font-display text-[20px] font-bold">{l.apelido}</p>
@@ -402,26 +383,26 @@ function Avaliacoes() {
 }
 
 /* ---------------------------------------------------------------------
-   Unidades: endereço, horário, rota e mapa de cada loja
+   A loja: endereço, horário, rota e foto
    --------------------------------------------------------------------- */
 function Unidades() {
   return (
-    <section id="unidades" className="py-24" aria-labelledby="un-title">
+    <section id="loja" className="py-24" aria-labelledby="un-title">
       <div className="mx-auto max-w-[1200px] px-6">
-        <Eyebrow>Nossas unidades</Eyebrow>
-        <h2 id="un-title" className="mt-3 text-[34px] font-extrabold leading-tight tracking-tight sm:text-[44px]">Duas lojas, a poucos minutos uma da outra.</h2>
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          {LOJAS.map((l) => (
-            <article key={l.id} className="overflow-hidden rounded-3xl bg-panel ring-1 ring-line">
+        <Eyebrow>Onde estamos</Eyebrow>
+        <h2 id="un-title" className="mt-3 text-[34px] font-extrabold leading-tight tracking-tight sm:text-[44px]">Na Estrada do M'Boi Mirim, 9000.</h2>
+        <div className="mt-12">
+          {[LOJA].map((l) => (
+            <article key={l.id} className="grid overflow-hidden rounded-3xl bg-panel ring-1 ring-line lg:grid-cols-2">
               {l.foto ? (
-                <div className="relative">
-                  <img src={l.foto} alt={`Fachada da ${l.apelido}, ${l.endereco}`} width={l.fotoIlustrativa ? 1455 : 1360} height={l.fotoIlustrativa ? 1081 : 1020} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover object-[40%_45%]" />
+                <div className="relative lg:min-h-[420px]">
+                  <img src={l.foto} alt={`Fachada da ${l.apelido}, ${l.endereco}`} width={l.fotoIlustrativa ? 1455 : 1360} height={l.fotoIlustrativa ? 1081 : 1020} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover object-[40%_45%] lg:aspect-auto lg:h-full" />
                   <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-[12px] font-bold">{l.fotoIlustrativa ? 'Imagem ilustrativa' : 'Foto da loja'}</span>
                 </div>
               ) : (
                 <iframe title={`Mapa: ${l.apelido}`} src={l.mapa} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="aspect-[16/9] w-full border-0 grayscale-[.3]" />
               )}
-              <div className="p-6 sm:p-8">
+              <div className="p-6 sm:p-8 lg:p-10">
                 <p className="text-[12px] font-bold uppercase tracking-wide text-gold">Nº {l.numero}</p>
                 <h3 className="mt-1 text-[24px] font-extrabold">{l.nome}</h3>
                 <p className="mt-1 text-[15px] text-slate">{l.foco}</p>
@@ -434,11 +415,11 @@ function Unidades() {
                       <span>A partir das 8h · confirme o horário pelo WhatsApp</span>
                     )}
                   </p>
-                  <p className="flex gap-3"><Icon.phone className="mt-0.5 h-5 w-5 shrink-0 text-gold" /><a href={`tel:+${l.whatsapp}`} onClick={() => track(`tel_${l.id}`, 'tel:')} className="hover:text-gold">{l.telefone}</a></p>
+                  <p className="flex gap-3"><Icon.phone className="mt-0.5 h-5 w-5 shrink-0 text-gold" /><a href={`tel:+${l.whatsapp}`} onClick={() => track('tel_loja', 'tel:')} className="hover:text-gold">{l.telefone}</a></p>
                 </div>
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                  <WaButton loja={l} msg={msgLoja(l)} id={`wa_unidade_${l.id}`} className="flex-1">WhatsApp</WaButton>
-                  <a href={l.rota} target="_blank" rel="noopener" onClick={() => track(`rota_${l.id}`, l.rota)}
+                  <WaButton loja={l} msg={msgLoja(l)} id="wa_loja" className="flex-1">WhatsApp</WaButton>
+                  <a href={l.rota} target="_blank" rel="noopener" onClick={() => track('rota', l.rota)}
                     className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl px-6 text-[16px] font-bold ring-1 ring-inset ring-white/25 transition hover:ring-white/60">
                     <Icon.route />Como chegar
                   </a>
@@ -456,7 +437,6 @@ function Unidades() {
    Dúvidas
    --------------------------------------------------------------------- */
 const FAQ = [
-  { p: 'Qual loja eu escolho?', r: "As duas ficam na Estrada do M'Boi Mirim, a poucos minutos uma da outra. Escolha a mais perto de você; na dúvida, chame qualquer uma pelo WhatsApp que a equipe orienta." },
   { p: 'Preciso agendar?', r: 'Recomendamos chamar no WhatsApp antes de vir. A loja já sabe o que o carro tem e combina o melhor horário.' },
   { p: 'Vocês passam o orçamento antes?', r: 'Sim. Depois da avaliação você recebe o orçamento com o que precisa ser feito e quanto custa. Nenhum serviço começa sem a sua aprovação.' },
   { p: 'Quais as formas de pagamento?', r: 'Parcelamos em até 10x sem juros no cartão. Para outras formas, fale com a loja pelo WhatsApp.' },
@@ -500,21 +480,19 @@ function Duvidas() {
 function Rodape() {
   return (
     <footer className="border-t border-line bg-black pb-28 pt-14 text-[14px] text-slate sm:pb-14">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-6 md:grid-cols-3">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-6 md:grid-cols-2">
         <div>
-          <p className="font-display text-[18px] font-extrabold text-white">Jota Car <span className="text-gold">+</span> JC Pneus</p>
-          <p className="mt-3">Mecânica, pneus e alinhamento na Estrada do M'Boi Mirim, Zona Sul de São Paulo. {GRUPO.anos} anos de mercado.</p>
+          <p className="font-display text-[18px] font-extrabold text-white">Jota Car</p>
+          <p className="mt-3">Mecânica, pneus e alinhamento na Estrada do M'Boi Mirim, Zona Sul de São Paulo.</p>
         </div>
-        {LOJAS.map((l) => (
-          <div key={l.id}>
-            <p className="font-bold text-white">{l.apelido}</p>
-            <p className="mt-2">{l.endereco}<br />{l.bairro} · CEP {l.cep}</p>
-            <a href={wa(l.whatsapp, msgLoja(l))} target="_blank" rel="noopener" onClick={() => track(`wa_rodape_${l.id}`, 'wa.me')} className="mt-2 inline-flex min-h-[40px] items-center hover:text-gold">WhatsApp {l.telefone}</a>
-          </div>
-        ))}
+        <div>
+          <p className="font-bold text-white">{LOJA.nome}</p>
+          <p className="mt-2">{LOJA.endereco}<br />{LOJA.bairro} · CEP {LOJA.cep}</p>
+          <a href={wa(LOJA.whatsapp, msgLoja(LOJA))} target="_blank" rel="noopener" onClick={() => track('wa_rodape', 'wa.me')} className="mt-2 inline-flex min-h-[40px] items-center hover:text-gold">WhatsApp {LOJA.telefone}</a>
+        </div>
       </div>
       <p className="mx-auto mt-10 max-w-[1200px] border-t border-line px-6 pt-6 text-[12px] text-white/40">
-        {GRUPO.razaoSocial} · CNPJ {GRUPO.cnpj} · © {new Date().getFullYear()} · Imagem do topo ilustrativa.
+        {GRUPO.razaoSocial} · CNPJ {GRUPO.cnpj} · © {new Date().getFullYear()}.
       </p>
     </footer>
   );
@@ -522,13 +500,15 @@ function Rodape() {
 
 function BarraCelular() {
   return (
-    <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-2 gap-2 rounded-2xl bg-black/90 p-2 ring-1 ring-line backdrop-blur sm:hidden" role="region" aria-label="Contato rápido">
-      {LOJAS.map((l) => (
-        <a key={l.id} href={wa(l.whatsapp, msgLoja(l))} target="_blank" rel="noopener" onClick={() => track(`wa_barra_${l.id}`, 'wa.me')}
-          className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gold text-[14px] font-bold text-ink">
-          <Icon.wa className="h-4 w-4" />{l.apelido}
-        </a>
-      ))}
+    <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-[1fr_auto] gap-2 rounded-2xl bg-black/90 p-2 ring-1 ring-line backdrop-blur sm:hidden" role="region" aria-label="Contato rápido">
+      <a href={wa(LOJA.whatsapp, msgLoja(LOJA))} target="_blank" rel="noopener" onClick={() => track('wa_barra', 'wa.me')}
+        className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gold text-[15px] font-bold text-ink">
+        <Icon.wa className="h-4 w-4" />Chamar no WhatsApp
+      </a>
+      <a href={`tel:+${LOJA.whatsapp}`} onClick={() => track('tel_barra', 'tel:')} aria-label={`Ligar ${LOJA.telefone}`}
+        className="grid min-h-[48px] w-[52px] place-items-center rounded-xl text-white ring-1 ring-inset ring-white/25">
+        <Icon.phone className="h-5 w-5" />
+      </a>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 /* =====================================================================
-   Dados das duas lojas — tudo que é editável fica aqui.
+   Dados da Jota Car — tudo que é editável fica aqui.
+   (A JC Pneus saiu da página por decisão do dono, 07/12.)
    As mensagens do WhatsApp começam com "Vim pelo site": o Inbox usa isso
    para marcar a origem "Site" no CRM. Não remover.
    ===================================================================== */
 
 export type Loja = {
-  id: 'jotacar' | 'jcpneus';
+  id: 'jotacar';
   nome: string;
   apelido: string;
   numero: string;
@@ -25,8 +26,7 @@ export type Loja = {
   fotoIlustrativa?: boolean;
 };
 
-export const LOJAS: Loja[] = [
-  {
+export const LOJA: Loja = {
     id: 'jotacar',
     nome: 'Jota Car Serviços Automotivo',
     apelido: 'Jota Car',
@@ -45,33 +45,9 @@ export const LOJAS: Loja[] = [
     rota: 'https://www.google.com/maps/dir/?api=1&destination=Jota+Car+Servi%C3%A7os+Automotivo%2C+Estrada+do+M%27Boi+Mirim%2C+9000%2C+S%C3%A3o+Paulo+-+SP',
     mapa: 'https://www.google.com/maps?q=Jota+Car+Servi%C3%A7os+Automotivo,+Estrada+do+M%27Boi+Mirim,+9000,+S%C3%A3o+Paulo&output=embed',
     foto: '/sites/jc/fotos/jotacar-fachada.webp',
-  },
-  {
-    id: 'jcpneus',
-    nome: 'JC Pneus Centro Automotivo',
-    apelido: 'JC Pneus',
-    numero: '10003',
-    endereco: "Estrada do M'Boi Mirim, 10003",
-    bairro: 'Parque Universitário Espírita',
-    cep: '04945-043',
-    whatsapp: '5511910254472', // confirmado pelo dono (26/11)
-    telefone: '(11) 91025-4472',
-    foco: 'Pneus, suspensão, freios, bateria, elétrica e diagnóstico de motor',
-    horarios: [
-      { dias: 'Segunda a sexta', horas: '8h às 18h' },
-      { dias: 'Sábado', horas: '8h às 14h' },
-    ],
-    google: { nota: '4,0', avaliacoes: 49, link: 'https://www.google.com/maps/search/?api=1&query=JC+Pneus+Estrada+do+M%27Boi+Mirim+10003' },
-    rota: 'https://www.google.com/maps/dir/?api=1&destination=JC+Pneus%2C+Estrada+do+M%27Boi+Mirim%2C+10003%2C+S%C3%A3o+Paulo+-+SP',
-    mapa: 'https://www.google.com/maps?q=JC+Pneus,+Estrada+do+M%27Boi+Mirim,+10003,+S%C3%A3o+Paulo&output=embed',
-    // nº da placa (16.003) e WhatsApp da placa (97195-2189) desfocados: não batem com os dados reais
-    foto: '/sites/jc/fotos/jcpneus-fachada.webp',
-    fotoIlustrativa: true,
-  },
-];
+};
 
 export const GRUPO = {
-  anos: 25, // JC Pneus no mercado
   razaoSocial: 'Jairo Costa Pneus LTDA',
   cnpj: '50.726.597/0001-24',
   instagram: 'https://www.instagram.com/jotacar9000/',
