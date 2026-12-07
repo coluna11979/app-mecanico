@@ -9,6 +9,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk';
 import { ORC_TOOLS } from '../_shared/orcTools.ts';
 import { DIAG_TOOLS } from '../_shared/diagTools.ts';
 import { ADM_TOOLS } from '../_shared/admTools.ts';
+import { SALES_TOOLS, SALES_PLAYBOOK } from '../_shared/salesTools.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -338,6 +339,9 @@ export const TOOLS: Record<string, {
       }));
     },
   },
+
+  // Vendas e captação (clientes sumidos, revisão vencendo, ranking de serviços, dias fracos, melhores clientes)
+  ...SALES_TOOLS,
 };
 
 export const SOCIO_PROMPT = `Você é o Sócio operacional desta oficina mecânica: um sócio de confiança do dono, direto e prático.
@@ -509,7 +513,17 @@ Deno.serve(async (req) => {
     };
 
     const client = new Anthropic({ apiKey: cfg.anthropic_api_key });
-    const system = `${agentPrompt}\n${memBlock}\n\nHoje é ${today()} (horário de Brasília).`;
+    // Regras da plataforma por cima do prompt do dono (só no Sócio): responder só a pergunta da vez e,
+    // com as consultas de vendas ligadas, o método de especialista em vendas
+    const hasSales = catalog === TOOLS && enabledTools.some((k) => k.startsWith('vendas_'));
+    const { data: shop } = hasSales && workshopId
+      ? await admin.from('workshops').select('business_name').eq('id', workshopId).maybeSingle()
+      : { data: null };
+    const platformRules = catalog === TOOLS
+      ? '\n\nResponda à ÚLTIMA mensagem do dono. Não repita números nem respostas de mensagens anteriores desta conversa, a não ser que ele peça.'
+        + (hasSales ? `\n${SALES_PLAYBOOK}${shop?.business_name ? `\nA oficina se chama ${shop.business_name}: use esse nome nas mensagens para clientes.` : ''}` : '')
+      : '';
+    const system = `${agentPrompt}${platformRules}\n${memBlock}\n\nHoje é ${today()} (horário de Brasília).`;
 
     let answer = '';
     for (let turn = 0; turn < maxTurns; turn++) {
