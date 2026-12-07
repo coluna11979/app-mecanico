@@ -858,7 +858,9 @@ function PartForm({ wid, part, margins, vehicles, brandOptions, modelOptionsFor,
     const min = parseMoney(minQty || '0');
     const counted = parseMoney(stock || '0');
     if (!Number.isFinite(min) || min < 0) return toast.error('Estoque mínimo inválido');
-    if (!Number.isFinite(counted) || counted < 0) return toast.error('Quantidade em estoque inválida');
+    // Estoque negativo (usou mais do que tinha) não trava o salvar quando ninguém mexeu nele
+    const stockUnchanged = !!part && Math.abs(counted - Number(part.stock_qty ?? 0)) <= 0.0005;
+    if (!Number.isFinite(counted) || (counted < 0 && !stockUnchanged)) return toast.error('Quantidade em estoque inválida');
     const ncmDigits = ncm.replace(/\D/g, '');
     if (ncmDigits && ncmDigits.length !== 8) return toast.error('O NCM precisa ter 8 dígitos');
 
