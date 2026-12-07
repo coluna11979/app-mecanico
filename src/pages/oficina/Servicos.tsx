@@ -14,7 +14,7 @@ import QuickPartModal from '@/components/parts/QuickPartModal';
 import { KitMoney, NewKitModal, NewPartModal, PartSearch, kindOf, type KitCatPart } from '@/components/servicos/KitEditor';
 import { type Margins } from '@/lib/parts';
 import { planKitCopy } from '@/lib/kitCopy';
-import { normText } from '@/lib/commissionRules';
+import { useItemCommission } from '@/components/comissao/useItemCommission';
 import {
   commonName, groupBy, loadServiceCharges, norm, vehicleLabel, type ServiceCharge,
 } from '@/lib/servicePrices';
@@ -272,44 +272,8 @@ function ServiceForm({ wid, categories, service, charges, onClose, onSaved }: {
   const [active, setActive]     = useState(service?.active ?? true);
   const [levaPeca, setLevaPeca] = useState<boolean | null>(service ? !!service.leva_peca : null);
   const [saving, setSaving]     = useState(false);
-  // Comissão deste serviço: regra da loja sem colaborador com o nome do serviço (paga quem fez)
-  const [comm, setComm]         = useState<'padrao' | 'sem' | 'pct' | 'fixo'>('padrao');
-  const [commVal, setCommVal]   = useState('');
-  /** Regras deste serviço (palavra = nome do serviço): a geral e/ou as por pessoa */
-  const [commRuleIds, setCommRuleIds] = useState<string[]>([]);
-  /** Quem ganha: [] = quem fizer · ids = só essas pessoas */
-  const [commWho, setCommWho]   = useState<string[]>([]);
-  const [onlySome, setOnlySome] = useState(false);
-  const [team, setTeam]         = useState<{ id: string; name: string }[]>([]);
-  /** Outras regras da loja que já pegam este serviço (palavra contida no nome / por pessoa) */
-  const [otherRules, setOtherRules] = useState<string[]>([]);
-  useEffect(() => {
-    supabase.from('workshop_mechanics').select('id, name').eq('workshop_id', wid).neq('status', 'terminated').order('name')
-      .then(({ data }) => setTeam((data ?? []) as { id: string; name: string }[]));
-  }, [wid]);
-  useEffect(() => {
-    if (!service) return;
-    supabase.from('commission_item_rules').select('id, keyword, mechanic_id, amount, percent, active, mechanic:workshop_mechanics(name)')
-      .eq('workshop_id', wid).eq('active', true).then(({ data }) => {
-        type R = { id: string; keyword: string; mechanic_id: string | null; amount: number; percent: number; mechanic: { name: string } | null };
-        const n = normText(service.name).trim();
-        const rules = (data ?? []) as unknown as R[];
-        const mine = rules.filter(r => normText(r.keyword).trim() === n);
-        const general = mine.find(r => !r.mechanic_id);
-        const persons = mine.filter(r => r.mechanic_id);
-        // Só pessoas (sem regra geral): "Só estas pessoas"; com regra geral: vale a geral
-        const ref = general && !(persons.length && Number(general.percent) === 0 && Number(general.amount) === 0) ? general : persons[0] ?? general;
-        if (ref) {
-          setCommRuleIds(mine.map(r => r.id));
-          if (Number(ref.percent) > 0) { setComm('pct'); setCommVal(String(Number(ref.percent)).replace('.', ',')); }
-          else if (Number(ref.amount) > 0) { setComm('fixo'); setCommVal(moneyInput(Number(ref.amount))); }
-          else setComm('sem');
-          if (ref.mechanic_id) { setOnlySome(true); setCommWho(persons.map(r => r.mechanic_id!)); }
-        }
-        setOtherRules(rules.filter(r => !mine.some(m => m.id === r.id) && n.includes(normText(r.keyword))).map(r =>
-          `${r.mechanic?.name ? `${r.mechanic.name}: ` : ''}“${r.keyword}” → ${Number(r.percent) > 0 ? `${String(Number(r.percent)).replace('.', ',')}%` : Number(r.amount) > 0 ? fmtBRL(Number(r.amount)) : 'sem comissão'}`));
-      });
-  }, [service, wid]);
+  // Comissão deste serviço (regra com o nome dele: padrão, sem, % ou valor fixo; quem fizer ou só algumas pessoas)
+  const commission = useItemCommission(wid, service?.name ?? null, 'servico');
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -317,10 +281,8 @@ function ServiceForm({ wid, categories, service, charges, onClose, onSaved }: {
     if (levaPeca == null) return toast.error('Escolha se o serviço leva peça ou é só mão de obra');
     const p = price.trim() ? parseMoney(price) : 0;
     if (!Number.isFinite(p) || p < 0) return toast.error('Preço inválido');
-    const cv = parseMoney(commVal || '0');
-    if ((comm === 'pct' || comm === 'fixo') && !(cv > 0)) return toast.error(comm === 'pct' ? 'Informe a % da comissão' : 'Informe o valor da comissão');
-    if (comm === 'pct' && cv > 100) return toast.error('A % da comissão passa de 100');
-    if ((comm === 'pct' || comm === 'fixo') && onlySome && !commWho.length) return toast.error('Escolha quem ganha a comissão (ou "Quem fizer")');
+    const ce0 = commission.validate();
+    if (ce0) return toast.error(ce0);
     const total = (parseInt(hours || '0', 10) || 0) * 60 + (parseInt(mins || '0', 10) || 0);
     const row = {
       workshop_id: wid, name: name.trim(), category: category || null, price: p,
@@ -334,16 +296,8 @@ function ServiceForm({ wid, categories, service, charges, onClose, onSaved }: {
     if (error) {
       return toast.error(error.code === '23505' ? 'Já existe um serviço com esse nome' : 'Não foi possível salvar: ' + error.message);
     }
-    // Comissão do serviço: troca as regras próprias dele (palavra = nome do serviço), a geral e as por pessoa
-    if (commRuleIds.length) await supabase.from('commission_item_rules').delete().in('id', commRuleIds);
-    if (comm !== 'padrao') {
-      const base = { workshop_id: wid, keyword: name.trim(), active: true, per_units: 1,
-        amount: comm === 'fixo' ? cv : 0, percent: comm === 'pct' ? cv : 0 };
-      // Só estas pessoas: uma regra para cada (quem não está na lista não ganha por este serviço)
-      const rows = comm !== 'sem' && onlySome ? commWho.map(id => ({ ...base, mechanic_id: id })) : [{ ...base, mechanic_id: null }];
-      const { error: ce } = await supabase.from('commission_item_rules').insert(rows);
-      if (ce) return toast.error('Serviço salvo, mas a comissão não: ' + ce.message);
-    }
+    const ce = await commission.save(name);
+    if (ce) return toast.error('Serviço salvo, mas a comissão não: ' + ce);
     toast.success(service ? 'Serviço atualizado ✓' : 'Serviço cadastrado ✓');
     onSaved();
   }
@@ -407,58 +361,7 @@ function ServiceForm({ wid, categories, service, charges, onClose, onSaved }: {
                 : 'Serviço sem peça (ex.: alinhamento, diagnóstico). Comissão de mão de obra.'}
             </p>
           </div>
-          <div>
-            <label className="label">Comissão deste serviço</label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {([['padrao', 'Padrão da loja'], ['sem', 'Sem comissão'], ['pct', '% do valor'], ['fixo', 'Valor fixo']] as const).map(([k, l]) => (
-                <button key={k} type="button" onClick={() => setComm(k)}
-                  className={`min-h-[44px] px-2 rounded-xl border text-sm font-semibold ${comm === k ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>{l}</button>
-              ))}
-            </div>
-            {(comm === 'pct' || comm === 'fixo') && (
-              <div className="relative mt-2 w-40">
-                {comm === 'fixo' && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>}
-                <input className={`input text-right ${comm === 'fixo' ? '!pl-9' : '!pr-8'}`} inputMode="decimal" placeholder={comm === 'pct' ? '10' : '0,00'}
-                  value={commVal} onChange={e => setCommVal(e.target.value)} aria-label={comm === 'pct' ? 'Porcentagem' : 'Valor'} />
-                {comm === 'pct' && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">%</span>}
-              </div>
-            )}
-            {(comm === 'pct' || comm === 'fixo') && (
-              <div className="mt-3">
-                <div className="text-xs font-semibold text-steel-600 mb-1.5">Quem ganha</div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => setOnlySome(false)}
-                    className={`min-h-[40px] rounded-xl border text-sm font-semibold ${!onlySome ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>Quem fizer</button>
-                  <button type="button" onClick={() => setOnlySome(true)}
-                    className={`min-h-[40px] rounded-xl border text-sm font-semibold ${onlySome ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>Só estas pessoas</button>
-                </div>
-                {onlySome && (
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    {team.map(t => {
-                      const on = commWho.includes(t.id);
-                      return (
-                        <button key={t.id} type="button" aria-pressed={on}
-                          onClick={() => setCommWho(w => (on ? w.filter(x => x !== t.id) : [...w, t.id]))}
-                          className={`min-h-[36px] px-3 rounded-full border text-sm font-semibold ${on ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-700 border-steel-300'}`}>
-                          {on ? '✓ ' : ''}{t.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-            <p className="text-[11px] text-steel-400 mt-1">
-              {comm === 'padrao' ? 'Segue a regra geral: 4% com peça (sobre serviço + peças) e 10% quando é só mão de obra.'
-                : comm === 'sem' ? 'Ninguém ganha comissão por este serviço.'
-                : onlySome ? `Só ${commWho.length ? team.filter(t => commWho.includes(t.id)).map(t => t.name).join(', ') : 'as pessoas marcadas'} ganha${commWho.length > 1 ? 'm' : ''} ${comm === 'pct' ? 'essa % do valor cobrado' : 'esse valor por unidade'} quando fizer o serviço. Quem não está marcado não ganha comissão por ele. Vale também para salário fixo.`
-                : comm === 'pct' ? 'Quem fizer o serviço ganha essa % do valor cobrado (no lugar dos 4%/10%). Não vale para quem é salário fixo.'
-                : 'Quem fizer ganha esse valor por unidade lançada (no lugar dos 4%/10%). Não vale para quem é salário fixo.'}
-            </p>
-            {otherRules.length > 0 && (
-              <p className="text-[11px] text-pending-700 mt-1">Já valem para este serviço: {otherRules.join(' · ')} (em Comissões).</p>
-            )}
-          </div>
+          {commission.ui}
           {service && <ServiceKit wid={wid} service={service} />}
           {service && <PricesByVehicle service={service} charges={charges} />}
           {service && (

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useItemCommission } from '@/components/comissao/useItemCommission';
 import CategorySelects from '@/components/parts/CategorySelects';
 import { Link, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -843,9 +844,14 @@ function PartForm({ wid, part, margins, vehicles, brandOptions, modelOptionsFor,
   const profit = price - c;
   const pct = marginOf(c, price);
 
+  // Comissão desta peça (regra com o nome dela: padrão, sem, % ou valor fixo; quem fizer ou só algumas pessoas)
+  const commission = useItemCommission(wid, part?.name ?? null, 'peca');
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return toast.error('Informe o nome da peça');
+    const ce0 = commission.validate();
+    if (ce0) return toast.error(ce0);
     if (!Number.isFinite(parseMoney(cost || '0')) || parseMoney(cost || '0') < 0) return toast.error('Custo inválido');
     if (mode === 'margin' && (!Number.isFinite(m) || m < 0 || m > 1000)) return toast.error('Margem inválida');
     if (mode === 'fixed' && (!Number.isFinite(f) || f < 0)) return toast.error('Preço de venda inválido');
@@ -887,6 +893,8 @@ function PartForm({ wid, part, margins, vehicles, brandOptions, modelOptionsFor,
     }
     const ev = await savePartVehicles(wid, (data as { id: string }).id, vList);
     if (ev) { setSaving(false); return toast.error('Peça salva, mas os veículos não: ' + ev.message); }
+    const ce = await commission.save(name);
+    if (ce) { setSaving(false); return toast.error('Peça salva, mas a comissão não: ' + ce); }
     setSaving(false);
     toast.success(part ? 'Peça atualizada ✓' : 'Peça cadastrada ✓');
     onSaved();
@@ -932,6 +940,8 @@ function PartForm({ wid, part, margins, vehicles, brandOptions, modelOptionsFor,
               <SupplierPicker wid={wid} value={supplierId || null} onChange={x => setSupplierId(x?.id ?? '')} placeholder="Buscar…" />
             </div>
           </div>
+
+          {commission.ui}
 
           <div className="rounded-2xl border border-steel-200 p-4 space-y-3">
             <div>
