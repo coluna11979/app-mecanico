@@ -47,6 +47,16 @@ type PerfOs = {
 
 export default function EquipeFicha() {
   const { id } = useParams();
+  /** Regras por item com o nome dele (Comissões): "10% · Alinhamento dianteiro", "R$ 2,00 por unidade · Bicos" */
+  const [itemRules, setItemRules] = useState<string[]>([]);
+  useEffect(() => {
+    if (!id) return;
+    supabase.from('commission_item_rules').select('keyword, amount, percent, per_units').eq('mechanic_id', id).eq('active', true).order('keyword')
+      .then(({ data }) => setItemRules(((data ?? []) as { keyword: string; amount: number; percent: number; per_units: number }[]).map(r =>
+        Number(r.percent) > 0 ? `${String(Number(r.percent)).replace('.', ',')}% · ${r.keyword}`
+          : Number(r.amount) > 0 ? `R$ ${Number(r.amount).toFixed(2).replace('.', ',')} por ${Number(r.per_units) > 1 ? `${r.per_units} unidades` : 'unidade'} · ${r.keyword}`
+          : `sem comissão · ${r.keyword}`)));
+  }, [id]);
   const isNew = id === 'novo';
   const nav = useNavigate();
   const { currentWorkshop, workshops, user } = useAuth();
@@ -284,7 +294,8 @@ export default function EquipeFicha() {
           revenue={f.commission_revenue} onRevenue={v => { setF(s => ({ ...s, commission_revenue: v })); setDirty(true); }}
           own={f.commission_own} onOwn={v => { setF(s => ({ ...s, commission_own: v })); setDirty(true); }}
           fixed={f.no_commission} onFixed={v => { setF(s => ({ ...s, no_commission: v })); setDirty(true); }}
-          revOnly={f.revenue_only} onRevOnly={v => { setF(s => ({ ...s, revenue_only: v })); setDirty(true); }} />
+          revOnly={f.revenue_only} onRevOnly={v => { setF(s => ({ ...s, revenue_only: v })); setDirty(true); }}
+          itemRules={itemRules} />
 
         {/* Abas */}
         <div className="flex gap-1.5 overflow-x-auto pb-1 mb-4">
@@ -488,7 +499,9 @@ function Qualifications({ role, specialty, skills, onSpecialty, onSkills }: {
 const COMMISSION_PRESETS = ['0', '20', '30', '40', '50'];
 
 /** Comissão: regra única da loja (10% mão de obra / 4% serviço + peças) + % do faturamento, se tiver */
-function CommissionBox({ value, onChange, parts, onParts, revenue, onRevenue, own, onOwn, fixed, onFixed, revOnly, onRevOnly }: {
+function CommissionBox({ value, onChange, parts, onParts, revenue, onRevenue, own, onOwn, fixed, onFixed, revOnly, onRevOnly, itemRules = [] }: {
+  /** Regras por item com o nome da pessoa (valem mesmo com salário fixo) */
+  itemRules?: string[];
   fixed: boolean; onFixed: (v: boolean) => void;
   revOnly: boolean; onRevOnly: (v: boolean) => void;
   value: string; onChange: (v: string) => void;
@@ -513,10 +526,19 @@ function CommissionBox({ value, onChange, parts, onParts, revenue, onRevenue, ow
       <label className={`mt-3 flex items-start gap-2 rounded-xl border px-3 py-2.5 cursor-pointer ${fixed ? 'border-pending-300 bg-pending-50' : 'border-steel-200'}`}>
         <input type="checkbox" className="mt-0.5" checked={fixed} onChange={e => onFixed(e.target.checked)} />
         <span>
-          <span className="text-sm font-semibold">Só salário fixo — sem nenhuma comissão</span>
-          <span className="block text-[11px] text-steel-500">Marcado: ele recebe o salário (aba Pagamento) e não ganha 4% / 10% nem % do faturamento. Só as regras por item com o nome dele em Comissões (ex.: Edson: 10% do alinhamento) continuam valendo. O que ele fizer continua aparecendo nos relatórios.</span>
+          <span className="text-sm font-semibold">Salário fixo — sem os 4% / 10% gerais</span>
+          <span className="block text-[11px] text-steel-500">Marcado: ele recebe o salário (aba Pagamento) e não ganha 4% / 10% nem % do faturamento. Ganha só as comissões por item com o nome dele (abaixo). O que ele fizer continua aparecendo nos relatórios.</span>
         </span>
       </label>
+      {itemRules.length > 0 && (
+        <div className="mt-2 rounded-xl border border-signal-200 bg-signal-50 px-3 py-2.5">
+          <div className="text-xs font-semibold text-signal-800">Comissão por item {fixed ? '(vale mesmo com salário fixo)' : ''}</div>
+          <ul className="mt-1 flex flex-wrap gap-1.5">
+            {itemRules.map(r => <li key={r} className="px-2.5 py-1 rounded-full bg-white border border-signal-200 text-xs font-semibold text-steel-800">{r}</li>)}
+          </ul>
+          <Link to="/oficina/comissoes" className="inline-block mt-1.5 text-[11px] font-semibold text-brand-700 hover:underline">Alterar em Comissões →</Link>
+        </div>
+      )}
       {!fixed && <>
 
       <label className={`mt-3 flex items-start gap-2 rounded-xl border px-3 py-2.5 cursor-pointer ${revOnly ? 'border-brand-300 bg-brand-50' : 'border-steel-200'}`}>
