@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/Toast';
 import { resizeImage } from '@/lib/imageResize';
 import AbsencePanel from '@/components/team/AbsencePanel';
 import ScheduleEditor from '@/components/team/ScheduleEditor';
+import MechanicActions from '@/components/team/MechanicActions';
 import { useTeamAccess } from '@/lib/teamAccess';
 import { fmtBRL, fmtDur, moneyInput, osNumber, parseMoney, workedMinutes } from '@/components/os/osHelpers';
 import { RULE } from '@/lib/commission';
@@ -420,6 +421,13 @@ export default function EquipeFicha() {
           )}
         </div>
       </form>
+
+      {/* Fora do <form>: Enter nos campos do diálogo não pode salvar a ficha */}
+      {mech && wid && canSensitive && (
+        <div className="max-w-5xl mx-auto mt-4">
+          <MechanicActions mech={mech} wid={wid} workshops={workshops} dirty={dirty} onDone={() => nav('/oficina/equipe')} />
+        </div>
+      )}
     </WorkshopLayout>
   );
 }
