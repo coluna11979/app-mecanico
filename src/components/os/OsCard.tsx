@@ -15,7 +15,7 @@ export type OsRow = ServiceOrder & {
   /** Pausas do serviço (ex.: aguardando peça) */
   pauses?: ServiceOrderPause[];
   /** Quem fez cada item (os responsáveis são todos os que estão nos itens) */
-  item_people?: { mechanic: { name: string } | null }[];
+  item_people?: { workshop_mechanic_id?: string | null; mechanic: { name: string } | null }[];
 };
 
 /** Responsáveis da OS: o geral + todos os que estão nos itens, sem repetir */

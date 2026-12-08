@@ -27,6 +27,8 @@ type OsRow = ServiceOrder & {
   vehicle:  Vehicle  | null;
   mechanic: WorkshopMechanic | null;
   pauses?: ServiceOrderPause[];
+  /** Quem fez cada item (o filtro por responsável e a busca olham também os itens) */
+  item_people?: { workshop_mechanic_id?: string | null; mechanic: { name: string } | null }[];
 };
 
 type PeriodFilter = 'all' | 'today' | 'yesterday' | 'week' | 'month' | 'custom';
@@ -42,7 +44,7 @@ const OS_LIST_COLS = 'id, workshop_id, vehicle_id, customer_id, workshop_mechani
   + 'source, quote_status, approval_requested_at, approved_at, rework_of_id, paid_amount, counter_discount, paid_at, pay_later_due, '
   + 'customer:customers(id, full_name, phone), vehicle:vehicles(id, plate, make, model, year), '
   + 'mechanic:workshop_mechanics!fk_so_workshop_mechanic(id, name, photo_url), pauses:service_order_pauses(id, reason, started_at, ended_at), '
-  + 'item_people:service_order_items!service_order_items_service_order_id_fkey(mechanic:workshop_mechanics(name))';
+  + 'item_people:service_order_items!service_order_items_service_order_id_fkey(workshop_mechanic_id, mechanic:workshop_mechanics(name))';
 const ACTIVE_STATUSES = ['open', 'awaiting_approval', 'approved', 'in_progress'];
 const RECENT_DAYS = 120;
 
@@ -255,7 +257,9 @@ export default function ServiceOrders() {
     if (mech) { if (!mine(o)) return false; }
     else if (filterMech !== 'all') {
       const who = o.executor === 'platform' ? 'platform' : o.workshop_mechanic_id ?? 'none';
-      if (who !== filterMech) return false;
+      // Responsável = o geral da OS ou quem fez algum item dela
+      const inItems = (o.item_people ?? []).some(i => i.workshop_mechanic_id === filterMech);
+      if (who !== filterMech && !inItems) return false;
     }
     if (withPeriod && !inPeriod(o)) return false;
     if (search) {
@@ -265,7 +269,8 @@ export default function ServiceOrders() {
         (o.number != null && (String(o.number) === q.replace(/^0+/, '') || String(o.number).padStart(4, '0').includes(q))) ||
         (o.customer?.full_name ?? '').toLowerCase().includes(q) ||
         (o.vehicle?.plate ?? '').toLowerCase().includes(q) ||
-        (o.mechanic?.name ?? '').toLowerCase().includes(q)
+        (o.mechanic?.name ?? '').toLowerCase().includes(q) ||
+        (o.item_people ?? []).some(i => (i.mechanic?.name ?? '').toLowerCase().includes(q))
       );
     }
     return true;
