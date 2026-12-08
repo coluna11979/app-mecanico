@@ -136,6 +136,10 @@ export default function ServiceOrders() {
         if (p.filterMech)   setFilterMech(p.filterMech);
         if (p.filterPeriod && PERIOD_LABEL[p.filterPeriod as PeriodFilter]) setFilterPeriod(p.filterPeriod);
         if (typeof p.onlyScheduled === 'boolean') setOnlyScheduled(p.onlyScheduled);
+        // Datas escolhidas ("Escolher datas") e busca: voltar da OS cai na mesma pesquisa
+        if (typeof p.periodFrom === 'string') setPeriodFrom(p.periodFrom);
+        if (typeof p.periodTo === 'string') setPeriodTo(p.periodTo);
+        if (typeof p.search === 'string') setSearch(p.search);
       }
     } catch { /* ignore */ }
     // só ao carregar a oficina
@@ -145,9 +149,9 @@ export default function ServiceOrders() {
   useEffect(() => {
     if (!prefsKey) return;
     try {
-      localStorage.setItem(prefsKey, JSON.stringify({ filterStatus, filterMech, filterPeriod, onlyScheduled }));
+      localStorage.setItem(prefsKey, JSON.stringify({ filterStatus, filterMech, filterPeriod, onlyScheduled, periodFrom, periodTo, search }));
     } catch { /* ignore */ }
-  }, [prefsKey, filterStatus, filterMech, filterPeriod, onlyScheduled]);
+  }, [prefsKey, filterStatus, filterMech, filterPeriod, onlyScheduled, periodFrom, periodTo, search]);
 
   // OS em que o mecânico fez algum serviço (sem ser o responsável da OS)
   useEffect(() => {
