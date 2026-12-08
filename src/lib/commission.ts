@@ -183,7 +183,8 @@ export function commissionFor(m: CommissionMech, done: Done | undefined, revenue
   const manual = r2(done?.manual ?? 0);
   const fixed = r2(done?.fixed ?? 0);
   // Salário fixo: sem 4%/10% nem % do faturamento; só as regras por item cadastradas para ele (ex.: 10% do alinhamento)
-  if (m.no_commission) return { labor: r2(labor + (done?.vLabor ?? 0)), laborOwn, parts: r2(parts + (done?.vParts ?? 0)), svc, mo, revenue: 0, manual: 0, fixed, revCommission: 0, commission: fixed };
+  // + o valor salvo na OS ("Salvar comissões"), que para salário fixo já é só a regra por item dele
+  if (m.no_commission) return { labor: r2(labor + (done?.vLabor ?? 0)), laborOwn, parts: r2(parts + (done?.vParts ?? 0)), svc, mo, revenue: 0, manual, fixed, revCommission: 0, commission: r2(fixed + manual) };
   // Só % do faturamento: mostra o que fez, mas a comissão é só a % sobre o faturamento da loja
   if (m.commission_revenue_only) return { labor: r2(labor + (done?.vLabor ?? 0)), laborOwn, parts: r2(parts + (done?.vParts ?? 0)), svc, mo, revenue: rev, manual: 0, fixed: 0, revCommission: r2(rev * p.revenue / 100), commission: r2(rev * p.revenue / 100) };
   return {
