@@ -183,7 +183,8 @@ export function useOsCommission(osId: string, a: Assign, team: Team = []) {
   const noComm = (r: Row) => r.mechanic_id === PLATFORM || (fixed.has(r.mechanic_id) && !salaryOnly.has(r.mechanic_id));
   const valueOf = (r: Row) => {
     if (noComm(r)) return 0;
-    if (r.mode === 'regra') return ruleOf(r).value;
+    // Salário fixo: sempre a regra por item atual (valor salvo antes de uma regra nova não fica para trás)
+    if (r.mode === 'regra' || salaryOnly.has(r.mechanic_id)) return ruleOf(r).value;
     const pct = MODES.find(m => m.key === r.mode)?.pct;
     return pct != null ? r2(baseOf(r) * pct / 100 + extraOf(r).value) : r2(parseMoney(r.amount));
   };
