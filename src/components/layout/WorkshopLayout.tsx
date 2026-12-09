@@ -58,7 +58,6 @@ const SECTIONS: NavGroup[] = [
   { key: 'comunicacao', title: 'Comunicação', items: [
     { to: '/oficina/inbox',      icon: '💬', label: 'WhatsApp dos clientes' },
     { to: '/oficina/inbox/painel', icon: '📊', label: 'Painel do WhatsApp' },
-    { to: '/oficina/inbox/configuracoes', icon: '⚙️', label: 'Configurações do WhatsApp' },
     { to: '/oficina/avaliacoes', icon: '⭐', label: 'Avaliações Google'    },
     { to: '/oficina/agentes',    icon: '🤖', label: 'Agentes de IA'        },
   ] },
@@ -100,6 +99,7 @@ const SECTIONS: NavGroup[] = [
     { to: '/oficina/acessos',    icon: '🔐', label: 'Acessos e funções'    },
     { to: '/oficina/importar',   icon: '📷', label: 'Importar notas antigas' },
     { to: '/oficina/fiscal',     icon: '🧾', label: 'Nota fiscal (NF-e)'   },
+    { to: '/oficina/inbox/configuracoes', icon: '💬', label: 'WhatsApp (horário e mensagens)' },
     { to: '/oficina/vip',       icon: '⭐', label: 'Plano VIP'            },
   ] },
 ];
