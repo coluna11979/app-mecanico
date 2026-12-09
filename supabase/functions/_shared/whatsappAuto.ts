@@ -1,6 +1,6 @@
 // Configurações do WhatsApp (whatsapp_settings): horário de atendimento, textos automáticos e
-// avaliação do atendimento. Usado pelo whatsapp-webhook (ausência, saudação, resposta da pesquisa)
-// e pelo whatsapp-send (despedida, transferência e envio da pesquisa no ✓ Concluir).
+// avaliação do atendimento. Usado pelo whatsapp-webhook (ausência, saudação, resposta da pesquisa),
+// pelo whatsapp-send (despedida, transferência) e pelo whatsapp-survey-dispatch (pesquisa depois da OS concluída).
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { rawMessageId, uaz, type UazConfig } from './uazapi.ts';
 
@@ -13,7 +13,7 @@ export type WaSettings = {
   transfer_enabled: boolean; transfer_message: string;
   survey_enabled: boolean; survey_message: string; survey_high_min: number;
   survey_thanks_high: string; survey_ask_reason: string; survey_thanks_low: string; survey_invalid: string;
-  survey_timeout_hours: number; survey_interval_hours: number;
+  survey_timeout_hours: number; survey_interval_hours: number; survey_delay_hours: number;
 };
 
 export async function waSettings(admin: SupabaseClient, wid: string): Promise<WaSettings | null> {
@@ -100,45 +100,11 @@ export async function sendAuto(admin: SupabaseClient, cfg: UazConfig, token: str
 
 /* ── Avaliação do atendimento ───────────────────────────────────────────────── */
 
-/** ✓ Concluir: manda a pesquisa se estiver ligada, alguém da equipe respondeu e passou o intervalo */
-export async function startSurvey(admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chatId: string) {
-  const s = await waSettings(admin, wid);
-  if (!s?.survey_enabled || !s.survey_message.trim()) return { sent: false, why: 'desligada' };
-  const { data: chat } = await admin.from('whatsapp_chats').select('id, name, phone, customer_id, archived_mode')
-    .eq('id', chatId).eq('workshop_id', wid).maybeSingle();
-  if (!chat?.phone || chat.archived_mode === 'always') return { sent: false, why: 'conversa' };
-
-  const { data: last } = await admin.from('whatsapp_surveys').select('asked_at, status')
-    .eq('chat_id', chatId).order('asked_at', { ascending: false }).limit(1).maybeSingle();
-  if (last && Date.now() - new Date(last.asked_at).getTime() < (s.survey_interval_hours || 6) * 3_600_000) {
-    return { sent: false, why: 'intervalo' };
-  }
-  // Atendimento de verdade: resposta da equipe (sistema ou celular) depois da última pesquisa, nos últimos 7 dias
-  const since = [last?.asked_at, new Date(Date.now() - 7 * 86_400_000).toISOString()].filter(Boolean).sort().pop()!;
-  const { data: human } = await admin.from('whatsapp_messages').select('sent_by, sent_by_name')
-    .eq('chat_id', chatId).eq('from_me', true).eq('by_agent', false).is('auto_kind', null).gte('sent_at', since)
-    .order('sent_at', { ascending: false }).limit(1).maybeSingle();
-  if (!human) return { sent: false, why: 'sem atendimento' };
-
-  // Pesquisa anterior sem resposta: encerra antes de abrir outra
-  await admin.from('whatsapp_surveys').update({ status: 'expired' })
-    .eq('chat_id', chatId).in('status', ['pending', 'awaiting_reason']);
-  const text = fillTemplate(s.survey_message, await chatVars(admin, wid, chat));
-  const ok = await sendAuto(admin, cfg, token, wid, chatId, chat.phone, text, 'avaliacao');
-  if (!ok) return { sent: false, why: 'whatsapp' };
-  await admin.from('whatsapp_surveys').insert({
-    workshop_id: wid, chat_id: chatId, attendant_id: human.sent_by ?? null,
-    attendant_name: human.sent_by_name ?? 'Celular da oficina',
-    expires_at: new Date(Date.now() + (s.survey_timeout_hours || 24) * 3_600_000).toISOString(),
-  });
-  return { sent: true };
-}
-
 /** Mensagem do cliente durante uma pesquisa aberta. true = era resposta da pesquisa (não segue para saudação/IA) */
 export async function handleSurveyReply(
   admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chat: ChatRef, text: string | null,
 ): Promise<boolean> {
-  const { data: sv } = await admin.from('whatsapp_surveys').select('id, status, expires_at, invalid_count, answered_at')
+  const { data: sv } = await admin.from('whatsapp_surveys').select('id, status, expires_at, invalid_count, answered_at, service_order_id')
     .eq('chat_id', chat.id).in('status', ['pending', 'awaiting_reason'])
     .order('asked_at', { ascending: false }).limit(1).maybeSingle();
   if (!sv || !chat.phone) return false;
@@ -162,7 +128,7 @@ export async function handleSurveyReply(
     return true;   // conversa segue aberta e aguardando: a equipe precisa responder
   }
 
-  if (now > new Date(sv.expires_at).getTime()) {
+  if (sv.expires_at && now > new Date(sv.expires_at).getTime()) {
     await admin.from('whatsapp_surveys').update({ status: 'expired' }).eq('id', sv.id);
     return false;
   }
@@ -188,7 +154,14 @@ export async function handleSurveyReply(
 
   if (high) {
     await note(`⭐ Avaliou o atendimento: ${score}/5`);
-    if (s.survey_thanks_high.trim()) await sendAuto(admin, cfg, token, wid, chat.id, chat.phone, fillTemplate(s.survey_thanks_high, vars), 'avaliacao');
+    if (s.survey_thanks_high.trim()) {
+      await sendAuto(admin, cfg, token, wid, chat.id, chat.phone, fillTemplate(s.survey_thanks_high, vars), 'avaliacao');
+      // Link do Google já foi: tira da fila manual da tela Avaliações para ninguém pedir de novo
+      if (vars.link_google && sv.service_order_id && s.survey_thanks_high.includes('{link_google}')) {
+        await admin.from('review_requests').update({ status: 'sent', sent_at: new Date().toISOString() })
+          .eq('service_order_id', sv.service_order_id).eq('status', 'pending');
+      }
+    }
     // A nota reabriu a conversa (gatilho de mensagem nova): volta para concluída
     await admin.from('whatsapp_chats')
       .update({ status: 'resolved', resolved_at: new Date().toISOString(), awaiting_since: null, unread_count: 0 }).eq('id', chat.id);

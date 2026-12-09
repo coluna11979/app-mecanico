@@ -81,6 +81,7 @@ export default function InboxDashboard() {
       const { data: sv } = await supabase.from('whatsapp_surveys')
         .select('id, chat_id, attendant_name, status, score, reason, asked_at, answered_at')
         .eq('workshop_id', wid).gte('asked_at', range.from.toISOString()).lt('asked_at', range.to.toISOString())
+        .in('status', ['pending', 'awaiting_reason', 'done', 'expired', 'cancelled'])  // só as que foram enviadas
         .order('asked_at', { ascending: false });
       if (!alive) return;
       setChats(chatRows); setOs(osRows); setMsgs((m.data ?? []) as StatMsg[]); setSurveys((sv ?? []) as Survey[]);
@@ -227,7 +228,7 @@ export default function InboxDashboard() {
 
             {/* ── Avaliação do atendimento ── */}
             {surveysIn.length > 0 && (
-              <Card title="⭐ Avaliação do atendimento" hint="Notas de 1 a 5 que os clientes deram depois do ✓ Concluir">
+              <Card title="⭐ Avaliação do atendimento" hint="Notas de 1 a 5 que os clientes deram depois da OS concluída">
                 <SurveyPanel surveys={surveysIn} chats={chats} />
               </Card>
             )}
@@ -545,7 +546,7 @@ function SurveyPanel({ surveys, chats }: { surveys: Survey[]; chats: StatChat[] 
       </div>
 
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-wide text-steel-400 mb-2">Por atendente</p>
+        <p className="text-[10px] font-bold uppercase tracking-wide text-steel-400 mb-2">Por responsável da OS</p>
         {byPerson.length === 0 ? <p className="text-sm text-steel-500">Ainda sem notas.</p> : (
           <table className="w-full text-sm">
             <tbody className="divide-y divide-steel-100 dark:divide-steel-700">
@@ -572,7 +573,7 @@ function SurveyPanel({ surveys, chats }: { surveys: Survey[]; chats: StatChat[] 
                   <span className="text-sm font-semibold text-steel-800 dark:text-steel-100 truncate flex-1">{nameOf(s.chat_id)}</span>
                   <Link to={`/oficina/inbox?conversa=${s.chat_id}`} className="text-xs font-semibold text-brand-600 hover:underline shrink-0">Abrir →</Link>
                 </div>
-                <p className="text-xs text-steel-500 mt-1 line-clamp-2">{s.reason ? `“${s.reason}”` : 'Sem motivo informado'}{s.attendant_name ? ` · atendido por ${s.attendant_name}` : ''}</p>
+                <p className="text-xs text-steel-500 mt-1 line-clamp-2">{s.reason ? `“${s.reason}”` : 'Sem motivo informado'}{s.attendant_name ? ` · OS de ${s.attendant_name}` : ''}</p>
               </li>
             ))}
           </ul>

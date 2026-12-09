@@ -22,12 +22,15 @@ export default function InboxSettings() {
   const [saving, setSaving] = useState(false);
   const [receptionOn, setReceptionOn] = useState(false);
   const [googleUrl, setGoogleUrl] = useState<string | null>(null);
+  const [csOn, setCsOn] = useState(false);
 
   useEffect(() => { if (settings) setForm(settings); }, [settings]);
   useEffect(() => {
     if (!wid) return;
     supabase.from('ai_agents').select('enabled').eq('workshop_id', wid).eq('template', 'recepcao').maybeSingle()
       .then(({ data }) => setReceptionOn(!!data?.enabled));
+    supabase.from('ai_agents').select('enabled').eq('workshop_id', wid).eq('template', 'cs').maybeSingle()
+      .then(({ data }) => setCsOn(!!data?.enabled));
     supabase.from('workshops').select('google_review_url').eq('id', wid).maybeSingle()
       .then(({ data }) => setGoogleUrl(data?.google_review_url ?? null));
   }, [wid]);
@@ -155,10 +158,27 @@ export default function InboxSettings() {
             {/* ── Avaliação do atendimento ── */}
             <section className="card space-y-4">
               <Header icon="⭐" title="Avaliação do atendimento"
-                desc="Ao clicar em ✓ Concluir, o cliente recebe uma pesquisa de 1 a 5. Só vai se alguém da equipe respondeu na conversa."
+                desc={`Depois que a OS é concluída, o cliente recebe pelo WhatsApp uma pesquisa de 1 a 5. Sem OS concluída, não há pesquisa.`}
                 on={form.survey_enabled} onToggle={() => set('survey_enabled', !form.survey_enabled)} />
+              {form.survey_enabled && csOn && (
+                <div className="rounded-xl border border-pending-500/30 bg-pending-500/10 px-3 py-2 text-xs text-pending-700">
+                  O <b>agente de pós-venda (CS)</b> está ligado e já pede a avaliação no Google depois da OS. Enquanto ele estiver ligado, esta pesquisa não sai, para o cliente não receber duas.
+                </div>
+              )}
               {form.survey_enabled && (
                 <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-steel-50 dark:bg-steel-800/40 px-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-steel-800 dark:text-steel-100">Enviar quanto tempo depois da OS concluída</p>
+                      <p className="text-[11px] text-steel-500">{form.hours_enabled ? 'Fora do horário de atendimento, espera a loja abrir.' : 'Só de segunda a sábado, das 8h às 20h — fora disso, espera.'}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input type="number" min={0} max={72} className="input !w-20 text-center" value={form.survey_delay_hours}
+                        onChange={e => set('survey_delay_hours', Math.min(72, Math.max(0, Number(e.target.value) || 0)))} />
+                      <span className="text-sm text-steel-500">horas</span>
+                    </div>
+                  </div>
+
                   <Field label="Pergunta enviada ao cliente">
                     <MessageBox value={form.survey_message} onChange={v => set('survey_message', v)} preview={fillTemplate(form.survey_message, sample)} />
                   </Field>
@@ -195,7 +215,7 @@ export default function InboxSettings() {
                     <NumberField label="Tempo para responder" suffix="horas" min={1} max={168}
                       hint="Depois disso a pesquisa expira." value={form.survey_timeout_hours} onChange={v => set('survey_timeout_hours', v)} />
                     <NumberField label="Intervalo entre pesquisas" suffix="horas" min={1} max={720}
-                      hint="O mesmo cliente não recebe outra antes disso." value={form.survey_interval_hours} onChange={v => set('survey_interval_hours', v)} />
+                      hint="Duas OS do mesmo cliente nesse intervalo = uma pesquisa só." value={form.survey_interval_hours} onChange={v => set('survey_interval_hours', v)} />
                   </div>
                   <p className="text-[11px] text-steel-400">As notas aparecem no 📊 Painel do WhatsApp: média, por atendente e as notas baixas com o motivo.</p>
                 </div>

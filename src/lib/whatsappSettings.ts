@@ -15,7 +15,7 @@ export type WaSettings = {
   transfer_enabled: boolean; transfer_message: string;
   survey_enabled: boolean; survey_message: string; survey_high_min: number;
   survey_thanks_high: string; survey_ask_reason: string; survey_thanks_low: string; survey_invalid: string;
-  survey_timeout_hours: number; survey_interval_hours: number;
+  survey_timeout_hours: number; survey_interval_hours: number; survey_delay_hours: number;
 };
 
 export const DAY_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -47,6 +47,7 @@ export const DEFAULT_SETTINGS: WaSettings = {
   survey_invalid: 'Desculpe, não entendi. 🙂 Responda só com um número de 1 a 5.',
   survey_timeout_hours: 24,
   survey_interval_hours: 6,
+  survey_delay_hours: 3,
 };
 
 const COLS = Object.keys(DEFAULT_SETTINGS).join(', ');
