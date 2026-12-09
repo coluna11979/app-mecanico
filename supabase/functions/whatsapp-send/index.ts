@@ -1,6 +1,7 @@
 // Envia mensagem pelo número da oficina e grava no Inbox.
 // Corpo: { workshop_id, chat_id? | phone? (+ name?, customer_id?), text?, media_path?, media_mime?, file_name?, as_voice? }
 // as_voice: áudio gravado no sistema vai como mensagem de voz (ptt), não como arquivo.
+// auto_kind: 'despedida' | 'transferencia' = texto automático das Configurações do WhatsApp (fica fora do Painel).
 // Anexo: o navegador sobe no bucket whatsapp-media (pasta da oficina) e manda só o caminho.
 import {
   CORS, HttpError, adminClient, json, rawMessageId, requireInboxMember, toWhatsAppNumber, uaz, uazConfig,
@@ -86,6 +87,7 @@ Deno.serve(async (req) => {
       media_path: mediaPath,
       media_mime: mediaPath ? mime : null,
       file_name: body.file_name ?? null,
+      auto_kind: ['despedida', 'transferencia'].includes(body.auto_kind) ? body.auto_kind : null,
       status: 'sent',
     }).select('id').single();
     if (saveErr) console.error('[whatsapp-send] não gravou:', saveErr);

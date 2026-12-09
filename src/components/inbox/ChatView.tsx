@@ -17,13 +17,15 @@ import { QuickRepliesModal, QuickReplySuggest, fillReply, matchReplies, useQuick
 const PAGE = 60;
 
 /** Conversa aberta: mensagens em tempo real + caixa de resposta */
-export default function ChatView({ chat, workshopId, connected, onBack, onToggleClient, clientOpen, onResolve, onConnect, sectors, onTransfer, onArchive }: {
+export default function ChatView({ chat, workshopId, connected, onBack, onToggleClient, clientOpen, onResolve, onConnect, sectors, onTransfer, onArchive, transferText }: {
   chat: WaChat; workshopId: string; connected: boolean;
   onBack: () => void; onToggleClient: () => void; clientOpen?: boolean;
   onResolve: (resolved: boolean) => void; onConnect: () => void;
   /** Setores ativos da oficina (sem = Inbox sem setores) */
   sectors?: Sector[];
   onTransfer?: (sectorId: string, opts: TransferOpts) => Promise<void>;
+  /** Mensagem de transferência das Configurações (null = desligada) */
+  transferText?: ((sector: Sector) => string) | null;
   /** Arquivar (não é cliente) / desarquivar (null) */
   onArchive?: (mode: 'reply' | 'always' | null) => void;
 }) {
@@ -105,7 +107,7 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
             ⏱ Aguardando {fmtWait(waitMin)}
           </span>
         )}
-        {sectors && onTransfer && <TransferMenu chat={chat} sectors={sectors} onTransfer={onTransfer} />}
+        {sectors && onTransfer && <TransferMenu chat={chat} sectors={sectors} onTransfer={onTransfer} transferText={transferText ?? null} />}
         <button type="button" onMouseDown={e => e.stopPropagation()} onClick={() => setAgendaOpen(v => !v)}
           className={`btn-ghost !py-1.5 !px-2.5 text-xs shrink-0 ${agendaOpen ? '!bg-sky-50 !text-sky-700' : ''}`} title="Agenda: horários livres e compromissos">
           📅<span className="hidden 2xl:inline ml-1">Agenda</span>
@@ -496,11 +498,13 @@ function Composer({ chat, workshopId, onSent }: { chat: WaChat; workshopId: stri
   );
 }
 
-export type TransferOpts = { note: string; notify: string | null };
+/** auto = aviso veio da mensagem de transferência das Configurações */
+export type TransferOpts = { note: string; notify: string | null; auto?: boolean };
 
 /** "↪ Setor": mostra onde a conversa está e abre a transferência */
-function TransferMenu({ chat, sectors, onTransfer }: {
+function TransferMenu({ chat, sectors, onTransfer, transferText }: {
   chat: WaChat; sectors: Sector[]; onTransfer: (id: string, opts: TransferOpts) => Promise<void>;
+  transferText: ((sector: Sector) => string) | null;
 }) {
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<Sector | null>(null);
@@ -531,7 +535,7 @@ function TransferMenu({ chat, sectors, onTransfer }: {
         </div>
       )}
       {target && (
-        <TransferModal chat={chat} target={target} onClose={() => setTarget(null)}
+        <TransferModal chat={chat} target={target} preset={transferText ? transferText(target) : null} onClose={() => setTarget(null)}
           onConfirm={async opts => { await onTransfer(target.id, opts); setTarget(null); }} />
       )}
     </div>
@@ -539,21 +543,22 @@ function TransferMenu({ chat, sectors, onTransfer }: {
 }
 
 /** Confirmar transferência: recado para o setor e (opcional) aviso ao cliente */
-function TransferModal({ chat, target, onClose, onConfirm }: {
-  chat: WaChat; target: Sector; onClose: () => void; onConfirm: (opts: TransferOpts) => Promise<void>;
+function TransferModal({ chat, target, preset, onClose, onConfirm }: {
+  chat: WaChat; target: Sector; preset: string | null; onClose: () => void; onConfirm: (opts: TransferOpts) => Promise<void>;
 }) {
   const first = chatTitle(chat).trim().split(/\s+/)[0];
   const nome = /\p{L}/u.test(first) ? `, ${first}` : '';
   const [note, setNote] = useState('');
-  const [notify, setNotify] = useState(false);
+  // Mensagem de transferência ligada nas Configurações: já vem marcada com o texto salvo
+  const [notify, setNotify] = useState(!!preset);
   const [notifyText, setNotifyText] = useState(
-    `Certo${nome}! Vou te passar para o nosso ${target.name.toLowerCase()}, que já vai te atender por aqui. 👍`,
+    preset ?? `Certo${nome}! Vou te passar para o nosso ${target.name.toLowerCase()}, que já vai te atender por aqui. 👍`,
   );
   const [busy, setBusy] = useState(false);
 
   async function confirm() {
     setBusy(true);
-    try { await onConfirm({ note: note.trim(), notify: notify && notifyText.trim() ? notifyText.trim() : null }); }
+    try { await onConfirm({ note: note.trim(), notify: notify && notifyText.trim() ? notifyText.trim() : null, auto: !!preset }); }
     finally { setBusy(false); }
   }
 

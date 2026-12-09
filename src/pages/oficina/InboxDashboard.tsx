@@ -62,6 +62,7 @@ export default function InboxDashboard() {
         fetchAll<StatMsg>((a, b) => supabase.from('whatsapp_messages')
           .select('chat_id, from_me, sent_at, sent_by, sent_by_name, by_agent')
           .eq('workshop_id', wid).gte('sent_at', prev.from.toISOString()).lt('sent_at', range.to.toISOString())
+          .is('auto_kind', null)  // mensagem automática não é resposta de ninguém
           .order('sent_at').order('id').range(a, b)),
         fetchAll<unknown>((a, b) => supabase.from('whatsapp_chats')
           .select('id, name, phone, customer_id, sector_id, created_at, awaiting_since, status, archived_at, lead_at, lead_value, source, customer:customers(full_name)')

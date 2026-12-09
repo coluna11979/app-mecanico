@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -14,6 +14,7 @@ import { useOperator } from '@/lib/operators';
 import SectorsModal from '@/components/inbox/SectorsModal';
 import ChatAvatar from '@/components/inbox/ChatAvatar';
 import ChatView, { type TransferOpts } from '@/components/inbox/ChatView';
+import { fillTemplate, firstName, useWhatsappSettings } from '@/lib/whatsappSettings';
 import ClientPanel from '@/components/inbox/ClientPanel';
 import ConnectWhatsApp from '@/components/inbox/ConnectWhatsApp';
 import { useInboxMute } from '@/hooks/useInboxAlerts';
@@ -50,6 +51,7 @@ export default function WorkshopInbox() {
 
   /* ── Setores: cada função do balcão vê os setores dela; o Gestor vê tudo ── */
   const sectors = useSectors(wid);
+  const { settings: waSettings } = useWhatsappSettings(wid);
   const op = useOperator();
   const role = op.balcao ? op.session?.role ?? null : null;
   const isManager = !role || role === 'gestor';
@@ -153,7 +155,7 @@ export default function WorkshopInbox() {
     const from = sectorOf(chat);
     // Aviso ao cliente sai antes (se o WhatsApp falhar, a transferência não acontece pela metade)
     if (opts.notify) {
-      try { await inboxCall('whatsapp-send', { workshop_id: chat.workshop_id, chat_id: chat.id, text: opts.notify }); }
+      try { await inboxCall('whatsapp-send', { workshop_id: chat.workshop_id, chat_id: chat.id, text: opts.notify, ...(opts.auto ? { auto_kind: 'transferencia' } : {}) }); }
       catch (e) { toast.error('Não avisou o cliente: ' + (e instanceof Error ? e.message : '')); return; }
     }
     // Chega como não lida e com "↪ Veio do…" para o setor de destino
@@ -233,6 +235,12 @@ export default function WorkshopInbox() {
     if (error) { toast.error('Não salvou: ' + error.message); loadChats(); return; }
     if (resolved) {
       toast.success('Conversa concluída ✓');
+      // Mensagem de despedida (Configurações do WhatsApp)
+      if (waSettings?.farewell_enabled && waSettings.farewell_message.trim() && connected && !chat.archived_at) {
+        const text = fillTemplate(waSettings.farewell_message, { nome: firstName(chatTitle(chat)), oficina: currentWorkshop?.business_name });
+        inboxCall('whatsapp-send', { workshop_id: chat.workshop_id, chat_id: chat.id, text, auto_kind: 'despedida' })
+          .catch(e => toast.error('Não enviou a despedida: ' + (e instanceof Error ? e.message : '')));
+      }
       // Vai para a próxima que está esperando
       const next = visible.find(c => c.id !== chat.id && isAwaiting(c));
       setSelectedId(next?.id ?? null);
@@ -269,6 +277,9 @@ export default function WorkshopInbox() {
                 <div className="flex items-center gap-1.5 shrink-0">
                   {isManager && (
                     <button type="button" onClick={() => setSectorsOpen(true)} className="btn-ghost !py-1.5 !px-2 text-xs" title="Setores (Atendimento, Comercial…)">🗂️</button>
+                  )}
+                  {isManager && (
+                    <Link to="/oficina/inbox/configuracoes" className="btn-ghost !py-1.5 !px-2 text-xs" title="Configurações: horário de atendimento e mensagens automáticas">⚙️</Link>
                   )}
                   <button type="button" onClick={mute.toggle} className="btn-ghost !py-1.5 !px-2 text-xs"
                     title={mute.muted ? 'Som de mensagem nova desligado — clique para ligar' : 'Som de mensagem nova ligado — clique para silenciar'}>
@@ -394,6 +405,9 @@ export default function WorkshopInbox() {
                   sectors={usingSectors ? sectors.active : undefined}
                   onTransfer={(sectorId, opts) => transfer(selected, sectorId, opts)}
                   onArchive={mode => archive(selected, mode)}
+                  transferText={waSettings?.transfer_enabled && waSettings.transfer_message.trim()
+                    ? s => fillTemplate(waSettings.transfer_message, { nome: firstName(chatTitle(selected)), oficina: currentWorkshop?.business_name, setor: s.name.toLowerCase() })
+                    : null}
                 />
               </section>
               {/* Painel do cliente: fechado por padrão; abre ao clicar no contato */}
