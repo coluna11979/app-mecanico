@@ -5,7 +5,7 @@
 import { adminClient, json, mapInstanceStatus, rawMessageId, uaz, uazConfig, type UazConfig } from '../_shared/uazapi.ts';
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { workshopHours } from '../_shared/workshopHours.ts';
-import { fillTemplate, firstName, openNow, waSettings } from '../_shared/whatsappAuto.ts';
+import { chatVars, fillTemplate, handleSurveyReply, openNow, sendAuto, waSettings } from '../_shared/whatsappAuto.ts';
 
 const ok = () => json({ received: true });
 const stripJid = (j: unknown) => String(j ?? '').replace(/@.*$/, '').replace(/:\d+$/, '').replace(/\D/g, '');
@@ -302,6 +302,12 @@ async function handleMessage(admin: SupabaseClient, cfg: UazConfig, wid: string,
     try { await markFromSite(admin, wid, chat, text); } catch (e) { console.error('[whatsapp-webhook] site', e); }
   }
 
+  // Resposta da avaliação do atendimento (nota / motivo): não segue para a Recepção nem para a saudação
+  if (!fromMe && saved?.id) {
+    try { if (await handleSurveyReply(admin, cfg, token, wid, chat, text || null)) return; }
+    catch (e) { console.error('[whatsapp-webhook] avaliação', e); }
+  }
+
   // Recepção (agente de IA): responde o lead enquanto ninguém da equipe falou
   let byReception = false;
   if (!fromMe && saved?.id) {
@@ -350,34 +356,10 @@ async function maybeAuto(admin: SupabaseClient, cfg: UazConfig, token: string, w
   }
   if (!kind || !template.trim() || !chat.phone) return;
 
-  let nome = firstName(chat.name);
-  if (chat.customer_id) {
-    const { data: cu } = await admin.from('customers').select('full_name').eq('id', chat.customer_id).maybeSingle();
-    nome = firstName(cu?.full_name) ?? nome;
-  }
-  const { data: w } = await admin.from('workshops').select('business_name').eq('id', wid).maybeSingle();
-  const text = fillTemplate(template, { nome, oficina: w?.business_name });
+  const text = fillTemplate(template, await chatVars(admin, wid, chat));
   await sendAuto(admin, cfg, token, wid, chat.id, chat.phone, text, kind);
 }
 
-async function sendAuto(admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chatId: string, phone: string, text: string, kind: string) {
-  // Grava antes de enviar: o eco (fromMe, by_agent) liga o id a esta linha e não parece resposta da equipe
-  const { data: row, error } = await admin.from('whatsapp_messages').insert({
-    workshop_id: wid, chat_id: chatId, from_me: true, by_agent: true, sent_by_name: 'Mensagem automática',
-    auto_kind: kind, content: text, message_type: 'text', status: 'pending', sent_at: new Date().toISOString(),
-  }).select('id').single();
-  if (error) throw error;
-  const r = await uaz(cfg, '/send/text', { token, body: { number: phone, text } });
-  const messageId = rawMessageId(r.data?.messageid || r.data?.id || r.data?.key?.id);
-  const { error: upErr } = await admin.from('whatsapp_messages')
-    .update({ status: r.ok ? 'sent' : 'failed', ...(messageId ? { message_id: messageId } : {}) }).eq('id', row.id);
-  if (upErr?.code === '23505' && messageId) {
-    await admin.from('whatsapp_messages').update({ by_agent: true, sent_by_name: 'Mensagem automática', auto_kind: kind })
-      .eq('workshop_id', wid).eq('message_id', messageId);
-    await admin.from('whatsapp_messages').delete().eq('id', row.id);
-  }
-  if (!r.ok) console.error('[whatsapp-webhook] automática não enviou', JSON.stringify(r.data).slice(0, 200));
-}
 
 /* ── Recepção (módulo `agentes`, agente 'recepcao') ─────────────────────────────
    Começa um atendimento quando chega a 1ª mensagem de uma conversa nova (site ou todas, conforme o

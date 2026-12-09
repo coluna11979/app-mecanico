@@ -226,6 +226,14 @@ export default function WorkshopInbox() {
     } else toast.success('Conversa de volta para a lista');
   }
 
+  /** Avaliação do atendimento: o servidor decide se cabe (ligada, teve resposta da equipe, intervalo) */
+  function askSurvey(chat: WaChat) {
+    if (!waSettings?.survey_enabled || !connected || chat.archived_at) return;
+    inboxCall<{ sent: boolean }>('whatsapp-send', { workshop_id: chat.workshop_id, chat_id: chat.id, survey: true })
+      .then(r => { if (r.sent) toast.info('⭐ Pesquisa de avaliação enviada ao cliente'); })
+      .catch(() => {});
+  }
+
   async function resolve(chat: WaChat, resolved: boolean) {
     const patch = resolved
       ? { status: 'resolved' as const, resolved_at: new Date().toISOString(), unread_count: 0 }
@@ -239,8 +247,9 @@ export default function WorkshopInbox() {
       if (waSettings?.farewell_enabled && waSettings.farewell_message.trim() && connected && !chat.archived_at) {
         const text = fillTemplate(waSettings.farewell_message, { nome: firstName(chatTitle(chat)), oficina: currentWorkshop?.business_name });
         inboxCall('whatsapp-send', { workshop_id: chat.workshop_id, chat_id: chat.id, text, auto_kind: 'despedida' })
-          .catch(e => toast.error('Não enviou a despedida: ' + (e instanceof Error ? e.message : '')));
-      }
+          .catch(e => toast.error('Não enviou a despedida: ' + (e instanceof Error ? e.message : '')))
+          .finally(() => askSurvey(chat));
+      } else askSurvey(chat);
       // Vai para a próxima que está esperando
       const next = visible.find(c => c.id !== chat.id && isAwaiting(c));
       setSelectedId(next?.id ?? null);

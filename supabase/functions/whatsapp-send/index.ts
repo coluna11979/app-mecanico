@@ -2,10 +2,12 @@
 // Corpo: { workshop_id, chat_id? | phone? (+ name?, customer_id?), text?, media_path?, media_mime?, file_name?, as_voice? }
 // as_voice: áudio gravado no sistema vai como mensagem de voz (ptt), não como arquivo.
 // auto_kind: 'despedida' | 'transferencia' = texto automático das Configurações do WhatsApp (fica fora do Painel).
+// survey: true (+ chat_id) = ✓ Concluir: manda a avaliação do atendimento se estiver ligada e couber.
 // Anexo: o navegador sobe no bucket whatsapp-media (pasta da oficina) e manda só o caminho.
 import {
   CORS, HttpError, adminClient, json, rawMessageId, requireInboxMember, toWhatsAppNumber, uaz, uazConfig,
 } from '../_shared/uazapi.ts';
+import { startSurvey } from '../_shared/whatsappAuto.ts';
 
 const kindOf = (mime: string) =>
   mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : mime.startsWith('audio/') ? 'audio' : 'document';
@@ -17,6 +19,11 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const workshopId: string = body.workshop_id;
     const user = await requireInboxMember(req, admin, workshopId);
+    if (body.survey === true) {
+      const { data: sec } = await admin.from('whatsapp_instance_secrets').select('token').eq('workshop_id', workshopId).maybeSingle();
+      if (!sec || typeof body.chat_id !== 'string') return json({ sent: false, why: 'sem whatsapp' });
+      return json(await startSurvey(admin, await uazConfig(admin), sec.token, workshopId, body.chat_id));
+    }
     const text = typeof body.text === 'string' ? body.text.trim() : '';
     const mediaPath: string | null = body.media_path || null;
     if (!text && !mediaPath) throw new HttpError(400, 'Mensagem vazia');

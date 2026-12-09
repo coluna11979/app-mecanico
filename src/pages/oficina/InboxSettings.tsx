@@ -21,12 +21,15 @@ export default function InboxSettings() {
   const [form, setForm] = useState<WaSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [receptionOn, setReceptionOn] = useState(false);
+  const [googleUrl, setGoogleUrl] = useState<string | null>(null);
 
   useEffect(() => { if (settings) setForm(settings); }, [settings]);
   useEffect(() => {
     if (!wid) return;
     supabase.from('ai_agents').select('enabled').eq('workshop_id', wid).eq('template', 'recepcao').maybeSingle()
       .then(({ data }) => setReceptionOn(!!data?.enabled));
+    supabase.from('workshops').select('google_review_url').eq('id', wid).maybeSingle()
+      .then(({ data }) => setGoogleUrl(data?.google_review_url ?? null));
   }, [wid]);
 
   const dirty = useMemo(() => !!form && !!settings && JSON.stringify(form) !== JSON.stringify(settings), [form, settings]);
@@ -51,7 +54,7 @@ export default function InboxSettings() {
     return <WorkshopLayout><div className="card max-w-md mx-auto text-center py-10 text-steel-600">As configurações do WhatsApp são do gestor.</div></WorkshopLayout>;
   }
 
-  const sample = { nome: 'Carlos', oficina: currentWorkshop?.business_name ?? 'oficina', setor: 'comercial' };
+  const sample = { nome: 'Carlos', oficina: currentWorkshop?.business_name ?? 'oficina', setor: 'comercial', link_google: googleUrl };
 
   return (
     <WorkshopLayout>
@@ -148,6 +151,56 @@ export default function InboxSettings() {
                 <MessageBox value={form.transfer_message} onChange={v => set('transfer_message', v)} preview={fillTemplate(form.transfer_message, sample)} withSector />
               )}
             </section>
+
+            {/* ── Avaliação do atendimento ── */}
+            <section className="card space-y-4">
+              <Header icon="⭐" title="Avaliação do atendimento"
+                desc="Ao clicar em ✓ Concluir, o cliente recebe uma pesquisa de 1 a 5. Só vai se alguém da equipe respondeu na conversa."
+                on={form.survey_enabled} onToggle={() => set('survey_enabled', !form.survey_enabled)} />
+              {form.survey_enabled && (
+                <div className="space-y-5">
+                  <Field label="Pergunta enviada ao cliente">
+                    <MessageBox value={form.survey_message} onChange={v => set('survey_message', v)} preview={fillTemplate(form.survey_message, sample)} />
+                  </Field>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-steel-50 dark:bg-steel-800/40 px-3 py-2.5">
+                    <p className="text-sm font-semibold text-steel-800 dark:text-steel-100">Nota boa a partir de</p>
+                    <div className="grid grid-cols-4 gap-1 rounded-lg bg-steel-100 dark:bg-steel-800 p-1">
+                      {[2, 3, 4, 5].map(n => (
+                        <button key={n} type="button" onClick={() => set('survey_high_min', n)}
+                          className={`rounded-md px-3 py-1.5 text-xs font-bold ${form.survey_high_min === n ? 'bg-white text-steel-900 shadow-sm' : 'text-steel-500'}`}>{n}</button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Field label={`😀 Nota ${form.survey_high_min} ou mais — agradecimento`}
+                    hint={googleUrl ? 'Use {link_google} para mandar o link de avaliação da loja no Google.' : 'A loja ainda não tem link do Google cadastrado (Avaliações Google) — o {link_google} some da mensagem.'}>
+                    <MessageBox value={form.survey_thanks_high} onChange={v => set('survey_thanks_high', v)} preview={fillTemplate(form.survey_thanks_high, sample)} withGoogle />
+                  </Field>
+
+                  <Field label={`😞 Nota ${form.survey_high_min - 1} ou menos — pergunta o motivo`}
+                    hint="A conversa volta para Aguardando com um aviso na conversa, para alguém resolver. Vazia = não pergunta.">
+                    <MessageBox value={form.survey_ask_reason} onChange={v => set('survey_ask_reason', v)} preview={fillTemplate(form.survey_ask_reason, sample)} />
+                  </Field>
+
+                  <Field label="Depois que o cliente conta o motivo">
+                    <MessageBox value={form.survey_thanks_low} onChange={v => set('survey_thanks_low', v)} preview={fillTemplate(form.survey_thanks_low, sample)} />
+                  </Field>
+
+                  <Field label="Resposta que não é nota" hint="Vai uma vez. Se de novo não vier nota, a pesquisa é cancelada e a mensagem segue normal.">
+                    <MessageBox value={form.survey_invalid} onChange={v => set('survey_invalid', v)} preview={fillTemplate(form.survey_invalid, sample)} />
+                  </Field>
+
+                  <div className="grid gap-3 sm:grid-cols-2 border-t border-steel-100 pt-4">
+                    <NumberField label="Tempo para responder" suffix="horas" min={1} max={168}
+                      hint="Depois disso a pesquisa expira." value={form.survey_timeout_hours} onChange={v => set('survey_timeout_hours', v)} />
+                    <NumberField label="Intervalo entre pesquisas" suffix="horas" min={1} max={720}
+                      hint="O mesmo cliente não recebe outra antes disso." value={form.survey_interval_hours} onChange={v => set('survey_interval_hours', v)} />
+                  </div>
+                  <p className="text-[11px] text-steel-400">As notas aparecem no 📊 Painel do WhatsApp: média, por atendente e as notas baixas com o motivo.</p>
+                </div>
+              )}
+            </section>
           </>
         )}
       </div>
@@ -213,8 +266,36 @@ function DayCard({ name, day, onChange }: { name: string; day: DayHours; onChang
   );
 }
 
-function MessageBox({ value, onChange, preview, withSector }: { value: string; onChange: (v: string) => void; preview: string; withSector?: boolean }) {
-  const vars = ['{nome}', '{oficina}', ...(withSector ? ['{setor}'] : [])];
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <p className="text-sm font-semibold text-steel-800 dark:text-steel-100">{label}</p>
+      {hint && <p className="text-[11px] text-steel-500 -mt-1">{hint}</p>}
+      {children}
+    </div>
+  );
+}
+
+function NumberField({ label, hint, suffix, min, max, value, onChange }: {
+  label: string; hint: string; suffix: string; min: number; max: number; value: number; onChange: (v: number) => void;
+}) {
+  return (
+    <div>
+      <p className="text-sm font-semibold text-steel-800 dark:text-steel-100">{label}</p>
+      <p className="text-[11px] text-steel-500 mb-1.5">{hint}</p>
+      <div className="flex items-center gap-2">
+        <input type="number" min={min} max={max} className="input !w-24 text-center" value={value}
+          onChange={e => onChange(Math.min(max, Math.max(min, Number(e.target.value) || min)))} />
+        <span className="text-sm text-steel-500">{suffix}</span>
+      </div>
+    </div>
+  );
+}
+
+function MessageBox({ value, onChange, preview, withSector, withGoogle }: {
+  value: string; onChange: (v: string) => void; preview: string; withSector?: boolean; withGoogle?: boolean;
+}) {
+  const vars = ['{nome}', '{oficina}', ...(withSector ? ['{setor}'] : []), ...(withGoogle ? ['{link_google}'] : [])];
   return (
     <div className="space-y-2">
       <textarea className="input text-sm min-h-[88px]" value={value} onChange={e => onChange(e.target.value)} />
