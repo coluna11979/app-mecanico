@@ -5,6 +5,7 @@
 import { adminClient, json, mapInstanceStatus, rawMessageId, uaz, uazConfig, type UazConfig } from '../_shared/uazapi.ts';
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { workshopHours } from '../_shared/workshopHours.ts';
+import { chatVars, fillTemplate, handleSurveyReply, openNow, sendAuto, waSettings } from '../_shared/whatsappAuto.ts';
 
 const ok = () => json({ received: true });
 const stripJid = (j: unknown) => String(j ?? '').replace(/@.*$/, '').replace(/:\d+$/, '').replace(/\D/g, '');
@@ -208,7 +209,7 @@ async function handleMessage(admin: SupabaseClient, cfg: UazConfig, wid: string,
   // Conversa (cria na primeira mensagem e liga ao cliente cadastrado)
   const contactName = chatInfo.wa_contactName || chatInfo.wa_name || chatInfo.name || (!fromMe ? m.senderName : null) || null;
   const avatar = chatInfo.imagePreview || chatInfo.image || null;
-  const CHAT_SEL = 'id, name, avatar_url, customer_id, source, lead_at, sector_id, agent_state';
+  const CHAT_SEL = 'id, name, phone, status, archived_mode, avatar_url, customer_id, source, lead_at, sector_id, agent_state';
   let { data: chat } = await admin.from('whatsapp_chats').select(CHAT_SEL)
     .eq('workshop_id', wid).eq('remote_jid', chatid).maybeSingle();
   // Conversa aberta pelo sistema (whatsapp-send grava numero@s.whatsapp.net; o WhatsApp pode responder com @lid)
@@ -301,11 +302,64 @@ async function handleMessage(admin: SupabaseClient, cfg: UazConfig, wid: string,
     try { await markFromSite(admin, wid, chat, text); } catch (e) { console.error('[whatsapp-webhook] site', e); }
   }
 
-  // Recepção (agente de IA): responde o lead enquanto ninguém da equipe falou
+  // Resposta da avaliação do atendimento (nota / motivo): não segue para a Recepção nem para a saudação
   if (!fromMe && saved?.id) {
-    try { await maybeReception(admin, wid, chat, saved.id, text); } catch (e) { console.error('[whatsapp-webhook] recepção', e); }
+    try { if (await handleSurveyReply(admin, cfg, token, wid, chat, text || null)) return; }
+    catch (e) { console.error('[whatsapp-webhook] avaliação', e); }
+  }
+
+  // Recepção (agente de IA): responde o lead enquanto ninguém da equipe falou
+  let byReception = false;
+  if (!fromMe && saved?.id) {
+    try { byReception = await maybeReception(admin, wid, chat, saved.id, text); } catch (e) { console.error('[whatsapp-webhook] recepção', e); }
+  }
+
+  // Mensagens automáticas (ausência / saudação) — não quando a Recepção já está cuidando
+  if (!fromMe && saved?.id && !byReception) {
+    try { await maybeAuto(admin, cfg, token, wid, chat, saved.id); } catch (e) { console.error('[whatsapp-webhook] automática', e); }
   }
 }
+
+/* ── Mensagens automáticas (Configurações do WhatsApp) ───────────────────────────
+   Fora do horário: ausência, no máximo `away_max` vezes por atendimento (conta desde a última resposta
+   de alguém da equipe ou desde o ✓ Concluir) e no máximo uma por hora.
+   No horário: saudação quando a conversa é nova ou o cliente volta depois de `greeting_gap_hours`. */
+
+type AutoChat = { id: string; name?: string | null; phone?: string | null; status?: string | null; archived_mode?: string | null; customer_id?: string | null };
+
+async function maybeAuto(admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chat: AutoChat, messageRowId: string) {
+  const s = await waSettings(admin, wid);
+  if (!s || (!s.hours_enabled && !s.greeting_enabled)) return;
+  if (chat.archived_mode === 'always') return;   // "não é cliente"
+
+  const { data: prev } = await admin.from('whatsapp_messages').select('sent_at')
+    .eq('chat_id', chat.id).neq('id', messageRowId).order('sent_at', { ascending: false }).limit(1).maybeSingle();
+  const gapH = prev ? (Date.now() - new Date(prev.sent_at).getTime()) / 3_600_000 : Infinity;
+  const fresh = gapH >= (s.greeting_gap_hours || 24);   // conversa nova ou cliente voltando
+
+  let kind: 'ausencia' | 'saudacao' | null = null;
+  let template = '';
+  if (!openNow(s)) {
+    if (!s.away_when_open && !fresh) return;   // conversa em andamento: só avisa quem chega agora
+    const { data: human } = await admin.from('whatsapp_messages').select('sent_at')
+      .eq('chat_id', chat.id).eq('from_me', true).is('auto_kind', null).eq('by_agent', false)
+      .order('sent_at', { ascending: false }).limit(1).maybeSingle();
+    const { data: c } = await admin.from('whatsapp_chats').select('resolved_at').eq('id', chat.id).maybeSingle();
+    const since = [human?.sent_at, c?.resolved_at].filter(Boolean).sort().pop() ?? '1970-01-01';
+    const { data: aways } = await admin.from('whatsapp_messages').select('sent_at')
+      .eq('chat_id', chat.id).eq('auto_kind', 'ausencia').gte('sent_at', since).order('sent_at', { ascending: false });
+    if ((aways?.length ?? 0) >= (s.away_max || 3)) return;
+    if (aways?.[0] && Date.now() - new Date(aways[0].sent_at).getTime() < 3_600_000) return;
+    kind = 'ausencia'; template = s.away_message;
+  } else if (s.greeting_enabled && fresh) {
+    kind = 'saudacao'; template = s.greeting_message;
+  }
+  if (!kind || !template.trim() || !chat.phone) return;
+
+  const text = fillTemplate(template, await chatVars(admin, wid, chat));
+  await sendAuto(admin, cfg, token, wid, chat.id, chat.phone, text, kind);
+}
+
 
 /* ── Recepção (módulo `agentes`, agente 'recepcao') ─────────────────────────────
    Começa um atendimento quando chega a 1ª mensagem de uma conversa nova (site ou todas, conforme o
@@ -316,11 +370,12 @@ async function handleMessage(admin: SupabaseClient, cfg: UazConfig, wid: string,
 type ReceptionChat = { id: string; agent_state?: string | null };
 type ReceptionSettings = { scope?: 'site' | 'novos' | 'todos'; return_days?: number; hours?: 'sempre' | 'fora' };
 
-async function maybeReception(admin: SupabaseClient, wid: string, chat: ReceptionChat, messageRowId: string, text: string) {
+/** true = a Recepção está cuidando desta conversa */
+async function maybeReception(admin: SupabaseClient, wid: string, chat: ReceptionChat, messageRowId: string, text: string): Promise<boolean> {
   if (chat.agent_state !== 'active') {
     const { data: agent } = await admin.from('ai_agents').select('enabled, settings')
       .eq('workshop_id', wid).eq('template', 'recepcao').maybeSingle();
-    if (!agent?.enabled) return;
+    if (!agent?.enabled) return false;
     const st = (agent.settings ?? {}) as ReceptionSettings;
     const scope = st.scope ?? 'site';
     const returnDays = Math.max(1, Number(st.return_days) || 7);
@@ -334,16 +389,16 @@ async function maybeReception(admin: SupabaseClient, wid: string, chat: Receptio
     const start =
       (!prev && (scope !== 'site' || fromSite)) ||   // conversa nova
       (prev && fresh && (scope === 'todos' || fromSite));  // cliente voltando (ou voltando pelo site)
-    if (!start) return;
+    if (!start) return false;
 
     const { data: modOn } = await admin.rpc('workshop_module_enabled', { _workshop_id: wid, _module: 'agentes' });
-    if (!modOn) return;
-    if (st.hours === 'fora' && (await workshopHours(admin, wid)).isOpen) return;
+    if (!modOn) return false;
+    if (st.hours === 'fora' && (await workshopHours(admin, wid)).isOpen) return false;
 
     const { data: started } = await admin.from('whatsapp_chats')
       .update({ agent_state: 'active', agent_template: 'recepcao', agent_started_at: new Date().toISOString(), agent_replies: 0 })
       .eq('id', chat.id).or('agent_state.is.null,agent_state.neq.active').select('id').maybeSingle();
-    if (!started) return;
+    if (!started) return false;
   }
   const call = fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/agent-reception`, {
     method: 'POST',
@@ -354,6 +409,7 @@ async function maybeReception(admin: SupabaseClient, wid: string, chat: Receptio
   // deno-lint-ignore no-explicit-any
   const rt = (globalThis as any).EdgeRuntime;
   if (rt?.waitUntil) rt.waitUntil(call);
+  return true;
 }
 
 /* ── Site da oficina → CRM (módulo opcional `site`) ──────────────────────────── */

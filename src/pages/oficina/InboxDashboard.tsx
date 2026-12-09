@@ -50,6 +50,7 @@ export default function InboxDashboard() {
   const [msgs, setMsgs] = useState<StatMsg[] | null>(null);
   const [chats, setChats] = useState<StatChat[]>([]);
   const [os, setOs] = useState<StatOs[]>([]);
+  const [surveys, setSurveys] = useState<Survey[]>([]);
 
   useEffect(() => {
     if (!wid) return;
@@ -62,6 +63,7 @@ export default function InboxDashboard() {
         fetchAll<StatMsg>((a, b) => supabase.from('whatsapp_messages')
           .select('chat_id, from_me, sent_at, sent_by, sent_by_name, by_agent')
           .eq('workshop_id', wid).gte('sent_at', prev.from.toISOString()).lt('sent_at', range.to.toISOString())
+          .is('auto_kind', null)  // mensagem automática não é resposta de ninguém
           .order('sent_at').order('id').range(a, b)),
         fetchAll<unknown>((a, b) => supabase.from('whatsapp_chats')
           .select('id, name, phone, customer_id, sector_id, created_at, awaiting_since, status, archived_at, lead_at, lead_value, source, customer:customers(full_name)')
@@ -75,8 +77,14 @@ export default function InboxDashboard() {
           .in('customer_id', ids.slice(i, i + 150)).gte('created_at', prev.from.toISOString());
         osRows = osRows.concat((data ?? []) as StatOs[]);
       }
+      // Avaliações do atendimento pedidas no período (tabela nova: sem ela, fica vazio)
+      const { data: sv } = await supabase.from('whatsapp_surveys')
+        .select('id, chat_id, attendant_name, status, score, reason, asked_at, answered_at')
+        .eq('workshop_id', wid).gte('asked_at', range.from.toISOString()).lt('asked_at', range.to.toISOString())
+        .in('status', ['pending', 'awaiting_reason', 'done', 'expired', 'cancelled'])  // só as que foram enviadas
+        .order('asked_at', { ascending: false });
       if (!alive) return;
-      setChats(chatRows); setOs(osRows); setMsgs((m.data ?? []) as StatMsg[]);
+      setChats(chatRows); setOs(osRows); setMsgs((m.data ?? []) as StatMsg[]); setSurveys((sv ?? []) as Survey[]);
     })();
     return () => { alive = false; };
   }, [wid, range]);
@@ -133,6 +141,11 @@ export default function InboxDashboard() {
       mediana: median(ws.filter(w => w.minutes != null).map(w => w.minutes!)),
     };
   }), [sectors.active, chats, cur]);
+
+  const surveysIn = surveys.filter(s => {
+    if (sectorId === 'all') return true;
+    return chats.find(c => c.id === s.chat_id)?.sector_id === sectorId;
+  });
 
   if (!isManager) {
     return <WorkshopLayout><div className="card max-w-md mx-auto text-center py-10 text-steel-600">O painel do WhatsApp é do gestor.</div></WorkshopLayout>;
@@ -212,6 +225,13 @@ export default function InboxDashboard() {
                 <TeamTable rows={team} />
               </Card>
             </div>
+
+            {/* ── Avaliação do atendimento ── */}
+            {surveysIn.length > 0 && (
+              <Card title="⭐ Avaliação do atendimento" hint="Notas de 1 a 5 que os clientes deram depois da OS concluída">
+                <SurveyPanel surveys={surveysIn} chats={chats} />
+              </Card>
+            )}
 
             {/* ── Setores ── */}
             {bySector.length > 0 && sectorId === 'all' && (
@@ -471,6 +491,93 @@ function Funnel({ steps, value, leadsValue }: { steps: { key: string; label: str
           <p className="text-[10px] font-bold uppercase tracking-wide text-steel-500">Interessados (estimado)</p>
           <p className="text-lg font-bold text-steel-900 dark:text-steel-100 tabular-nums">{fmtBRL(leadsValue)}</p>
         </div>
+      </div>
+    </div>
+  );
+}
+
+type Survey = {
+  id: string; chat_id: string; attendant_name: string | null; status: string;
+  score: number | null; reason: string | null; asked_at: string; answered_at: string | null;
+};
+
+/** Cor de status por nota (1–2 crítico, 3 atenção, 4–5 bom); o número fica sempre escrito ao lado */
+const SCORE_COLOR: Record<number, string> = { 1: 'bg-[#d03b3b]', 2: 'bg-[#ec835a]', 3: 'bg-[#fab219]', 4: 'bg-[#6cc46c]', 5: 'bg-[#0ca30c]' };
+
+/** Média, respostas, distribuição 1–5, nota por atendente e as notas baixas com o motivo */
+function SurveyPanel({ surveys, chats }: { surveys: Survey[]; chats: StatChat[] }) {
+  const answered = surveys.filter(s => s.score != null);
+  const avg = answered.length ? answered.reduce((a, s) => a + s.score!, 0) / answered.length : null;
+  const dist = [5, 4, 3, 2, 1].map(n => ({ n, count: answered.filter(s => s.score === n).length }));
+  const max = Math.max(1, ...dist.map(d => d.count));
+  const byPerson = [...answered.reduce((m, s) => {
+    const k = s.attendant_name ?? 'Equipe';
+    const r = m.get(k) ?? { name: k, n: 0, sum: 0, low: 0 };
+    r.n++; r.sum += s.score!; if (s.score! <= 3) r.low++;
+    return m.set(k, r);
+  }, new Map<string, { name: string; n: number; sum: number; low: number }>()).values()].sort((a, b) => b.n - a.n);
+  const low = answered.filter(s => s.score! <= 3);
+  const nameOf = (id: string) => {
+    const c = chats.find(x => x.id === id);
+    return c ? c.customer?.full_name ?? c.name ?? fmtPhone(c.phone) : 'Cliente';
+  };
+
+  return (
+    <div className="grid lg:grid-cols-3 gap-4">
+      <div className="space-y-3">
+        <div className="flex items-end gap-3">
+          <p className="text-4xl font-bold tabular-nums text-steel-900 dark:text-steel-100">{avg != null ? avg.toFixed(1).replace('.', ',') : '—'}</p>
+          <div className="pb-1">
+            <p className="text-xs font-semibold text-steel-600 dark:text-steel-300">nota média</p>
+            <p className="text-[11px] text-steel-500">{answered.length} de {surveys.length} responderam ({Math.round((answered.length / surveys.length) * 100)}%)</p>
+          </div>
+        </div>
+        <ul className="space-y-1.5">
+          {dist.map(d => (
+            <li key={d.n} className="flex items-center gap-2 text-xs">
+              <span className="w-4 font-bold tabular-nums text-steel-700 dark:text-steel-200">{d.n}</span>
+              <div className="flex-1 h-2.5 rounded-full bg-steel-100 dark:bg-steel-700/60 overflow-hidden">
+                <div className={`h-full rounded-full ${SCORE_COLOR[d.n]}`} style={{ width: `${(d.count / max) * 100}%` }} />
+              </div>
+              <span className="w-6 text-right tabular-nums font-semibold text-steel-800 dark:text-steel-100">{d.count}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-wide text-steel-400 mb-2">Por responsável da OS</p>
+        {byPerson.length === 0 ? <p className="text-sm text-steel-500">Ainda sem notas.</p> : (
+          <table className="w-full text-sm">
+            <tbody className="divide-y divide-steel-100 dark:divide-steel-700">
+              {byPerson.map(p => (
+                <tr key={p.name}>
+                  <td className="py-1.5 font-semibold text-steel-800 dark:text-steel-100 truncate">{p.name}</td>
+                  <td className="py-1.5 text-right text-xs text-steel-500 tabular-nums">{p.n} nota{p.n > 1 ? 's' : ''}{p.low ? ` · ${p.low} baixa${p.low > 1 ? 's' : ''}` : ''}</td>
+                  <td className="py-1.5 text-right font-bold tabular-nums text-steel-900 dark:text-steel-100 w-12">{(p.sum / p.n).toFixed(1).replace('.', ',')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-wide text-steel-400 mb-2">Notas baixas</p>
+        {low.length === 0 ? <p className="text-sm text-steel-500">Nenhuma nota baixa no período. 👏</p> : (
+          <ul className="space-y-2">
+            {low.slice(0, 6).map(s => (
+              <li key={s.id} className="rounded-lg border border-steel-200 dark:border-steel-700 px-2.5 py-2">
+                <div className="flex items-center gap-2">
+                  <span className={`h-5 min-w-5 px-1 rounded text-[11px] font-bold text-white grid place-items-center ${SCORE_COLOR[s.score!]}`}>{s.score}</span>
+                  <span className="text-sm font-semibold text-steel-800 dark:text-steel-100 truncate flex-1">{nameOf(s.chat_id)}</span>
+                  <Link to={`/oficina/inbox?conversa=${s.chat_id}`} className="text-xs font-semibold text-brand-600 hover:underline shrink-0">Abrir →</Link>
+                </div>
+                <p className="text-xs text-steel-500 mt-1 line-clamp-2">{s.reason ? `“${s.reason}”` : 'Sem motivo informado'}{s.attendant_name ? ` · OS de ${s.attendant_name}` : ''}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
