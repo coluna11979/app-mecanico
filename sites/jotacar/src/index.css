@@ -13,3 +13,51 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 }
+
+/* ---------- Banner animado (sem foto) ---------- */
+@layer components {
+  /* pista em perspectiva andando na direção da tela */
+  .bn-roadwrap {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 58%;
+    perspective: 320px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+  }
+  .bn-road {
+    position: absolute; left: -100%; right: -100%; bottom: 0; height: 220%;
+    transform: rotateX(68deg); transform-origin: 50% 100%;
+    background-image:
+      linear-gradient(rgba(255,193,7,.2) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size: 100% 70px, 90px 100%;
+    background-position: center 0, center 0;
+    animation: bn-road 3.5s linear infinite;
+  }
+  @keyframes bn-road { from { background-position: center 0, center 0; } to { background-position: center 70px, center 0; } }
+
+  /* faixas de luz (faróis passando) */
+  .bn-streak {
+    position: absolute; height: 2px; width: 38%; left: -40%; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,193,7,.45), rgba(255,255,255,.6));
+    filter: drop-shadow(0 0 4px rgba(255,193,7,.4));
+    animation: bn-streak 7s cubic-bezier(.55,0,.35,1) infinite;
+  }
+  .bn-streak.r { left: auto; right: -40%; background: linear-gradient(270deg, transparent, rgba(255,70,50,.4), rgba(255,210,200,.5)); filter: drop-shadow(0 0 4px rgba(255,60,40,.35)); animation-name: bn-streak-r; }
+  @keyframes bn-streak   { from { transform: translateX(0); }   to { transform: translateX(380%); } }
+  @keyframes bn-streak-r { from { transform: translateX(0); }   to { transform: translateX(-380%); } }
+
+  /* brilho amarelo respirando no horizonte */
+  .bn-glow { animation: bn-glow 9s ease-in-out infinite alternate; }
+  @keyframes bn-glow { from { opacity: .6; transform: translateX(-50%) scale(1); } to { opacity: .85; transform: translateX(-50%) scale(1.05); } }
+
+  /* entrada do conteúdo */
+  .bn-in { animation: bn-in .8s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes bn-in { from { transform: translateY(22px); } to { transform: none; } }
+  /* brilho passando no texto amarelo */
+  .bn-shine {
+    background: linear-gradient(100deg, #FFC107 40%, #FFF3C4 50%, #FFC107 60%) 0 0 / 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: bn-shine 8s ease-in-out 1.5s infinite;
+  }
+  @keyframes bn-shine { from { background-position: 100% 0; } 50%, to { background-position: -50% 0; } }
+}
