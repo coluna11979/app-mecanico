@@ -14,6 +14,7 @@ export default {
         slate: '#9AA1AC',    // texto secundário no escuro
       },
       fontFamily: {
+        condensed: ['Oswald', 'Arial Narrow', 'sans-serif'],
         display: ['Sora', 'Inter', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },

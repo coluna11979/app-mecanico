@@ -74,7 +74,7 @@ function Header() {
 
       <header className="sticky top-0 z-50 border-b border-line bg-ink/95 backdrop-blur">
         <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-4 px-6">
-          <a href="#topo" className="flex items-center gap-3" aria-label="Jota Car, voltar ao topo">
+          <a href="#inicio" className="flex items-center gap-3" aria-label="Jota Car, voltar ao topo">
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold font-display text-[19px] font-extrabold text-ink">J</span>
             <span className="leading-tight">
               <span className="block font-display text-[16px] font-extrabold tracking-tight">Jota Car</span>
@@ -112,6 +112,66 @@ function Header() {
 }
 
 /* ---------------------------------------------------------------------
+   Banner de abertura (foto escurecida + título grande + números)
+   --------------------------------------------------------------------- */
+function Banner() {
+  const fatos = [
+    { big: LOJA.google.nota, label: 'Nota no Google' },
+    { big: '10x', label: 'Sem juros no cartão' },
+    { big: '8h–18h', label: 'Segunda a sexta' },
+    { big: 'Nº 9000', label: "Estrada do M'Boi Mirim" },
+  ];
+  const href = wa(LOJA.whatsapp, msgLoja(LOJA, 'quero agendar uma avaliação'));
+  return (
+    <section id="inicio" className="relative isolate overflow-hidden bg-ink" aria-labelledby="banner-title">
+      {/* fundo animado, sem foto: pista em perspectiva, faróis passando e brilho no horizonte */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_0%,#1A1F27_0%,#0B0D10_70%)]" />
+        <div className="bn-glow absolute left-1/2 top-[52%] h-[280px] w-[900px] max-w-[160%] rounded-full bg-gold/[0.10] blur-[120px]" />
+        <div className="bn-roadwrap"><div className="bn-road" /></div>
+        <span className="bn-streak" style={{ top: '30%' }} />
+        <span className="bn-streak r" style={{ top: '52%', animationDelay: '3.5s', animationDuration: '8s' }} />
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink to-transparent" />
+      </div>
+
+      <div className="mx-auto flex min-h-[calc(100svh-72px)] max-w-[1200px] flex-col px-6 pt-16 text-center sm:pt-24 md:min-h-[640px]">
+        <div className="my-auto">
+          <p style={{ animationDelay: '.05s' }} className="bn-in inline-block border border-gold/40 bg-gold/10 px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-gold sm:text-[13px]">
+            Mecânica · Pneus · Alinhamento
+          </p>
+          <h1 id="banner-title" style={{ animationDelay: '.15s' }} className="bn-in mx-auto mt-6 max-w-[1000px] font-condensed text-[52px] font-bold uppercase leading-[0.95] tracking-tight sm:text-[84px] lg:text-[104px]">
+            Seu carro em <span className="bn-shine">boas mãos</span>
+          </h1>
+          <p style={{ animationDelay: '.3s' }} className="bn-in mx-auto mt-6 max-w-[620px] text-[17px] leading-relaxed text-white/75 sm:text-[19px]">
+            Diagnóstico com scanner, revisão, freios, suspensão e pneus na Zona Sul de São Paulo. Orçamento explicado antes de qualquer serviço.
+          </p>
+          <div style={{ animationDelay: '.45s' }} className="bn-in mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <a href={href} target="_blank" rel="noopener" onClick={() => track('wa_banner', href)}
+              className="inline-flex min-h-[56px] items-center justify-center gap-2 bg-gold px-8 text-[15px] font-bold uppercase tracking-wide text-ink transition-colors hover:bg-gold-2">
+              <Icon.wa />Agendar avaliação
+            </a>
+            <a href="#servicos" onClick={() => track('banner_servicos')}
+              className="inline-flex min-h-[56px] items-center justify-center px-8 text-[15px] font-bold uppercase tracking-wide text-white ring-1 ring-inset ring-white/30 transition hover:ring-white/70">
+              Nossos serviços
+            </a>
+          </div>
+        </div>
+
+        <dl className="mt-14 grid grid-cols-2 gap-y-8 border-t border-white/10 py-10 md:grid-cols-4">
+          {fatos.map((f, i) => (
+            <div key={f.label} className="bn-in" style={{ animationDelay: `${0.6 + i * 0.12}s` }}>
+              <dt className="sr-only">{f.label}</dt>
+              <dd className="font-condensed text-[40px] font-bold leading-none sm:text-[52px]">{f.big}</dd>
+              <dd className="mt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/70 sm:text-[13px]">{f.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------------
    Topo: proposta + WhatsApp da loja
    --------------------------------------------------------------------- */
 function Hero() {
@@ -129,9 +189,9 @@ function Hero() {
             <span className="rounded-full bg-gold/15 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-gold ring-1 ring-gold/30">Nota {LOJA.google.nota} no Google</span>
             <span className="rounded-full bg-white/5 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-white/80 ring-1 ring-white/10">M'Boi Mirim, 9000</span>
           </div>
-          <h1 id="hero-title" className="mt-6 text-[38px] font-extrabold leading-[1.05] tracking-tight sm:text-[52px] lg:text-[60px]">
+          <h2 id="hero-title" className="mt-6 text-[38px] font-extrabold leading-[1.05] tracking-tight sm:text-[52px] lg:text-[60px]">
             Mecânica, pneus e alinhamento <span className="text-gold">com quem conhece o seu carro.</span>
-          </h1>
+          </h2>
           <p className="mt-5 max-w-[560px] text-[18px] leading-relaxed text-slate">
             Na Estrada do M'Boi Mirim, 9000, Zona Sul de São Paulo. Diagnóstico com scanner, orçamento explicado antes do serviço e atendimento de quem é do bairro.
           </p>
@@ -524,6 +584,7 @@ export default function App() {
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:font-bold focus:text-ink">Pular para o conteúdo</a>
       <Header />
       <main id="conteudo">
+        <Banner />
         <Hero />
         <Numeros />
         <Pacotes onAgendar={agendar} />
