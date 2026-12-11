@@ -12,6 +12,7 @@ type Post = {
   id: string; kind: Kind; text: string | null; background_color: number | null; font: number | null;
   media_path: string | null; mimetype: string | null; scheduled_at: string; status: PostStatus;
   posted_at: string | null; error: string | null; created_by_name: string | null;
+  audience: { audience_recipient_count?: number; status_privacy_type?: string } | null;
 };
 
 /** As 19 cores de fundo do status em texto (índice da UAZAPI → cor aproximada para a prévia) */
@@ -80,7 +81,7 @@ export default function InboxStatus() {
     const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
     const [{ data }, { data: inst }] = await Promise.all([
       supabase.from('whatsapp_status_posts')
-        .select('id, kind, text, background_color, font, media_path, mimetype, scheduled_at, status, posted_at, error, created_by_name')
+        .select('id, kind, text, background_color, font, media_path, mimetype, scheduled_at, status, posted_at, error, created_by_name, audience')
         .eq('workshop_id', wid).or(`status.in.(scheduled,sending),scheduled_at.gte.${since}`)
         .order('scheduled_at', { ascending: true }).limit(200),
       supabase.from('whatsapp_instances').select('status').eq('workshop_id', wid).maybeSingle(),
@@ -380,6 +381,13 @@ function PostRow({ p, thumb, onCancel, onReschedule, onRetry, onRemove }: {
           {p.kind === 'text' ? '✍️' : p.kind === 'image' ? '🖼️' : '🎬'} {p.text?.trim() || (p.kind === 'image' ? 'Foto sem legenda' : 'Vídeo sem legenda')}
           {p.created_by_name ? ` · por ${p.created_by_name}` : ''}
         </p>
+        {p.status === 'posted' && p.audience?.audience_recipient_count != null && (
+          <p className={`text-[11px] mt-0.5 ${p.audience.audience_recipient_count ? 'text-steel-500' : 'text-red-600'}`}>
+            {p.audience.audience_recipient_count
+              ? `👥 Enviado para ${p.audience.audience_recipient_count} contato${p.audience.audience_recipient_count > 1 ? 's' : ''}`
+              : '⚠️ O WhatsApp não mandou para ninguém: confira os contatos salvos e a privacidade do status no celular'}
+          </p>
+        )}
         {p.error && p.status !== 'posted' && <p className="text-[11px] text-red-600 mt-0.5">{p.error}</p>}
         {editing && onReschedule && (
           <div className="mt-2 flex flex-wrap gap-2">

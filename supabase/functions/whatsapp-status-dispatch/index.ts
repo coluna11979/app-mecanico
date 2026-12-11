@@ -90,6 +90,8 @@ async function publish(admin: SupabaseClient, p: Post): Promise<'posted' | 'retr
   await admin.from('whatsapp_status_posts').update({
     status: 'posted', attempts, claimed_at: null, error: null, posted_at: new Date().toISOString(),
     message_id: rawMessageId(r.data?.Id || r.data?.id || r.data?.messageid || r.data?.key?.id),
+    audience: r.data?.debug ?? null,
   }).eq('id', p.id);
+  console.log('[whatsapp-status-dispatch] ok', p.id, JSON.stringify(r.data?.debug ?? {}).slice(0, 400));
   return 'posted';
 }

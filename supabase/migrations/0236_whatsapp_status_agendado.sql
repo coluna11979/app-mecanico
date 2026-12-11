@@ -99,3 +99,6 @@ select cron.schedule(
                     or (status = 'sending' and claimed_at < now() - interval '10 minutes'));
   $job$
 );
+
+-- Retorno da UAZAPI (debug): para quantos contatos o WhatsApp mandou, privacidade do status etc.
+alter table public.whatsapp_status_posts add column if not exists audience jsonb;
