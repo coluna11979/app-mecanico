@@ -11,7 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOperator } from '@/lib/operators';
 import { toast } from '@/components/ui/Toast';
-import type { AdBot } from '@/lib/adBots';
+import { keywordMatches, type AdBot } from '@/lib/adBots';
 import {
   DEFAULT_SETTINGS, answerFlow, flowFromSimple, flowSummary, startFlow, validateFlow, varName,
   type Flow, type FlowNode, type FlowNodeType, type FlowRule, type FlowSettings, type FlowState,
@@ -260,7 +260,7 @@ function Editor() {
 
           <aside className="hidden w-[340px] shrink-0 overflow-y-auto rounded-xl border border-steel-200 dark:border-steel-700 bg-white dark:bg-steel-900 md:block">
             {panel === 'test' ? (
-              <TestChat flow={flow} keyword={bot?.keywords[0] ?? ''} shopName={currentWorkshop?.business_name ?? 'oficina'} onPath={markTest} sectors={sectors} />
+              <TestChat flow={flow} keywords={bot?.keywords ?? []} shopName={currentWorkshop?.business_name ?? 'oficina'} onPath={markTest} sectors={sectors} />
             ) : selected ? (
               <Inspector key={selected.id} node={selected} sectors={sectors} varsHint={flow.nodes.filter(n => n.data.saveAs).map(n => n.data.saveAs!)}
                 onPatch={p => patchNode(selected.id, p)} onPrune={v => pruneEdges(selected.id, v)} onRemove={() => removeBlock(selected.id)} />
@@ -416,8 +416,8 @@ function Inspector({ node, sectors, varsHint, onPatch, onPrune, onRemove }: {
 
 type Msg = { from: 'bot' | 'client' | 'system'; text: string; buttons?: string[] };
 
-function TestChat({ flow, keyword, shopName, onPath, sectors }: {
-  flow: Flow; keyword: string; shopName: string; onPath: (path: string[], current: string | null) => void; sectors: Sector[];
+function TestChat({ flow, keywords, shopName, onPath, sectors }: {
+  flow: Flow; keywords: string[]; shopName: string; onPath: (path: string[], current: string | null) => void; sectors: Sector[];
 }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [state, setState] = useState<FlowState | null>(null);
@@ -426,15 +426,31 @@ function TestChat({ flow, keyword, shopName, onPath, sectors }: {
   const [path, setPath] = useState<string[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
 
+  // Começa vazio, como no WhatsApp: o bot só entra quando a 1ª mensagem tem a palavra-chave
   const restart = useCallback(() => {
-    const first = keyword ? `Olá! Vi o anúncio, quero ${keyword}` : 'Olá! Vi o anúncio';
-    const step = startFlow(flow, { nome: 'Carlos', oficina: shopName });
-    const out: Msg[] = [{ from: 'client', text: first }, ...step.sends.map(s => ({ from: 'bot' as const, text: s.text, buttons: s.buttons }))];
-    if (step.status === 'handoff') out.push(endNote(step.state.vars, step.sectorId, step.reason));
-    setMsgs(out); setState(step.state); setDone(step.status === 'handoff'); setPath(step.path);
-    onPath(step.path, step.status === 'waiting' ? step.state.nodeId : null);
+    setMsgs([]); setState(null); setDone(false); setPath([]); setInput('');
+    onPath([], null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flow, keyword, shopName]);
+  }, []);
+
+  function begin(text: string) {
+    const hit = keywords.find(k => keywordMatches(k, text));
+    if (!hit) {
+      setMsgs(m => [...m, { from: 'client', text }, {
+        from: 'system',
+        text: keywords.length
+          ? `Sem a palavra-chave (${keywords.join(', ')}): o bot não entra e a conversa segue o atendimento normal. Tente de novo.`
+          : 'Este bot ainda não tem palavra-chave — cadastre em Configurações do bot.',
+      }]);
+      setInput('');
+      return;
+    }
+    const step = startFlow(flow, { nome: 'Carlos', oficina: shopName });
+    const out: Msg[] = [{ from: 'client', text }, { from: 'system', text: `📣 Palavra-chave “${hit}” reconhecida — o bot entrou` }, ...step.sends.map(s => ({ from: 'bot' as const, text: s.text, buttons: s.buttons }))];
+    if (step.status === 'handoff') out.push(endNote(step.state.vars, step.sectorId, step.reason));
+    setMsgs(m => [...m, ...out]); setState(step.state); setDone(step.status === 'handoff'); setPath(step.path); setInput('');
+    onPath(step.path, step.status === 'waiting' ? step.state.nodeId : null);
+  }
 
   // Recomeça quando abre o teste; mudanças no desenho só valem no próximo "Recomeçar"
   useEffect(() => { restart(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
@@ -448,7 +464,8 @@ function TestChat({ flow, keyword, shopName, onPath, sectors }: {
   }
 
   function send(text: string) {
-    if (!state || done || !text.trim()) return;
+    if (done || !text.trim()) return;
+    if (!state) { begin(text.trim()); return; }
     const step = answerFlow(flow, state, text);
     const next: Msg[] = [{ from: 'client', text }, ...step.sends.map(s => ({ from: 'bot' as const, text: s.text, buttons: s.buttons }))];
     if (step.status === 'handoff') next.push(endNote(step.state.vars, step.sectorId, step.reason));
@@ -463,11 +480,16 @@ function TestChat({ flow, keyword, shopName, onPath, sectors }: {
       <div className="flex items-center justify-between border-b border-steel-100 dark:border-steel-700 px-4 py-3">
         <div>
           <p className="font-bold">🧪 Testar o bot</p>
-          <p className="text-[11px] text-steel-500">Simulação: nada sai pelo WhatsApp.</p>
+          <p className="text-[11px] text-steel-500">Digite a mensagem do anúncio. Simulação: nada sai pelo WhatsApp.</p>
         </div>
         <button type="button" className="btn-secondary text-xs" onClick={restart}>↺ Recomeçar</button>
       </div>
       <div className="flex-1 space-y-2 overflow-y-auto bg-[#efeae2] dark:bg-steel-800 p-3">
+        {msgs.length === 0 && (
+          <p className="mx-auto max-w-[95%] rounded-lg bg-white/80 px-3 py-2 text-center text-[12px] text-steel-600">
+            Você é o cliente que clicou no anúncio. Mande a mensagem pronta — precisa ter {keywords.length ? <b>{keywords.join(' / ')}</b> : 'a palavra-chave'}.
+          </p>
+        )}
         {msgs.map((m, i) => m.from === 'system' ? (
           <p key={i} className="mx-auto max-w-[95%] whitespace-pre-wrap rounded-lg bg-emerald-50 px-3 py-2 text-center text-[12px] text-emerald-800">{m.text}</p>
         ) : (
@@ -488,7 +510,7 @@ function TestChat({ flow, keyword, shopName, onPath, sectors }: {
         <div ref={endRef} />
       </div>
       <form className="flex gap-2 border-t border-steel-100 dark:border-steel-700 p-3" onSubmit={e => { e.preventDefault(); send(input); }}>
-        <input className="input" disabled={done} value={input} onChange={e => setInput(e.target.value)} placeholder={done ? 'Fim do bot — clique em Recomeçar' : 'Responda como o cliente…'} />
+        <input className="input" disabled={done} value={input} onChange={e => setInput(e.target.value)} placeholder={done ? 'Fim do bot — clique em Recomeçar' : state ? 'Responda como o cliente…' : 'Ex.: Quero agendar meu check-up'} />
         <button type="submit" className="btn-primary" disabled={done || !input.trim()}>➤</button>
       </form>
     </div>
