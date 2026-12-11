@@ -278,9 +278,10 @@ export default function WorkshopInbox() {
                   {isManager && (
                     <button type="button" onClick={() => setSectorsOpen(true)} className="btn-ghost !py-1.5 !px-2 text-xs" title="Setores (Atendimento, Comercial…)">🗂️</button>
                   )}
-                  {isManager && (
+                  {isManager && (<>
+                    <Link to="/oficina/inbox/status" className="btn-ghost !py-1.5 !px-2 text-xs" title="Status do WhatsApp: programar fotos, vídeos e textos">📣</Link>
                     <Link to="/oficina/inbox/configuracoes" className="btn-ghost !py-1.5 !px-2 text-xs" title="Configurações: horário de atendimento e mensagens automáticas">⚙️</Link>
-                  )}
+                  </>)}
                   <button type="button" onClick={mute.toggle} className="btn-ghost !py-1.5 !px-2 text-xs"
                     title={mute.muted ? 'Som de mensagem nova desligado — clique para ligar' : 'Som de mensagem nova ligado — clique para silenciar'}>
                     {mute.muted ? '🔕' : '🔔'}

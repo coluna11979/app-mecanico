@@ -72,6 +72,7 @@ import WorkshopComercial from './pages/oficina/Comercial';
 import WorkshopInbox from './pages/oficina/Inbox';
 import WorkshopInboxDashboard from './pages/oficina/InboxDashboard';
 import WorkshopInboxSettings from './pages/oficina/InboxSettings';
+import WorkshopInboxStatus from './pages/oficina/InboxStatus';
 import Agentes from './pages/oficina/Agentes';
 import Avaliacoes from './pages/oficina/Avaliacoes';
 import WorkshopFornecedores from './pages/oficina/Fornecedores';
@@ -246,6 +247,7 @@ export default function App() {
       <Route path="/oficina/inbox" element={<ProtectedRoute allow={['workshop']}><WorkshopInbox /></ProtectedRoute>} />
       <Route path="/oficina/inbox/painel" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxDashboard /></ProtectedRoute>} />
       <Route path="/oficina/inbox/configuracoes" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxSettings /></ProtectedRoute>} />
+      <Route path="/oficina/inbox/status" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxStatus /></ProtectedRoute>} />
       <Route path="/oficina/agentes" element={<ProtectedRoute allow={['workshop']}><Agentes /></ProtectedRoute>} />
       <Route path="/oficina/avaliacoes" element={<ProtectedRoute allow={['workshop']}><Avaliacoes /></ProtectedRoute>} />
       <Route path="/oficina/fiscal" element={<ProtectedRoute allow={['workshop']}><WorkshopFiscal /></ProtectedRoute>} />
