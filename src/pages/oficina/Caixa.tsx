@@ -39,7 +39,7 @@ const dueLabel = (due: string) => {
   return d < 0 ? `vencido há ${-d} dia${d === -1 ? '' : 's'} (${date})` : d === 0 ? 'vence hoje' : `vence ${date}`;
 };
 
-type Tab = 'vender' | 'receber' | 'movimentos' | 'fechar';
+type Tab = 'vender' | 'receber' | 'movimentos' | 'cancelamentos' | 'fechar';
 
 const osNum = (o: { id: string; number: number | null }) => (o.number != null ? String(o.number).padStart(4, '0') : o.id.slice(0, 8));
 const remainingOf = (o: OpenOs) => Math.round((o.price - o.counter_discount - o.paid_amount) * 100) / 100;
@@ -86,8 +86,11 @@ export default function Caixa() {
   const [tabState, setTab]    = useState<Tab>(focusOs ? 'receber' : 'vender');
   // Abas desligadas no superadmin (ferramentas do módulo) somem; cai na primeira liberada
   const feature = useFeature();
-  const okTabs = (['vender', 'receber', 'movimentos', 'fechar'] as Tab[]).filter(t => feature(`caixa.${t}`));
+  // Cancelamentos (estornos) ficam numa aba só deles, fora das Movimentações; quem vê Movimentações vê os Cancelamentos
+  const okTabs = (['vender', 'receber', 'movimentos', 'cancelamentos', 'fechar'] as Tab[])
+    .filter(t => feature(`caixa.${t === 'cancelamentos' ? 'movimentos' : t}`));
   const tab: Tab | undefined = okTabs.includes(tabState) ? tabState : okTabs[0];
+  const cancelledCount = entries.filter(e => !!e.cancelled_at).length;
   const [newOsTop, setNewOsTop] = useState(false);
   const navTop = useNavigate();
   useEffect(() => { if (focusOs) setTab('receber'); }, [focusOs]);
@@ -150,7 +153,8 @@ export default function Caixa() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              {([['vender', '🛒 Vender peças'], ['receber', '🧾 Receber OS'], ['movimentos', '↕️ Movimentações'], ['fechar', '🔒 Fechar caixa']] as [Tab, string][]).filter(([k]) => okTabs.includes(k)).map(([k, l]) => (
+              {([['vender', '🛒 Vender peças'], ['receber', '🧾 Receber OS'], ['movimentos', '↕️ Movimentações'], ['cancelamentos', `🚫 Cancelamentos${cancelledCount ? ` (${cancelledCount})` : ''}`], ['fechar', '🔒 Fechar caixa']] as [Tab, string][])
+                .filter(([k]) => okTabs.includes(k) && (k !== 'cancelamentos' || cancelledCount > 0 || tab === 'cancelamentos')).map(([k, l]) => (
                 <button key={k} onClick={() => setTab(k)}
                   className={`text-sm font-semibold px-4 py-2 rounded-full border transition ${
                     tab === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
@@ -170,9 +174,10 @@ export default function Caixa() {
                 focusOs={focusOs} onFocusUsed={() => setParams({}, { replace: true })} />
             )}
             {tab === 'movimentos' && (
-              <MovementsTab wid={wid!} sid={sid} entries={entries} ops={ops} team={team}
+              <MovementsTab wid={wid!} sid={sid} entries={entries.filter(e => !e.cancelled_at)} ops={ops} team={team}
                 canCancel={can('cancelar_recebimento')} onDone={load} />
             )}
+            {tab === 'cancelamentos' && <CancelledTab entries={entries.filter(e => !!e.cancelled_at)} ops={ops} />}
             {tab === 'fechar' && summary && <CloseTab wid={wid!} sid={sid} summary={summary} onDone={load} />}
           </>
         )}
@@ -439,7 +444,7 @@ function ReceiveTab({ wid, sid, registerId, entriesCount, canDiscount, canFix, c
       })()}
 
       <div className="mt-6">
-        <PaymentsList filter={paidFilter} reloadKey={`${entriesCount}-${paidKey}`} fix={canFix ? { wid, sid } : undefined} title={paidTitle} empty={paidFilter && 'registerId' in paidFilter ? 'Nenhuma OS recebida neste caixa ainda.' : 'Nenhuma OS recebida neste período.'}
+        <PaymentsList hideCancelled filter={paidFilter} reloadKey={`${entriesCount}-${paidKey}`} fix={canFix ? { wid, sid } : undefined} title={paidTitle} empty={paidFilter && 'registerId' in paidFilter ? 'Nenhuma OS recebida neste caixa ainda.' : 'Nenhuma OS recebida neste período.'}
           action={os => (
             <div className="flex flex-col sm:flex-row gap-1.5">
               <Link to={`/oficina/os/${os.id}`} className="btn-secondary text-xs !px-3 !py-1.5 whitespace-nowrap text-center">✏️ Editar OS</Link>
@@ -475,6 +480,51 @@ function ReceiveTab({ wid, sid, registerId, entriesCount, canDiscount, canFix, c
             if (callPlatform && canCallMechanic) setCalling(os);
           }} />
       )}
+    </div>
+  );
+}
+
+/* ── Cancelamentos ─────────────────────────────────────────────────────────
+   Estornos deste caixa (OS cancelada, recebimento corrigido, lançamento errado). Só registro:
+   não entram em nenhuma conta do caixa e não aparecem nas Movimentações. */
+
+function CancelledTab({ entries, ops }: { entries: CashEntry[]; ops: Record<string, string> }) {
+  const [payOs, setPayOs] = useState<Record<string, { id: string; number: number | null }>>({});
+  useEffect(() => {
+    const ids = [...new Set(entries.map(e => e.payment_id).filter(Boolean))] as string[];
+    if (!ids.length) return;
+    supabase.from('os_payments').select('id, service_order:service_orders(id, number)').in('id', ids)
+      .then(({ data }) => setPayOs(Object.fromEntries(((data as unknown as { id: string; service_order: { id: string; number: number | null } }[]) ?? [])
+        .map(x => [x.id, x.service_order]))));
+  }, [entries]);
+
+  if (!entries.length) return <div className="card text-center py-10 text-sm text-steel-500">Nenhum cancelamento neste caixa.</div>;
+  return (
+    <div>
+      <p className="text-xs text-steel-500 mb-2">Registro do que foi estornado neste caixa. Esses valores já estão fora do caixa: não contam em nenhum total.</p>
+      <div className="card p-0 divide-y divide-steel-100">
+        {entries.map(e => {
+          const k = KINDS[e.kind];
+          const os = e.payment_id ? payOs[e.payment_id] : undefined;
+          return (
+            <div key={e.id} className="flex items-center gap-3 px-4 py-3">
+              <div className="text-xs text-steel-400 w-10 shrink-0">{hhmm(e.cancelled_at ?? e.created_at)}</div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold truncate">
+                  {k.icon} {k.label}
+                  {e.kind === 'recebimento' && ` · ${METHODS[e.method].label}`}
+                  {os && <> · <Link to={`/oficina/os/${os.id}`} className="text-brand-600 hover:underline">OS {String(os.number ?? '').padStart(4, '0')}</Link></>}
+                </div>
+                <div className="text-xs text-steel-500 truncate">
+                  {[e.cancel_reason ? `motivo: ${e.cancel_reason}` : null, e.operator_id && ops[e.operator_id] ? `lançado por ${ops[e.operator_id]}` : null,
+                    `lançado às ${hhmm(e.created_at)}`].filter(Boolean).join(' · ')}
+                </div>
+              </div>
+              <div className="font-bold shrink-0 text-steel-400">{brl(e.amount)}</div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
