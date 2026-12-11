@@ -54,7 +54,7 @@ export default function InboxBots() {
     const { error } = await supabase.from('whatsapp_ad_bots').insert(EXAMPLE_BOTS.map((b, i) => ({ ...b, workshop_id: wid, position: i })));
     setSeeding(false);
     if (error) { toast.error('Não criou: ' + error.message); return; }
-    toast.success('3 bots de exemplo criados — ajuste os textos e ligue o que for usar');
+    toast.success('3 bots de exemplo criados (desligados) — ajuste e ligue quando for usar');
     void reload();
   }
 

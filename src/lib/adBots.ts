@@ -35,21 +35,21 @@ export function useAdBots(wid: string | null) {
 /** Os 3 exemplos que a oficina só ajusta */
 export const EXAMPLE_BOTS: Omit<AdBot, 'id' | 'workshop_id' | 'sector_id' | 'position' | 'flow'>[] = [
   {
-    name: 'Agendar check-up', enabled: true, valid_until: null,
+    name: 'Agendar check-up', enabled: false, valid_until: null,
     keywords: ['check-up', 'checkup', 'check up'],
     welcome_message: 'Olá, {nome}! 👋 Que bom que você veio pelo nosso anúncio do check-up. Aqui é da {oficina}.',
     question: 'Para adiantar, qual é o seu carro (modelo e ano)?', buttons: [],
     closing_message: 'Obrigado! Já avisei nossa equipe — em instantes alguém te atende por aqui para combinar o melhor dia. 😉',
   },
   {
-    name: 'Troca de óleo', enabled: true, valid_until: null,
+    name: 'Troca de óleo', enabled: false, valid_until: null,
     keywords: ['troca de óleo', 'trocar o óleo', 'troca óleo'],
     welcome_message: 'Olá, {nome}! 👋 Obrigado por chamar a {oficina} pelo anúncio da troca de óleo.',
     question: 'Qual é o seu carro (modelo e ano)?', buttons: [],
     closing_message: 'Perfeito! Nossa equipe já vai te responder por aqui. 🛢️',
   },
   {
-    name: 'Promoção pneu 175/60/14', enabled: true, valid_until: null,
+    name: 'Promoção pneu 175/60/14', enabled: false, valid_until: null,
     keywords: ['pneu 175/60/14', '175/60', 'promoção pneu'],
     welcome_message: 'Olá, {nome}! 👋 Que bom que você veio pela nossa promoção de pneus 175/60/14.',
     question: 'Quantos pneus você precisa?', buttons: ['2 pneus', '4 pneus', 'Ainda não sei'],
