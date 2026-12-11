@@ -134,6 +134,7 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
                 <span title={seg.hint} className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${seg.cls}`}>{seg.icon} {seg.label}</span>
               )}
               {chat.source === 'site' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-700" title="Começou pelo site da oficina">🌐 Veio do site</span>}
+              {chat.source === 'anuncio' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 text-violet-800" title="Recepcionado por um bot de anúncio">📣 Anúncio: {chat.source_label ?? '—'}</span>}
               {customer?.contact_opt_out && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pending-100 text-pending-800" title="Pediu para não receber mensagens de marketing">🚫 sem marketing</span>}
             </div>
             {chat.name && customer && chat.name !== customer.full_name && (
