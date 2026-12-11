@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { AgentSwitch } from '@/components/agents/AgentHeader';
 import { supabase } from '@/lib/supabase';
@@ -7,12 +7,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useOperator } from '@/lib/operators';
 import { toast } from '@/components/ui/Toast';
 import { EXAMPLE_BOTS, pickBot, useAdBots, type AdBot } from '@/lib/adBots';
-import { fillTemplate } from '@/lib/whatsappSettings';
+import { oficinaTemplate } from '@/lib/flowEngine';
 
 type Sector = { id: string; name: string; icon: string };
-type Draft = Omit<AdBot, 'id' | 'workshop_id' | 'position'> & { id?: string };
-
-const EMPTY: Draft = {
+const EMPTY = {
   name: '', keywords: [], enabled: true, welcome_message: 'Olá, {nome}! 👋 Que bom que você veio pelo nosso anúncio.',
   question: '', buttons: [], closing_message: 'Obrigado! Já avisei nossa equipe — em instantes alguém te atende por aqui. 😉',
   sector_id: null, valid_until: null,
@@ -28,7 +26,8 @@ export default function InboxBots() {
   const { bots, reload } = useAdBots(wid);
   const [sectors, setSectors] = useState<Sector[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [editing, setEditing] = useState<Draft | null>(null);
+  const navigate = useNavigate();
+  const [creating, setCreating] = useState(false);
   const [test, setTest] = useState('');
   const [seeding, setSeeding] = useState(false);
 
@@ -57,6 +56,18 @@ export default function InboxBots() {
     if (error) { toast.error('Não criou: ' + error.message); return; }
     toast.success('3 bots de exemplo criados — ajuste os textos e ligue o que for usar');
     void reload();
+  }
+
+  /** Bot novo já nasce com o modelo de recepção da oficina, pronto para ajustar no editor */
+  async function createBot() {
+    if (!wid) return;
+    setCreating(true);
+    const { data, error } = await supabase.from('whatsapp_ad_bots').insert({
+      ...EMPTY, workshop_id: wid, name: 'Recepção do anúncio', enabled: false, position: bots?.length ?? 0, flow: oficinaTemplate(),
+    }).select('id').single();
+    setCreating(false);
+    if (error || !data) { toast.error('Não criou: ' + (error?.message ?? '')); return; }
+    navigate(`/oficina/inbox/bots/${data.id}`);
   }
 
   async function toggle(b: AdBot) {
@@ -88,7 +99,7 @@ export default function InboxBots() {
           </div>
           <div className="flex gap-2">
             <Link to="/oficina/inbox/configuracoes" className="btn-secondary text-sm !py-2">⚙️ Configurações</Link>
-            <button type="button" className="btn-primary text-sm !py-2" onClick={() => setEditing({ ...EMPTY })}>+ Novo bot</button>
+            <button type="button" className="btn-primary text-sm !py-2" disabled={creating} onClick={createBot}>{creating ? 'Criando…' : '+ Novo bot'}</button>
           </div>
         </div>
 
@@ -143,7 +154,7 @@ export default function InboxBots() {
                       <AgentSwitch on={b.enabled} onToggle={() => toggle(b)} label={`Ligar ${b.name}`} />
                     </div>
                     <div className="mt-2 flex gap-2">
-                      <button type="button" className="btn-secondary text-sm min-h-[40px]" onClick={() => setEditing({ ...b, question: b.question ?? '' })}>Editar</button>
+                      <button type="button" className="btn-secondary text-sm min-h-[40px]" onClick={() => navigate(`/oficina/inbox/bots/${b.id}`)}>✏️ Editar fluxo</button>
                       <button type="button" className="btn-ghost text-sm min-h-[40px] text-red-600" onClick={() => remove(b)}>Apagar</button>
                     </div>
                   </li>
@@ -153,156 +164,7 @@ export default function InboxBots() {
           )}
       </div>
 
-      {editing && wid && (
-        <BotEditor draft={editing} sectors={sectors} workshopId={wid} shopName={currentWorkshop?.business_name ?? 'oficina'}
-          position={bots?.length ?? 0} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void reload(); }} />
-      )}
     </WorkshopLayout>
-  );
-}
-
-function BotEditor({ draft, sectors, workshopId, shopName, position, onClose, onSaved }: {
-  draft: Draft; sectors: Sector[]; workshopId: string; shopName: string; position: number; onClose: () => void; onSaved: () => void;
-}) {
-  const [d, setD] = useState<Draft>(draft);
-  const [kw, setKw] = useState('');
-  const [withButtons, setWithButtons] = useState(draft.buttons.length > 0);
-  const [saving, setSaving] = useState(false);
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD(x => ({ ...x, [k]: v }));
-  const vars = { nome: 'Carlos', oficina: shopName };
-
-  function addKeyword() {
-    const parts = kw.split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
-    if (!parts.length) return;
-    set('keywords', [...new Set([...d.keywords, ...parts])].slice(0, 15));
-    setKw('');
-  }
-
-  async function save() {
-    const keywords = [...new Set([...d.keywords, ...kw.split(/[,;\n]/).map(s => s.trim()).filter(Boolean)])];
-    if (!d.name.trim()) { toast.error('Dê um nome ao bot'); return; }
-    if (!keywords.length) { toast.error('Coloque pelo menos uma palavra-chave'); return; }
-    if (!d.welcome_message.trim() && !d.question?.trim()) { toast.error('Escreva a mensagem de boas-vindas'); return; }
-    const buttons = withButtons ? d.buttons.map(b => b.trim()).filter(Boolean).slice(0, 3) : [];
-    if (withButtons && d.question?.trim() && buttons.length === 0) { toast.error('Escreva os botões ou desligue "com botões"'); return; }
-    const row = {
-      workshop_id: workshopId, name: d.name.trim(), keywords, enabled: d.enabled,
-      welcome_message: d.welcome_message, question: d.question?.trim() || null, buttons: d.question?.trim() ? buttons : [],
-      closing_message: d.closing_message, sector_id: d.sector_id || null, valid_until: d.valid_until || null,
-      updated_at: new Date().toISOString(),
-    };
-    setSaving(true);
-    const { error } = d.id
-      ? await supabase.from('whatsapp_ad_bots').update(row).eq('id', d.id)
-      : await supabase.from('whatsapp_ad_bots').insert({ ...row, position });
-    setSaving(false);
-    if (error) { toast.error('Não salvou: ' + error.message); return; }
-    toast.success('Bot salvo ✓');
-    onSaved();
-  }
-
-  const hasQ = !!d.question?.trim();
-  const btns = withButtons ? d.buttons.filter(b => b.trim()) : [];
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4" onClick={onClose}>
-      <div className="w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-steel-900 p-5 space-y-5" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">{d.id ? 'Editar bot' : 'Novo bot de anúncio'}</h2>
-          <button type="button" className="btn-ghost min-h-[40px]" onClick={onClose}>✕</button>
-        </div>
-
-        <div className="grid md:grid-cols-[1fr_260px] gap-5">
-          <div className="space-y-4">
-            <Field label="Nome do bot" hint="Aparece na conversa: “📣 Veio do anúncio: …”">
-              <input className="input" maxLength={60} value={d.name} onChange={e => set('name', e.target.value)} placeholder="Ex.: Promoção pneu 175/60/14" />
-            </Field>
-
-            <Field label="Palavras-chave" hint="Use as palavras da mensagem pronta do anúncio. Acento, maiúscula e pontuação não importam; a ordem também não.">
-              <div className="flex gap-2">
-                <input className="input" value={kw} onChange={e => setKw(e.target.value)} placeholder="Ex.: pneu 175/60/14"
-                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addKeyword(); } }} />
-                <button type="button" className="btn-secondary min-h-[44px]" onClick={addKeyword}>Adicionar</button>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {d.keywords.map(k => (
-                  <button key={k} type="button" onClick={() => set('keywords', d.keywords.filter(x => x !== k))}
-                    className="rounded-full bg-steel-100 dark:bg-steel-700/60 px-2.5 py-1 text-xs font-mono" title="Tirar">{k} ✕</button>
-                ))}
-              </div>
-            </Field>
-
-            <Field label="Boas-vindas" hint="Use {nome} e {oficina}.">
-              <textarea className="input min-h-[80px]" value={d.welcome_message} onChange={e => set('welcome_message', e.target.value)} />
-            </Field>
-
-            <Field label="Pergunta (opcional)" hint="Uma pergunta rápida para adiantar o atendimento. Deixe em branco para não perguntar.">
-              <input className="input" value={d.question ?? ''} onChange={e => set('question', e.target.value)} placeholder="Ex.: Qual é o seu carro (modelo e ano)?" />
-              {hasQ && (
-                <div className="space-y-2 pt-1">
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={withButtons} onChange={e => { setWithButtons(e.target.checked); if (e.target.checked && d.buttons.length === 0) set('buttons', ['', '']); }} />
-                    Com botões de resposta (até 3)
-                  </label>
-                  {withButtons && [0, 1, 2].map(i => (
-                    <input key={i} className="input" maxLength={20} placeholder={`Botão ${i + 1}${i === 2 ? ' (opcional)' : ''}`} value={d.buttons[i] ?? ''}
-                      onChange={e => { const b = [...d.buttons]; b[i] = e.target.value; set('buttons', b); }} />
-                  ))}
-                  {withButtons && <p className="text-[11px] text-steel-500">Se o celular do cliente não mostrar botões, a mensagem vai com 1, 2, 3 e o bot entende o número.</p>}
-                </div>
-              )}
-            </Field>
-
-            <Field label="Encerramento" hint="Depois da resposta (ou logo após as boas-vindas, se não tiver pergunta). Com a loja fechada, sai a mensagem de ausência no lugar.">
-              <textarea className="input min-h-[70px]" value={d.closing_message} onChange={e => set('closing_message', e.target.value)} />
-            </Field>
-
-            <div className="grid sm:grid-cols-2 gap-4">
-              <Field label="Setor que recebe">
-                <select className="input" value={d.sector_id ?? ''} onChange={e => set('sector_id', e.target.value || null)}>
-                  <option value="">Setor atual / padrão</option>
-                  {sectors.map(s => <option key={s.id} value={s.id}>{s.icon} {s.name}</option>)}
-                </select>
-              </Field>
-              <Field label="Válido até (opcional)">
-                <input type="date" className="input" value={d.valid_until ?? ''} onChange={e => set('valid_until', e.target.value || null)} />
-              </Field>
-            </div>
-          </div>
-
-          {/* Prévia */}
-          <div className="space-y-2">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-steel-400">Como o cliente vê</p>
-            <div className="rounded-2xl bg-[#efeae2] dark:bg-steel-800 p-3 space-y-2 text-sm">
-              <Bubble mine={false}>{d.keywords[0] ? `Quero ${d.keywords[0]}` : 'Mensagem do anúncio…'}</Bubble>
-              {d.welcome_message.trim() && <Bubble mine>{fillTemplate(d.welcome_message, vars)}</Bubble>}
-              {hasQ && (
-                <Bubble mine>
-                  {fillTemplate(d.question!, vars)}
-                  {btns.length > 0 && <div className="mt-2 space-y-1">{btns.map(b => <div key={b} className="rounded-md bg-white/80 py-1 text-center text-xs font-semibold text-sky-700">{b}</div>)}</div>}
-                </Bubble>
-              )}
-              {hasQ && <Bubble mine={false}>{btns[0] ?? 'Gol 2015'}</Bubble>}
-              {d.closing_message.trim() && <Bubble mine>{fillTemplate(d.closing_message, vars)}</Bubble>}
-            </div>
-            <p className="text-[11px] text-steel-500">Depois disso a conversa fica “Aguardando” para a equipe.</p>
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 border-t border-steel-100 dark:border-steel-700 pt-4">
-          <button type="button" className="btn-ghost min-h-[44px]" onClick={onClose}>Voltar</button>
-          <button type="button" className="btn-primary min-h-[44px]" disabled={saving} onClick={save}>{saving ? 'Salvando…' : 'Salvar bot'}</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Bubble({ mine, children }: { mine: boolean; children: React.ReactNode }) {
-  return (
-    <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[88%] whitespace-pre-wrap break-words rounded-lg px-2.5 py-1.5 text-[13px] text-steel-900 shadow-sm ${mine ? 'bg-[#d9fdd3]' : 'bg-white'}`}>{children}</div>
-    </div>
   );
 }
 

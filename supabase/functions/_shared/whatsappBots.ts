@@ -1,40 +1,26 @@
-// Bots de anúncio (whatsapp_ad_bots): recepcionam quem chega pelo anúncio com a mensagem pronta.
-// Boas-vindas → pergunta opcional (com ou sem botões) → agradecimento → equipe, no setor escolhido,
-// com a origem marcada na conversa. Não vendem nem agendam. Chamado pelo whatsapp-webhook.
+// Bots de anúncio (whatsapp_ad_bots): recepcionam quem chega pelo anúncio com a mensagem pronta e seguem
+// o fluxo desenhado no editor (flowEngine.ts — o mesmo motor do 🧪 Testar). Bot sem desenho vira o fluxo
+// simples (boas-vindas → pergunta → equipe). No fim, a conversa vai para a equipe no setor do bloco
+// "Passar para a equipe", com a origem e as respostas anotadas. Não vendem. Chamado pelo whatsapp-webhook.
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import type { UazConfig } from './uazapi.ts';
-import { chatVars, fillTemplate, openNow, sendAuto, waSettings } from './whatsappAuto.ts';
-
-/** Palavras do texto sem acento/maiúscula/pontuação. "175/60 R14" → {175, 60, r14, 14} */
-export function tokens(s: string) {
-  const out = new Set<string>();
-  const norm = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  for (const t of norm.split(' ')) {
-    if (!t) continue;
-    out.add(t);
-    const aro = /^r(\d{2})$/.exec(t);          // aro do pneu: "r14" também vale "14"
-    if (aro) out.add(aro[1]);
-  }
-  return out;
-}
+import { chatVars, openNow, sendAuto, waSettings } from './whatsappAuto.ts';
+import { answerFlow, containsAll, flowFromSimple, flowSummary, startFlow, type Flow, type FlowStep } from './flowEngine.ts';
 
 /** A palavra-chave bate quando todas as palavras dela estão na mensagem (em qualquer ordem) */
-export function keywordMatches(keyword: string, text: string | Set<string>) {
-  const want = [...tokens(keyword)];
-  if (!want.length) return false;
-  const have = typeof text === 'string' ? tokens(text) : text;
-  return want.every((w) => have.has(w));
-}
+export const keywordMatches = (keyword: string, text: string) => containsAll(keyword, text);
 
 type Bot = {
   id: string; name: string; keywords: string[]; welcome_message: string; question: string | null;
-  buttons: string[]; closing_message: string; sector_id: string | null; valid_until: string | null;
+  buttons: string[]; closing_message: string; sector_id: string | null; valid_until: string | null; flow: Flow | null;
 };
+const BOT_SEL = 'id, name, keywords, welcome_message, question, buttons, closing_message, sector_id, valid_until, flow';
 
-export function pickBot<T extends Pick<Bot, 'keywords'>>(bots: T[], text: string): T | null {
-  const have = tokens(text);
-  return bots.find((b) => b.keywords.some((k) => keywordMatches(k, have))) ?? null;
+export function pickBot<T extends { keywords: string[] }>(bots: T[], text: string): T | null {
+  return bots.find((b) => b.keywords.some((k) => keywordMatches(k, text))) ?? null;
 }
+
+const flowOf = (b: Bot): Flow => (b.flow?.nodes?.length ? b.flow : flowFromSimple(b));
 
 type BotChat = {
   id: string; name?: string | null; phone?: string | null; customer_id?: string | null;
@@ -49,34 +35,29 @@ export async function handleAdBot(
   admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chat: BotChat, text: string | null,
 ): Promise<boolean> {
   if (!chat.phone) return false;
-  const note = (body: string) => admin.from('whatsapp_chat_notes').insert({ workshop_id: wid, chat_id: chat.id, body, author_name: 'Bot de anúncio' });
 
-  // 1) Cliente respondendo a pergunta do bot
-  const { data: ses } = await admin.from('whatsapp_bot_sessions').select('id, bot_id, bot_name, started_at')
+  // 1) Cliente respondendo uma etapa do bot
+  const { data: ses } = await admin.from('whatsapp_bot_sessions').select('id, bot_id, bot_name, started_at, node_id, vars, invalid_count')
     .eq('chat_id', chat.id).eq('status', 'awaiting_answer').order('started_at', { ascending: false }).limit(1).maybeSingle();
   if (ses) {
     const { data: human } = await admin.from('whatsapp_messages').select('id')
       .eq('chat_id', chat.id).eq('from_me', true).eq('by_agent', false).gte('sent_at', ses.started_at).limit(1).maybeSingle();
     const old = Date.now() - new Date(ses.started_at).getTime() > 6 * HOUR;
-    if (human || old) {
-      // Alguém da equipe já assumiu (ou o cliente sumiu): o bot sai sem responder
+    const { data: bot } = ses.bot_id ? await admin.from('whatsapp_ad_bots').select(BOT_SEL).eq('id', ses.bot_id).maybeSingle() : { data: null };
+    if (human || old || !bot) {
+      // Alguém da equipe assumiu, o cliente sumiu ou o bot foi apagado: o bot sai sem responder
       await admin.from('whatsapp_bot_sessions').update({ status: human ? 'cancelled' : 'expired', finished_at: new Date().toISOString() }).eq('id', ses.id);
       return false;
     }
-    const { data: bot } = await admin.from('whatsapp_ad_bots').select('question, buttons, closing_message').eq('id', ses.bot_id).maybeSingle();
-    let answer = (text ?? '').trim() || '[foto/áudio — veja na conversa]';
-    const n = /^\s*([1-3])\s*$/.exec(answer);
-    if (n && bot?.buttons?.[Number(n[1]) - 1]) answer = bot.buttons[Number(n[1]) - 1];
-    await admin.from('whatsapp_bot_sessions').update({ status: 'done', answer: answer.slice(0, 500), finished_at: new Date().toISOString() }).eq('id', ses.id);
-    await note(`📣 ${ses.bot_name} · ${bot?.question?.trim() || 'Resposta'} → ${answer.slice(0, 300)}`);
-    await sendClosing(admin, cfg, token, wid, chat, bot?.closing_message ?? '');
+    const flow = flowOf(bot as Bot);
+    const step = answerFlow(flow, { nodeId: ses.node_id ?? 'ask', vars: (ses.vars ?? {}) as Record<string, string>, invalid: ses.invalid_count ?? 0 }, text ?? '');
+    await run(admin, cfg, token, wid, chat, bot as Bot, flow, ses.id, ses.bot_name, step);
     return true;
   }
 
   // 2) Mensagem nova com a palavra-chave do anúncio
   if (!text?.trim() || chat.archived_mode === 'always') return false;
-  const { data: bots } = await admin.from('whatsapp_ad_bots')
-    .select('id, name, keywords, welcome_message, question, buttons, closing_message, sector_id, valid_until')
+  const { data: bots } = await admin.from('whatsapp_ad_bots').select(BOT_SEL)
     .eq('workshop_id', wid).eq('enabled', true).order('position').order('created_at');
   const today = todaySP();
   const bot = pickBot(((bots ?? []) as Bot[]).filter((b) => !b.valid_until || b.valid_until >= today), text);
@@ -92,41 +73,69 @@ export async function handleAdBot(
     .eq('chat_id', chat.id).eq('bot_id', bot.id).gte('started_at', since).limit(1).maybeSingle();
   if (recent) return false;
 
-  const hasQuestion = !!bot.question?.trim();
-  // Sessão antes de mandar: se o cliente responder rápido, o webhook já acha a pergunta aberta
-  await admin.from('whatsapp_bot_sessions').insert({
-    workshop_id: wid, chat_id: chat.id, bot_id: bot.id, bot_name: bot.name,
-    status: hasQuestion ? 'awaiting_answer' : 'done', finished_at: hasQuestion ? null : new Date().toISOString(),
-  });
-
-  // Origem + setor: quem pegar a conversa já sabe de onde veio
-  const patch: Record<string, unknown> = {};
-  if (!chat.source || chat.source === 'anuncio') Object.assign(patch, { source: 'anuncio', source_at: new Date().toISOString(), source_label: bot.name });
-  let sectorName: string | null = null;
-  if (bot.sector_id && bot.sector_id !== chat.sector_id) {
-    const { data: sec } = await admin.from('whatsapp_sectors').select('name, active').eq('id', bot.sector_id).maybeSingle();
-    if (sec?.active) { patch.sector_id = bot.sector_id; sectorName = sec.name; }
-  }
-  if (Object.keys(patch).length) await admin.from('whatsapp_chats').update(patch).eq('id', chat.id);
-  await note(`📣 Veio do anúncio: ${bot.name}${sectorName ? ` · foi para ${sectorName}` : ''}`);
-
+  const flow = flowOf(bot);
   const vars = await chatVars(admin, wid, chat);
-  if (bot.welcome_message.trim()) {
-    await sendAuto(admin, cfg, token, wid, chat.id, chat.phone, fillTemplate(bot.welcome_message, vars), 'bot');
+  const step = startFlow(flow, { ...(vars.nome ? { nome: vars.nome } : {}), oficina: vars.oficina ?? 'oficina' });
+
+  // Sessão antes de mandar: se o cliente responder rápido, o webhook já acha a etapa aberta
+  const { data: created } = await admin.from('whatsapp_bot_sessions').insert({
+    workshop_id: wid, chat_id: chat.id, bot_id: bot.id, bot_name: bot.name, status: 'awaiting_answer',
+    node_id: step.state.nodeId, vars: step.state.vars,
+  }).select('id').single();
+
+  // Origem: quem pegar a conversa já sabe de onde veio
+  if (!chat.source || chat.source === 'anuncio') {
+    await admin.from('whatsapp_chats').update({ source: 'anuncio', source_at: new Date().toISOString(), source_label: bot.name }).eq('id', chat.id);
   }
-  if (hasQuestion) {
-    await sendAuto(admin, cfg, token, wid, chat.id, chat.phone, fillTemplate(bot.question!, vars), 'bot', { buttons: bot.buttons });
-  } else {
-    await sendClosing(admin, cfg, token, wid, chat, bot.closing_message);
-  }
+  await note(admin, wid, chat.id, `📣 Veio do anúncio: ${bot.name}`);
+  await run(admin, cfg, token, wid, chat, bot, flow, created!.id, bot.name, step);
   return true;
 }
 
-/** Agradecimento final; com a loja fechada (horário ligado), manda a mensagem de ausência no lugar */
-async function sendClosing(admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chat: BotChat, closing: string) {
-  const s = await waSettings(admin, wid);
-  const closed = !!s && s.hours_enabled && !openNow(s);
-  const template = closed && s!.away_message.trim() ? s!.away_message : closing;
-  if (!template.trim()) return;
-  await sendAuto(admin, cfg, token, wid, chat.id, chat.phone!, fillTemplate(template, await chatVars(admin, wid, chat)), closed ? 'ausencia' : 'bot');
+const note = (admin: SupabaseClient, wid: string, chatId: string, body: string) =>
+  admin.from('whatsapp_chat_notes').insert({ workshop_id: wid, chat_id: chatId, body, author_name: 'Bot de anúncio' });
+
+/** Manda o que a etapa pediu e grava onde o cliente parou; no fim, entrega para a equipe */
+async function run(
+  admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chat: BotChat,
+  bot: Bot, flow: Flow, sessionId: string, botName: string, step: FlowStep,
+) {
+  const sends = [...step.sends];
+  // Loja fechada: no lugar do "em instantes alguém te atende", vai a mensagem de ausência
+  if (step.status === 'handoff') {
+    const s = await waSettings(admin, wid);
+    if (s?.hours_enabled && !openNow(s) && s.away_message.trim()) {
+      const vars = await chatVars(admin, wid, chat);
+      const away = s.away_message.replace(/,?\s*\{nome\}/g, vars.nome ? `, ${vars.nome}` : '').replace(/\{oficina\}/g, vars.oficina ?? 'oficina');
+      if (step.reason === 'transfer' && sends.length) sends[sends.length - 1] = { text: away.trim() };
+      else sends.push({ text: away.trim() });
+    }
+  }
+  for (const m of sends) {
+    await sendAuto(admin, cfg, token, wid, chat.id, chat.phone!, m.text, 'bot', { buttons: m.buttons });
+  }
+
+  if (step.status === 'waiting') {
+    await admin.from('whatsapp_bot_sessions').update({ node_id: step.state.nodeId, vars: step.state.vars, invalid_count: step.state.invalid }).eq('id', sessionId);
+    return;
+  }
+
+  const summary = flowSummary(flow, step.state.vars);
+  await admin.from('whatsapp_bot_sessions').update({
+    status: 'done', finished_at: new Date().toISOString(), node_id: step.state.nodeId, vars: step.state.vars,
+    invalid_count: step.state.invalid, answer: summary.slice(0, 500) || null,
+  }).eq('id', sessionId);
+
+  // Setor do bloco "Passar para a equipe" (ou o do bot simples)
+  const sectorId = step.sectorId ?? (bot.flow ? null : bot.sector_id);
+  let sectorName: string | null = null;
+  if (sectorId && sectorId !== chat.sector_id) {
+    const { data: sec } = await admin.from('whatsapp_sectors').select('name, active').eq('id', sectorId).maybeSingle();
+    if (sec?.active) {
+      await admin.from('whatsapp_chats').update({ sector_id: sectorId }).eq('id', chat.id);
+      sectorName = sec.name;
+    }
+  }
+  const why = step.reason === 'invalid' ? ' · não escolheu uma opção, a equipe continua' : '';
+  await note(admin, wid, chat.id, `📣 ${botName}${summary ? ` · ${summary}` : ''}${sectorName ? ` · foi para ${sectorName}` : ''}${why}`);
 }
