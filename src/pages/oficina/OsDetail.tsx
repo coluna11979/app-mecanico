@@ -208,6 +208,29 @@ export default function OsDetail() {
       cancelled: opts.declined ? 'O cliente não aprovou o orçamento?' : 'Cancelar esta OS?',
       open: 'Reabrir esta OS para corrigir peças e serviços? Ela volta para "Aberta".\n\nPara mudar só a forma de pagamento, cancele e use "✏️ Corrigir" em Pagamentos desta OS.',
     };
+    // Cancelar OS que já foi recebida no caixa: estorna o recebimento junto (senão o valor continua no caixa).
+    // O estorno fica registrado em Caixa → Cancelamentos, fora das contas do caixa.
+    const paid = Number(os.paid_amount ?? 0);
+    if (status === 'cancelled' && paid > 0) {
+      if (!canDo(session, balcao, 'cancelar_recebimento')) {
+        toast.error('Esta OS já foi recebida no caixa. Quem pode estornar recebimentos precisa cancelar.');
+        return;
+      }
+      if (!confirm(`Esta OS já tem ${paid.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} recebido no caixa.\n\nCancelar a OS também ESTORNA esse recebimento: o valor sai do caixa e fica registrado em Cancelamentos. Continuar?`)) return;
+      const { data: pays, error: pErr } = await supabase.from('os_payments').select('id')
+        .eq('service_order_id', os.id).is('cancelled_at', null);
+      if (pErr) { toast.error('Erro ao buscar os recebimentos: ' + pErr.message); return; }
+      setBusy(true);
+      for (const p of pays ?? []) {
+        const { error: cErr } = await supabase.rpc('cash_cancel', {
+          p_workshop: os.workshop_id, p_session: balcao ? session?.session_id ?? null : null,
+          p_reason: `OS ${String(os.number ?? '').padStart(4, '0')} cancelada`, p_payment: p.id, p_entry: null,
+        });
+        if (cErr) { setBusy(false); toast.error(`Não consegui estornar o recebimento: ${cErr.message}. A OS não foi cancelada.`); load(); return; }
+      }
+      setBusy(false);
+      opts = { ...opts, skipConfirm: true };
+    }
     if (!opts.skipConfirm && confirms[status] && !confirm(confirms[status])) return;
     const { patch, message } = statusChange(os, status, opts);
     // Conclusão com data escolhida (o serviço foi feito em outro dia)
