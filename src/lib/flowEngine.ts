@@ -105,6 +105,14 @@ export function matchOption(options: string[], input: string): number {
   return -1;
 }
 
+/** Só cumprimento ("oi", "olá, bom dia", "ok"): não serve como resposta de pergunta */
+const GREETING = new Set(['oi', 'oie', 'ola', 'ole', 'opa', 'eai', 'e', 'ai', 'hey', 'alo', 'bom', 'boa', 'dia', 'tarde', 'noite',
+  'tudo', 'bem', 'td', 'bm', 'ok', 'okay', 'blz', 'beleza', 'sim', 'certo', 'obrigado', 'obrigada', 'obg', 'tchau', 'kk', 'kkk']);
+export function isGreeting(text: string) {
+  const words = normalize(text).split(' ').filter(Boolean);
+  return words.length > 0 && words.length <= 5 && words.every((w) => GREETING.has(w));
+}
+
 /* ── Execução ───────────────────────────────────────────────────────────────── */
 
 const MAX_HOPS = 25;
@@ -177,6 +185,10 @@ export function answerFlow(flow: Flow, state: FlowState, input: string): FlowSte
   }
 
   if (node.type === 'question') {
+    // "oi", "olá", "ok"… não responde a pergunta: repete uma vez (depois aceita o que vier)
+    if (answer && isGreeting(answer) && state.invalid < 1) {
+      return { sends: [prompt(node, vars)], status: 'waiting', state: { ...state, invalid: state.invalid + 1 }, path: [node.id] };
+    }
     const value = answer || '[foto/áudio]';
     if (node.data.saveAs) vars[node.data.saveAs] = value;
     const rule = (node.data.rules ?? []).find((r) => r.words.split(',').some((w) => w.trim() && containsAll(w, answer)));
