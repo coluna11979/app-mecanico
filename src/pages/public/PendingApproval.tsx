@@ -9,6 +9,7 @@ import {
   ACCEPT_ATTR, attachmentProblem, fileIcon, fmtFileSize, uploadApprovalAttachment,
 } from '@/lib/approvalAttachments';
 import { DocumentChecklist } from '@/components/signup/DocumentChecklist';
+import { WhatsAppHelp } from '@/components/signup/WhatsAppHelp';
 import { docSlotsFor, docStates, docsSummary } from '@/lib/signupDocuments';
 import type { ApprovalMessage } from '@/types/database';
 
@@ -48,7 +49,7 @@ const STATUS_META = {
 const DOCS_RECEIVED_META = {
   emoji: '✅',
   title: 'Recebemos seus documentos',
-  description: 'Obrigado! Nossa equipe vai analisar e te responde por email. Agora é só aguardar — não precisa fazer mais nada.',
+  description: 'Obrigado! O próximo passo do seu cadastro é pelo WhatsApp: toque no botão abaixo para continuar.',
   color: 'text-signal-700 bg-signal-500/10 border-signal-300',
 };
 
@@ -248,6 +249,8 @@ export default function PendingApproval() {
     (canReply && Object.keys(requestStates).length > 0) || (showChecklist && docs.complete)
   );
   const header = docsReceived ? DOCS_RECEIVED_META : docsMissing ? DOCS_PENDING_META : meta;
+  // Mensagens curtas para o WhatsApp do atendimento — a automação consulta a etapa
+  const roleLabel = profile?.role === 'workshop' ? 'oficina' : 'mecânico';
 
   return (
     <div className="min-h-screen bg-steel-50 px-4 py-6 sm:py-10">
@@ -270,6 +273,22 @@ export default function PendingApproval() {
           </div>
         </div>
 
+        {/* Mandou os documentos: o próximo passo é no WhatsApp do atendimento */}
+        {docsReceived && (
+          <div className="card border-2 border-signal-300">
+            <h2 className="text-lg font-bold text-steel-900">📲 Próximo passo: WhatsApp</h2>
+            <p className="mt-1 text-sm leading-relaxed text-steel-600">
+              É por lá que vamos te passar os próximos passos do seu cadastro.
+            </p>
+            <WhatsAppHelp
+              variant="solid"
+              label="Continuar no WhatsApp"
+              message={`Olá! Acabei de enviar meus documentos como ${roleLabel} no MecânicoApp`}
+              className="mt-4"
+            />
+          </div>
+        )}
+
         {/* Documentos do cadastro */}
         {showChecklist && user && (
           <div className="card">
@@ -282,6 +301,9 @@ export default function PendingApproval() {
               </span>
             </div>
             <DocumentChecklist userId={user.id} slots={docSlots} states={docState} onUploaded={loadMessages} />
+            {docsMissing && (
+              <WhatsAppHelp message={`Olá! Acabei de me cadastrar como ${roleLabel} no MecânicoApp`} className="mt-3" />
+            )}
             <p className="mt-3 text-center text-[11px] text-steel-400">
               🔒 Seus documentos ficam protegidos. Só a equipe de análise vê.
             </p>
