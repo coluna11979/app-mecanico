@@ -98,7 +98,7 @@ export default function SignupDocuments() {
           </h1>
           <p className="mt-1 text-sm leading-relaxed text-steel-600">
             {summary.complete
-              ? 'Recebemos seus documentos. Agora é com a nossa equipe: vamos analisar e te avisar por e-mail.'
+              ? 'Recebemos seus documentos. Toque em "Concluir cadastro" para ver o próximo passo.'
               : 'Sua conta foi criada. Envie os documentos abaixo e seu cadastro já entra em análise.'}
           </p>
 
