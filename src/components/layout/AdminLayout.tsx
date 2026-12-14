@@ -50,6 +50,7 @@ const NAV_GROUPS: NavGroup[] = [
   ]},
   { label: 'Sistema', items: [
     { to: '/admin/agentes',       label: 'Agentes',       icon: IconSpark },
+    { to: '/admin/consumo-ia',    label: 'Consumo de IA', icon: IconChart },
     { to: '/admin/modulos',       label: 'Módulos',       icon: IconGrid },
     { to: '/admin/catalogo-tecnico', label: 'Catálogo técnico', icon: IconWrench },
     { to: '/admin/avisos',        label: 'Avisos',        icon: IconMegaphone },

@@ -101,6 +101,12 @@ Deno.serve(async (req) => {
     return json({ status: 'unavailable', plate });
   }
   const data = await res.json().catch(() => null);
+  // Cada chamada ao serviço pago fica registrada com quem pediu (painel Admin → Consumo)
+  const { error: logErr } = await admin.from('ai_usage_log').insert({
+    workshop_id: workshopId, feature: 'placa_simples', model: 'simplesapi', created_by: user.id,
+    ok: res.ok || res.status === 404, error: res.ok || res.status === 404 ? null : `HTTP ${res.status}`,
+  });
+  if (logErr) console.error('tech-plate-lookup log', logErr.message);
   if (res.status === 404) {
     await admin.from('tech_plate_cache').upsert({ plate, found: false, workshop_id: workshopId, raw: null, created_at: new Date().toISOString() });
     return json({ status: 'not_found', plate });
