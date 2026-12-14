@@ -260,7 +260,7 @@ export default function SignupWorkshop() {
 
             {err && <div className="text-sm text-alert-600 bg-alert-500/10 px-3 py-2 rounded-lg">{err}</div>}
             {err && stuck && (
-              <WhatsAppHelp message="Olá! Estou tentando fazer o cadastro da minha oficina no MecânicoApp e quero mais informações." />
+              <WhatsAppHelp message="Olá! Estou me cadastrando como oficina no MecânicoApp" />
             )}
             <button className="btn-primary w-full btn-lg" disabled={loading || !acceptedTerms}>
               {loading ? 'Enviando…' : 'Enviar cadastro'}

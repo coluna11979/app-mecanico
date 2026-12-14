@@ -555,7 +555,7 @@ export default function SignupMechanic() {
 
             {err && <div className="text-sm text-alert-600 bg-alert-500/10 px-3 py-2 rounded-lg">{err}</div>}
             {err && stuck && (
-              <WhatsAppHelp message="Olá! Estou tentando fazer meu cadastro de mecânico no MecânicoApp e quero mais informações." />
+              <WhatsAppHelp message="Olá! Estou me cadastrando como mecânico no MecânicoApp" />
             )}
 
             <div className="flex gap-2 pt-2">

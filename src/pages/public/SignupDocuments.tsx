@@ -73,10 +73,8 @@ export default function SignupDocuments() {
   }
 
   const ready = loaded && !!profile;
-  // Mensagem pronta para o atendimento já saber quem é e onde a pessoa parou
-  const fullName = (profile?.full_name ?? '').trim();
-  const helpMessage = `Olá! Fiz meu cadastro no MecânicoApp ${role === 'workshop' ? 'como oficina' : 'como mecânico'}`
-    + `${fullName ? ` (${fullName})` : ''} e quero mais informações para finalizar.`;
+  // Mensagem curta: a automação do atendimento consulta em que etapa a pessoa está
+  const helpMessage = `Olá! Acabei de me cadastrar como ${role === 'workshop' ? 'oficina' : 'mecânico'} no MecânicoApp`;
 
   return (
     <div className="min-h-screen bg-steel-50 px-4 py-8 sm:py-10">
