@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Logo } from '@/components/Logo';
+import { WhatsAppHelp } from '@/components/signup/WhatsAppHelp';
 import { recordConsent } from '@/lib/consent';
 import { isValidCpf, maskCep, maskCpf, maskPhone, onlyDigits } from '@/lib/customers';
 import { lookupCep } from '@/lib/cep';
@@ -91,6 +92,8 @@ export default function SignupMechanic() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // O envio do cadastro falhou no servidor: aí sim mostra o atalho para o WhatsApp
+  const [stuck, setStuck] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [coupon, setCoupon] = useState<string | null>(null);
@@ -289,6 +292,7 @@ export default function SignupMechanic() {
 
     if (error) {
       setLoading(false);
+      setStuck(true);
       setErr(/already registered|already exists/i.test(error.message)
         ? 'Esse e-mail já tem cadastro. Tente entrar ou recuperar a senha.'
         : error.message);
@@ -550,6 +554,9 @@ export default function SignupMechanic() {
             )}
 
             {err && <div className="text-sm text-alert-600 bg-alert-500/10 px-3 py-2 rounded-lg">{err}</div>}
+            {err && stuck && (
+              <WhatsAppHelp message="Olá! Estou tentando fazer meu cadastro de mecânico no MecânicoApp e quero mais informações." />
+            )}
 
             <div className="flex gap-2 pt-2">
               {step > 1 && (

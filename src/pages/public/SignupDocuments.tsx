@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/Logo';
 import { DocumentChecklist } from '@/components/signup/DocumentChecklist';
+import { WhatsAppHelp } from '@/components/signup/WhatsAppHelp';
 import {
   docSlotsFor, docStates, docsSummary, joinLabels, type SignupRole,
 } from '@/lib/signupDocuments';
@@ -72,6 +73,10 @@ export default function SignupDocuments() {
   }
 
   const ready = loaded && !!profile;
+  // Mensagem pronta para o atendimento já saber quem é e onde a pessoa parou
+  const fullName = (profile?.full_name ?? '').trim();
+  const helpMessage = `Olá! Fiz meu cadastro no MecânicoApp ${role === 'workshop' ? 'como oficina' : 'como mecânico'}`
+    + `${fullName ? ` (${fullName})` : ''} e quero mais informações para finalizar.`;
 
   return (
     <div className="min-h-screen bg-steel-50 px-4 py-8 sm:py-10">
@@ -137,6 +142,9 @@ export default function SignupDocuments() {
               </Link>
             </div>
           )}
+
+          {/* Conta já criada: "Quero mais informações" leva ao atendimento pelo WhatsApp */}
+          <WhatsAppHelp message={helpMessage} className="mt-4" />
 
           <p className="mt-4 text-center text-[11px] text-steel-400">
             🔒 Seus documentos ficam protegidos. Só a equipe de análise vê.

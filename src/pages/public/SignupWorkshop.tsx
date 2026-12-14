@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Logo } from '@/components/Logo';
+import { WhatsAppHelp } from '@/components/signup/WhatsAppHelp';
 import { recordConsent } from '@/lib/consent';
 import { CouponField } from '@/components/CouponField';
 import { attributeSignup } from '@/lib/marketingAttribution';
@@ -32,6 +33,8 @@ export default function SignupWorkshop() {
   const leadId = params.get('lead');
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // O envio do cadastro falhou no servidor: aí sim mostra o atalho para o WhatsApp
+  const [stuck, setStuck] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [coupon, setCoupon] = useState<string | null>(null);
   const [cepStatus, setCepStatus] = useState<'idle' | 'loading' | 'found' | 'notfound' | 'error'>('idle');
@@ -125,7 +128,14 @@ export default function SignupWorkshop() {
       },
     });
 
-    if (error) { setLoading(false); setErr(error.message); return; }
+    if (error) {
+      setLoading(false);
+      setStuck(true);
+      setErr(/already registered|already exists/i.test(error.message)
+        ? 'Esse e-mail já tem cadastro. Tente entrar ou recuperar a senha.'
+        : error.message);
+      return;
+    }
 
     // Registra aceite (não bloqueia signup se falhar)
     if (data.user) {
@@ -249,6 +259,9 @@ export default function SignupWorkshop() {
             </label>
 
             {err && <div className="text-sm text-alert-600 bg-alert-500/10 px-3 py-2 rounded-lg">{err}</div>}
+            {err && stuck && (
+              <WhatsAppHelp message="Olá! Estou tentando fazer o cadastro da minha oficina no MecânicoApp e quero mais informações." />
+            )}
             <button className="btn-primary w-full btn-lg" disabled={loading || !acceptedTerms}>
               {loading ? 'Enviando…' : 'Enviar cadastro'}
             </button>
