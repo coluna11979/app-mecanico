@@ -117,6 +117,7 @@ import AdminAvisos from './pages/admin/Avisos';
 import AdminEmbaixadores from './pages/admin/Embaixadores';
 import AdminModulos from './pages/admin/Modulos';
 import AdminAgentes from './pages/admin/Agentes';
+import AdminConsumoIA from './pages/admin/ConsumoIA';
 import AdminMarketing from './pages/admin/Marketing';
 import AdminKitMarca from './pages/admin/KitMarca';
 import AdminMaterialGrafico from './pages/admin/MaterialGrafico';
@@ -296,6 +297,7 @@ export default function App() {
       <Route path="/admin/modulos" element={<ProtectedRoute allow={['admin']}><AdminModulos /></ProtectedRoute>} />
       <Route path="/admin/catalogo-tecnico" element={<ProtectedRoute allow={['admin']}><AdminCatalogoTecnico /></ProtectedRoute>} />
       <Route path="/admin/agentes" element={<ProtectedRoute allow={['admin']}><AdminAgentes /></ProtectedRoute>} />
+      <Route path="/admin/consumo-ia" element={<ProtectedRoute allow={['admin']}><AdminConsumoIA /></ProtectedRoute>} />
       <Route path="/admin/marketing" element={<ProtectedRoute allow={['admin']}><AdminMarketing /></ProtectedRoute>} />
       <Route path="/admin/kit-marca" element={<ProtectedRoute allow={['admin']}><AdminKitMarca /></ProtectedRoute>} />
       <Route path="/para-voce" element={<ProtectedRoute allow={['mechanic', 'workshop', 'admin']}><ParaVoce /></ProtectedRoute>} />
