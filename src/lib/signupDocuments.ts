@@ -78,7 +78,7 @@ export type DocsSummary = {
   pending: DocSlot[];
 };
 
-export function docsSummary(slots: DocSlot[], states: Record<DocType, DocState>): DocsSummary {
+export function docsSummary(slots: DocSlot[], states: Record<DocType, Pick<DocState, 'status'>>): DocsSummary {
   const pending = slots.filter(s => states[s.type]?.status !== 'sent');
   const rejected = slots.filter(s => states[s.type]?.status === 'rejected').length;
   const done = slots.length - pending.length;

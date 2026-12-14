@@ -1,30 +1,44 @@
 // Lista de documentos do cadastro: um cartão por documento, com "Tirar foto" (abre a câmera
 // no celular) ou "Escolher arquivo". Cada arquivo sobe na hora em que é escolhido — se a pessoa
 // fechar o app no meio, o que já mandou fica salvo.
+// Logado: sobe direto no bucket com a sessão. Sem login (link do WhatsApp): quem chama passa
+// `uploadFile`, que manda pela função do servidor.
 import { ChangeEvent, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
-  ACCEPT_ATTR, attachmentProblem, shrinkImage, uploadApprovalAttachment,
+  ACCEPT_ATTR, UploadProblem, attachmentProblem, shrinkImage, uploadApprovalAttachment,
 } from '@/lib/approvalAttachments';
-import type { DocSlot, DocState } from '@/lib/signupDocuments';
+import type { DocSlot } from '@/lib/signupDocuments';
 import type { DocType } from '@/types/database';
 
+/** O que o cartão precisa saber de cada documento (DocState serve; sem login não vem o arquivo) */
+export type ChecklistState =
+  | { status: 'missing' }
+  | { status: 'sent'; upload?: { attachment_name: string | null } }
+  | { status: 'rejected'; reason: string };
+
+type UploadFn = (slot: DocSlot, file: File) => Promise<void>;
+
 export function DocumentChecklist({
-  userId, slots, states, onUploaded, highlight = [],
+  userId, uploadFile, slots, states, onUploaded, highlight = [],
 }: {
-  userId: string;
+  /** Logado: dono do cadastro */
+  userId?: string;
+  /** Sem login: envia o arquivo por outro caminho */
+  uploadFile?: UploadFn;
   slots: DocSlot[];
-  states: Record<DocType, DocState>;
+  states: Record<DocType, ChecklistState>;
   onUploaded: () => Promise<void> | void;
   /** Documentos para destacar (quem tentou concluir sem enviar tudo) */
   highlight?: DocType[];
 }) {
+  const send: UploadFn = uploadFile ?? ((slot, file) => uploadOwnDoc(userId!, slot, file));
   return (
     <div className="space-y-2.5">
       {slots.map(s => (
         <DocSlotCard
           key={s.type}
-          userId={userId}
+          send={send}
           slot={s}
           state={states[s.type] ?? { status: 'missing' }}
           onUploaded={onUploaded}
@@ -35,12 +49,30 @@ export function DocumentChecklist({
   );
 }
 
+/** Logado: arquivo no bucket + linha no histórico do cadastro com o tipo do documento */
+async function uploadOwnDoc(userId: string, slot: DocSlot, file: File) {
+  const att = await uploadApprovalAttachment(file, userId);
+  const { error } = await supabase.from('approval_messages').insert({
+    profile_id: userId,
+    sender_id: userId,
+    sender_role: 'user',
+    kind: 'reply',
+    doc_type: slot.type,
+    content: `📎 ${slot.label}`,
+    attachment_path: att.path,
+    attachment_name: att.name,
+    attachment_size: att.size,
+    attachment_mime: att.mime,
+  });
+  if (error) throw error;
+}
+
 function DocSlotCard({
-  userId, slot, state, onUploaded, highlighted,
+  send, slot, state, onUploaded, highlighted,
 }: {
-  userId: string;
+  send: UploadFn;
   slot: DocSlot;
-  state: DocState;
+  state: ChecklistState;
   onUploaded: () => Promise<void> | void;
   highlighted: boolean;
 }) {
@@ -61,24 +93,11 @@ function DocSlotCard({
       const problem = attachmentProblem(file);
       if (problem) { setError(problem); return; }
 
-      const att = await uploadApprovalAttachment(file, userId);
-      const { error: insErr } = await supabase.from('approval_messages').insert({
-        profile_id: userId,
-        sender_id: userId,
-        sender_role: 'user',
-        kind: 'reply',
-        doc_type: slot.type,
-        content: `📎 ${slot.label}`,
-        attachment_path: att.path,
-        attachment_name: att.name,
-        attachment_size: att.size,
-        attachment_mime: att.mime,
-      });
-      if (insErr) throw insErr;
+      await send(slot, file);
       setReplacing(false);
       await onUploaded();
-    } catch {
-      setError('Não deu para enviar. Confira a internet e tente de novo.');
+    } catch (err) {
+      setError(err instanceof UploadProblem ? err.message : 'Não deu para enviar. Confira a internet e tente de novo.');
     } finally {
       setBusy(false);
     }
@@ -108,7 +127,7 @@ function DocSlotCard({
           </div>
           {sent && (
             <div className="truncate text-xs text-signal-700/80">
-              Enviado · {state.upload.attachment_name ?? 'arquivo'}
+              {state.upload?.attachment_name ? `Enviado · ${state.upload.attachment_name}` : 'Enviado'}
             </div>
           )}
           {rejected && (
