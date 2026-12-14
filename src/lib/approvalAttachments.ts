@@ -11,6 +11,9 @@ const ACCEPTED_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'pdf
 export const ACCEPT_ATTR = 'image/*,application/pdf';
 export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024; // 10 MB (mesmo limite do bucket)
 
+/** Erro de envio com mensagem pronta para mostrar à pessoa */
+export class UploadProblem extends Error {}
+
 /** Extensão do nome do arquivo em minúsculas, sem o ponto. */
 export function fileExt(name: string): string {
   const parts = name.split('.');
