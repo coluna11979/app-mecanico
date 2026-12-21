@@ -5,6 +5,8 @@ import { Logo } from '@/components/Logo';
 import { WhatsAppHelp } from '@/components/signup/WhatsAppHelp';
 import { recordConsent } from '@/lib/consent';
 import { CouponField } from '@/components/CouponField';
+import { VehicleTypePicker } from '@/components/VehicleTypePicker';
+import type { VehicleType } from '@/lib/vehicleTypes';
 import { attributeSignup } from '@/lib/marketingAttribution';
 import { convertLeadToProfile, fetchLeadForInvite, markLeadSignupStarted } from '@/lib/leadInvite';
 import { lookupCep } from '@/lib/cep';
@@ -43,6 +45,7 @@ export default function SignupWorkshop() {
     business_name: '', cnpj: '',
     cep: '', address: '', number: '', neighborhood: '',
     city: '', state: 'SP', description: '',
+    vehicle_types: [] as VehicleType[],
   });
   function up<K extends keyof typeof f>(k: K, v: typeof f[K]) { setF(p => ({ ...p, [k]: v })); }
 
@@ -101,6 +104,10 @@ export default function SignupWorkshop() {
       setErr('Você precisa aceitar os Termos de Uso para continuar.');
       return;
     }
+    if (f.vehicle_types.length === 0) {
+      setErr('Marque quais veículos a oficina atende.');
+      return;
+    }
     if (f.cep.replace(/\D/g, '').length !== 8) {
       setErr('CEP é obrigatório — informe os 8 dígitos (ex.: 00000-000).');
       return;
@@ -124,6 +131,7 @@ export default function SignupWorkshop() {
           city: f.city,
           state: f.state,
           description: f.description || '',
+          vehicle_types: f.vehicle_types,
         },
       },
     });
@@ -231,6 +239,9 @@ export default function SignupWorkshop() {
                   {UFS.map(uf => <option key={uf}>{uf}</option>)}
                 </select></div>
             </div>
+
+            <div><label className="label">Quais veículos a oficina atende? (pode marcar mais de um)</label>
+              <VehicleTypePicker value={f.vehicle_types} onChange={v => up('vehicle_types', v)} /></div>
 
             <div><label className="label">Sobre a oficina (opcional)</label>
               <textarea className="input" rows={3} value={f.description} onChange={e => up('description', e.target.value)} /></div>
