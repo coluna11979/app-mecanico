@@ -20,12 +20,15 @@ const redoTemplate = (label: string) => `Olá! 👋
 O documento "${label}" não ficou legível (ou não é o documento certo). Pode enviar de novo pela tela do seu cadastro? Pelo celular dá para tirar a foto na hora.
 
 — Equipe Mecânico App`;
-type TabKey = 'pending' | 'under_review' | 'approved' | 'rejected' | 'awaiting_region';
+type TabKey = 'pending' | 'under_review' | 'complete' | 'approved' | 'rejected' | 'awaiting_region';
+/** Abas que olham os cadastros ainda em análise (pending/under_review), separados por documentos */
+const REVIEW_TABS: TabKey[] = ['pending', 'under_review', 'complete'];
 type RoleFilter = 'all' | 'mechanic' | 'workshop';
 
 const TABS: { key: TabKey; label: string; emoji: string; color: string }[] = [
   { key: 'pending',         label: 'Novos',             emoji: '🆕', color: 'text-brand-600 bg-brand-50' },
   { key: 'under_review',    label: 'Em análise',        emoji: '🔍', color: 'text-pending-600 bg-pending-500/10' },
+  { key: 'complete',        label: 'Concluídos',        emoji: '📎', color: 'text-signal-600 bg-signal-500/10' },
   { key: 'approved',        label: 'Aprovados',         emoji: '✅', color: 'text-signal-600 bg-signal-500/10' },
   { key: 'awaiting_region', label: 'Aguardando região', emoji: '📍', color: 'text-steel-600 bg-steel-100' },
   { key: 'rejected',        label: 'Rejeitados',        emoji: '❌', color: 'text-alert-600 bg-alert-500/10' },
@@ -70,7 +73,7 @@ Seus dados ficam salvos no sistema. Obrigado pela compreensão!
 export default function AdminApprovals() {
   const { user } = useAuth();
   const [rows, setRows] = useState<Row[]>([]);
-  const [counts, setCounts] = useState<Record<TabKey, number>>({ pending: 0, under_review: 0, approved: 0, rejected: 0, awaiting_region: 0 });
+  const [counts, setCounts] = useState<Record<TabKey, number>>({ pending: 0, under_review: 0, complete: 0, approved: 0, rejected: 0, awaiting_region: 0 });
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<TabKey>('pending');
@@ -93,9 +96,54 @@ export default function AdminApprovals() {
     // teria que paginar, mas por enquanto a plataforma tem poucas oficinas.
     const hasOwners = workshopOwnerIds.length > 0;
 
-    // Carrega contagens de todos os status (respeitando filtro de role, pra os
-    // badges baterem com o que o admin vê na lista)
-    const countsPromises = TABS.map(async (t) => {
+    // Perfis de um ou mais status, respeitando o filtro de tipo (sem funcionários de oficina)
+    async function fetchProfiles(statuses: string[]): Promise<Profile[]> {
+      let q = supabase
+        .from('profiles')
+        .select('*')
+        .in('status', statuses)
+        .neq('role', 'admin')
+        .order('created_at', { ascending: false });
+      if (roleFilter === 'mechanic') {
+        q = q.eq('role', 'mechanic');
+      } else if (roleFilter === 'workshop') {
+        q = hasOwners
+          ? q.eq('role', 'workshop').in('id', workshopOwnerIds)
+          : q.eq('id', '00000000-0000-0000-0000-000000000000'); // nunca bate
+      }
+      const { data } = await q;
+      return ((data ?? []) as Profile[]).filter(p =>
+        p.role === 'mechanic' ||
+        (p.role === 'workshop' && workshopOwnerIds.includes(p.id))
+      );
+    }
+
+    // Documentos da lista "Finalize seu cadastro" de cada perfil
+    async function docsFor(ps: Profile[]): Promise<Record<string, DocsSummary>> {
+      const out: Record<string, DocsSummary> = {};
+      if (ps.length === 0) return out;
+      const { data: docMsgs } = await supabase
+        .from('approval_messages')
+        .select('id, profile_id, doc_type, sender_role, kind, content, attachment_path, created_at')
+        .in('profile_id', ps.map(p => p.id))
+        .not('doc_type', 'is', null);
+      const byProfile: Record<string, ApprovalMessage[]> = {};
+      for (const m of (docMsgs ?? []) as ApprovalMessage[]) (byProfile[m.profile_id] ??= []).push(m);
+      for (const p of ps) {
+        out[p.id] = summarizeDocs(p.role === 'workshop' ? 'workshop' : 'mechanic', byProfile[p.id] ?? []);
+      }
+      return out;
+    }
+
+    // Cadastros em análise: quem já mandou todos os documentos vai para "Concluídos";
+    // o resto fica em "Novos" ou "Em análise" conforme o status.
+    const reviewProfiles = await fetchProfiles(['pending', 'under_review']);
+    const reviewDocs = await docsFor(reviewProfiles);
+    const reviewTabOf = (p: Profile): TabKey =>
+      reviewDocs[p.id]?.complete ? 'complete' : (p.status as TabKey);
+
+    // Contagens das outras abas (respeitando filtro de tipo, pra bater com a lista)
+    const countsPromises = TABS.filter(t => !REVIEW_TABS.includes(t.key)).map(async (t) => {
       let total = 0;
 
       if (roleFilter === 'all' || roleFilter === 'mechanic') {
@@ -111,35 +159,24 @@ export default function AdminApprovals() {
 
       return [t.key, total] as const;
     });
-    const allCounts = await Promise.all(countsPromises);
-    setCounts(Object.fromEntries(allCounts) as Record<TabKey, number>);
+    const allCounts = Object.fromEntries(await Promise.all(countsPromises)) as Record<TabKey, number>;
+    for (const k of REVIEW_TABS) allCounts[k] = reviewProfiles.filter(p => reviewTabOf(p) === k).length;
+    setCounts(allCounts);
 
-    // Carrega rows da tab selecionada
-    let profilesQuery = supabase
-      .from('profiles')
-      .select('*')
-      .eq('status', tab)
-      .neq('role', 'admin')
-      .order('created_at', { ascending: false });
-    if (roleFilter === 'mechanic') {
-      profilesQuery = profilesQuery.eq('role', 'mechanic');
-    } else if (roleFilter === 'workshop') {
-      profilesQuery = hasOwners
-        ? profilesQuery.eq('role', 'workshop').in('id', workshopOwnerIds)
-        : profilesQuery.eq('id', '00000000-0000-0000-0000-000000000000'); // nunca bate
+    // Linhas da aba selecionada
+    let tabProfiles: Profile[];
+    let tabDocs: Record<string, DocsSummary>;
+    if (REVIEW_TABS.includes(tab)) {
+      tabProfiles = reviewProfiles.filter(p => reviewTabOf(p) === tab);
+      tabDocs = reviewDocs;
+    } else {
+      tabProfiles = await fetchProfiles([tab]);
+      tabDocs = await docsFor(tabProfiles);
     }
-    const { data: profiles } = await profilesQuery;
-
-    // Pra roleFilter === 'all', filtra client-side: mantem todos os mechanics
-    // e so workshops que tem oficina propria (exclui funcionarios).
-    const filteredProfiles = (profiles ?? []).filter(p =>
-      p.role === 'mechanic' ||
-      (p.role === 'workshop' && workshopOwnerIds.includes(p.id))
-    );
 
     const result: Row[] = [];
-    for (const p of filteredProfiles as Profile[]) {
-      const row: Row = { ...p };
+    for (const p of tabProfiles) {
+      const row: Row = { ...p, docs: tabDocs[p.id] };
       if (p.role === 'mechanic') {
         const { data } = await supabase.from('mechanics').select('*').eq('profile_id', p.id).maybeSingle();
         row.mechanic = data as Mechanic;
@@ -148,25 +185,6 @@ export default function AdminApprovals() {
         row.workshop = data as Workshop;
       }
       result.push(row);
-    }
-
-    // Documentos da lista "Finalize seu cadastro" de cada cadastro da aba
-    const ids = result.map(r => r.id);
-    if (ids.length > 0) {
-      const { data: docMsgs } = await supabase
-        .from('approval_messages')
-        .select('id, profile_id, doc_type, sender_role, kind, content, attachment_path, created_at')
-        .in('profile_id', ids)
-        .not('doc_type', 'is', null);
-      const byProfile: Record<string, ApprovalMessage[]> = {};
-      for (const m of (docMsgs ?? []) as ApprovalMessage[]) (byProfile[m.profile_id] ??= []).push(m);
-      for (const r of result) {
-        r.docs = summarizeDocs(r.role === 'workshop' ? 'workshop' : 'mechanic', byProfile[r.id] ?? []);
-      }
-      // Nas abas de análise, quem já mandou tudo vem primeiro (mantendo a ordem de chegada)
-      if (tab === 'pending' || tab === 'under_review') {
-        result.sort((a, b) => Number(!!b.docs?.complete) - Number(!!a.docs?.complete));
-      }
     }
 
     setRows(result);
