@@ -105,6 +105,8 @@ export interface Workshop {
   lat: number | null;
   lng: number | null;
   description: string | null;
+  /** Nicho: carros | motos | diesel | onibus | agricolas */
+  vehicle_types: string[];
   logo_url: string | null;
   rating: number;
   total_jobs: number;
@@ -135,6 +137,8 @@ export interface Mechanic {
   address: string | null;
   address_number: string | null;
   address_complement: string | null;
+  /** Nicho: carros | motos | diesel | onibus | agricolas */
+  vehicle_types: string[];
   // Programa de embaixador
   is_embaixador: boolean;
   codigo_indicacao: string | null;

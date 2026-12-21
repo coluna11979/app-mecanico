@@ -3,6 +3,8 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
+import { VehicleTypePicker } from '@/components/VehicleTypePicker';
+import { VEHICLE_TYPES, vehicleTypeInfo, type VehicleType } from '@/lib/vehicleTypes';
 import { NewUserModal } from '@/components/admin/NewUserModal';
 import { MechanicVerification } from '@/components/admin/MechanicVerification';
 import { sendApprovalEmail } from '@/lib/approvalEmail';
@@ -24,6 +26,9 @@ type TabKey = 'pending' | 'under_review' | 'complete' | 'approved' | 'rejected' 
 /** Abas que olham os cadastros ainda em análise (pending/under_review), separados por documentos */
 const REVIEW_TABS: TabKey[] = ['pending', 'under_review', 'complete'];
 type RoleFilter = 'all' | 'mechanic' | 'workshop';
+type NicheFilter = 'all' | VehicleType;
+
+const vehicleTypesOf = (r: Row): string[] => r.mechanic?.vehicle_types ?? r.workshop?.vehicle_types ?? [];
 
 const TABS: { key: TabKey; label: string; emoji: string; color: string }[] = [
   { key: 'pending',         label: 'Novos',             emoji: '🆕', color: 'text-brand-600 bg-brand-50' },
@@ -76,6 +81,7 @@ export default function AdminApprovals() {
   const [counts, setCounts] = useState<Record<TabKey, number>>({ pending: 0, under_review: 0, complete: 0, approved: 0, rejected: 0, awaiting_region: 0 });
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
   const [search, setSearch] = useState('');
+  const [nicheFilter, setNicheFilter] = useState<NicheFilter>('all');
   const [tab, setTab] = useState<TabKey>('pending');
   const [loading, setLoading] = useState(true);
   const [opened, setOpened] = useState<Row | null>(null);
@@ -250,9 +256,30 @@ export default function AdminApprovals() {
         />
       </div>
 
+      {/* Filtro por nicho de veículo (vale para a aba aberta) */}
+      <div className="flex gap-1 flex-wrap mb-6 -mt-3">
+        {(['all', ...VEHICLE_TYPES.map(v => v.key)] as NicheFilter[]).map(k => {
+          const info = k === 'all' ? null : vehicleTypeInfo(k);
+          return (
+            <button
+              key={k}
+              onClick={() => setNicheFilter(k)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap border ${
+                nicheFilter === k
+                  ? 'bg-steel-900 text-white border-steel-900'
+                  : 'bg-white text-steel-600 border-steel-200 hover:border-steel-400'
+              }`}
+            >
+              {info ? `${info.emoji} ${info.short}` : 'Todos os veículos'}
+            </button>
+          );
+        })}
+      </div>
+
       {(() => {
         const q = search.trim().toLowerCase();
-        const filtered = !q ? rows : rows.filter(r => {
+        const byNiche = nicheFilter === 'all' ? rows : rows.filter(r => vehicleTypesOf(r).includes(nicheFilter));
+        const filtered = !q ? byNiche : byNiche.filter(r => {
           const hay = [
             r.full_name,
             r.mechanic?.city, r.mechanic?.neighborhood, r.mechanic?.cep, r.mechanic?.state, r.mechanic?.cpf,
@@ -343,6 +370,15 @@ function RowCard({ row, onOpen }: { row: Row; onOpen: () => void }) {
               {statusLabel[row.status]}
             </span>
             {row.docs && (row.status === 'pending' || row.status === 'under_review') && <DocsBadge docs={row.docs} />}
+            {/* Nicho: carro é o padrão, então só destaca os outros */}
+            {vehicleTypesOf(row).filter(k => k !== 'carros').map(k => {
+              const info = vehicleTypeInfo(k);
+              return info && (
+                <span key={k} className="text-xs font-bold rounded-full px-2.5 py-0.5 bg-steel-900 text-white">
+                  {info.emoji} {info.short}
+                </span>
+              );
+            })}
           </div>
           <h3 className="font-bold text-steel-900 truncate">
             {row.workshop?.business_name ?? row.full_name}
@@ -385,6 +421,18 @@ function ApprovalDrawer({
   const [adminNotes, setAdminNotes] = useState(row.admin_notes ?? '');
   const [userEmail, setUserEmail] = useState<string>('');
   const [busy, setBusy] = useState<string | null>(null);
+
+  // Nicho de veículos — o admin corrige aqui (salva na hora)
+  const [vehicleTypes, setVehicleTypes] = useState<VehicleType[]>(vehicleTypesOf(row) as VehicleType[]);
+  async function saveVehicleTypes(v: VehicleType[]) {
+    const prev = vehicleTypes;
+    setVehicleTypes(v);
+    const table = row.role === 'mechanic' ? 'mechanics' : 'workshops';
+    const { error } = await supabase.from(table).update({ vehicle_types: v }).eq('profile_id', row.id);
+    if (error) { setVehicleTypes(prev); alert('Não foi possível salvar os veículos: ' + error.message); return; }
+    if (row.mechanic) row.mechanic.vehicle_types = v;
+    if (row.workshop) row.workshop.vehicle_types = v;
+  }
 
   // Modal de solicitação de documentos ('' = pedido geral; um tipo = pede de novo só aquele)
   const [reqOpen, setReqOpen] = useState(false);
@@ -587,6 +635,16 @@ function ApprovalDrawer({
             <p className="text-[11px] text-steel-400 italic pt-1">
               Pra editar email, abra a página completa do cadastro.
             </p>
+          </Section>
+
+          <Section title="🚘 Veículos que atende">
+            <VehicleTypePicker
+              value={vehicleTypes}
+              onChange={v => { void saveVehicleTypes(v); }}
+            />
+            {vehicleTypes.length === 0 && (
+              <p className="text-xs text-alert-600 mt-1">Nenhum marcado.</p>
+            )}
           </Section>
 
           {row.mechanic && (
