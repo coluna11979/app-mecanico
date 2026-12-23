@@ -83,7 +83,7 @@ export function AcceptedMechanicRow({ j, m, onChanged }: { j: Job; m: AcceptedMe
           </div>
         </div>
         <button type="button" onClick={() => setReviews(r => !r)} aria-expanded={reviews}
-          className="shrink-0 min-h-[36px] px-2 text-xs font-semibold text-brand-600">
+          className="shrink-0 min-h-[44px] px-2 text-xs font-semibold text-brand-600">
           {reviews ? 'Ocultar' : 'Avaliações'}
         </button>
       </div>
@@ -98,11 +98,11 @@ export function AcceptedMechanicRow({ j, m, onChanged }: { j: Job; m: AcceptedMe
           </div>
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={approve} disabled={busy}
-              className="flex-1 h-10 rounded-lg bg-signal-500 text-white text-xs font-bold active:scale-[0.98] disabled:opacity-50">
+              className="flex-1 h-11 rounded-lg bg-signal-500 text-white text-xs font-bold active:scale-[0.98] disabled:opacity-50">
               Confirmar mecânico
             </button>
             <button type="button" onClick={swap} disabled={busy}
-              className="flex-1 h-10 rounded-lg border border-steel-300 bg-white text-steel-800 text-xs font-bold active:scale-[0.98] disabled:opacity-50">
+              className="flex-1 h-11 rounded-lg border border-steel-300 bg-white text-steel-800 text-xs font-bold active:scale-[0.98] disabled:opacity-50">
               Trocar mecânico
             </button>
           </div>
