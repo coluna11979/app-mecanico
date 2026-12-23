@@ -7,7 +7,8 @@ import { FEATURES, MODULES, MODULE_KEYS, PLANS, activeModules, isOptIn, planOf, 
 
 type Config = { off: string[]; mobileOff: string[]; on: string[] };
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const names = (keys: ModuleKey[]) => keys.map(k => MODULES[k].label).join(', ');
+const names = (keys: string[]) => keys.map(k => MODULES[k as ModuleKey]?.label ?? FEAT_LABEL[k] ?? k).join(', ');
+const FEAT_LABEL: Record<string, string> = Object.fromEntries(Object.values(FEATURES).flat().map(f => [f!.key, f!.label]));
 /** "1.249,90", "249,90" ou "249.90" → número; vazio = null; texto inválido = NaN */
 const parsePrice = (v: string) => {
   const t = v.trim();
@@ -17,9 +18,10 @@ const parsePrice = (v: string) => {
 /** Configuração da oficina com exatamente os módulos do plano (a página do VIP fica como estava) */
 function configFor(tier: PlanTier, c: Config): Config {
   const p = PLANS.find(x => x.key === tier)!;
+  const cut = p.offFeatures ?? [];
   const included = new Set<string>([...p.keys, ...p.keys.flatMap(k => (FEATURES[k] ?? []).map(f => f.key))]);
   return {
-    off: MODULE_KEYS.filter(k => !isOptIn(k) && !p.keys.includes(k)),
+    off: [...MODULE_KEYS.filter(k => !isOptIn(k) && !p.keys.includes(k)), ...cut],
     on: [...p.keys.filter(isOptIn), ...c.on.filter(k => k === 'vip')],
     mobileOff: c.mobileOff.filter(k => !included.has(k)),
   };
@@ -53,8 +55,12 @@ export default function PlanPicker({ workshopId, off, on, mobileOff, onApply }: 
   const sold = active ? plan?.tier ?? null : plan?.tier === 'gratuito' || matches === 'gratuito' ? 'gratuito' : null;
   const now = activeModules(off, on);
   const target = PLANS.find(p => p.key === pick) ?? null;
-  const enters = target ? target.keys.filter(k => !now.includes(k)) : [];
-  const leaves = target ? now.filter(k => !target.keys.includes(k) && k !== 'vip') : [];
+  // Ferramentas de módulos que continuam ligados: as que voltam e as que o plano não tem
+  const cut = target?.offFeatures ?? [];
+  const kept = target ? now.filter(k => target.keys.includes(k)) : [];
+  const inKept = (f: string) => kept.includes(f.split('.')[0] as ModuleKey);
+  const enters: string[] = target ? [...target.keys.filter(k => !now.includes(k)), ...off.filter(f => f.includes('.') && inKept(f) && !cut.includes(f))] : [];
+  const leaves: string[] = target ? [...now.filter(k => !target.keys.includes(k) && k !== 'vip'), ...cut.filter(f => inKept(f) && !off.includes(f))] : [];
 
   function choose(t: PlanTier) {
     if (pick === t) { setPick(null); return; }

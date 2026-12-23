@@ -1,12 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { joinVehicle, recentModels, rememberModel, searchModels, splitVehicle } from '@/lib/carModels';
+import { carFromPlate, type PlateCarData } from '@/lib/plateToCar';
+import { lookupPlate, PLATE_RE } from '@/lib/techCatalog';
+import { supabase } from '@/lib/supabase';
+import { IconCheck, IconSearch } from '@/components/mecanico/icons';
+
+const plateNorm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
 
 /**
- * Veículo da Nova demanda: Carro (busca o modelo, sem marca) + Ano, e a placa opcional.
+ * Veículo da Nova demanda: a placa (opcional) descobre o carro; ou Carro (busca o modelo, sem marca) + Ano.
+ * Carro de cliente da oficina é grátis para todas; com a consulta de placa liberada, busca também no serviço
+ * de placas, e a consulta paga só acontece quando a pessoa pede.
  * Devolve o mesmo texto de sempre para o mecânico: "Gol prata 2015 · ABC1D23".
  */
-export default function VehiclePicker({ value, onChange, icon }: {
+export default function VehiclePicker({ value, onChange, icon, workshopId, canLookup }: {
   value: string; onChange: (v: string) => void; icon?: React.ReactNode;
+  workshopId?: string | null;
+  /** Oficina com a consulta de placa liberada no plano */
+  canLookup?: boolean;
 }) {
   const [v, setV] = useState(() => splitVehicle(value));
   const [focus, setFocus] = useState(false);
@@ -31,6 +42,44 @@ export default function VehiclePicker({ value, onChange, icon }: {
   // Campo vazio: os últimos carros usados (como os endereços recentes do Uber); digitando: a busca
   const suggestions = focus ? (typed ? searchModels(v.model, recent) : recent.slice(0, 6)) : [];
 
+  /* ── Placa → carro ── */
+  const [plateState, setPlateState] = useState<{ kind: 'busy' | 'found' | 'ask' | 'miss'; text: string } | null>(null);
+  const looked = useRef('');
+  const plate = plateNorm(v.plate);
+
+  function applyCar(p: string, car: PlateCarData) {
+    if (looked.current !== p) return; // a placa mudou enquanto buscava
+    const c = carFromPlate(car);
+    if (!c.model) { setPlateState({ kind: 'miss', text: 'Não achei o carro dessa placa. Escolha abaixo.' }); return; }
+    update({ model: c.model, year: c.year || latest.current.year });
+    rememberModel(c.model);
+    setPlateState({ kind: 'found', text: [c.make, c.model, c.year].filter(Boolean).join(' ') });
+  }
+  async function query(p: string, paid: boolean) {
+    if (!workshopId) return;
+    setPlateState({ kind: 'busy', text: 'Buscando o carro…' });
+    const r = await lookupPlate(workshopId, p, { freeOnly: !paid });
+    if (looked.current !== p) return;
+    if (r.status === 'found') { applyCar(p, r.car); return; }
+    if (r.status === 'paid_needed') { setPlateState({ kind: 'ask', text: '' }); return; }
+    setPlateState({ kind: 'miss', text: r.status === 'limit' ? 'Limite de consultas de hoje atingido. Escolha o carro abaixo.' : 'Não achei essa placa. Escolha o carro abaixo.' });
+  }
+  /** Só roda quando a pessoa digita (rascunho e edição não refazem a busca) */
+  async function typePlate(raw: string) {
+    const p = plateNorm(raw);
+    update({ plate: p });
+    if (!PLATE_RE.test(p) || !workshopId) { looked.current = ''; setPlateState(null); return; }
+    if (looked.current === p) return;
+    looked.current = p;
+    setPlateState({ kind: 'busy', text: 'Buscando o carro…' });
+    const { data } = await supabase.from('vehicles').select('make, model, year')
+      .eq('workshop_id', workshopId).eq('plate', p).limit(1).maybeSingle();
+    if (looked.current !== p) return;
+    const own = data as { make: string | null; model: string | null; year: number | null } | null;
+    if (own?.model) { applyCar(p, { ...own, version: null, fuel: null, engine_cc: null }); return; }
+    if (canLookup) await query(p, false); else setPlateState(null);
+  }
+
   function pick(model: string) {
     update({ model });
     rememberModel(model);
@@ -40,6 +89,29 @@ export default function VehiclePicker({ value, onChange, icon }: {
 
   return (
     <div className="space-y-2">
+      {/* Placa no formato Mercosul */}
+      <div className="flex items-stretch gap-2 flex-wrap">
+        <div className="w-[190px] shrink-0 rounded-xl border-2 border-steel-800 bg-white overflow-hidden focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/25 transition">
+          <div className="bg-[#1D3F94] text-white text-[10px] font-bold text-center leading-[16px]" aria-hidden>BRASIL</div>
+          <input className="w-full h-11 px-2 bg-transparent text-center font-display text-xl font-bold uppercase text-steel-900 outline-none placeholder:text-steel-300"
+            placeholder="ABC1D23" autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-label="Placa (opcional)"
+            value={v.plate} onChange={e => typePlate(e.target.value)} />
+        </div>
+        <div className="flex-1 min-w-[130px] flex items-center text-[13px] leading-snug" aria-live="polite">
+          {plateState?.kind === 'ask' ? (
+            <button type="button" onClick={() => query(plate, true)}
+              className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-xl border border-brand-300 bg-white text-brand-700 text-sm font-bold hover:bg-brand-50 active:scale-[0.98] transition">
+              <IconSearch className="w-4 h-4" />Buscar carro
+            </button>
+          ) : plateState?.kind === 'found' ? (
+            <span className="inline-flex items-center gap-1.5 font-semibold text-signal-700 animate-rise"><IconCheck className="w-4 h-4 shrink-0" />{plateState.text}</span>
+          ) : plateState ? (
+            <span className={plateState.kind === 'miss' ? 'text-pending-700' : 'text-steel-600 animate-pulse'}>{plateState.text}</span>
+          ) : (
+            <span className="text-steel-500">{canLookup ? 'Digite a placa e o carro aparece sozinho.' : 'Opcional. Se o carro já é de um cliente seu, ele aparece sozinho.'}</span>
+          )}
+        </div>
+      </div>
       <div className="grid grid-cols-[1fr_96px] gap-2">
         <div className="relative">
           {icon}
@@ -66,8 +138,6 @@ export default function VehiclePicker({ value, onChange, icon }: {
         <input ref={yearRef} className="input text-center" placeholder="Ano" inputMode="numeric" maxLength={4} autoComplete="off"
           aria-label="Ano do carro" value={v.year} onChange={e => update({ year: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
       </div>
-      <input className="input uppercase" placeholder="Placa (opcional)" autoComplete="off"
-        aria-label="Placa" value={v.plate} onChange={e => update({ plate: e.target.value })} />
     </div>
   );
 }

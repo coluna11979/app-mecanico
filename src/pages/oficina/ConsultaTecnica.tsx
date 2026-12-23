@@ -14,6 +14,7 @@ import {
   type FilterRef, type FluidSpec, type TechVehicle,
 } from '@/lib/techCatalog';
 import { plateNorm } from '@/lib/customers';
+import { useFeature } from '@/lib/modules';
 
 type StockPart = Pick<WorkshopPart, 'id' | 'name' | 'code' | 'brand' | 'cost' | 'margin_percent' | 'sale_price' | 'stock_qty' | 'category' | 'unit'>;
 const PART_COLS = 'id, name, code, brand, cost, margin_percent, sale_price, stock_qty, category, unit';
@@ -25,6 +26,8 @@ export default function ConsultaTecnica() {
   const { currentWorkshop } = useAuth();
   const wid = currentWorkshop?.id ?? null;
   const [params, setParams] = useSearchParams();
+  /** Consulta de placa liberada no plano da oficina */
+  const canPlate = useFeature()('consulta.placa');
   const carId = params.get('carro');
   const sheetId = params.get('ficha');
 
@@ -64,6 +67,13 @@ export default function ConsultaTecnica() {
     const p = plateNorm(raw ?? plate);
     if (!wid) return;
     if (!PLATE_RE.test(p)) { setPlateInfo({ msg: 'Placa inválida. Confira as 7 letras e números (ex.: ABC1D23).' }); return; }
+    // Sem a consulta de placa no plano: só carro de cliente já cadastrado na loja
+    if (!canPlate) {
+      const { data } = await supabase.from('vehicles').select('id').eq('workshop_id', wid).eq('plate', p).limit(1).maybeSingle();
+      if (data) setParams(new URLSearchParams({ carro: (data as { id: string }).id }));
+      else setPlateInfo({ msg: 'Essa placa não é de um cliente cadastrado. Busque pelo modelo do carro.' });
+      return;
+    }
     setPlateBusy(true);
     setPlateInfo(null); setResults(null); setCar(null);
     const r = await lookupPlate(wid, p);
@@ -166,7 +176,7 @@ export default function ConsultaTecnica() {
       <div className="max-w-3xl mx-auto space-y-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Consulta de óleo e filtros</h1>
-          <p className="text-sm text-steel-500">Digite a placa e veja qual óleo, quantos litros e quais filtros o carro usa.</p>
+          <p className="text-sm text-steel-500">{canPlate ? 'Digite a placa' : 'Escolha o modelo'} e veja qual óleo, quantos litros e quais filtros o carro usa.</p>
         </div>
 
         {plateInfo?.name ? (
@@ -183,7 +193,7 @@ export default function ConsultaTecnica() {
           <Sheet key={sheetId} wid={wid} vehicleId={sheetId} onBack={back} />
         ) : (
           <>
-            <form onSubmit={runPlate} className="card space-y-3">
+            {canPlate && <form onSubmit={runPlate} className="card space-y-3">
               <label className="label" htmlFor="ct-plate">Placa do carro</label>
               <div className="flex gap-2">
                 <input id="ct-plate" className="input uppercase font-mono text-lg tracking-widest flex-1 min-w-0" autoComplete="off" autoCapitalize="characters"
@@ -193,10 +203,11 @@ export default function ConsultaTecnica() {
                 </button>
               </div>
               {plateInfo?.msg && <p className="text-sm text-pending-700">{plateInfo.msg}</p>}
-            </form>
+            </form>}
 
             <form onSubmit={submit} className="card space-y-3">
-              <div className="text-sm font-semibold text-steel-600">Ou busque pelo modelo</div>
+              <div className="text-sm font-semibold text-steel-600">{canPlate ? 'Ou busque pelo modelo' : 'Busque pelo modelo'}</div>
+              {!canPlate && plateInfo?.msg && <p className="text-sm text-pending-700">{plateInfo.msg}</p>}
               <div className="grid grid-cols-1 sm:grid-cols-[10rem_1fr_9rem] gap-3">
                 <div>
                   <label className="label" htmlFor="ct-make">Marca</label>

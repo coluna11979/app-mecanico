@@ -21,6 +21,8 @@ import { formatBRL, pricingLabel } from '@/lib/payment';
 import { jobDraftKey, jobDraftOriginKey, markPlatformItems } from '@/lib/callMechanic';
 import StackBoard from '@/components/marketplace/StackBoard';
 import VehiclePicker from '@/components/marketplace/VehiclePicker';
+import { DemandPreview, DemandStrip } from '@/components/marketplace/DemandPreview';
+import MicButton from '@/components/agents/MicButton';
 import { useStoredOpen } from '@/hooks/useStoredOpen';
 import { splitJobVehicle } from '@/lib/jobDescription';
 import RateMechanicModal from '@/components/marketplace/RateMechanic';
@@ -151,6 +153,8 @@ export default function WorkshopDashboard() {
   /** Aguardando aceite fica recolhido (a oficina abre quando quiser) */
   const [waitingOpen, toggleWaiting] = useStoredOpen(currentWorkshop?.id ? `oficina_aguardando_open:${currentWorkshop.id}` : null);
   // Oficina "Só mecânicos": pode informar quanto vai cobrar do cliente (quem tem OS tem o valor pela OS)
+  /** Consulta de placa liberada no plano: a placa pode buscar o carro no serviço pago */
+  const canLookupPlate = useWorkshopModules(s => s.loaded && !s.off.includes('consulta') && !s.off.includes('consulta.placa'));
   const platformOnly = useWorkshopModules(s => s.loaded && isPlatformOnly(s.off));
   /** Valor cobrado do cliente digitado no formulário (null = não informou) */
   const chargeOf = (f: NewJob) => {
@@ -1032,8 +1036,18 @@ export default function WorkshopDashboard() {
               if (!editingId && Date.now() < submitLockUntil.current) { e.preventDefault(); return; }
               createJob(e);
             }}
-            className="bg-white w-full sm:rounded-2xl sm:max-w-lg sm:shadow-2xl rounded-t-3xl max-h-[92vh] flex flex-col"
+            className={`bg-white w-full sm:rounded-2xl sm:shadow-2xl rounded-t-3xl max-h-[92vh] flex overflow-hidden ${editingId ? 'sm:max-w-lg' : 'sm:max-w-lg md:max-w-[880px] md:h-[min(92vh,720px)]'}`}
           >
+            {!editingId && (
+              <DemandPreview d={{
+                step, available: mechanics.length, service: form.title.trim(), vehicle: form.vehicle?.trim() ?? '',
+                price: estimated > 0 ? `R$ ${formatBRL(estimated)}` : '',
+                when: form.scheduled_at ? formatScheduled(new Date(form.scheduled_at).toISOString()) : 'O quanto antes',
+                who: mode === 'open' ? 'Todos os mecânicos disponíveis' : mode === 'favorites' ? 'Seus preferidos'
+                  : pickedMechanic ? `Convite para ${inviteTo || 'o mecânico escolhido'}` : '',
+              }} />
+            )}
+            <div className="flex-1 min-w-0 flex flex-col">
             {/* Sheet handle (mobile) */}
             <div className="flex justify-center pt-3 pb-1 sm:hidden">
               <div className="w-10 h-1 bg-steel-200 rounded-full" />
@@ -1091,12 +1105,9 @@ export default function WorkshopDashboard() {
 
               {/* Título */}
               <div>
-                <label className="label" htmlFor="job-title">Serviço</label>
-                <input id="job-title" className="input" placeholder="Ex.: Troca de pastilha de freio" autoComplete="off"
-                  value={form.title} onChange={set('title')} />
-                {/* Atalhos: um toque preenche serviço, detalhes e tempo (o carro e o valor ficam como estão) */}
+                {/* Um toque preenche serviço, detalhes e tempo (o carro e o valor ficam como estão) */}
                 {!editingId && !form.service_order_id && !form.stacked_service_ids?.length && (
-                  <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Atalhos de serviço">
+                  <div className="mb-3 grid grid-cols-4 gap-2" role="group" aria-label="Serviços mais pedidos">
                     {SERVICE_SHORTCUTS.map(s => {
                       const on = form.title === s.title;
                       return (
@@ -1105,32 +1116,41 @@ export default function WorkshopDashboard() {
                             const next = { ...f, title: s.title, description: s.description, pricing: 'fixed' as const, max_hours: String(s.hours) };
                             persistDraft(next); return next;
                           })}
-                          className={`min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-full border text-xs font-semibold active:scale-95 transition ${
-                            on ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-steel-200 bg-white text-steel-700 hover:border-brand-300'}`}>
-                          <s.icon className="w-3.5 h-3.5" />{s.label}
+                          className={`min-w-0 min-h-[72px] flex flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-2 text-center active:scale-[0.97] transition ${
+                            on ? 'border-brand-500 bg-brand-500 text-white' : 'border-steel-200 bg-white text-steel-800 hover:border-brand-300 hover:bg-brand-50'}`}>
+                          <s.icon className={`w-5 h-5 ${on ? 'text-white' : 'text-brand-600'}`} />
+                          <span className="text-[11.5px] sm:text-xs font-semibold leading-tight">{s.label}</span>
                         </button>
                       );
                     })}
                   </div>
                 )}
+                <label className="label" htmlFor="job-title">Serviço</label>
+                <input id="job-title" className="input" placeholder="Escolha acima ou escreva o serviço" autoComplete="off"
+                  value={form.title} onChange={set('title')} />
               </div>
 
               {/* Veículo: só na demanda avulsa (a que vem de OS/empilhados já traz os carros) */}
               {!editingId && !form.service_order_id && !form.stacked_service_ids?.length && (
                 <div>
                   <label className="label" htmlFor="job-vehicle">Veículo</label>
-                  <VehiclePicker value={form.vehicle ?? ''}
+                  <VehiclePicker value={form.vehicle ?? ''} workshopId={currentWorkshop?.id} canLookup={canLookupPlate}
                     icon={<IconCar className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-steel-400 pointer-events-none" />}
                     onChange={val => setForm(f => { const next = { ...f, vehicle: val }; persistDraft(next); return next; })} />
-                  <div className="text-xs text-steel-500 mt-1.5">Digite o carro e escolha na lista. O mecânico vê em qual carro vai trabalhar.</div>
                 </div>
               )}
 
               {/* Descrição */}
               <div>
-                <label className="label" htmlFor="job-details">Detalhes <span className="normal-case tracking-normal font-normal text-steel-400">· opcional</span></label>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label className="label !mb-0" htmlFor="job-details">Detalhes <span className="normal-case tracking-normal font-normal text-steel-500">· opcional</span></label>
+                  <MicButton label="Falar" onText={t => setForm(f => {
+                    const next = { ...f, description: f.description.trim() ? `${f.description.trim()}\n${t}` : t };
+                    persistDraft(next); return next;
+                  })} />
+                </div>
                 <textarea id="job-details" className="input" rows={3}
-                  placeholder="Sintoma, peças que a oficina fornece, ferramenta necessária…"
+                  placeholder="Escreva ou fale: sintoma, peças que a oficina fornece, ferramenta necessária…"
                   value={form.description} onChange={set('description')} />
               </div>
               </>}
@@ -1138,6 +1158,7 @@ export default function WorkshopDashboard() {
               {/* Passo 2: quanto */}
               {showStep(2) && (
               <div>
+                {!editingId && <div className="mb-4 md:mb-0"><DemandStrip service={form.title.trim()} vehicle={form.vehicle?.trim() ?? ''} /></div>}
                 {(editingId || hourOpt || form.pricing === 'hour') && <>
                 <div className="label">Forma de pagamento</div>
                 <div className="flex gap-1 bg-steel-100 rounded-xl p-1 mb-4">
@@ -1420,7 +1441,7 @@ export default function WorkshopDashboard() {
                     : picked ? `Convite para ${picked}` : 'Escolha o mecânico acima'],
                 ];
                 return (
-                  <div className="rounded-xl bg-steel-50 ring-1 ring-steel-200 p-3.5">
+                  <div className="md:hidden rounded-xl bg-steel-50 ring-1 ring-steel-200 p-3.5">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-steel-500 mb-2">Resumo da demanda</div>
                     <dl className="space-y-1.5 text-sm">
                       {rows.map(([k, v]) => (
@@ -1474,6 +1495,7 @@ export default function WorkshopDashboard() {
                 )}
               </div>
             </div>
+            </div>
           </form>
         </div>
       )}
@@ -1483,7 +1505,7 @@ export default function WorkshopDashboard() {
 
 /** Passos da Nova demanda: nome curto (barra de etapas), título e apoio */
 const FORM_STEPS = [
-  { short: 'Serviço', title: 'Qual serviço você precisa?', sub: 'Descreva o trabalho e o carro.' },
+  { short: 'Serviço', title: 'Qual serviço você precisa?', sub: 'Toque no serviço e informe o carro.' },
   { short: 'Valor',   title: 'Quanto você vai pagar?',     sub: 'Valor fechado: o mecânico sabe quanto recebe antes de aceitar.' },
   { short: 'Envio',   title: 'Quando e para quem?',        sub: 'Confira o resumo e publique.' },
 ];

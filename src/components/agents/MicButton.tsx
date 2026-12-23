@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/components/ui/Toast';
 import { supabase } from '@/lib/supabase';
+import { IconMic } from '@/components/mecanico/icons';
 
 const MAX_SECONDS = 120;
 /** Formato que o navegador grava (Chrome/Android: webm; iPhone/Safari: mp4) */
@@ -14,7 +15,7 @@ function pickMime() {
  * Botão de falar: toca para gravar, toca de novo para parar. O áudio vai para a transcrição (Soniox, no servidor)
  * e o texto volta para o campo, para conferir antes de enviar.
  */
-export default function MicButton({ onText, disabled }: { onText: (text: string) => void; disabled?: boolean }) {
+export default function MicButton({ onText, disabled, label }: { onText: (text: string) => void; disabled?: boolean; /** Texto ao lado do microfone */ label?: string }) {
   const [state, setState] = useState<'idle' | 'rec' | 'busy'>('idle');
   const [secs, setSecs] = useState(0);
   const rec = useRef<MediaRecorder | null>(null);
@@ -83,7 +84,7 @@ export default function MicButton({ onText, disabled }: { onText: (text: string)
       title={state === 'rec' ? 'Parar e transcrever' : 'Falar em vez de digitar'}
       className={`shrink-0 min-h-[44px] min-w-[44px] px-3 rounded-xl grid place-items-center text-sm font-semibold transition disabled:opacity-50 ${
         state === 'rec' ? 'bg-alert-600 text-white animate-pulse' : 'bg-steel-100 text-steel-700 hover:bg-steel-200'}`}>
-      {state === 'busy' ? '…' : state === 'rec' ? <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-white" />{mm}</span> : '🎤'}
+      {state === 'busy' ? (label ? 'Transcrevendo…' : '…') : state === 'rec' ? <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-white" />{mm}</span> : label ? <span className="flex items-center gap-1.5"><IconMic className="w-4 h-4" />{label}</span> : <IconMic className="w-5 h-5" />}
     </button>
   );
 }

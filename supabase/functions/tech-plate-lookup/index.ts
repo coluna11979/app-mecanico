@@ -3,7 +3,7 @@
 //   1) carro já cadastrado nos clientes da oficina (grátis)
 //   2) placa já consultada por qualquer oficina (cache, grátis)
 //   3) serviço pago de consulta de placa (Simples API) — grava no cache
-// Só oficinas com o módulo `consulta` ligado, com teto diário de consultas pagas por oficina.
+// Só oficinas com o módulo `consulta` e a ferramenta `consulta.placa` (fora do plano Gestão Completa) ligados, com teto diário de consultas pagas por oficina.
 // A chave fica em app_settings.plate_api_token (Admin → Configurações), nunca no navegador.
 // O cache guarda só o que a oficina usa (nada de tabela FIPE, preços ou ficha técnica de fábrica).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
@@ -55,6 +55,10 @@ Deno.serve(async (req) => {
   if (!mods) return json({ error: 'forbidden' }, 403);
   if (!(mods.enabled_modules ?? []).includes('consulta') || (mods.disabled_modules ?? []).includes('consulta')) {
     return json({ error: 'Módulo Consulta técnica não está ligado para esta oficina.' }, 403);
+  }
+
+  if ((mods.disabled_modules ?? []).includes('consulta.placa')) {
+    return json({ error: 'A consulta de placa não faz parte do plano desta oficina.' }, 403);
   }
 
   // 1) Carro de cliente desta oficina (também pela RLS do usuário)
