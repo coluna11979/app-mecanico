@@ -12,7 +12,7 @@ import { findDuplicatesRemote } from '@/components/customers/CustomerForm';
 import { maskPhone } from '@/lib/customers';
 import { lookupPlate } from '@/lib/techCatalog';
 import { carFromPlate, engineNote, ENGINE_OPTIONS } from '@/lib/plateToCar';
-import { useWorkshopModules } from '@/lib/modules';
+import { useFeature } from '@/lib/modules';
 import type { Customer, ServiceRecommendation, Vehicle, WorkshopMechanic } from '@/types/database';
 
 type CustomerWithVehicles = Customer & { vehicles: Vehicle[] };
@@ -91,7 +91,7 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
   const [needEngine, setNeedEngine] = useState(false);
   const [plateInfo, setPlateInfo] = useState<{ kind: 'busy' | 'ok' | 'warn'; text: string } | null>(null);
   const lookedPlate = useRef('');
-  const canPlate = !useWorkshopModules(s => s.disabled).includes('consulta');
+  const canPlate = useFeature()('consulta.placa');
   const [recs, setRecs]         = useState<ServiceRecommendation[]>([]);
   const [lastKm, setLastKm]     = useState<number | null>(null);
 

@@ -132,7 +132,7 @@ export const ADDONS: { key: string; label: string; icon: string; desc: string; k
 
 /* ── Planos mensais ───────────────────────────────────────────────────────────
    Gratuito: oficina que já tem CRM e só contrata mecânicos (é como toda oficina nova nasce, 0123).
-   Gestão Completa: o sistema todo, menos os agentes de IA. VIP: tudo.
+   Gestão Completa: o sistema todo, menos os agentes de IA e a consulta de placa (serviço pago por uso). VIP: tudo.
    O plano só escolhe os módulos: dá para ajustar um a um depois, em /admin/modulos.
    Módulo novo entra sozinho na Gestão Completa e no VIP. */
 export type PlanTier = 'gratuito' | 'gestao' | 'vip';
@@ -143,15 +143,17 @@ const PLAN_GESTAO: ModuleKey[] = PLAN_VIP.filter(k => k !== 'agentes');
 
 export const PLANS: {
   key: PlanTier; label: string; icon: string; desc: string; keys: ModuleKey[];
+  /** Ferramentas (modulo.ferramenta) que ficam de fora, mesmo com o módulo ligado */
+  offFeatures?: string[];
   /** Mensalidade de tabela; null = definida caso a caso */
   price: number | null; priceLabel: string;
 }[] = [
   { key: 'gratuito', label: 'Gratuito', icon: '⚡', keys: ['plataforma'], price: 0, priceLabel: 'R$ 0',
     desc: 'Para quem já tem CRM: só o painel do MecânicoApp (demandas, busca, mensagens e carteira)' },
-  { key: 'gestao', label: 'Gestão Completa', icon: '📋', keys: PLAN_GESTAO, price: 299, priceLabel: 'R$ 299/mês + implantação',
-    desc: 'Todo o sistema da oficina, menos os agentes de IA' },
+  { key: 'gestao', label: 'Gestão Completa', icon: '📋', keys: PLAN_GESTAO, offFeatures: ['consulta.placa'], price: 299, priceLabel: 'R$ 299/mês + implantação',
+    desc: 'Todo o sistema da oficina, menos os agentes de IA e a consulta de placa' },
   { key: 'vip', label: 'VIP', icon: '⭐', keys: PLAN_VIP, price: null, priceLabel: 'Após o diagnóstico + implantação',
-    desc: 'Gestão Completa + agentes de IA (valor conforme integrações e consumo)' },
+    desc: 'Gestão Completa + agentes de IA + consulta de placa (valor conforme integrações e consumo)' },
 ];
 
 /** Módulos ligados com esta configuração (opcional só conta se foi ligado) */
@@ -162,7 +164,7 @@ export const activeModules = (off: readonly string[], on: readonly string[]) =>
 export function planOf(off: readonly string[], on: readonly string[]): PlanTier | null {
   const mods = activeModules(off, on).filter(k => k !== 'vip').sort().join();
   const feats = off.filter(k => k.includes('.') && !off.includes(k.split('.')[0])).sort().join();
-  return PLANS.find(p => [...p.keys].sort().join() === mods && !feats)?.key ?? null;
+  return PLANS.find(p => [...p.keys].sort().join() === mods && [...(p.offFeatures ?? [])].sort().join() === feats)?.key ?? null;
 }
 
 /** O pacote está todo ligado? (opcional só conta se foi ligado) */
@@ -238,6 +240,9 @@ export const FEATURES: Partial<Record<ModuleKey, Feature[]>> = {
   compras: [
     { key: 'compras.notas',        label: 'Notas de compra', routes: ['/oficina/compras'] },
     { key: 'compras.fornecedores', label: 'Fornecedores',    routes: ['/oficina/fornecedores'] },
+  ],
+  consulta: [
+    { key: 'consulta.placa', label: 'Consulta de placa', desc: 'Descobre o carro pela placa (serviço pago por consulta)' },
   ],
   equipe: [
     { key: 'equipe.colaboradores', label: 'Colaboradores', routes: ['/oficina/equipe'] },
