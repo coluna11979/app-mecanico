@@ -94,7 +94,29 @@ export const DEPENDS_ON: Partial<Record<ModuleKey, ModuleKey[]>> = {
   site:        ['comercial'],
   // Recepção (responde o WhatsApp) precisa do Inbox; o "sócio" só tem números com o Caixa
   agentes:     ['inbox'],
+  // A nota sai das peças da OS e exige NCM no catálogo
+  fiscal:      ['os', 'pecas'],
 };
+
+/** Tudo de que `keys` precisa, em cadeia (Nota fiscal → Peças → OS → Clientes) */
+export function requirementsOf(keys: readonly ModuleKey[]): ModuleKey[] {
+  const seen = new Set<ModuleKey>();
+  const walk = (k: ModuleKey) => (DEPENDS_ON[k] ?? []).forEach(d => { if (!seen.has(d)) { seen.add(d); walk(d); } });
+  keys.forEach(walk);
+  return MODULE_KEYS.filter(k => seen.has(k) && !keys.includes(k));
+}
+
+/** Módulos de `active` que ficariam sem base se `keys` fossem desligados, em cadeia */
+export function dependentsOf(keys: readonly ModuleKey[], active: readonly ModuleKey[]): ModuleKey[] {
+  const gone = new Set<ModuleKey>(keys);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const k of active) {
+      if (!gone.has(k) && (DEPENDS_ON[k] ?? []).some(d => gone.has(d))) { gone.add(k); grew = true; }
+    }
+  }
+  return active.filter(k => gone.has(k) && !keys.includes(k));
+}
 
 /**
  * Pacotes extras por cima da trilha (um clique no superadmin). Ligar soma os módulos à oficina,
@@ -107,6 +129,41 @@ export const ADDONS: { key: string; label: string; icon: string; desc: string; k
     desc: 'WhatsApp da oficina + Clientes + Comercial + Recepção (IA que responde no WhatsApp)',
     keys: ['inbox', 'clientes', 'comercial', 'agentes'] },
 ];
+
+/* ── Planos mensais ───────────────────────────────────────────────────────────
+   Gratuito: oficina que já tem CRM e só contrata mecânicos (é como toda oficina nova nasce, 0123).
+   Gestão Completa: o sistema todo, menos os agentes de IA. VIP: tudo.
+   O plano só escolhe os módulos: dá para ajustar um a um depois, em /admin/modulos.
+   Módulo novo entra sozinho na Gestão Completa e no VIP. */
+export type PlanTier = 'gratuito' | 'gestao' | 'vip';
+
+/** Tudo o que o sistema tem (a página de venda do VIP não é ferramenta) */
+const PLAN_VIP: ModuleKey[] = MODULE_KEYS.filter(k => k !== 'vip');
+const PLAN_GESTAO: ModuleKey[] = PLAN_VIP.filter(k => k !== 'agentes');
+
+export const PLANS: {
+  key: PlanTier; label: string; icon: string; desc: string; keys: ModuleKey[];
+  /** Mensalidade de tabela; null = definida caso a caso */
+  price: number | null; priceLabel: string;
+}[] = [
+  { key: 'gratuito', label: 'Gratuito', icon: '⚡', keys: ['plataforma'], price: 0, priceLabel: 'R$ 0',
+    desc: 'Para quem já tem CRM: só o painel do MecânicoApp (demandas, busca, mensagens e carteira)' },
+  { key: 'gestao', label: 'Gestão Completa', icon: '📋', keys: PLAN_GESTAO, price: 299, priceLabel: 'R$ 299/mês + implantação',
+    desc: 'Todo o sistema da oficina, menos os agentes de IA' },
+  { key: 'vip', label: 'VIP', icon: '⭐', keys: PLAN_VIP, price: null, priceLabel: 'Após o diagnóstico + implantação',
+    desc: 'Gestão Completa + agentes de IA (valor conforme integrações e consumo)' },
+];
+
+/** Módulos ligados com esta configuração (opcional só conta se foi ligado) */
+export const activeModules = (off: readonly string[], on: readonly string[]) =>
+  MODULE_KEYS.filter(k => !off.includes(k) && (!isOptIn(k) || on.includes(k)));
+
+/** Qual plano corresponde exatamente ao que está ligado (a página do VIP não conta); null = ajustado à mão */
+export function planOf(off: readonly string[], on: readonly string[]): PlanTier | null {
+  const mods = activeModules(off, on).filter(k => k !== 'vip').sort().join();
+  const feats = off.filter(k => k.includes('.') && !off.includes(k.split('.')[0])).sort().join();
+  return PLANS.find(p => [...p.keys].sort().join() === mods && !feats)?.key ?? null;
+}
 
 /** O pacote está todo ligado? (opcional só conta se foi ligado) */
 export const addonOn = (keys: readonly ModuleKey[], off: readonly string[], on: readonly string[]) =>
@@ -129,6 +186,10 @@ export const stageOf = (off: readonly string[]): number | null => {
  *  (o Início, que é todo de OS, dá lugar às Demandas) */
 export const isPlatformOnly = (disabled: readonly string[]) =>
   disabled.includes('os') && !disabled.includes('plataforma') && !disabled.includes('plataforma.demandas');
+
+/** Só a Plataforma ligada, sem nenhum outro módulo (plano Gratuito); a página do VIP não conta */
+export const isMarketplaceOnly = (disabled: readonly string[]) =>
+  MODULE_KEYS.every(k => k === 'vip' || disabled.includes(k) !== (k === 'plataforma'));
 
 /* ── Ferramentas dentro de cada módulo ────────────────────────────────────────
    Chave `modulo.ferramenta`, guardada nas mesmas listas dos módulos (desligado
@@ -156,6 +217,9 @@ export const FEATURES: Partial<Record<ModuleKey, Feature[]>> = {
     { key: 'checkup.inspecoes', label: 'Inspeções', routes: ['/oficina/checkup/inspecoes'] },
     { key: 'checkup.historico', label: 'Histórico', routes: ['/oficina/checkup/historico'] },
     { key: 'checkup.modelos',   label: 'Modelos',   routes: ['/oficina/checkup/modelos'] },
+  ],
+  agentes: [
+    { key: 'agentes.socio', label: 'Sócio (números da oficina)', desc: 'Conversa sobre faturamento e vendas; precisa do Caixa' },
   ],
   caixa: [
     { key: 'caixa.vender',     label: 'Vender peças (PDV)' },

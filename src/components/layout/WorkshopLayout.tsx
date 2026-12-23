@@ -11,7 +11,7 @@ import { formatBRL } from '@/lib/payment';
 import PriceLookupModal from '@/components/parts/PriceLookupModal';
 import { ROLES, ROLE_ORDER, canDo, permsForRole, sessionAllows, useOperator, type OperatorRole, type OperatorPerm } from '@/lib/operators';
 import OperatorLock from '@/components/operator/OperatorLock';
-import { isPlatformOnly, moduleAllows, moduleEntry, useWorkshopModules } from '@/lib/modules';
+import { isMarketplaceOnly, isPlatformOnly, moduleAllows, moduleEntry, useWorkshopModules } from '@/lib/modules';
 import { useInboxAlerts } from '@/hooks/useInboxAlerts';
 import { useWallet } from '@/lib/wallet';
 import WalletChip from '@/components/wallet/WalletChip';
@@ -634,7 +634,11 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
   // No modo balcão só o gestor troca de loja (e a outra loja abre travada, na tela de PIN)
   const canSwitchStore = !op.balcao || role === 'gestor';
   // Busca rápida (telas, preço, óleo): dono (login normal), função Gestor, ou quem o dono liberou em Acessos (permissão Busca rápida)
-  const canQuickSearch = !op.balcao || role === 'gestor' || !!op.session?.permissions.includes('consultas');
+  // No Gratuito (só o painel do MecânicoApp) não aparece: o menu cabe na tela e não há preço nem óleo para consultar
+  const canQuickSearch = mods.loaded && !isMarketplaceOnly(mods.disabled)
+    && (!op.balcao || role === 'gestor' || !!op.session?.permissions.includes('consultas'));
+  // Preço vem da Tabela de serviços e do catálogo de Peças: sem os dois, não há o que consultar
+  const canLookupPrice = mods.loaded && !(mods.disabled.includes('servicos') && mods.disabled.includes('pecas'));
   // Acesso equipe (login remoto): sair encerra a conta do colaborador e volta pra tela de equipe
   const exitRemote = async () => { op.clear(); await signOut(); nav('/equipe'); };
 
@@ -1023,7 +1027,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
         );
       })()}
 
-      {priceLookup && shopId && (
+      {priceLookup && shopId && canLookupPrice && (
         <PriceLookupModal wid={shopId} initialQuery={priceQuery} showCost={canDo(op.session, op.balcao, 'pecas_estoque')} onClose={() => setPriceLookup(false)} />
       )}
 
@@ -1031,7 +1035,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
       {palette && canQuickSearch && (
         <CommandPalette onClose={() => setPalette(false)} onGo={to => { setPalette(false); nav(to); }}
           actions={[
-            ...(shopId ? [{
+            ...(shopId && canLookupPrice ? [{
               key: 'preco', icon: 'percent' as IconName, kbd: isMac ? '⌘J' : 'Ctrl J',
               label: (q: string) => q ? `Consultar preço de “${q}”` : 'Consultar preço',
               hint: 'Peça ou serviço, sem sair da tela',
@@ -1049,7 +1053,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
                 label: () => 'Diagnosticador (agente)', hint: 'Do sintoma à causa raiz do defeito',
                 run: () => { setPalette(false); nav('/oficina/agentes?agente=diagnostico'); },
               },
-              ...(!mods.disabled.includes('caixa') ? [{
+              ...(!mods.disabled.includes('caixa') && !mods.disabled.includes('agentes.socio') ? [{
                 key: 'ag-socio', icon: 'bot' as IconName,
                 label: () => 'Sócio operacional (agente)', hint: 'Converse sobre os números da oficina',
                 run: () => { setPalette(false); nav('/oficina/agentes?agente=socio'); },

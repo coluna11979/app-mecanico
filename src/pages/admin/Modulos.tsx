@@ -3,7 +3,8 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/components/ui/Toast';
-import { ADDONS, DEPENDS_ON, FEATURES, MODULES, MODULE_GROUPS, MODULE_KEYS, STAGES, addonOn, isOptIn, stageOf, stageOff, type ModuleKey } from '@/lib/modules';
+import PlanPicker from '@/components/admin/PlanPicker';
+import { ADDONS, DEPENDS_ON, FEATURES, MODULES, MODULE_GROUPS, MODULE_KEYS, STAGES, activeModules, addonOn, dependentsOf, isOptIn, requirementsOf, stageOf, stageOff, type ModuleKey } from '@/lib/modules';
 import { inboxCall } from '@/lib/inbox';
 import { fmtPhone } from '@/components/os/osHelpers';
 
@@ -19,6 +20,16 @@ const EMPTY: Config = { off: [], mobileOff: [], on: [] };
 /** Módulo liberado? Opcional só vale se foi ligado */
 const moduleOn = (c: Config, k: ModuleKey) => !c.off.includes(k) && (!isOptIn(k) || c.on.includes(k));
 const countOn = (c: Config) => MODULE_KEYS.filter(k => moduleOn(c, k)).length;
+
+const names = (keys: readonly ModuleKey[]) => keys.map(k => MODULES[k].label).join(', ');
+/** Liga módulos (o opcional vai para a lista de ligados) */
+const turnOn = (c: Config, keys: readonly ModuleKey[]): Config => ({
+  ...c, off: c.off.filter(k => !keys.includes(k as ModuleKey)), on: [...new Set([...c.on, ...keys.filter(isOptIn)])],
+});
+/** Desliga módulos */
+const turnOff = (c: Config, keys: readonly ModuleKey[]): Config => ({
+  ...c, off: [...new Set([...c.off, ...keys.filter(k => !isOptIn(k))])], on: c.on.filter(k => !keys.includes(k as ModuleKey)),
+});
 
 /** Superadmin: quais módulos cada oficina pode usar (e se também no celular). Desligado some do menu e a tela fica bloqueada. */
 export default function AdminModulos() {
@@ -93,13 +104,18 @@ export default function AdminModulos() {
 
   function toggle(k: string) {
     if (!selected) return;
-    // Opcional: liga/desliga pela lista de ligados (e tira de "desligado" se estava lá)
-    if (isOptIn(k)) {
-      const on = moduleOn(cfg, k as ModuleKey);
-      save(selected, { ...cfg, on: on ? cfg.on.filter(x => x !== k) : [...cfg.on, k], off: cfg.off.filter(x => x !== k) });
-      return;
+    if (!isModule(k)) { save(selected, { ...cfg, off: flip(cfg.off, k) }); return; }
+    // Módulo: a base vai junto ao ligar, e quem depende dele sai junto ao desligar
+    const m = k as ModuleKey;
+    if (moduleOn(cfg, m)) {
+      const orphans = dependentsOf([m], activeModules(off, cfg.on));
+      if (orphans.length && !confirm(`Estes módulos dependem de ${MODULES[m].label} e serão desligados junto: ${names(orphans)}. Continuar?`)) return;
+      save(selected, turnOff(cfg, [m, ...orphans]));
+    } else {
+      const missing = requirementsOf([m]).filter(d => !moduleOn(cfg, d));
+      if (missing.length && !confirm(`${MODULES[m].label} precisa de: ${names(missing)}. Ligar junto?`)) return;
+      save(selected, turnOn(cfg, [m, ...missing]));
     }
-    save(selected, { ...cfg, off: flip(cfg.off, k) });
   }
 
   function toggleMobile(k: string) {
@@ -112,22 +128,28 @@ export default function AdminModulos() {
     // Liberar = o módulo e todas as ferramentas dele, em qualquer aparelho
     const all = new Set<string>([...keys, ...keys.flatMap(featKeys)]);
     // Opcional não entra no "liberar em massa" (só liga clicando nele); desligar em massa desliga também
-    const optIn = keys.filter(isOptIn);
-    save(selected, {
-      off: on ? off.filter(k => !all.has(k)) : [...new Set([...off, ...keys.filter(k => !isOptIn(k))])],
-      mobileOff: on ? cfg.mobileOff.filter(k => !all.has(k)) : cfg.mobileOff,
-      on: on ? cfg.on : cfg.on.filter(k => !optIn.includes(k as ModuleKey)),
-    });
+    if (on) {
+      const missing = requirementsOf(keys.filter(k => !isOptIn(k))).filter(d => !moduleOn(cfg, d) && !keys.includes(d));
+      if (missing.length && !confirm(`Este grupo precisa de: ${names(missing)}. Ligar junto?`)) return;
+      save(selected, turnOn({ ...cfg, off: off.filter(k => !all.has(k)), mobileOff: cfg.mobileOff.filter(k => !all.has(k)) }, missing));
+      return;
+    }
+    const orphans = dependentsOf(keys, activeModules(off, cfg.on));
+    if (orphans.length && !confirm(`Estes módulos dependem do grupo e serão desligados junto: ${names(orphans)}. Continuar?`)) return;
+    save(selected, turnOff(cfg, [...keys, ...orphans]));
   }
 
   /** Coloca a oficina na etapa `n` da trilha: módulos da etapa e das anteriores liberados (com todas as ferramentas,
-   *  também no celular); os seguintes desligados. Os opcionais continuam como estavam. */
+   *  também no celular); os seguintes desligados. Os opcionais continuam como estavam, menos os que ficariam sem a base (ex.: Nota fiscal sem Peças). */
   async function applyStage(n: number) {
     if (!selected) return;
     const liberated = new Set<string>(STAGES.slice(0, n + 1).flatMap(s => [...s.keys, ...s.keys.flatMap(featKeys)]));
     // Pacotes extras ligados continuam ligados ao trocar de etapa
     const keep = new Set<string>(activeAddons.flatMap(a => a.keys));
-    if (await save(selected, { off: stageOff(n).filter(k => !keep.has(k)), mobileOff: cfg.mobileOff.filter(k => !liberated.has(k)), on: cfg.on }))
+    const next: Config = { off: stageOff(n).filter(k => !keep.has(k)), mobileOff: cfg.mobileOff.filter(k => !liberated.has(k)), on: cfg.on };
+    const orphans = dependentsOf(next.off as ModuleKey[], activeModules(next.off, next.on));
+    if (orphans.length && !confirm(`Nesta etapa ficam sem base e serão desligados: ${names(orphans)}. Continuar?`)) return;
+    if (await save(selected, turnOff(next, orphans)))
       toast.success(`Etapa ${n + 1} · ${STAGES[n].label}`);
   }
 
@@ -137,9 +159,10 @@ export default function AdminModulos() {
     const isOn = addonOn(a.keys, cfg.off, cfg.on);
     const keys = new Set<string>([...a.keys, ...a.keys.flatMap(featKeys)]);
     const optIn = a.keys.filter(isOptIn);
-    const plain = a.keys.filter(k => !isOptIn(k));
+    // O que o resto da oficina usa continua ligado (ex.: Clientes, quando a OS está ligada)
+    const needed = requirementsOf(activeModules(cfg.off, cfg.on).filter(k => !a.keys.includes(k)));
     const next = isOn
-      ? { off: [...new Set([...cfg.off, ...plain])], mobileOff: cfg.mobileOff, on: cfg.on.filter(k => !optIn.includes(k as ModuleKey)) }
+      ? turnOff(cfg, a.keys.filter(k => !needed.includes(k)))
       : { off: cfg.off.filter(k => !keys.has(k)), mobileOff: cfg.mobileOff.filter(k => !keys.has(k)), on: [...new Set([...cfg.on, ...optIn])] };
     if (await save(selected, next)) toast.success(`Pacote ${a.label} ${isOn ? 'desligado' : 'ligado'}`);
   }
@@ -162,6 +185,7 @@ export default function AdminModulos() {
           Início, Perfil e Avisos ficam sempre liberados. Desmarque 📱 para liberar o módulo só no computador (fica bloqueado no celular e no tablet).
           Em “Ferramentas” você escolhe o que fica liberado dentro de cada módulo.
           Módulos “opcionais” nascem desligados e só ligam clicando neles (o “Liberar tudo” não liga).
+          Em “Plano mensal” você libera o pacote vendido de uma vez. Ligar um módulo liga também o que ele precisa.
           Na “Trilha de liberação” cada etapa soma as anteriores: comece em “Só mecânicos” (oficina que já tem sistema próprio entra direto nas Demandas) e vá subindo.
         </p>
       </div>
@@ -215,6 +239,8 @@ export default function AdminModulos() {
                 <button type="button" className="btn-ghost text-sm" onClick={() => setGroup(MODULE_KEYS, false)}>Desligar tudo</button>
               </div>
             </div>
+
+            <PlanPicker key={shop.id} workshopId={shop.id} off={off} on={cfg.on} mobileOff={cfg.mobileOff} onApply={next => save(shop.id, next)} />
 
             <StageTrail current={currentStage} onPick={applyStage} />
 

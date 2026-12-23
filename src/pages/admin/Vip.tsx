@@ -3,7 +3,7 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/components/ui/Toast';
-import { isVipActive, VIP_REQUEST_STATUS, type VipRequest, type WorkshopPlan } from '@/lib/plan';
+import { isVipActive, planLabel, VIP_REQUEST_STATUS, type VipRequest, type WorkshopPlan } from '@/lib/plan';
 
 type Shop = { id: string; business_name: string; city: string | null; state: string | null };
 type Req = VipRequest & { workshop: Shop | null };
@@ -79,10 +79,10 @@ export default function AdminVip() {
   }
 
   async function removeVip(p: PlanRow) {
-    if (!confirm(`Remover o VIP de ${p.workshop?.business_name ?? 'esta oficina'}?`)) return;
+    if (!confirm(`Remover o plano pago de ${p.workshop?.business_name ?? 'esta oficina'}?`)) return;
     const { error } = await supabase.from('workshop_plans').update({ plan: 'free' }).eq('workshop_id', p.workshop_id);
     if (error) { toast.error(error.message); return; }
-    toast.success('VIP removido');
+    toast.success('Plano removido. Para tirar os módulos, aplique o Gratuito em Módulos por oficina.');
     load();
   }
 
@@ -100,7 +100,7 @@ export default function AdminVip() {
         <div className="grid grid-cols-3 gap-3">
           <Stat label="Aguardando contato" value={reqs.filter(r => r.status === 'pending').length} tone="text-pending-700" />
           <Stat label="Em negociação" value={reqs.filter(r => r.status === 'contacted').length} tone="text-brand-700" />
-          <Stat label="Oficinas VIP ativas" value={activeVips.length} tone="text-signal-700" />
+          <Stat label="Planos pagos ativos" value={activeVips.length} tone="text-signal-700" />
         </div>
 
         {activating && (
@@ -111,7 +111,7 @@ export default function AdminVip() {
         )}
 
         <div className="flex gap-1 bg-steel-100 rounded-xl p-1 w-fit">
-          {([['open', `Solicitações (${openReqs.length})`], ['vip', `VIPs (${activeVips.length})`], ['closed', 'Histórico']] as [Tab, string][]).map(([k, l]) => (
+          {([['open', `Solicitações (${openReqs.length})`], ['vip', `Planos pagos (${activeVips.length})`], ['closed', 'Histórico']] as [Tab, string][]).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)}
               className={`text-sm font-semibold px-3.5 py-1.5 rounded-lg transition ${tab === k ? 'bg-white shadow-sm text-steel-900' : 'text-steel-500 hover:text-steel-800'}`}>
               {l}
@@ -138,7 +138,7 @@ export default function AdminVip() {
                 <table className="w-full text-sm">
                   <thead className="bg-steel-50 border-b border-steel-100 text-[10px] uppercase tracking-wider text-steel-500">
                     <tr>
-                      <th className="text-left px-4 py-2">Oficina</th><th className="text-left px-4 py-2">VIP desde</th>
+                      <th className="text-left px-4 py-2">Oficina</th><th className="text-left px-4 py-2">Plano</th><th className="text-left px-4 py-2">Desde</th>
                       <th className="text-left px-4 py-2">Válido até</th><th className="text-left px-4 py-2">Combinado</th><th />
                     </tr>
                   </thead>
@@ -149,6 +149,9 @@ export default function AdminVip() {
                         <tr key={p.workshop_id} className={active ? '' : 'opacity-60'}>
                           <td className="px-4 py-2.5"><strong>{p.workshop?.business_name ?? '—'}</strong>
                             <span className="block text-xs text-steel-500">{[p.workshop?.city, p.workshop?.state].filter(Boolean).join('/')}</span></td>
+                          <td className="px-4 py-2.5">{planLabel(p.tier) ?? 'VIP sem plano definido'}
+                            {p.price_month != null && <span className="block text-xs text-steel-500">{Number(p.price_month).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês</span>}
+                          {p.setup_fee != null && <span className="block text-xs text-steel-500">implantação {Number(p.setup_fee).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>}</td>
                           <td className="px-4 py-2.5">{fmtDate(p.vip_since)}</td>
                           <td className="px-4 py-2.5">{p.vip_until ? fmtDate(p.vip_until) : 'sem prazo'}{!active && <span className="block text-xs text-alert-600">vencido</span>}</td>
                           <td className="px-4 py-2.5 text-xs text-steel-600 max-w-xs">{p.price_note ?? '—'}</td>
@@ -161,7 +164,7 @@ export default function AdminVip() {
                         </tr>
                       );
                     })}
-                    {plans.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-steel-500">Nenhuma oficina VIP ainda.</td></tr>}
+                    {plans.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-steel-500">Nenhuma oficina com plano pago ainda.</td></tr>}
                   </tbody>
                 </table>
               </div>

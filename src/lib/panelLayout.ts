@@ -22,11 +22,11 @@ export const PANELS: { id: PanelId; label: string; slots: { id: string; label: s
   { id: 'oficina_demandas', label: 'Oficina · Demandas', slots: [
     { id: 'topo',              label: 'No topo (acima de Nova demanda)' },
     { id: 'apos-nova-demanda', label: 'Abaixo de Nova demanda' },
-    { id: 'apos-contadores',   label: 'Abaixo dos contadores (Em busca, Aceitas…)' },
-    { id: 'apos-atalhos',      label: 'Abaixo de Atalhos de serviço' },
-    { id: 'apos-preferidos',   label: 'Abaixo de Meus preferidos' },
     { id: 'apos-avaliacoes',   label: 'Abaixo de Avaliações pendentes' },
-    { id: 'apos-solicitacoes', label: 'Abaixo de Minhas solicitações (fim)' },
+    { id: 'apos-solicitacoes', label: 'Abaixo de Acontecendo agora' },
+    { id: 'apos-atalhos',      label: 'Abaixo de Chamar de novo e Empilhados' },
+    { id: 'apos-preferidos',   label: 'Abaixo de Meus preferidos' },
+    { id: 'apos-contadores',   label: 'Abaixo dos contadores (Em busca, Aceitas…)' },
   ] },
   { id: 'oficina_inicio', label: 'Oficina · Início', slots: [
     { id: 'topo', label: 'No topo (abaixo da saudação)' },

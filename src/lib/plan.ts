@@ -4,10 +4,15 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { PLANS, type PlanTier } from '@/lib/modules';
 
 export type WorkshopPlan = {
   workshop_id: string; plan: 'free' | 'vip';
   vip_since: string | null; vip_until: string | null; price_note: string | null;
+  /** Qual dos planos mensais; vazio = VIP antigo, sem plano definido */
+  tier?: PlanTier | null; price_month?: number | null;
+  /** Taxa única de implantação, personalização e treinamento */
+  setup_fee?: number | null;
 };
 export type VipRequestStatus = 'pending' | 'contacted' | 'activated' | 'declined';
 export type VipRequest = {
@@ -18,6 +23,8 @@ export type VipRequest = {
 
 export const isVipActive = (p: WorkshopPlan | null | undefined) =>
   !!p && p.plan === 'vip' && (!p.vip_until || new Date(p.vip_until) > new Date());
+
+export const planLabel = (tier: PlanTier | null | undefined) => PLANS.find(p => p.key === tier)?.label ?? null;
 
 export const VIP_REQUEST_STATUS: Record<VipRequestStatus, { label: string; color: string }> = {
   pending:   { label: 'Aguardando contato', color: 'bg-pending-100 text-pending-800' },
@@ -47,5 +54,5 @@ export function useWorkshopPlan(workshopId: string | null | undefined) {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  return { plan, isVip: isVipActive(plan), request, loading, refresh };
+  return { plan, isVip: isVipActive(plan) && plan?.tier !== 'gestao', request, loading, refresh };
 }
