@@ -1,5 +1,3 @@
-import { PageHeader } from '@/components/oficina-ui/PageHeader';
-import { MessageCircle as MessageCircleIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -63,9 +61,17 @@ export default function InboxSettings() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-5">
-        <PageHeader title="Configurações do WhatsApp" subtitle="Horário de atendimento e mensagens que saem sozinhas pelo número da oficina."
-          actions={<Link to="/oficina/inbox" className="btn-secondary"><MessageCircleIcon className="w-4 h-4" aria-hidden />Abrir conversas</Link>} />
+      <div className="max-w-4xl mx-auto space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">⚙️ Configurações do WhatsApp</h1>
+            <p className="text-xs text-steel-500 dark:text-steel-400 mt-0.5">Horário de atendimento e mensagens que saem sozinhas pelo número da oficina.</p>
+          </div>
+          <div className="flex gap-2">
+            <Link to="/oficina/inbox/bots" className="btn-secondary text-sm !py-2">📣 Bots de anúncio</Link>
+            <Link to="/oficina/inbox" className="btn-secondary text-sm !py-2">💬 Abrir conversas</Link>
+          </div>
+        </div>
 
         {receptionOn && (
           <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">

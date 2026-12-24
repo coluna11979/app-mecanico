@@ -48,6 +48,9 @@
   color: rgb(var(--ofc-text));
 }
 .ofc h1, .ofc h2, .ofc h3, .ofc h4 { font-family: inherit; }
+/* Telas do WhatsApp: mantêm a fonte dos títulos e a cor de texto originais */
+.ofc .ofc-wa { color: rgb(var(--steel-800)); }
+.ofc .ofc-wa h1, .ofc .ofc-wa h2, .ofc .ofc-wa h3, .ofc .ofc-wa h4 { font-family: 'Space Grotesk', Inter, system-ui, sans-serif; }
 
 .ofc-skeleton {
   background: linear-gradient(90deg, rgb(var(--ofc-muted)) 25%, rgb(var(--ofc-line)) 45%, rgb(var(--ofc-muted)) 65%);

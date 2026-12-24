@@ -56,7 +56,7 @@ export default function LeadBox({ chat }: { chat: WaChat }) {
   if (editing) {
     return (
       <form onSubmit={save} className="rounded-2xl border border-brand-200 bg-brand-50/40 p-3 space-y-2">
-        <p className="text-xs font-bold text-brand-700">💰 Interessado</p>
+        <p className="text-xs font-bold text-brand-700">Interessado</p>
         <input className="input text-sm" autoFocus value={note} onChange={e => setNote(e.target.value)} placeholder="O que ele quer? Ex.: embreagem do Gol" />
         <input className="input text-sm" inputMode="decimal" value={value} onChange={e => setValue(e.target.value)} placeholder="Valor estimado (opcional), ex.: 1.200" />
         <div className="flex justify-end gap-2">
@@ -72,7 +72,7 @@ export default function LeadBox({ chat }: { chat: WaChat }) {
     return (
       <button type="button" onClick={start}
         className="w-full py-2 rounded-xl border border-dashed border-brand-300 text-sm font-semibold text-brand-700 hover:bg-brand-50">
-        💰 Marcar como interessado
+        Marcar como interessado
       </button>
     );
   }
@@ -81,7 +81,7 @@ export default function LeadBox({ chat }: { chat: WaChat }) {
   return (
     <div className="rounded-2xl border border-brand-200 bg-brand-50/50 p-3">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-bold text-brand-700">💰 Interessado <span className="font-normal text-steel-500">· {timeAgo(chat.lead_at)}</span></p>
+        <p className="text-xs font-bold text-brand-700">Interessado <span className="font-normal text-steel-500">· {timeAgo(chat.lead_at)}</span></p>
         <button type="button" onClick={start} className="text-[11px] font-semibold text-steel-500 hover:text-steel-800">Editar</button>
       </div>
       <p className="text-sm font-semibold text-steel-800 mt-0.5">{chat.lead_note}</p>

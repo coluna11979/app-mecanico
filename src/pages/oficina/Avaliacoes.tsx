@@ -5,6 +5,7 @@ import SendWhatsAppModal from '@/components/os/SendWhatsAppModal';
 import { toast } from '@/components/ui/Toast';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import { reviewText } from '@/lib/reviewText';
 
 type Row = {
   id: string; status: 'pending' | 'sent' | 'skipped'; created_at: string; sent_at: string | null;
@@ -13,12 +14,6 @@ type Row = {
 };
 
 const SELECT = 'id, status, created_at, sent_at, customer:customers(id, full_name, phone), os:service_orders(number, title, completed_at, vehicle:vehicles(make, model))';
-
-const DEFAULT_TEXT = `Oi, {nome}! Aqui é da {oficina} 😊
-Obrigado por confiar no nosso serviço no seu {carro}. Sua opinião ajuda muito a gente! Pode nos avaliar no Google? Leva 30 segundos:
-{link}
-
-Se algo não saiu como esperado, é só responder essa mensagem que a gente resolve.`;
 
 const isLink = (u: string) => /^https?:\/\/\S+$/i.test(u.trim());
 const carOf = (v: { make: string | null; model: string | null } | null | undefined) =>
@@ -76,12 +71,9 @@ export default function Avaliacoes() {
   }
 
   function buildText(r: Row) {
-    const first = (r.customer?.full_name ?? '').trim().split(/\s+/)[0] || 'tudo bem';
-    return DEFAULT_TEXT
-      .replace('{nome}', first)
-      .replace('{oficina}', currentWorkshop?.business_name ?? 'nossa oficina')
-      .replace('{carro}', carOf(r.os?.vehicle) || 'veículo')
-      .replace('{link}', savedLink);
+    return reviewText({
+      nome: (r.customer?.full_name ?? '').trim().split(/\s+/)[0], oficina: currentWorkshop?.business_name, carro: carOf(r.os?.vehicle), link: savedLink,
+    });
   }
 
   const pending = rows.filter(r => r.status === 'pending');

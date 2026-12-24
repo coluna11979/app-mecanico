@@ -3,7 +3,7 @@ import {
   ClipboardList, Droplet, FileText, Filter, Gauge, History, House, KeyRound, LayoutTemplate, ListChecks,
   MessageCircle, MessagesSquare, Package, Percent, Plus, Receipt, Search, SearchCheck, Settings,
   SlidersHorizontal, Star, Stethoscope, Store, Trophy, Truck, Users, Wallet, Wrench, Zap, Handshake,
-  Camera, Contact, Crown, ArrowUpFromLine, HardHat, ArrowDownAZ, type LucideIcon,
+  Camera, CheckCircle2, Megaphone, CircleDashed, Contact, Crown, ArrowUpFromLine, HardHat, ArrowDownAZ, type LucideIcon,
 } from 'lucide-react';
 
 /** Um ícone por tela, usado no menu, na barra do celular e na gaveta */
@@ -19,7 +19,10 @@ export const ROUTE_ICON: Record<string, LucideIcon> = {
   '/oficina/checkup/historico': History,
   '/oficina/checkup/modelos': LayoutTemplate,
   '/oficina/inbox': MessageCircle,
+  '/oficina/inbox/aprovacoes': CheckCircle2,
   '/oficina/inbox/painel': ChartLine,
+  '/oficina/inbox/status': CircleDashed,
+  '/oficina/inbox/bots': Megaphone,
   '/oficina/avaliacoes': Star,
   '/oficina/agentes': Bot,
   '/oficina/caixa': Banknote,

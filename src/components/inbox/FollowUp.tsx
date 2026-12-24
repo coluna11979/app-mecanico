@@ -54,8 +54,8 @@ export default function FollowUp({ chat }: { chat: WaChat }) {
   if (chat.follow_up_at && !editing) {
     const due = followUpDue(chat);
     return (
-      <div className={`rounded-2xl border p-3 ${due ? 'border-pending-300 bg-pending-500/10' : 'border-sky-200 bg-sky-50'}`}>
-        <p className={`text-sm font-bold ${due ? 'text-pending-700' : 'text-sky-700'}`}>
+      <div className={`rounded-2xl border p-3 ${due ? 'border-pending-300 bg-pending-500/10' : 'border-steel-200 bg-steel-50'}`}>
+        <p className={`text-sm font-bold ${due ? 'text-pending-700' : 'text-steel-800'}`}>
           🔔 Retornar {followUpLabel(chat.follow_up_at)}
           <span className="font-normal text-steel-500"> · {new Date(chat.follow_up_at).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</span>
         </p>
@@ -63,7 +63,7 @@ export default function FollowUp({ chat }: { chat: WaChat }) {
         {chat.follow_up_by && <p className="text-[11px] text-steel-500 mt-1">Marcado por {chat.follow_up_by}</p>}
         <div className="flex gap-2 mt-3">
           <button type="button" disabled={saving} onClick={() => save(null, null)}
-            className="flex-1 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">✓ Já retornei</button>
+            className="flex-1 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">✓ Já retornei</button>
           <button type="button" onClick={startEdit} className="px-3 py-1.5 rounded-lg border border-steel-200 bg-white text-xs font-semibold text-steel-600">Mudar</button>
         </div>
       </div>

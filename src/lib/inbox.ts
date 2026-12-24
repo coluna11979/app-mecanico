@@ -1,3 +1,4 @@
+import { fmtPhone } from '@/components/os/osHelpers';
 import { useCallback, useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { supabase } from '@/lib/supabase';
@@ -45,6 +46,7 @@ export type WaChat = {
   /** Origem: 'site' = começou pelo site da oficina ("Vim pelo site…") */
   source?: string | null;
   source_at?: string | null;
+  source_label?: string | null;   // nome do bot de anúncio quando source = 'anuncio'
   /** Setor da conversa (Atendimento, Comercial…); null = sem setor */
   sector_id: string | null;
   /** Transferida de outro setor e ainda não vista: "↪ Veio do Atendimento" + recado */
@@ -79,7 +81,7 @@ export type WaMessage = {
   buttons?: { text: string; url?: string }[] | null;
 };
 
-export const CHAT_COLUMNS = 'id, workshop_id, remote_jid, phone, name, avatar_url, customer_id, status, unread_count, awaiting_since, last_message_at, last_message_preview, last_message_from_me, resolved_at, created_at, follow_up_at, follow_up_note, follow_up_by, lead_at, lead_note, lead_value, lead_by, source, source_at, sector_id, transferred_at, transferred_from, transfer_note, archived_at, archived_mode, agent_state, customer:customers(id, full_name)';
+export const CHAT_COLUMNS = 'id, workshop_id, remote_jid, phone, name, avatar_url, customer_id, status, unread_count, awaiting_since, last_message_at, last_message_preview, last_message_from_me, resolved_at, created_at, follow_up_at, follow_up_note, follow_up_by, lead_at, lead_note, lead_value, lead_by, source, source_at, source_label, sector_id, transferred_at, transferred_from, transfer_note, archived_at, archived_mode, agent_state, customer:customers(id, full_name)';
 
 /* Banco sem a migration dos setores (0097): a coluna sector_id não existe e a busca inteira falharia.
    Na primeira falha passa a buscar sem ela (o Inbox funciona igual, só sem setores). */
@@ -160,7 +162,7 @@ export function fmtDay(iso: string) {
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-export const chatTitle = (c: WaChat) => c.customer?.full_name || c.name || c.phone;
+export const chatTitle = (c: WaChat) => c.customer?.full_name || c.name || fmtPhone(c.phone);
 
 /** Chama as edge functions do Inbox e devolve a mensagem de erro de verdade */
 export async function inboxCall<T = Record<string, unknown>>(fn: 'whatsapp-instance' | 'whatsapp-send', body: object): Promise<T> {
