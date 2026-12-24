@@ -15,15 +15,17 @@ import { isMarketplaceOnly, isPlatformOnly, moduleAllows, moduleEntry, useWorksh
 import { useInboxAlerts } from '@/hooks/useInboxAlerts';
 import { useWallet } from '@/lib/wallet';
 import WalletChip from '@/components/wallet/WalletChip';
-import { Icon, type IconName } from '@/components/home/ui';
+import { Bell, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Lock, LogOut, Moon, PanelLeft, Plus, Search, Store, Sun, X, Check, House, Percent, Bot, Stethoscope, Car, LayoutGrid, type LucideIcon } from 'lucide-react';
+import { GROUP_ICON, ROUTE_ICON } from '@/components/oficina-ui/navIcons';
+import '@/styles/oficina.css';
 
 type ArrivalAlert = { jobId: string; title: string };
 type FinishedAlert = { jobId: string; title: string; price: number; completedAt: string | null };
 type EnRouteAlert = { jobId: string; title: string };
 
-interface NavItem  { to: string; icon: string; label: string }
+interface NavItem  { to: string; label: string }
 /** Submenu: agrupa telas irmãs sob um item que só abre/fecha (não tem rota própria) */
-interface NavSub   { icon: string; label: string; children: NavItem[] }
+interface NavSub   { label: string; children: NavItem[] }
 type NavEntry = NavItem | NavSub;
 interface NavGroup { key: string; title: string; items: NavEntry[] }
 
@@ -33,95 +35,83 @@ const onRoute = (path: string, to: string) => path === to || path.startsWith(`${
 
 /** Itens soltos no topo do menu */
 const TOP_ITEMS: NavItem[] = [
-  { to: '/oficina/inicio', icon: '🏠', label: 'Início' },
+  { to: '/oficina/inicio', label: 'Início' },
 ];
 
 /**
  * Menu por fluxo de trabalho. Só muda a organização e os nomes: as rotas (e com elas as permissões
- * do modo balcão e os módulos do superadmin) são as mesmas. `icon` (emoji) é usado só na gaveta do celular.
+ * do modo balcão e os módulos do superadmin) são as mesmas.
  */
 const SECTIONS: NavGroup[] = [
   { key: 'atendimento', title: 'Atendimento', items: [
-    { to: '/oficina/os',         icon: '📋', label: 'Ordens de serviço'    },
-    { to: '/oficina/agenda',     icon: '📅', label: 'Agenda'               },
-    { to: '/oficina/clientes',   icon: '👥', label: 'Clientes'             },
-    { to: '/oficina/comercial',  icon: '🤝', label: 'Comercial'            },
+    { to: '/oficina/os',         label: 'Ordens de serviço'    },
+    { to: '/oficina/agenda',     label: 'Agenda'               },
+    { to: '/oficina/clientes',   label: 'Clientes'             },
+    { to: '/oficina/comercial',  label: 'Comercial'            },
   ] },
   // Check-up é módulo próprio: é o que mais gera serviço para a oficina
   { key: 'checkup', title: 'Check-up', items: [
-    { to: '/oficina/checkup',           icon: '🩺', label: 'Painel'          },
-    { to: '/oficina/checkup/funil',     icon: '📈', label: 'Funil de vendas' },
-    { to: '/oficina/checkup/inspecoes', icon: '🔍', label: 'Inspeções'       },
-    { to: '/oficina/checkup/historico', icon: '🗂️', label: 'Histórico'       },
-    { to: '/oficina/checkup/modelos',   icon: '🧩', label: 'Modelos'         },
+    { to: '/oficina/checkup',           label: 'Painel'          },
+    { to: '/oficina/checkup/funil',     label: 'Funil de vendas' },
+    { to: '/oficina/checkup/inspecoes', label: 'Inspeções'       },
+    { to: '/oficina/checkup/historico', label: 'Histórico'       },
+    { to: '/oficina/checkup/modelos',   label: 'Modelos'         },
   ] },
   { key: 'comunicacao', title: 'Comunicação', items: [
-    { to: '/oficina/inbox',      icon: '💬', label: 'WhatsApp dos clientes' },
-    { to: '/oficina/inbox/painel', icon: '📊', label: 'Painel do WhatsApp' },
-    { to: '/oficina/avaliacoes', icon: '⭐', label: 'Avaliações Google'    },
-    { to: '/oficina/agentes',    icon: '🤖', label: 'Agentes de IA'        },
+    { to: '/oficina/inbox',      label: 'WhatsApp dos clientes' },
+    { to: '/oficina/inbox/painel', label: 'Painel do WhatsApp' },
+    { to: '/oficina/avaliacoes', label: 'Avaliações Google'    },
+    { to: '/oficina/agentes',    label: 'Agentes de IA'        },
   ] },
   { key: 'financeiro', title: 'Financeiro', items: [
-    { to: '/oficina/caixa',      icon: '💰', label: 'Caixa'                },
-    { to: '/oficina/contas-a-pagar', icon: '📤', label: 'Contas a pagar'   },
-    { to: '/oficina/financeiro', icon: '💵', label: 'Visão financeira'     },
+    { to: '/oficina/caixa',      label: 'Caixa'                },
+    { to: '/oficina/contas-a-pagar', label: 'Contas a pagar'   },
+    { to: '/oficina/financeiro', label: 'Visão financeira'     },
   ] },
   { key: 'estoque', title: 'Estoque e compras', items: [
-    { to: '/oficina/pecas/painel', icon: '📦', label: 'Painel do estoque' },
-    { to: '/oficina/pecas',      icon: '🔩', label: 'Peças'                },
-    { to: '/oficina/consulta',   icon: '🛢️', label: 'Consulta de óleo e filtros' },
-    { to: '/oficina/compras',    icon: '🧾', label: 'Compras'              },
-    { to: '/oficina/fornecedores', icon: '🚚', label: 'Fornecedores'       },
+    { to: '/oficina/pecas/painel', label: 'Painel do estoque' },
+    { to: '/oficina/pecas',      label: 'Peças'                },
+    { to: '/oficina/consulta',   label: 'Consulta de óleo e filtros' },
+    { to: '/oficina/compras',    label: 'Compras'              },
+    { to: '/oficina/fornecedores', label: 'Fornecedores'       },
   ] },
   { key: 'equipe', title: 'Equipe', items: [
-    { to: '/oficina/equipe',     icon: '👷', label: 'Painel da equipe'     },
-    { to: '/oficina/tarefas',    icon: '✅', label: 'Tarefas'              },
-    { to: '/oficina/desempenho', icon: '🏆', label: 'Desempenho'           },
-    { to: '/oficina/comissoes',  icon: '🏅', label: 'Comissões'            },
-    { to: '/oficina/folha',      icon: '💼', label: 'Folha'                },
+    { to: '/oficina/equipe',     label: 'Painel da equipe'     },
+    { to: '/oficina/tarefas',    label: 'Tarefas'              },
+    { to: '/oficina/desempenho', label: 'Desempenho'           },
+    { to: '/oficina/comissoes',  label: 'Comissões'            },
+    { to: '/oficina/folha',      label: 'Folha'                },
   ] },
   { key: 'relatorios', title: 'Relatórios', items: [
-    { to: '/oficina/resultado',  icon: '📈', label: 'Resultado'            },
-    { to: '/oficina/painel',     icon: '📊', label: 'Painel de vendas'     },
-    { to: '/oficina/relatorios/curva-abc', icon: '🔠', label: 'Curva ABC' },
+    { to: '/oficina/resultado',  label: 'Resultado'            },
+    { to: '/oficina/painel',     label: 'Painel de vendas'     },
+    { to: '/oficina/relatorios/curva-abc', label: 'Curva ABC' },
   ] },
   { key: 'plataforma', title: 'MecânicoApp', items: [
-    { to: '/oficina/dashboard',  icon: '⚡', label: 'Demandas'             },
-    { to: '/oficina/carteira',   icon: '💰', label: 'Carteira'             },
-    { to: '/oficina/plataforma/painel', icon: '📊', label: 'Painel da plataforma' },
-    { to: '/oficina/plataforma/clientes', icon: '📇', label: 'Clientes e orçamentos' },
-    { to: '/oficina/buscar',     icon: '🔍', label: 'Buscar profissionais' },
-    { to: '/oficina/mensagens',  icon: '💬', label: 'Mensagens da plataforma' },
+    { to: '/oficina/dashboard',  label: 'Demandas'             },
+    { to: '/oficina/carteira',   label: 'Carteira'             },
+    { to: '/oficina/plataforma/painel', label: 'Painel da plataforma' },
+    { to: '/oficina/plataforma/clientes', label: 'Clientes e orçamentos' },
+    { to: '/oficina/buscar',     label: 'Buscar profissionais' },
+    { to: '/oficina/mensagens',  label: 'Mensagens da plataforma' },
   ] },
   { key: 'config', title: 'Configurações', items: [
-    { to: '/oficina/perfil',     icon: '🏪', label: 'Perfil e vitrine'     },
-    { to: '/oficina/servicos',   icon: '🛠️', label: 'Tabela de serviços'   },
-    { to: '/oficina/acessos',    icon: '🔐', label: 'Acessos e funções'    },
-    { to: '/oficina/importar',   icon: '📷', label: 'Importar notas antigas' },
-    { to: '/oficina/fiscal',     icon: '🧾', label: 'Nota fiscal (NF-e)'   },
-    { to: '/oficina/inbox/configuracoes', icon: '💬', label: 'WhatsApp (horário e mensagens)' },
-    { to: '/oficina/vip',       icon: '⭐', label: 'Plano VIP'            },
+    { to: '/oficina/perfil',     label: 'Perfil e vitrine'     },
+    { to: '/oficina/servicos',   label: 'Tabela de serviços'   },
+    { to: '/oficina/acessos',    label: 'Acessos e funções'    },
+    { to: '/oficina/importar',   label: 'Importar notas antigas' },
+    { to: '/oficina/fiscal',     label: 'Nota fiscal (NF-e)'   },
+    { to: '/oficina/inbox/configuracoes', label: 'WhatsApp (horário e mensagens)' },
+    { to: '/oficina/vip',       label: 'Plano VIP'            },
   ] },
 ];
 
 /** Pacote "Só mecânicos": sem Configurações à parte, o perfil da oficina fica junto da Plataforma */
 const PLATFORM_SECTIONS: NavGroup[] = SECTIONS.filter(sec => sec.key !== 'config').map(sec => (sec.key === 'plataforma'
-  ? { ...sec, items: [...sec.items, { to: '/oficina/perfil', icon: '🏪', label: 'Perfil da oficina' }] }
+  ? { ...sec, items: [...sec.items, { to: '/oficina/perfil', label: 'Perfil da oficina' }] }
   : sec))
   // O produto principal fica em primeiro, mesmo com pacotes extras (ex.: Atendimento) ligados
   .sort((a, b) => Number(b.key === 'plataforma') - Number(a.key === 'plataforma'));
-
-/** Ícone de cada bloco na gaveta "Mais" (celular) */
-const SECTION_ICON: Record<string, string> = {
-  top: '📊', atendimento: '📋', checkup: '🩺', comunicacao: '💬', financeiro: '💵', estoque: '📦',
-  equipe: '👷', relatorios: '📈', plataforma: '⚡', config: '⚙️',
-};
-
-/** Ícone de traço de cada grupo (menu do computador e busca rápida) */
-const GROUP_ICON: Record<string, IconName> = {
-  top: 'home', atendimento: 'clipboard', checkup: 'stethoscope', comunicacao: 'chat', financeiro: 'wallet', estoque: 'box',
-  equipe: 'users', relatorios: 'bars', plataforma: 'zap', config: 'gear',
-};
 
 /** Grupo de uma rota (para abrir sozinho o grupo da tela atual) */
 function groupOf(path: string, sections = SECTIONS): string | null {
@@ -146,40 +136,40 @@ const SIDE: Record<SideTheme, {
   guide: string; avatar: string; muted: string; strong: string;
 }> = {
   dark: {
-    aside: 'bg-steel-900 text-steel-300',
-    line: 'border-white/[0.06]',
-    title: 'text-steel-500',
-    item: 'text-steel-400 hover:text-white hover:bg-white/[0.05]',
-    itemActive: 'text-white bg-white/[0.07]',
-    bar: 'bg-brand-500',
-    group: 'text-steel-300 hover:text-white hover:bg-white/[0.04]',
-    groupOpen: 'text-white hover:bg-white/[0.04]',
-    icon: 'text-steel-500',
-    iconActive: 'text-brand-400',
-    tool: 'text-steel-400 hover:text-white hover:bg-white/[0.06]',
-    kbd: 'bg-white/[0.06] text-steel-400 ring-1 ring-white/10',
-    guide: 'border-white/[0.08]',
+    aside: 'bg-ofc-navy text-slate-300',
+    line: 'border-white/[0.08]',
+    title: 'text-slate-400',
+    item: 'text-slate-300 hover:text-white hover:bg-white/[0.06]',
+    itemActive: 'text-white bg-white/10 font-semibold',
+    bar: 'bg-ofc-primary',
+    group: 'text-slate-200 hover:text-white hover:bg-white/[0.06]',
+    groupOpen: 'text-white hover:bg-white/[0.06]',
+    icon: 'text-slate-400',
+    iconActive: 'text-ofc-primary',
+    tool: 'text-slate-300 hover:text-white hover:bg-white/[0.08]',
+    kbd: 'bg-white/[0.08] text-slate-300 ring-1 ring-white/10',
+    guide: 'border-white/10',
     avatar: 'bg-white/10 text-white',
-    muted: 'text-steel-500',
+    muted: 'text-slate-400',
     strong: 'text-white',
   },
   light: {
-    aside: 'bg-white text-steel-700 border-r border-steel-200/80',
-    line: 'border-steel-200/70',
-    title: 'text-steel-400',
-    item: 'text-steel-500 hover:text-steel-900 hover:bg-steel-100/70',
-    itemActive: 'text-steel-900 bg-brand-50/70',
-    bar: 'bg-brand-500',
-    group: 'text-steel-600 hover:text-steel-900 hover:bg-steel-100/60',
-    groupOpen: 'text-steel-900 hover:bg-steel-100/60',
-    icon: 'text-steel-400',
-    iconActive: 'text-brand-600',
-    tool: 'text-steel-400 hover:text-steel-800 hover:bg-steel-100',
-    kbd: 'bg-steel-100 text-steel-500 ring-1 ring-steel-200',
-    guide: 'border-steel-200',
-    avatar: 'bg-steel-900 text-white',
-    muted: 'text-steel-400',
-    strong: 'text-steel-900',
+    aside: 'bg-ofc-surface text-ofc-text border-r border-ofc-line',
+    line: 'border-ofc-line',
+    title: 'text-ofc-text-3',
+    item: 'text-ofc-text-2 hover:text-ofc-text hover:bg-ofc-muted',
+    itemActive: 'text-ofc-text bg-ofc-primary-soft font-semibold',
+    bar: 'bg-ofc-primary',
+    group: 'text-ofc-text hover:bg-ofc-muted',
+    groupOpen: 'text-ofc-text hover:bg-ofc-muted',
+    icon: 'text-ofc-text-3',
+    iconActive: 'text-ofc-primary',
+    tool: 'text-ofc-text-3 hover:text-ofc-text hover:bg-ofc-muted',
+    kbd: 'bg-ofc-muted text-ofc-text-3 ring-1 ring-ofc-line',
+    guide: 'border-ofc-line',
+    avatar: 'bg-ofc-navy text-white',
+    muted: 'text-ofc-text-3',
+    strong: 'text-ofc-text',
   },
 };
 
@@ -190,23 +180,23 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
  * Gestor no celular acompanha resultado (não opera): Resultado, pendências do dia, Plataforma (emergência) e equipe.
  */
 const TAB = {
-  resultado: { to: '/oficina/resultado', icon: '📈', label: 'Resultado' },
-  hoje:      { to: '/oficina/inicio',    icon: '🏠', label: 'Hoje'      },
-  plataforma:{ to: '/oficina/dashboard', icon: '⚡', label: 'Plataforma' },
-  demandas:  { to: '/oficina/dashboard', icon: '⚡', label: 'Demandas'  },
-  inicioPlataforma: { to: '/oficina/dashboard', icon: '🏠', label: 'Início' },
+  resultado: { to: '/oficina/resultado', label: 'Resultado' },
+  hoje:      { to: '/oficina/inicio',    label: 'Hoje'      },
+  plataforma:{ to: '/oficina/dashboard', label: 'Plataforma' },
+  demandas:  { to: '/oficina/dashboard', label: 'Demandas'  },
+  inicioPlataforma: { to: '/oficina/dashboard', label: 'Início' },
   /** Abre a Nova demanda (a tela de Demandas lê o ?nova=1) */
-  chamar:    { to: '/oficina/dashboard?nova=1', icon: '＋', label: 'Chamar' },
-  buscar:    { to: '/oficina/buscar',    icon: '🔍', label: 'Buscar'    },
-  mensagens: { to: '/oficina/mensagens', icon: '💬', label: 'Mensagens' },
-  equipe:    { to: '/oficina/desempenho', icon: '🏆', label: 'Equipe'   },
-  painel:    { to: '/oficina/painel',    icon: '📊', label: 'Vendas'    },
-  os:        { to: '/oficina/os',        icon: '📋', label: 'OS'        },
-  caixa:     { to: '/oficina/caixa',     icon: '💰', label: 'Caixa'     },
-  agenda:    { to: '/oficina/agenda',    icon: '📅', label: 'Agenda'    },
-  clientes:  { to: '/oficina/clientes',  icon: '👥', label: 'Clientes'  },
-  checkup:   { to: '/oficina/checkup',   icon: '🩺', label: 'Check-up'  },
-  comercial: { to: '/oficina/comercial', icon: '🤝', label: 'Comercial' },
+  chamar:    { to: '/oficina/dashboard?nova=1', label: 'Chamar' },
+  buscar:    { to: '/oficina/buscar',    label: 'Buscar'    },
+  mensagens: { to: '/oficina/mensagens', label: 'Mensagens' },
+  equipe:    { to: '/oficina/desempenho', label: 'Equipe'   },
+  painel:    { to: '/oficina/painel',    label: 'Vendas'    },
+  os:        { to: '/oficina/os',        label: 'OS'        },
+  caixa:     { to: '/oficina/caixa',     label: 'Caixa'     },
+  agenda:    { to: '/oficina/agenda',    label: 'Agenda'    },
+  clientes:  { to: '/oficina/clientes',  label: 'Clientes'  },
+  checkup:   { to: '/oficina/checkup',   label: 'Check-up'  },
+  comercial: { to: '/oficina/comercial', label: 'Comercial' },
 } satisfies Record<string, NavItem>;
 
 const BOTTOM_TABS: Record<OperatorRole, NavItem[]> = {
@@ -699,8 +689,8 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
   // Ainda verificando se é um operador (login remoto): evita o flash do painel do gestor
   if (shopId && !op.remote && !remoteChecked) {
     return (
-      <div className="min-h-screen grid place-items-center bg-steel-50">
-        <div className="h-3 w-3 rounded-full bg-brand-500 animate-pulse-soft" />
+      <div className="ofc min-h-screen grid place-items-center">
+        <div className="h-3 w-3 rounded-full bg-ofc-primary animate-pulse-soft" />
       </div>
     );
   }
@@ -736,7 +726,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
   const T = SIDE[sideTheme];
 
   return (
-    <div className="min-h-screen flex bg-steel-50">
+    <div className="ofc min-h-screen flex">
 
       {/* 🚗 Modal global: mecânico SAIU pro agendamento */}
       {enRouteAlert && (
@@ -831,15 +821,15 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
       )}
 
       {/* ── Menu lateral (computador; no celular o menu é a gaveta do "Mais") ── */}
-      <aside className={`hidden lg:flex flex-col sticky top-0 h-screen shrink-0 transition-[width] duration-200 ease-out ${T.aside} ${rail ? 'w-[68px]' : 'w-64'}`}>
+      <aside className={`hidden lg:flex flex-col sticky top-0 h-screen shrink-0 transition-[width] duration-200 ease-out ${T.aside} ${rail ? 'w-[68px]' : 'w-[264px]'}`}>
 
         {/* Logo + avisos */}
-        <div className={`h-16 shrink-0 flex items-center border-b ${T.line} ${rail ? 'justify-center px-2' : 'justify-between pl-5 pr-3'}`}>
+        <div className={`h-14 shrink-0 flex items-center border-b ${T.line} ${rail ? 'justify-center px-2' : 'justify-between pl-5 pr-3'}`}>
           {rail ? <Logo size={28} withText={false} /> : <Logo light={sideTheme === 'dark'} />}
           {!rail && (
             <button onClick={() => nav('/oficina/avisos')} aria-label="Avisos" title="Avisos"
               className={`relative h-9 w-9 grid place-items-center rounded-lg transition ${onRoute(path, '/oficina/avisos') ? `${T.itemActive}` : T.tool}`}>
-              <Icon name="bell" size={18} />
+              <Bell className="w-[18px] h-[18px]" aria-hidden />
               {unreadNotif > 0 && <Badge n={unreadNotif} />}
             </button>
           )}
@@ -850,7 +840,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
           {currentWorkshop && canSwitchStore && (rail ? (
             <button onClick={() => toggleRail(false)} title={`${currentWorkshop.business_name} — abrir o menu para trocar de loja`}
               className={`w-full h-10 grid place-items-center rounded-lg transition ${T.tool}`}>
-              <Icon name="store" size={18} />
+              <Store className="w-[18px] h-[18px]" aria-hidden />
             </button>
           ) : (
             <WorkshopSwitcher workshops={workshops} current={currentWorkshop} light={sideTheme === 'light'}
@@ -862,7 +852,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
           {/* Busca rápida: telas, preço e óleo/filtros num campo só (Ctrl+K) */}
           {canQuickSearch && <button onClick={() => setPalette(true)} title="Busca rápida: telas, preço e óleo (Ctrl+K)"
             className={`w-full flex items-center rounded-lg transition ${T.tool} ${rail ? 'h-10 justify-center' : 'h-9 gap-2.5 px-3'}`}>
-            <Icon name="search" size={16} />
+            <Search className="w-4 h-4" aria-hidden />
             {!rail && (
               <>
                 <span className="flex-1 text-left text-[13px]">Busca rápida…</span>
@@ -873,33 +863,33 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
         </div>
 
         {/* Navegação */}
-        <nav className={`flex-1 overflow-y-auto overflow-x-hidden py-3 ${rail ? 'px-2.5 space-y-1' : 'px-3 space-y-0.5'}`}>
+        <nav className={`ofc-scroll flex-1 overflow-y-auto overflow-x-hidden py-2 ${rail ? 'px-2.5 space-y-1' : 'pl-3 pr-1 space-y-px'}`}>
           {TOP_ITEMS.map(fix).filter(i => allowed(i.to)).map(i => (rail ? (
-            <RailButton key={i.to} T={T} icon="home" label={i.label} active={onRoute(path, i.to)} onClick={() => nav(i.to)} />
+            <RailButton key={i.to} T={T} icon={ROUTE_ICON[i.to]} label={i.label} active={onRoute(path, i.to)} onClick={() => nav(i.to)} />
           ) : (
             <NavLink key={i.to} to={i.to}
-              className={({ isActive }) => `relative flex items-center gap-3 h-9 px-3 rounded-lg text-[13.5px] font-medium transition ${isActive ? T.itemActive : T.group}`}>
+              className={({ isActive }) => `relative flex items-center gap-3 h-8 px-3 rounded-ofc text-[13.5px] font-medium transition ${isActive ? T.itemActive : T.group}`}>
               {({ isActive }) => (
                 <>
-                  {isActive && <span className={`absolute left-0 top-2 bottom-2 w-[2px] rounded-full ${T.bar}`} />}
-                  <Icon name="home" size={17} className={isActive ? T.iconActive : T.icon} />
+                  {isActive && <span className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full ${T.bar}`} />}
+                  <House className={`w-[17px] h-[17px] ${isActive ? T.iconActive : T.icon}`} aria-hidden />
                   {i.label}
                 </>
               )}
             </NavLink>
           )))}
 
-          {!rail && <div className={`my-2 border-t ${T.line}`} />}
+          {!rail && <div className={`!my-1.5 border-t ${T.line}`} />}
 
           {navSections.map(({ entries, ...sec }) => {
             const items = leaves(entries);
             const hasActive = items.some(i => onRoute(path, i.to));
             const isOpen = openGroup === sec.key;
             const groupBadge = items.reduce((n, i) => n + badgeOf(i.to), 0);
-            const icon = GROUP_ICON[sec.key] ?? 'clipboard';
+            const GroupIcon = GROUP_ICON[sec.key] ?? GROUP_ICON.atendimento;
 
             if (rail) return (
-              <RailButton key={sec.key} T={T} icon={icon} label={sec.title} active={hasActive} dot={groupBadge > 0}
+              <RailButton key={sec.key} T={T} icon={GroupIcon} label={sec.title} active={hasActive} dot={groupBadge > 0}
                 pressed={flyout?.key === sec.key}
                 onClick={e => {
                   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -908,18 +898,20 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
             );
 
             return (
-              <div key={sec.key}>
+              <div key={sec.key}
+                // depois de abrir (fim da animação), traz o grupo inteiro para a vista
+                onTransitionEnd={e => { if (isOpen && e.propertyName === 'grid-template-rows') e.currentTarget.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }}>
                 <button type="button" onClick={() => setOpenGroup(g => (g === sec.key ? null : sec.key))} aria-expanded={isOpen}
-                  className={`w-full flex items-center gap-3 h-9 px-3 rounded-lg text-[13.5px] font-medium transition ${isOpen || hasActive ? T.groupOpen : T.group}`}>
-                  <Icon name={icon} size={17} className={hasActive ? T.iconActive : T.icon} />
-                  <span className="flex-1 text-left truncate">{sec.title}</span>
+                  className={`w-full flex items-center gap-3 h-8 px-3 rounded-ofc text-[13.5px] font-medium transition ${isOpen || hasActive ? T.groupOpen : T.group}`}>
+                  <GroupIcon className={`w-[17px] h-[17px] shrink-0 ${hasActive ? T.iconActive : T.icon}`} aria-hidden />
+                  <span className="flex-1 text-left">{sec.title}</span>
                   {!isOpen && groupBadge > 0 && <Badge n={groupBadge} inline />}
-                  <Icon name="chevron" size={14} className={`${T.muted} transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 ${T.muted} transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
                 </button>
                 {/* Sanfona: só um grupo aberto por vez */}
                 <div className={`grid transition-[grid-template-rows] duration-200 ease-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                   <div className="overflow-hidden">
-                    <div className={`ml-[21px] pl-3 border-l ${T.guide} py-1 space-y-px`}>
+                    <div className={`ml-[20px] pl-2.5 border-l ${T.guide} py-0.5 space-y-px`}>
                       {entries.map(e => isSub(e) ? (
                         <SideSub key={e.label} T={T} {...e} path={path} badgeOf={badgeOf} />
                       ) : (
@@ -934,7 +926,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
         </nav>
 
         {/* Rodapé: quem está usando, modo balcão e preferências do menu */}
-        <div className={`shrink-0 border-t ${T.line} ${rail ? 'p-2.5 space-y-1' : 'p-3 space-y-2'}`}>
+        <div className={`shrink-0 border-t ${T.line} ${rail ? 'p-2.5 space-y-1' : 'p-2.5 space-y-1.5'}`}>
           {!rail && (op.balcao && op.session ? (
             <div className="flex items-center gap-2.5 px-1">
               <div className={`h-8 w-8 rounded-full grid place-items-center text-xs font-bold shrink-0 ${T.avatar}`}>{op.session.name.charAt(0).toUpperCase()}</div>
@@ -945,12 +937,12 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
               {op.remote ? (
                 <button onClick={exitRemote} title="Sair do acesso equipe"
                   className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold transition ${T.tool}`}>
-                  <Icon name="logout" size={14} />Sair
+                  <LogOut className="w-3.5 h-3.5" aria-hidden />Sair
                 </button>
               ) : (
                 <button onClick={() => op.switchUser()} title="Trocar operador ou função"
                   className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold transition ${T.tool}`}>
-                  <Icon name="lock" size={14} />Trocar
+                  <Lock className="w-3.5 h-3.5" aria-hidden />Trocar
                 </button>
               )}
             </div>
@@ -963,7 +955,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
               </div>
               <button onClick={() => { signOut(); nav('/login'); }} title="Sair" aria-label="Sair"
                 className={`h-8 w-8 grid place-items-center rounded-lg transition ${T.tool}`}>
-                <Icon name="logout" size={16} />
+                <LogOut className="w-4 h-4" aria-hidden />
               </button>
             </div>
           ))}
@@ -971,35 +963,35 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
           {/* Ações do rodapé: modo balcão, tema e recolher */}
           <div className={rail ? 'space-y-1' : 'flex items-center gap-1'}>
             {op.balcao && op.session?.role === 'gestor' ? (
-              rail ? <RailButton T={T} icon="lock" label="Trocar operador" onClick={() => op.switchUser()} /> : (
+              rail ? <RailButton T={T} icon={Lock} label="Trocar operador" onClick={() => op.switchUser()} /> : (
                 <button onClick={() => op.exitBalcao()} className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-medium text-left transition ${T.tool}`}>
                   Desligar modo balcão
                 </button>
               )
             ) : !op.balcao ? (
               !balcaoOk ? (rail ? null : <span className="flex-1" />)
-              : rail ? <RailButton T={T} icon="lock" label="Ativar modo balcão" onClick={enterBalcao} /> : (
+              : rail ? <RailButton T={T} icon={Lock} label="Ativar modo balcão" onClick={enterBalcao} /> : (
                 <button onClick={enterBalcao} title="Cada colaborador entra com o próprio PIN e vê só as telas da função dele"
                   className={`flex-1 h-8 px-2 inline-flex items-center gap-2 rounded-lg text-xs font-semibold transition ${T.tool}`}>
-                  <Icon name="lock" size={14} />Modo balcão
+                  <Lock className="w-3.5 h-3.5" aria-hidden />Modo balcão
                 </button>
               )
-            ) : op.remote ? <span className="flex-1" /> : rail ? <RailButton T={T} icon="lock" label="Trocar operador" onClick={() => op.switchUser()} /> : <span className="flex-1" />}
+            ) : op.remote ? <span className="flex-1" /> : rail ? <RailButton T={T} icon={Lock} label="Trocar operador" onClick={() => op.switchUser()} /> : <span className="flex-1" />}
             {rail ? (
               <>
-                <RailButton T={T} icon={sideTheme === 'dark' ? 'sun' : 'moon'} label={sideTheme === 'dark' ? 'Menu claro' : 'Menu escuro'} onClick={toggleTheme} />
-                <RailButton T={T} icon="panel" label="Expandir menu" onClick={() => toggleRail(false)} />
+                <RailButton T={T} icon={sideTheme === 'dark' ? Sun : Moon} label={sideTheme === 'dark' ? 'Menu claro' : 'Menu escuro'} onClick={toggleTheme} />
+                <RailButton T={T} icon={PanelLeft} label="Expandir menu" onClick={() => toggleRail(false)} />
               </>
             ) : (
               <>
                 <button onClick={toggleTheme} title={sideTheme === 'dark' ? 'Deixar o menu claro' : 'Deixar o menu escuro'}
                   aria-label={sideTheme === 'dark' ? 'Menu claro' : 'Menu escuro'}
                   className={`h-8 w-8 grid place-items-center rounded-lg transition ${T.tool}`}>
-                  <Icon name={sideTheme === 'dark' ? 'sun' : 'moon'} size={16} />
+                  {sideTheme === 'dark' ? <Sun className="w-4 h-4" aria-hidden /> : <Moon className="w-4 h-4" aria-hidden />}
                 </button>
                 <button onClick={() => toggleRail(true)} title="Recolher o menu" aria-label="Recolher o menu"
                   className={`h-8 w-8 grid place-items-center rounded-lg transition ${T.tool}`}>
-                  <Icon name="panel" size={16} />
+                  <PanelLeft className="w-4 h-4" aria-hidden />
                 </button>
               </>
             )}
@@ -1018,8 +1010,8 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
             {leaves(sec.entries).map(i => (
               <NavLink key={i.to} to={i.to} end={i.to === '/oficina/pecas' || i.to === '/oficina/checkup'} onClick={() => setFlyout(null)}
                 className={({ isActive }) => `relative flex items-center gap-2 mx-1.5 px-2.5 h-9 rounded-lg text-[13.5px] transition ${
-                  isActive ? 'bg-brand-50 text-steel-900 font-semibold' : 'text-steel-600 hover:bg-steel-100 hover:text-steel-900'}`}>
-                <span className="flex-1 truncate">{i.label}</span>
+                  isActive ? 'bg-ofc-primary-soft text-ofc-text font-semibold' : 'text-ofc-text-2 hover:bg-ofc-muted hover:text-ofc-text'}`}>
+                <span className="flex-1">{i.label}</span>
                 {badgeOf(i.to) > 0 && <Badge n={badgeOf(i.to)} inline />}
               </NavLink>
             ))}
@@ -1036,7 +1028,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
         <CommandPalette onClose={() => setPalette(false)} onGo={to => { setPalette(false); nav(to); }}
           actions={[
             ...(shopId && canLookupPrice ? [{
-              key: 'preco', icon: 'percent' as IconName, kbd: isMac ? '⌘J' : 'Ctrl J',
+              key: 'preco', icon: Percent, kbd: isMac ? '⌘J' : 'Ctrl J',
               label: (q: string) => q ? `Consultar preço de “${q}”` : 'Consultar preço',
               hint: 'Peça ou serviço, sem sair da tela',
               run: (q: string) => { setPalette(false); setPriceQuery(q); setPriceLookup(true); },
@@ -1044,32 +1036,32 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
             // Agentes de IA: só quem abre a tela Agentes (gestor/dono; as outras funções não têm essa rota) e conforme os módulos
             ...(allowed('/oficina/agentes') ? [
               ...(!mods.disabled.includes('os') ? [{
-                key: 'ag-orc', icon: 'bot' as IconName,
+                key: 'ag-orc', icon: Bot,
                 label: () => 'Orçamentista (agente)', hint: 'Abre OS, lança itens, cancela e organiza peças',
                 run: () => { setPalette(false); nav('/oficina/agentes?agente=orcamento'); },
               }] : []),
               {
-                key: 'ag-diag', icon: 'stethoscope' as IconName,
+                key: 'ag-diag', icon: Stethoscope,
                 label: () => 'Diagnosticador (agente)', hint: 'Do sintoma à causa raiz do defeito',
                 run: () => { setPalette(false); nav('/oficina/agentes?agente=diagnostico'); },
               },
               ...(!mods.disabled.includes('caixa') && !mods.disabled.includes('agentes.socio') ? [{
-                key: 'ag-socio', icon: 'bot' as IconName,
+                key: 'ag-socio', icon: Bot,
                 label: () => 'Sócio operacional (agente)', hint: 'Converse sobre os números da oficina',
                 run: () => { setPalette(false); nav('/oficina/agentes?agente=socio'); },
               }] : []),
             ] : []),
             ...(allowed('/oficina/consulta') ? [{
-              key: 'oleo', icon: 'car' as IconName,
+              key: 'oleo', icon: Car,
               label: (q: string) => q ? `Consultar óleo e filtros de “${q}”` : 'Consulta de óleo e filtros',
               hint: 'Pelo modelo do carro ou pela placa',
               run: (q: string) => { setPalette(false); nav(q ? `/oficina/consulta?busca=${encodeURIComponent(q)}` : '/oficina/consulta'); },
             }] : []),
           ]}
           items={[
-            ...TOP_ITEMS.map(fix).filter(i => allowed(i.to)).map(i => ({ to: i.to, label: i.label, group: '', icon: 'home' as IconName })),
-            ...navSections.flatMap(s => leaves(s.entries).map(i => ({ to: i.to, label: i.label, group: s.title, icon: GROUP_ICON[s.key] ?? 'clipboard' }))),
-            ...(allowed('/oficina/avisos') ? [{ to: '/oficina/avisos', label: 'Avisos', group: '', icon: 'bell' as IconName }] : []),
+            ...TOP_ITEMS.map(fix).filter(i => allowed(i.to)).map(i => ({ to: i.to, label: i.label, group: '', icon: House })),
+            ...navSections.flatMap(s => leaves(s.entries).map(i => ({ to: i.to, label: i.label, group: s.title, icon: ROUTE_ICON[i.to] ?? House }))),
+            ...(allowed('/oficina/avisos') ? [{ to: '/oficina/avisos', label: 'Avisos', group: '', icon: Bell }] : []),
           ]} />
       )}
 
@@ -1077,7 +1069,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* Topbar mobile (o menu completo abre pelo "Mais" da barra inferior) */}
-        <header className="lg:hidden sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-steel-200/80 flex items-center gap-2 px-3 h-14 shrink-0">
+        <header className="lg:hidden sticky top-0 z-20 bg-ofc-surface border-b border-ofc-line flex items-center gap-2 px-3 h-14 shrink-0">
           {/* Switcher mobile (ocupa o espaço central) */}
           {currentWorkshop && canSwitchStore ? (
             <div className="flex-1 min-w-0">
@@ -1098,23 +1090,16 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
           {/* Busca rápida (mobile): só dono e gerente */}
           {canQuickSearch && (
             <button onClick={() => setPalette(true)} aria-label="Busca rápida"
-              className="shrink-0 h-11 w-11 grid place-items-center rounded-xl text-steel-600 hover:bg-steel-100 transition">
-              <Icon name="search" size={20} />
+              className="shrink-0 h-11 w-11 grid place-items-center rounded-ofc text-ofc-text-2 hover:bg-ofc-muted transition">
+              <Search className="w-5 h-5" aria-hidden />
             </button>
           )}
 
           {/* Sino de avisos (mobile) */}
-          <button
-            onClick={() => nav('/oficina/avisos')}
-            aria-label="Avisos"
-            className="relative shrink-0 h-9 w-9 grid place-items-center rounded-xl text-steel-600 hover:bg-steel-100 transition"
-          >
-            <span className="text-lg">🔔</span>
-            {unreadNotif > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold grid place-items-center">
-                {unreadNotif > 9 ? '9+' : unreadNotif}
-              </span>
-            )}
+          <button onClick={() => nav('/oficina/avisos')} aria-label="Avisos"
+            className="relative shrink-0 h-11 w-11 grid place-items-center rounded-ofc text-ofc-text-2 hover:bg-ofc-muted transition">
+            <Bell className="w-5 h-5" aria-hidden />
+            {unreadNotif > 0 && <Badge n={unreadNotif} />}
           </button>
         </header>
 
@@ -1125,20 +1110,21 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* ── Barra inferior (celular) ── */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/95 backdrop-blur-md border-t border-steel-200/80 safe-area-inset-bottom">
+      <nav className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-ofc-surface border-t border-ofc-line safe-area-inset-bottom">
         <div className="grid h-[60px] px-1" style={{ gridTemplateColumns: `repeat(${bottomTabs.length + 1}, minmax(0, 1fr))` }}>
           {bottomTabs.map(tab => {
             const badge = tab.to === msgsTab && showMsgs ? unread : 0;
+            const TabIcon = ROUTE_ICON[tab.to] ?? House;
+            const cta = tab.to.includes('?');
             return (
               <NavLink key={tab.to} to={tab.to} onClick={() => setOpen(false)}
-                className={({ isActive }) => `group flex flex-col items-center justify-center gap-1 text-[10px] font-semibold tracking-tight transition-colors ${
-                  tab.to.includes('?') ? 'text-brand-600' : isActive && !open ? 'text-brand-600' : 'text-steel-400 active:text-steel-600'}`}>
+                className={({ isActive }) => `group flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+                  cta || (isActive && !open) ? 'text-ofc-text' : 'text-ofc-text-3'}`}>
                 {({ isActive }) => (
                   <>
-                    <span className={`relative grid place-items-center h-7 w-12 rounded-full text-lg leading-none transition-all duration-200 ${
-                      tab.to.includes('?') ? 'bg-brand-500 text-white font-bold group-active:scale-90'
-                      : isActive && !open ? 'bg-brand-50' : 'grayscale-[35%] opacity-80 group-active:scale-90'}`}>
-                      {tab.icon}
+                    <span className={`relative grid place-items-center h-7 w-12 rounded-full transition ${
+                      cta ? 'bg-ofc-primary text-ofc-on-primary' : isActive && !open ? 'bg-ofc-primary-soft text-ofc-primary' : ''}`}>
+                      <TabIcon className="w-5 h-5" aria-hidden />
                       {badge > 0 && <Badge n={badge} />}
                     </span>
                     <span className="truncate max-w-full px-0.5">{tab.label}</span>
@@ -1150,13 +1136,10 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
 
           {/* Mais: abre a gaveta com o resto do menu */}
           <button type="button" onClick={() => setOpen(o => !o)} aria-label="Mais opções" aria-expanded={open}
-            className={`group flex flex-col items-center justify-center gap-1 text-[10px] font-semibold tracking-tight transition-colors ${
-              moreActive ? 'text-brand-600' : 'text-steel-400'}`}>
-            <span className={`relative grid place-items-center h-7 w-12 rounded-full transition-all duration-200 ${
-              moreActive ? 'bg-brand-50' : 'group-active:scale-90'}`}>
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
-                {open ? <path d="M6 6l12 12M18 6L6 18" /> : <><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></>}
-              </svg>
+            className={`group flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+              moreActive ? 'text-ofc-text' : 'text-ofc-text-3'}`}>
+            <span className={`relative grid place-items-center h-7 w-12 rounded-full transition ${moreActive ? 'bg-ofc-primary-soft text-ofc-primary' : ''}`}>
+              {open ? <X className="w-5 h-5" aria-hidden /> : <Ellipsis className="w-5 h-5" aria-hidden />}
               {!msgsTab && showMsgs && unread > 0 && <Badge n={unread} />}
             </span>
             <span>Mais</span>
@@ -1168,7 +1151,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
       {open && (
         <div className="lg:hidden fixed inset-0 z-[25]" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-steel-900/50 backdrop-blur-[2px] animate-fade-in" onClick={() => setOpen(false)} />
-          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] flex flex-col rounded-t-[22px] bg-steel-50 shadow-2xl animate-sheet-up pb-[calc(60px+env(safe-area-inset-bottom,0px))]">
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] flex flex-col rounded-t-2xl bg-ofc-bg shadow-2xl animate-sheet-up pb-[calc(60px+env(safe-area-inset-bottom,0px))]">
             <div className="pt-2.5 pb-1 grid place-items-center shrink-0"><span className="h-1 w-10 rounded-full bg-steel-300" /></div>
 
             {/* Quem está usando */}
@@ -1179,7 +1162,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-bold text-steel-900 truncate">{op.balcao && op.session ? op.session.name : firstName}</div>
                 <div className="text-xs text-steel-500 truncate">
-                  {op.balcao && op.session ? `${ROLES[op.session.role].icon} ${ROLES[op.session.role].label}` : currentWorkshop?.business_name ?? 'Oficina'}
+                  {op.balcao && op.session ? ROLES[op.session.role].label : currentWorkshop?.business_name ?? 'Oficina'}
                 </div>
               </div>
               {op.remote ? (
@@ -1187,7 +1170,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
                   className="h-9 px-3 rounded-lg bg-white ring-1 ring-steel-200 text-xs font-semibold text-steel-700 active:bg-steel-100">Sair</button>
               ) : op.balcao && op.session ? (
                 <button onClick={() => { op.switchUser(); setOpen(false); }}
-                  className="h-9 px-3 rounded-lg bg-white ring-1 ring-steel-200 text-xs font-semibold text-steel-700 active:bg-steel-100">🔒 Trocar</button>
+                  className="h-9 px-3 rounded-lg bg-white ring-1 ring-steel-200 text-xs font-semibold text-steel-700 active:bg-steel-100">Trocar</button>
               ) : (
                 <button onClick={() => { signOut(); nav('/login'); }}
                   className="h-9 px-3 rounded-lg bg-white ring-1 ring-steel-200 text-xs font-semibold text-steel-700 active:bg-steel-100">Sair</button>
@@ -1200,29 +1183,29 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
                 if (g) return (
                   <section key={g.key} className="animate-fade-in">
                     <button type="button" onClick={() => setSheetGroup(null)}
-                      className="flex items-center gap-1 h-9 -ml-1 pr-3 text-sm font-semibold text-steel-500 active:text-steel-800">
-                      <Chev className="rotate-90" /> Voltar
+                      className="flex items-center gap-1 h-11 -ml-1 pr-3 text-sm font-semibold text-ofc-text-2">
+                      <ChevronLeft className="w-4 h-4" aria-hidden /> Voltar
                     </button>
-                    <div className="flex items-center gap-2.5 px-1 mt-1 mb-3">
-                      <span className="text-2xl leading-none">{SECTION_ICON[g.key] ?? '•'}</span>
-                      <h3 className="text-lg font-bold text-steel-900">{g.title}</h3>
-                    </div>
-                    <ul className="rounded-2xl bg-white ring-1 ring-steel-200/70 divide-y divide-steel-100 overflow-hidden">
-                      {g.items.map(i => (
-                        <li key={i.to}>
-                          <NavLink to={i.to} end={i.to === '/oficina/pecas' || i.to === '/oficina/checkup'} onClick={() => setOpen(false)}
-                            className={({ isActive }) => `flex items-center gap-3 px-4 min-h-[56px] py-2.5 transition ${isActive ? 'bg-brand-50' : 'active:bg-steel-50'}`}>
-                            {({ isActive }) => (
-                              <>
-                                <span className={`grid place-items-center h-9 w-9 rounded-xl text-lg shrink-0 ${isActive ? 'bg-brand-500' : 'bg-steel-100'}`}>{i.icon}</span>
-                                <span className={`flex-1 min-w-0 truncate text-[15px] font-semibold ${isActive ? 'text-brand-700' : 'text-steel-800'}`}>{i.label}</span>
-                                {i.to === '/oficina/mensagens' && unread > 0 && <Badge n={unread} inline />}
-                                <Chev className="-rotate-90 text-steel-300" />
-                              </>
-                            )}
-                          </NavLink>
-                        </li>
-                      ))}
+                    <h3 className="px-1 mb-3 text-ofc-section font-bold text-ofc-text">{g.title}</h3>
+                    <ul className="rounded-ofc-card bg-ofc-surface border border-ofc-line divide-y divide-ofc-line overflow-hidden">
+                      {g.items.map(i => {
+                        const ItemIcon = ROUTE_ICON[i.to] ?? House;
+                        return (
+                          <li key={i.to}>
+                            <NavLink to={i.to} end={i.to === '/oficina/pecas' || i.to === '/oficina/checkup'} onClick={() => setOpen(false)}
+                              className={({ isActive }) => `flex items-center gap-3 px-4 min-h-[52px] py-2 transition ${isActive ? 'bg-ofc-primary-soft' : 'active:bg-ofc-muted'}`}>
+                              {({ isActive }) => (
+                                <>
+                                  <ItemIcon className={`w-5 h-5 shrink-0 ${isActive ? 'text-ofc-primary' : 'text-ofc-text-3'}`} aria-hidden />
+                                  <span className="flex-1 min-w-0 text-[15px] font-semibold text-ofc-text leading-snug">{i.label}</span>
+                                  {i.to === '/oficina/mensagens' && unread > 0 && <Badge n={unread} inline />}
+                                  <ChevronRight className="w-4 h-4 text-ofc-line-strong" aria-hidden />
+                                </>
+                              )}
+                            </NavLink>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </section>
                 );
@@ -1231,18 +1214,17 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
                     {sheetGroups.map(x => {
                       const here = x.items.some(i => onRoute(path, i.to));
                       const badge = x.items.some(i => i.to === '/oficina/mensagens') ? unread : 0;
+                      const BlockIcon = GROUP_ICON[x.key] ?? House;
                       return (
                         <button key={x.key} type="button"
                           // Bloco com uma tela só já abre a tela
                           onClick={() => (x.items.length === 1 ? nav(x.items[0].to) : setSheetGroup(x.key))}
-                          className={`relative flex flex-col items-start text-left gap-2 min-h-[104px] p-3.5 rounded-2xl transition active:scale-[0.98] ${
-                            here ? 'bg-white ring-2 ring-brand-500' : 'bg-white ring-1 ring-steel-200/70'}`}>
-                          <span className={`grid place-items-center h-10 w-10 rounded-xl text-[22px] leading-none ${here ? 'bg-brand-50' : 'bg-steel-100'}`}>
-                            {SECTION_ICON[x.key] ?? '•'}
-                          </span>
+                          className={`relative flex flex-col items-start text-left gap-2 min-h-[96px] p-3.5 rounded-ofc-card bg-ofc-surface border transition active:bg-ofc-muted ${
+                            here ? 'border-ofc-primary' : 'border-ofc-line'}`}>
+                          <BlockIcon className={`w-5 h-5 ${here ? 'text-ofc-primary' : 'text-ofc-text-2'}`} aria-hidden />
                           <span className="min-w-0 w-full">
-                            <span className="block text-[15px] font-bold text-steel-900 truncate">{x.title}</span>
-                            <span className="block text-[11px] text-steel-500 leading-snug line-clamp-2">
+                            <span className="block text-[15px] font-bold text-ofc-text">{x.title}</span>
+                            <span className="block text-ofc-caption text-ofc-text-3">
                               {x.items.map(i => i.label).join(' · ')}
                             </span>
                           </span>
@@ -1257,7 +1239,7 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
               {!sheetGroup && !op.balcao && balcaoOk && (
                 <button onClick={enterBalcao}
                   className="w-full flex items-center gap-3 rounded-2xl bg-white ring-1 ring-steel-200/70 px-4 py-3 text-left active:bg-steel-100">
-                  <span className="text-xl">🔒</span>
+                  <Lock className="w-5 h-5 text-ofc-text-2" aria-hidden />
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-semibold text-steel-900">Ativar modo balcão</span>
                     <span className="block text-xs text-steel-500">Cada colaborador entra com o próprio PIN</span>
@@ -1277,10 +1259,10 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
   );
 }
 
-/** Bolinha vermelha de contagem */
+/** Contagem discreta */
 function Badge({ n, inline = false }: { n: number; inline?: boolean }) {
   return (
-    <span className={`${inline ? '' : 'absolute -top-1 right-1'} h-4 min-w-4 px-1 rounded-full bg-alert-500 text-white text-[9px] font-bold grid place-items-center ring-2 ring-white`}>
+    <span className={`${inline ? '' : 'absolute -top-1 right-0.5 ring-2 ring-white'} h-[18px] min-w-[18px] px-1 rounded-full bg-ofc-primary text-ofc-on-primary text-[10px] font-bold grid place-items-center tabular-nums`}>
       {n > 9 ? '9+' : n}
     </span>
   );
@@ -1323,14 +1305,14 @@ function WorkshopSwitcher({
   return (
     <div className="relative" ref={ref}>
       <button type="button" onClick={() => setOpen(o => !o)} className={triggerCls}>
-        <Icon name="store" size={16} className={`shrink-0 ${iconCls}`} />
+        <Store className={`w-4 h-4 shrink-0 ${iconCls}`} aria-hidden />
         <div className="flex-1 min-w-0 text-left">
           <div className={`${labelCls} truncate leading-tight`}>{current.business_name}</div>
           {workshops.length > 1 && (
             <div className={`${subCls} truncate leading-tight`}>{current.city}/{current.state}</div>
           )}
         </div>
-        <Icon name="chevron" size={14} className={`shrink-0 ${iconCls} transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 shrink-0 ${iconCls} transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
 
       {open && (
@@ -1346,7 +1328,7 @@ function WorkshopSwitcher({
                 onClick={() => { onSelect(w); setOpen(false); }}
                 className={`w-full flex items-center gap-2 px-3 py-2.5 hover:bg-steel-50 transition text-left ${isActive ? 'bg-brand-50' : ''}`}
               >
-                <span className="text-base shrink-0">{isActive ? '✅' : '🏪'}</span>
+                {isActive ? <Check className="w-4 h-4 shrink-0 text-ofc-primary" aria-hidden /> : <Store className="w-4 h-4 shrink-0 text-ofc-text-3" aria-hidden />}
                 <div className="flex-1 min-w-0">
                   <div className={`text-sm font-semibold truncate ${isActive ? 'text-brand-600' : 'text-steel-800'}`}>
                     {w.business_name}
@@ -1360,7 +1342,7 @@ function WorkshopSwitcher({
             onClick={() => { onAddNew(); setOpen(false); }}
             className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-brand-50 transition text-left border-t border-steel-100"
           >
-            <span className="text-base shrink-0 text-brand-500">＋</span>
+            <Plus className="w-4 h-4 shrink-0 text-ofc-primary" aria-hidden />
             <span className="text-sm font-semibold text-brand-600">Adicionar nova oficina</span>
           </button>
         </div>
@@ -1377,12 +1359,12 @@ function SideItem({ T, to, label, badge }: { T: SideTokens; to: string; label: s
     <NavLink to={to}
       // Peças e Check-up têm sub-rotas com item próprio no menu
       end={to === '/oficina/pecas' || to === '/oficina/checkup'}
-      className={({ isActive }) => `relative flex items-center gap-2 h-8 px-2.5 rounded-md text-[13px] transition ${
-        isActive ? `${T.itemActive} font-semibold` : T.item}`}>
+      className={({ isActive }) => `relative flex items-center gap-2 min-h-[30px] py-1 px-2.5 rounded-ofc text-[13px] leading-snug transition ${
+        isActive ? T.itemActive : T.item}`}>
       {({ isActive }) => (
         <>
-          {isActive && <span className={`absolute -left-[13px] top-1.5 bottom-1.5 w-[2px] rounded-full ${T.bar}`} />}
-          <span className="flex-1 truncate">{label}</span>
+          {isActive && <span className={`absolute -left-[12px] top-1 bottom-1 w-[3px] rounded-full ${T.bar}`} />}
+          <span className="flex-1">{label}</span>
           {badge > 0 && <Badge n={badge} inline />}
         </>
       )}
@@ -1401,9 +1383,9 @@ function SideSub({ T, label, children, path, badgeOf }: NavSub & {
   return (
     <div>
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={isOpen}
-        className={`w-full flex items-center gap-2 h-8 px-2.5 rounded-md text-[13px] transition ${hasActive ? `${T.groupOpen} font-semibold` : T.item}`}>
-        <span className="flex-1 text-left truncate">{label}</span>
-        <Icon name="chevron" size={13} className={`${T.muted} transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        className={`w-full flex items-center gap-2 min-h-[30px] px-2.5 rounded-ofc text-[13px] transition ${hasActive ? T.groupOpen : T.item}`}>
+        <span className="flex-1 text-left">{label}</span>
+        <ChevronDown className={`w-3 h-3 ${T.muted} transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       {isOpen && (
         <div className={`ml-2.5 pl-3 border-l ${T.guide} space-y-px`}>
@@ -1415,26 +1397,26 @@ function SideSub({ T, label, children, path, badgeOf }: NavSub & {
 }
 
 /** Botão do menu recolhido (só ícone; o nome aparece ao passar o mouse) */
-function RailButton({ T, icon, label, active = false, pressed = false, dot = false, onClick }: {
-  T: SideTokens; icon: IconName; label: string; active?: boolean; pressed?: boolean; dot?: boolean;
+function RailButton({ T, icon: RailIcon, label, active = false, pressed = false, dot = false, onClick }: {
+  T: SideTokens; icon: LucideIcon; label: string; active?: boolean; pressed?: boolean; dot?: boolean;
   onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
     <button type="button" data-rail onClick={onClick} title={label} aria-label={label}
       className={`relative w-full h-10 grid place-items-center rounded-lg transition ${active || pressed ? T.itemActive : T.tool}`}>
       {active && <span className={`absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-full ${T.bar}`} />}
-      <Icon name={icon} size={18} className={active ? T.iconActive : ''} />
+      <RailIcon className={`w-[18px] h-[18px] ${active ? T.iconActive : ''}`} aria-hidden />
       {dot && <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-alert-500" />}
     </button>
   );
 }
 
-type PaletteItem = { to: string; label: string; group: string; icon: IconName };
+type PaletteItem = { to: string; label: string; group: string; icon: LucideIcon };
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Busca rápida: digite parte do nome da tela; ↑ ↓ para escolher, Enter para abrir */
 type PaletteAction = {
-  key: string; icon: IconName; hint: string; kbd?: string;
+  key: string; icon: LucideIcon; hint: string; kbd?: string;
   /** Rótulo com o texto digitado (ex.: Consultar preço de "pastilha") */
   label: (q: string) => string;
   run: (q: string) => void;
@@ -1461,7 +1443,7 @@ function CommandPalette({ items, actions, onGo, onClose }: {
       .sort((a, b) => Number(!norm(a.label).startsWith(n)) - Number(!norm(b.label).startsWith(n)));
   }, [text, items]);
   const menu: PaletteAction[] = [
-    { key: 'telas', icon: 'grid', kbd: undefined, hint: 'Ir para qualquer tela do sistema',
+    { key: 'telas', icon: LayoutGrid, kbd: undefined, hint: 'Ir para qualquer tela do sistema',
       label: t => t ? `Buscar tela “${t}”` : 'Buscar tela', run: () => { setMode('telas'); setIdx(0); input.current?.focus(); } },
     ...actions,
   ];
@@ -1484,11 +1466,11 @@ function CommandPalette({ items, actions, onGo, onClose }: {
     else if (e.key === 'Backspace' && !q && mode === 'telas') { e.preventDefault(); setMode('menu'); }
   }
 
-  const row = (n: number, icon: IconName, label: string, right: ReactNode, sub?: string) => (
+  const row = (n: number, RowIcon: LucideIcon, label: string, right: ReactNode, sub?: string) => (
     <button key={n} data-idx={n} onMouseEnter={() => setIdx(n)} onClick={() => pick(n)}
       className={`w-full flex items-center gap-3 px-3 mx-0 min-h-[44px] py-1.5 text-left transition ${n === idx ? 'bg-steel-50' : ''}`}>
       <span className={`ml-1 h-7 w-7 rounded-md grid place-items-center shrink-0 ${n === idx ? 'bg-brand-50 text-brand-600' : 'bg-steel-100 text-steel-500'}`}>
-        <Icon name={icon} size={15} />
+        <RowIcon className="w-4 h-4" aria-hidden />
       </span>
       <span className="flex-1 min-w-0">
         <span className="block truncate text-sm font-medium text-steel-900">{label}</span>
@@ -1509,7 +1491,7 @@ function CommandPalette({ items, actions, onGo, onClose }: {
               className="h-8 w-8 -ml-1 rounded-md grid place-items-center text-steel-500 hover:bg-steel-100 shrink-0">
               <Chev className="rotate-90" />
             </button>
-          ) : <Icon name="search" size={18} className="text-steel-400 shrink-0" />}
+          ) : <Search className="w-[18px] h-[18px] text-steel-400 shrink-0" aria-hidden />}
           <input ref={input} autoFocus value={q} onChange={e => setQ(e.target.value)} onKeyDown={onKey}
             placeholder={mode === 'telas' ? 'Qual tela?' : 'Peça, serviço, carro, placa ou tela…'}
             className="flex-1 min-w-0 bg-transparent text-[15px] text-steel-900 placeholder:text-steel-400 outline-none" />

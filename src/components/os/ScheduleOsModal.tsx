@@ -1,3 +1,4 @@
+import { CircleCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -68,7 +69,7 @@ export default function ScheduleOsModal({ os, shopName, onClose, onSaved }: {
     }).eq('id', os.id);
     setBusy(false);
     if (error) return toast.error('Não foi possível agendar: ' + error.message);
-    toast.success(os.scheduled_at ? 'Remarcado ✓' : 'Agendado ✓ — já aparece na Agenda');
+    toast.success(os.scheduled_at ? 'Remarcado' : 'Agendado — já aparece na Agenda');
     onSaved();
     setSaved(when);
   }
@@ -100,7 +101,7 @@ export default function ScheduleOsModal({ os, shopName, onClose, onSaved }: {
       <div className="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold">📅 {os.scheduled_at ? 'Remarcar serviço' : 'Agendar serviço'}</h2>
+            <h2 className="text-xl font-bold">{os.scheduled_at ? 'Remarcar serviço' : 'Agendar serviço'}</h2>
             <div className="text-sm text-steel-500">{[os.customer?.full_name, car, os.vehicle?.plate].filter(Boolean).join(' · ')}</div>
           </div>
           <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
@@ -108,7 +109,7 @@ export default function ScheduleOsModal({ os, shopName, onClose, onSaved }: {
 
         {saved ? (
           <div className="mt-5 text-center">
-            <div className="text-4xl">✅</div>
+            <CircleCheck className="w-10 h-10 mx-auto text-signal-600" aria-hidden />
             <div className="font-bold text-lg mt-2">
               {saved.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })} às {fmtTime(saved)}
             </div>
@@ -117,7 +118,7 @@ export default function ScheduleOsModal({ os, shopName, onClose, onSaved }: {
               {phone && (
                 <WhatsAppButton phone={phone} text={waMsg(saved)} customerName={os.customer?.full_name} title="Confirmar agendamento"
                   onSent={() => { supabase.from('service_orders').update({ schedule_reminded_at: new Date().toISOString() }).eq('id', os.id).then(); }}
-                  className="btn-primary !bg-signal-600">💬 Confirmar com o cliente no WhatsApp</WhatsAppButton>
+                  className="btn-primary !bg-signal-600">Confirmar com o cliente no WhatsApp</WhatsAppButton>
               )}
               <button onClick={onClose} className="btn-ghost">Fechar</button>
             </div>

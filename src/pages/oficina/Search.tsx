@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { FormEvent, useEffect, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
@@ -175,7 +176,7 @@ export default function WorkshopSearch() {
 
   return (
     <WorkshopLayout>
-      <h1 className="text-3xl font-bold tracking-tight mb-6">Buscar mecânicos disponíveis</h1>
+      <div className="mb-5"><PageHeader title="Buscar mecânicos disponíveis" /></div>
 
       {/* Multa pendente bloqueia contratação (mesma regra do painel de Demandas) */}
       <PendingFeesBanner workshopId={shop?.id ?? null} />

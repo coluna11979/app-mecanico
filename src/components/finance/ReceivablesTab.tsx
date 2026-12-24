@@ -20,7 +20,7 @@ type Row = Rec['rows'][number];
 type Filter = 'todas' | 'hoje' | 'depois' | 'vencidas' | 'sem_data';
 
 const FILTERS: [Filter, string][] = [
-  ['todas', 'Todas'], ['hoje', '📅 A receber hoje'], ['depois', '🕒 Pagar depois'], ['vencidas', '⚠️ Vencidas'], ['sem_data', 'Sem data combinada'],
+  ['todas', 'Todas'], ['hoje', 'A receber hoje'], ['depois', 'Pagar depois'], ['vencidas', 'Vencidas'], ['sem_data', 'Sem data combinada'],
 ];
 
 const br = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR');
@@ -90,51 +90,51 @@ export default function ReceivablesTab({ data, firstOpen, shopName, receive }: {
       {/* Resumo */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <Box label="Total a receber" value={brl(data.total)} note={`${data.rows.length} OS`} strong />
-        <Box label="📅 A receber hoje" value={brl(todayTotal)} note={`${today.length} OS com pagamento combinado para hoje`}
+        <Box label="A receber hoje" value={brl(todayTotal)} note={`${today.length} OS com pagamento combinado para hoje`}
           tone={todayTotal > 0 ? 'today' : undefined} onClick={today.length ? () => setFilter('hoje') : undefined} />
-        <Box label="🕒 Pagar depois" value={brl(data.laterTotal)} note={`${data.laterCount} combinada${data.laterCount === 1 ? '' : 's'}`} />
-        <Box label="⚠️ Vencido" value={brl(data.overdueTotal)} note={`${data.overdue.length} OS`} tone={data.overdueTotal > 0 ? 'bad' : undefined} />
+        <Box label="Pagar depois" value={brl(data.laterTotal)} note={`${data.laterCount} combinada${data.laterCount === 1 ? '' : 's'}`} />
+        <Box label="Vencido" value={brl(data.overdueTotal)} note={`${data.overdue.length} OS`} tone={data.overdueTotal > 0 ? 'bad' : undefined} />
         <Box label="Sem data combinada" value={brl(data.total - data.laterTotal)} note="concluídas sem quitar" />
       </div>
 
       <div className="card">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar [&>button]:shrink-0 [&>button]:whitespace-nowrap">
           {FILTERS.map(([k, l]) => (
             <button key={k} onClick={() => setFilter(k)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
-                filter === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
+              className={`text-xs font-semibold px-3 py-1.5 rounded-ofc border transition ${
+                filter === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
               {l} <span className="opacity-70">({count(k)})</span>
             </button>
           ))}
-          <input className="input !py-1.5 text-sm flex-1 min-w-[180px] sm:ml-auto sm:max-w-xs" placeholder="Buscar cliente, placa, nº da OS…"
+          <input className="input !py-1.5 text-sm shrink-0 w-56 sm:ml-auto" placeholder="Buscar cliente, placa, nº da OS…"
             value={q} onChange={e => setQ(e.target.value)} />
         </div>
 
         <div className="flex justify-between items-baseline mt-3 mb-1 text-sm">
-          <span className="text-steel-500">{rows.length} OS</span>
+          <span className="text-ofc-text-3">{rows.length} OS</span>
           <strong>{brl(total)}</strong>
         </div>
 
         {rows.length === 0 ? (
-          <p className="text-sm text-steel-400 py-6 text-center">
-            {data.rows.length === 0 ? 'Tudo recebido. Nenhuma OS com saldo em aberto. 👏' : 'Nenhuma OS neste filtro.'}
+          <p className="text-sm text-ofc-text-3 py-6 text-center">
+            {data.rows.length === 0 ? 'Tudo recebido. Nenhuma OS com saldo em aberto. ' : 'Nenhuma OS neste filtro.'}
           </p>
         ) : (
-          <ul className="divide-y divide-steel-100">
+          <ul className="divide-y divide-ofc-line">
             {rows.map(r => {
               const o = r.os;
               const phone = digits((o.customer as { phone?: string | null } | null)?.phone);
               return (
                 <li key={o.id} className="py-3 flex flex-wrap items-center gap-3">
-                  <Link to={`/oficina/os/${o.id}`} state={{ backLabel: 'Visão financeira' }} className="flex-1 min-w-[200px] hover:text-brand-700">
+                  <Link to={`/oficina/os/${o.id}`} state={{ backLabel: 'Visão financeira' }} className="flex-1 min-w-[200px] hover:underline">
                     <div className="text-sm font-semibold truncate">OS {osNumber(o)} · {o.customer?.full_name ?? 'Sem cliente'}</div>
-                    <div className="text-xs text-steel-500 truncate">
+                    <div className="text-xs text-ofc-text-3 truncate">
                       {[o.vehicle?.plate, o.title].filter(Boolean).join(' · ')}
                       {r.partial && <> · pago {brl(o.paid_amount)} de {brl(o.price)}</>}
                     </div>
-                    <div className={`text-[11px] mt-0.5 ${r.overdue ? 'text-alert-600 font-semibold' : r.dueIn != null ? 'text-brand-700' : 'text-steel-400'}`}>
-                      {r.dueIn != null ? '🕒 ' : ''}{dueText(r)}
-                      {o.pay_later_note && <span className="text-steel-500 font-normal"> · 📝 {o.pay_later_note}</span>}
+                    <div className={`text-[11px] mt-0.5 ${r.overdue ? 'text-ofc-danger font-semibold' : r.dueIn != null ? 'text-ofc-text' : 'text-ofc-text-3'}`}>
+                      {r.dueIn != null ? '' : ''}{dueText(r)}
+                      {o.pay_later_note && <span className="text-ofc-text-3 font-normal"> · {o.pay_later_note}</span>}
                     </div>
                   </Link>
                   <div className="text-right shrink-0">
@@ -143,14 +143,14 @@ export default function ReceivablesTab({ data, firstOpen, shopName, receive }: {
                   <div className="flex gap-1.5 shrink-0">
                     {phone.length >= 10 && (
                       <WhatsAppButton phone={phone} text={waText(r)} customerName={o.customer?.full_name} title="Lembrar o pagamento" sectorKind="financeiro"
-                        className="btn-secondary text-xs !px-2.5 !py-1.5">💬 Cobrar</WhatsAppButton>
+                        className="btn-secondary text-xs !px-2.5 !py-1.5">Cobrar</WhatsAppButton>
                     )}
                     {receive ? (
                       <button onClick={() => openReceive(o.id)} disabled={opening === o.id} className="btn-primary text-xs !px-2.5 !py-1.5">
-                        {opening === o.id ? 'Abrindo…' : '💰 Receber'}
+                        {opening === o.id ? 'Abrindo…' : 'Receber'}
                       </button>
                     ) : (
-                      <Link to={`/oficina/caixa?os=${o.id}`} className="btn-primary text-xs !px-2.5 !py-1.5">💰 Receber</Link>
+                      <Link to={`/oficina/caixa?os=${o.id}`} className="btn-primary text-xs !px-2.5 !py-1.5">Receber</Link>
                     )}
                   </div>
                 </li>
@@ -159,7 +159,7 @@ export default function ReceivablesTab({ data, firstOpen, shopName, receive }: {
           </ul>
         )}
         {!firstOpen && (
-          <p className="text-[11px] text-steel-400 mt-3">
+          <p className="text-[11px] text-ofc-text-3 mt-3">
             OS concluídas antes do 1º caixa não entram (o pagamento delas não foi registrado no sistema), exceto as combinadas para pagar depois.
           </p>
         )}
@@ -181,11 +181,10 @@ function Box({ label, value, note, strong, tone, onClick }: {
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick}
-      className={`text-left rounded-2xl px-4 py-3 border ${strong ? 'bg-steel-900 text-white border-steel-900'
-        : tone === 'today' ? 'bg-brand-50 border-brand-200 hover:border-brand-300' : 'bg-white border-steel-200'}`}>
-      <div className={`text-[11px] ${strong ? 'text-steel-400' : tone === 'today' ? 'text-brand-700 font-semibold' : 'text-steel-500'}`}>{label}</div>
-      <div className={`text-xl font-bold mt-0.5 ${tone === 'bad' ? 'text-alert-600' : tone === 'today' ? 'text-brand-700' : ''}`}>{value}</div>
-      <div className={`text-[11px] ${strong ? 'text-steel-400' : 'text-steel-400'}`}>{note}</div>
+      className={`text-left rounded-ofc-card px-4 py-3 border bg-white ${strong ? 'border-ofc-navy' : 'border-ofc-line'}`}>
+      <div className={`text-[11px] text-ofc-text-3`}>{label}</div>
+      <div className={`text-xl font-bold mt-0.5 ${tone === 'bad' ? 'text-ofc-danger' : tone === 'today' ? 'text-ofc-warning' : ''}`}>{value}</div>
+      <div className={`text-[11px] text-ofc-text-3`}>{note}</div>
     </Tag>
   );
 }

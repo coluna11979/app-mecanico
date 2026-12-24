@@ -1,6 +1,7 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { buttonClass } from '@/components/oficina-ui/Button';
+import { Skeleton } from '@/components/oficina-ui/States';
 import PanelSlot from '@/components/paraVoce/PanelSlot';
-import ParaVoceRows from '@/components/paraVoce/ParaVoceRows';
-import PanelBanners from '@/components/banners/PanelBanners';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -241,12 +242,12 @@ export default function Inicio() {
         details: one ? undefined : noResp.slice(0, 5).map(o => (
           <div key={o.id} className="flex flex-col sm:flex-row sm:items-center gap-2 py-2">
             <Link to={`/oficina/os/${o.id}`} className="flex-1 min-w-0 hover:underline">
-              <div className="text-sm font-medium text-steel-900 truncate">OS {osNumber(o)} · {o.title}</div>
-              <div className="text-xs text-steel-500 truncate">{[carOf(o.vehicle), o.customer?.full_name].filter(Boolean).join(' · ')}</div>
+              <div className="text-ofc-body font-medium text-ofc-text truncate">OS {osNumber(o)} · {o.title}</div>
+              <div className="text-ofc-caption text-ofc-text-3 truncate">{[carOf(o.vehicle), o.customer?.full_name].filter(Boolean).join(' · ')}</div>
             </Link>
             <div className="flex gap-2 shrink-0">
-              <button onClick={() => setResp({ os: o, platform: false })} className={`${BTN_SEC} flex-1 sm:flex-none`}>Definir</button>
-              {canCall && <button onClick={() => setResp({ os: o, platform: true })} className={`${BTN_GHOST} flex-1 sm:flex-none`}>Buscar profissional</button>}
+              <button onClick={() => setResp({ os: o, platform: false })} className={buttonClass('secondary', 'sm', 'flex-1 sm:flex-none')}>Definir</button>
+              {canCall && <button onClick={() => setResp({ os: o, platform: true })} className={buttonClass('ghost', 'sm', 'flex-1 sm:flex-none')}>Buscar profissional</button>}
             </div>
           </div>
         )),
@@ -354,79 +355,63 @@ export default function Inicio() {
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto space-y-5">
         {/* ── Cabeçalho executivo ── */}
-        <header className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-steel-500">{dateLabel}</div>
-            <h1 className="text-2xl lg:text-[28px] font-bold tracking-tight text-steel-900 leading-tight mt-0.5">
-              {greeting()}{name ? `, ${name}` : ''}.
-            </h1>
-            <p className="text-sm text-steel-600 mt-1">
-              {!data ? 'Carregando o dia…'
-                : sorted.length === 0 ? <span className="inline-flex items-center gap-1.5 text-signal-700"><Icon name="check" size={16} /> Tudo em dia por aqui.</span>
-                : <><strong className="text-steel-900">{plural(sorted.length, 'item precisa', 'itens precisam')}</strong> da sua atenção hoje.</>}
-            </p>
-          </div>
-          {shortcutList.length > 0 && (
-            <div className="flex gap-2 overflow-x-auto -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0">
-              {shortcutList.map(s => (
-                <button key={s.label} onClick={s.onClick}
-                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3.5 h-10 lg:h-9 text-sm font-semibold transition ${
-                    s.primary ? 'bg-brand-500 text-white hover:bg-brand-600' : 'bg-white text-steel-700 ring-1 ring-steel-200 hover:ring-steel-300 hover:bg-steel-50'}`}>
-                  <Icon name={s.icon} size={16} />{s.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </header>
+        <PageHeader eyebrow={dateLabel} title={<>{greeting()}{name ? `, ${name}` : ''}.</>}
+          subtitle={!data ? 'Carregando o dia…'
+            : sorted.length === 0 ? <span className="inline-flex items-center gap-1.5 text-ofc-success"><Icon name="check" size={16} /> Tudo em dia por aqui.</span>
+            : <><strong className="text-ofc-text">{plural(sorted.length, 'item precisa', 'itens precisam')}</strong> da sua atenção hoje.</>}
+          actions={shortcutList.length > 0 && shortcutList.map(s => (
+            <button key={s.label} onClick={s.onClick} className={s.primary ? 'btn-primary' : 'btn-ghost'}>
+              <Icon name={s.icon} size={16} />{s.label}
+            </button>
+          ))} />
 
         {/* Banners do admin (novidades, promoções) */}
         <PanelSlot panel="oficina_inicio" at="topo" />
 
         {!data || !v ? (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {[1, 2, 3, 4].map(i => <div key={i} className="h-[76px] rounded-xl bg-white ring-1 ring-steel-200/70 animate-pulse" />)}
+          <div role="status" aria-label="Carregando" className="space-y-5">
+            <Skeleton className="h-28 rounded-ofc-card" />
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-5">
+              <Skeleton className="h-64 rounded-ofc-card" />
+              <Skeleton className="h-64 rounded-ofc-card" />
             </div>
-            <div className="h-48 rounded-xl bg-white ring-1 ring-steel-200/70 animate-pulse" />
           </div>
         ) : (
           <>
-            {/* ── Resumo rápido ── */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <Stat to="/oficina/os" icon="wrench" label="Em andamento" value={String(v.inProgress)} muted={v.inProgress === 0} />
+            {/* ── Situação do dia: uma faixa só, sem cartões repetidos ── */}
+            <dl className={`${PANEL} grid grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none gap-px bg-ofc-line overflow-hidden`}>
+              <Figure to="/oficina/os" label="Em andamento" value={String(v.inProgress)} note={v.inProgress === 0 ? 'pátio vazio' : 'serviços no pátio'} />
               {(can('/oficina/caixa') || can('/oficina/financeiro')) && (
-                <Stat to={can('/oficina/caixa') ? '/oficina/caixa' : '/oficina/financeiro'} icon="wallet" label="Recebido hoje"
-                  value={fmtBRL(v.receivedToday)} muted={v.receivedToday === 0} tone={v.receivedToday > 0 ? 'good' : undefined} />
+                <Figure to={can('/oficina/caixa') ? '/oficina/caixa' : '/oficina/financeiro'} label="Recebido hoje"
+                  value={fmtBRL(v.receivedToday)} note={v.receivedToday === 0 ? 'nada recebido ainda' : 'pagamentos do dia'} />
               )}
-              <Stat to="/oficina/os" icon="clipboard" label="Orçamentos aguardando" value={String(quotesCount)} muted={quotesCount === 0}
-                note={v.awaitingValue > 0 ? fmtBRL(v.awaitingValue) : undefined} />
-              <Stat to="/oficina/os" icon="user" label="Sem responsável" value={String(v.att.noResponsible.length)}
-                tone={v.att.noResponsible.length > 0 ? 'warn' : 'good'} note={v.att.noResponsible.length === 0 ? 'tudo atribuído' : undefined} />
-            </div>
+              <Figure to="/oficina/os" label="Orçamentos aguardando" value={String(quotesCount)}
+                note={v.awaitingValue > 0 ? fmtBRL(v.awaitingValue) : 'nenhum pendente'} />
+              <Figure to="/oficina/os" label="OS sem responsável" value={String(v.att.noResponsible.length)}
+                warn={v.att.noResponsible.length > 0} note={v.att.noResponsible.length === 0 ? 'tudo atribuído' : 'definir quem faz'} />
+            </dl>
 
-            <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
               {/* ── Atenção agora ── */}
-              <section className="min-w-0">
-                <div className="flex items-center justify-between h-6 mb-2">
-                  <h2 className="text-sm font-semibold text-steel-900">Atenção agora</h2>
+              <section className={`${PANEL} min-w-0 overflow-hidden`}>
+                <header className={PANEL_HEAD}>
+                  <h2 className={PANEL_TITLE}>Atenção agora</h2>
                   {sorted.length > 3 && (
-                    <button onClick={() => setShowAll(s => !s)} className="text-xs font-semibold text-brand-600 hover:underline">
-                      {showAll ? 'Mostrar só as principais' : `Ver todas as pendências (${sorted.length})`}
+                    <button onClick={() => setShowAll(s => !s)} className="text-ofc-caption font-semibold text-ofc-text-2 underline underline-offset-2 hover:text-ofc-text py-2 -my-2">
+                      {showAll ? 'Mostrar só as principais' : `Ver todas (${sorted.length})`}
                     </button>
                   )}
-                </div>
+                </header>
                 {sorted.length === 0 ? (
-                  <div className="rounded-xl bg-white ring-1 ring-steel-200/70 px-4 py-5 flex items-center gap-3">
-                    <span className="h-9 w-9 rounded-full bg-signal-50 text-signal-600 grid place-items-center"><Icon name="check" size={18} /></span>
-                    <div>
-                      <div className="font-semibold text-steel-900">Nenhuma pendência agora</div>
-                      <div className="text-sm text-steel-500">Quando algo precisar de você, aparece aqui.</div>
-                    </div>
+                  <div className="px-6 py-10 text-center">
+                    <span className="inline-grid place-items-center h-11 w-11 rounded-full bg-ofc-success-soft text-ofc-success"><Icon name="check" size={20} /></span>
+                    <p className="mt-3 text-ofc-section font-semibold text-ofc-text">Nenhuma pendência agora</p>
+                    <p className="mt-1 text-ofc-body text-ofc-text-3">Quando algo precisar de você, aparece aqui.</p>
                   </div>
                 ) : (
-                  <ul className="rounded-xl bg-white ring-1 ring-steel-200/70 divide-y divide-steel-100 overflow-hidden">
-                    {visible.map(it => (
-                      <PendingRow key={it.key} item={it} expanded={open.has(it.key)}
+                  <ul className="divide-y divide-ofc-line">
+                    {visible.map((it, i) => (
+                      <PendingRow key={it.key} item={it} lead={i === 0} expanded={open.has(it.key)}
                         onToggle={() => setOpen(prev => { const n = new Set(prev); if (n.has(it.key)) n.delete(it.key); else n.add(it.key); return n; })} />
                     ))}
                   </ul>
@@ -435,68 +420,61 @@ export default function Inicio() {
 
               {/* ── Coluna lateral: hoje + equipe ── */}
               <aside className="space-y-5 min-w-0">
-                <section>
-                  <h2 className="flex items-center h-6 mb-2 text-sm font-semibold text-steel-900">Hoje na oficina</h2>
-                  <div className="rounded-xl bg-white ring-1 ring-steel-200/70 divide-y divide-steel-100">
+                <section className={`${PANEL} overflow-hidden`}>
+                  <header className={PANEL_HEAD}><h2 className={PANEL_TITLE}>Hoje na oficina</h2></header>
+                  <div className="divide-y divide-ofc-line">
                     {can('/oficina/agenda') && (
-                      <Line to="/oficina/agenda" icon="calendar" label="Agendados hoje"
-                        value={String(v.agendaToday.booked)} muted={v.agendaToday.booked === 0}
+                      <Line to="/oficina/agenda" label="Agendados hoje"
+                        value={String(v.agendaToday.booked)}
                         note={[
                           v.agendaToday.booked > 0 && v.agendaToday.capacity ? `${v.agendaToday.booked} de ${v.agendaToday.capacity} vagas` : null,
                           v.agendaTomorrow.booked > 0 ? `amanhã: ${v.agendaTomorrow.booked}` : null,
                         ].filter(Boolean).join(' · ') || undefined} />
                     )}
                     {can('/oficina/financeiro') && (
-                      <Line to="/oficina/financeiro?aba=receber" icon="wallet" label="A receber hoje" value={fmtBRL(v.dueToday.total)}
-                        muted={v.dueToday.count === 0} note={v.dueToday.count > 0 ? plural(v.dueToday.count, 'OS combinada', 'OS combinadas') : undefined} />
+                      <Line to="/oficina/financeiro?aba=receber" label="A receber hoje" value={fmtBRL(v.dueToday.total)}
+                        note={v.dueToday.count > 0 ? plural(v.dueToday.count, 'OS combinada', 'OS combinadas') : undefined} />
                     )}
                     {can('/oficina/contas-a-pagar') && (
-                      <Line to="/oficina/contas-a-pagar" icon="receipt" label="Contas de hoje"
-                        value={fmtBRL(v.payablesToday.reduce((a, p) => a + Number(p.amount), 0))} muted={v.payablesToday.length === 0}
+                      <Line to="/oficina/contas-a-pagar" label="Contas de hoje"
+                        value={fmtBRL(v.payablesToday.reduce((a, p) => a + Number(p.amount), 0))}
                         note={v.payablesToday.length > 0 ? plural(v.payablesToday.length, 'conta', 'contas') : undefined} />
                     )}
                   </div>
                 </section>
 
                 {can('/oficina/equipe') && (
-                  <section>
-                    <h2 className="flex items-center h-6 mb-2 text-sm font-semibold text-steel-900">Equipe</h2>
-                    <div className="rounded-xl bg-white ring-1 ring-steel-200/70 p-4">
+                  <section className={`${PANEL} overflow-hidden`}>
+                    <header className={PANEL_HEAD}>
+                      <h2 className={PANEL_TITLE}>Equipe</h2>
+                      {v.team.total > 0 && <span className="text-ofc-caption text-ofc-text-3 tabular-nums">{v.team.working} de {v.team.total} disponíveis</span>}
+                    </header>
+                    <div className="p-4">
                       {v.team.total === 0 ? (
-                        <p className="text-sm text-steel-500">
-                          Cadastre a equipe em <Link to="/oficina/equipe" className="text-brand-600 hover:underline">Colaboradores</Link>.
+                        <p className="text-ofc-body text-ofc-text-2">
+                          Cadastre a equipe em <Link to="/oficina/equipe" className="font-semibold underline underline-offset-2">Colaboradores</Link>.
                         </p>
                       ) : (
                         <>
-                          <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold text-steel-900 tabular-nums">{v.team.working}<span className="text-steel-400 font-semibold"> / {v.team.total}</span></span>
-                            <span className="text-sm text-steel-600">disponíveis hoje</span>
-                          </div>
-                          <div className="h-1.5 rounded-full bg-steel-100 mt-2 overflow-hidden">
-                            <div className="h-full rounded-full bg-signal-500" style={{ width: `${Math.round((v.team.working / Math.max(1, v.team.total)) * 100)}%` }} />
+                          <div className="h-1.5 rounded-full bg-ofc-muted overflow-hidden" aria-hidden>
+                            <div className="h-full rounded-full bg-ofc-navy" style={{ width: `${Math.round((v.team.working / Math.max(1, v.team.total)) * 100)}%` }} />
                           </div>
                           {(v.team.away.length > 0 || v.att.noResponsible.length > 0) && (
-                            <div className="flex flex-wrap gap-1.5 mt-3">
-                              {v.team.away.length > 0 && (
-                                <span className="inline-flex items-center rounded-md bg-steel-100 px-2 py-0.5 text-xs font-medium text-steel-700">
-                                  {plural(v.team.away.length, 'afastado', 'afastados')}
-                                </span>
-                              )}
-                              {v.att.noResponsible.length > 0 && (
-                                <span className="inline-flex items-center rounded-md bg-pending-50 px-2 py-0.5 text-xs font-medium text-pending-700">
-                                  {plural(v.att.noResponsible.length, 'OS sem responsável', 'OS sem responsável')}
-                                </span>
-                              )}
-                            </div>
+                            <p className="mt-3 text-ofc-body text-ofc-text-2">
+                              {[
+                                v.team.away.length > 0 && plural(v.team.away.length, 'afastado', 'afastados'),
+                                v.att.noResponsible.length > 0 && plural(v.att.noResponsible.length, 'OS sem responsável', 'OS sem responsável'),
+                              ].filter(Boolean).join(' · ')}
+                            </p>
                           )}
 
                           <button onClick={() => setShowCap(c => !c)} aria-expanded={showCap}
-                            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-steel-500 hover:text-steel-800">
+                            className="mt-3 inline-flex items-center gap-1 text-ofc-caption font-semibold text-ofc-text-2 hover:text-ofc-text py-1">
                             {showCap ? 'Ocultar capacidade' : 'Ver capacidade'}
                             <Icon name="chevron" size={14} className={`transition-transform ${showCap ? 'rotate-180' : ''}`} />
                           </button>
                           {showCap && (
-                            <dl className="mt-2 pt-2 border-t border-steel-100 space-y-1.5 text-sm">
+                            <dl className="mt-2 pt-2 border-t border-ofc-line space-y-1.5 text-ofc-body">
                               {v.team.away.length > 0 && (
                                 <Fact label="Afastados"
                                   value={v.team.away.map(a => a.name.split(' ')[0] + (a.reason ? ` · ${ABSENCE_REASONS[a.reason].label}` : '')).join(', ')} />
@@ -513,7 +491,7 @@ export default function Inicio() {
                                 <Fact label="Agenda de hoje" value={`${v.agendaToday.pct}% ocupada`} />
                               )}
                               {v.team.withoutSchedule > 0 && (
-                                <p className="text-[11px] text-steel-400 pt-1">{plural(v.team.withoutSchedule, 'pessoa sem jornada cadastrada', 'pessoas sem jornada cadastrada')}, contadas como disponíveis.</p>
+                                <p className="text-ofc-caption text-ofc-text-3 pt-1">{plural(v.team.withoutSchedule, 'pessoa sem jornada cadastrada', 'pessoas sem jornada cadastrada')}, contadas como disponíveis.</p>
                               )}
                             </dl>
                           )}
@@ -522,11 +500,11 @@ export default function Inicio() {
 
                       {/* Reforço: só com necessidade concreta */}
                       {needReinforcement && (
-                        <div className="mt-3 pt-3 border-t border-steel-100">
-                          <p className="text-xs text-steel-500 mb-2">Precisa de reforço? Um profissional da rede pode ajudar.</p>
+                        <div className="mt-3 pt-3 border-t border-ofc-line">
+                          <p className="text-ofc-caption text-ofc-text-3 mb-2">Precisa de reforço? Um profissional da rede pode ajudar.</p>
                           <button
                             onClick={() => (v.att.noResponsible.length === 1 ? setResp({ os: v.att.noResponsible[0], platform: true }) : nav('/oficina/buscar'))}
-                            className={`${BTN_PRI} w-full gap-1.5`}>
+                            className={buttonClass('secondary', 'md', 'w-full')}>
                             <Icon name="search" size={16} /> Buscar reforço
                           </button>
                         </div>
@@ -577,32 +555,32 @@ type Sev = 'urgent' | 'important' | 'info';
 type PendingAction = { label: string; to?: string; onClick?: () => void; primary?: boolean };
 type Pending = { key: string; sev: Sev; icon: IconName; title: string; meta?: string; actions: PendingAction[]; details?: ReactNode };
 
-/** Laranja = ação · vermelho = urgente · amarelo = importante · cinza = informativo · verde = em dia */
-const SEV: Record<Sev, { icon: string; bar: string }> = {
-  urgent:    { icon: 'bg-alert-50 text-alert-600',     bar: 'bg-alert-500' },
-  important: { icon: 'bg-pending-50 text-pending-700', bar: 'bg-pending-400' },
-  info:      { icon: 'bg-steel-100 text-steel-500',    bar: 'bg-transparent' },
+/** Vermelho = urgente · âmbar = importante · cinza = informativo. Laranja fica só para a ação. */
+const SEV: Record<Sev, { icon: string; word: string }> = {
+  urgent:    { icon: 'bg-ofc-danger-soft text-ofc-danger',   word: 'Urgente' },
+  important: { icon: 'bg-ofc-warning-soft text-ofc-warning', word: 'Atenção' },
+  info:      { icon: 'bg-ofc-muted text-ofc-text-2',         word: 'Aviso' },
 };
-const BTN_PRI = 'inline-flex items-center justify-center rounded-lg bg-brand-500 text-white px-3.5 h-10 sm:h-8 text-sm font-semibold hover:bg-brand-600 transition';
-const BTN_SEC = 'inline-flex items-center justify-center rounded-lg bg-white text-steel-700 ring-1 ring-steel-200 px-3.5 h-10 sm:h-8 text-sm font-semibold hover:bg-steel-50 transition';
-const BTN_GHOST = 'inline-flex items-center justify-center rounded-lg text-steel-600 px-3 h-10 sm:h-8 text-sm font-semibold hover:bg-steel-100 transition';
+const PANEL = 'bg-ofc-surface border border-ofc-line rounded-ofc-card shadow-ofc';
+const PANEL_HEAD = 'flex items-center justify-between gap-3 px-4 min-h-[48px] border-b border-ofc-line';
+const PANEL_TITLE = 'text-ofc-section font-semibold text-ofc-text';
 
-function PendingRow({ item, expanded, onToggle }: { item: Pending; expanded: boolean; onToggle: () => void }) {
+function PendingRow({ item, lead, expanded, onToggle }: { item: Pending; lead: boolean; expanded: boolean; onToggle: () => void }) {
   const s = SEV[item.sev];
   return (
-    <li className="relative">
-      <span className={`absolute left-0 top-0 bottom-0 w-[3px] ${s.bar}`} aria-hidden />
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3">
+    <li>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3.5">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <span className={`h-8 w-8 rounded-lg grid place-items-center shrink-0 ${s.icon}`}><Icon name={item.icon} size={16} /></span>
+          <span className={`h-9 w-9 rounded-ofc grid place-items-center shrink-0 ${s.icon}`} title={s.word}><Icon name={item.icon} size={17} /></span>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-steel-900 truncate">{item.title}</div>
-            {item.meta && <div className="text-xs text-steel-500 truncate">{item.meta}</div>}
+            <div className="text-ofc-body font-semibold text-ofc-text sm:truncate"><span className="sr-only">{s.word}: </span>{item.title}</div>
+            {item.meta && <div className="text-ofc-caption text-ofc-text-3 truncate">{item.meta}</div>}
           </div>
         </div>
         <div className="flex items-center gap-2 sm:shrink-0">
           {item.actions.map(a => {
-            const cls = `${a.primary ? BTN_PRI : BTN_SEC} flex-1 sm:flex-none ${a.primary ? 'sm:min-w-[132px]' : ''}`;
+            // Um só botão laranja na lista: o da pendência mais urgente
+            const cls = buttonClass(lead && a.primary ? 'primary' : 'secondary', 'sm', `flex-1 sm:flex-none ${a.primary ? 'sm:min-w-[150px]' : ''}`);
             return a.to
               ? <Link key={a.label} to={a.to} className={cls}>{a.label}</Link>
               : <button key={a.label} onClick={a.onClick} className={cls}>{a.label}</button>;
@@ -610,60 +588,49 @@ function PendingRow({ item, expanded, onToggle }: { item: Pending; expanded: boo
           {!item.details && <span className="hidden sm:block w-8 shrink-0" aria-hidden />}
           {item.details && (
             <button onClick={onToggle} aria-expanded={expanded} aria-label={expanded ? 'Recolher' : 'Ver detalhes'}
-              className="h-10 w-10 sm:h-8 sm:w-8 shrink-0 grid place-items-center rounded-lg text-steel-400 hover:text-steel-700 hover:bg-steel-100 transition">
+              className="h-11 w-11 sm:h-8 sm:w-8 shrink-0 grid place-items-center rounded-ofc text-ofc-text-3 hover:text-ofc-text hover:bg-ofc-muted transition">
               <Icon name="chevron" size={16} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
             </button>
           )}
         </div>
       </div>
-      {expanded && item.details && <div className="px-4 pb-3 sm:pl-[60px] divide-y divide-steel-100">{item.details}</div>}
+      {expanded && item.details && <div className="px-4 pb-3 sm:pl-[64px] divide-y divide-ofc-line">{item.details}</div>}
     </li>
   );
 }
 
 function Row({ to, label, sub, right }: { to: string; label: string; sub?: string; right?: string }) {
   return (
-    <Link to={to} className="flex items-center justify-between gap-3 py-2 hover:bg-steel-50 -mx-2 px-2 rounded-lg">
+    <Link to={to} className="flex items-center justify-between gap-3 py-2.5 hover:bg-ofc-muted -mx-2 px-2 rounded-ofc">
       <div className="min-w-0">
-        <div className="text-sm font-medium text-steel-900 truncate">{label}</div>
-        {sub && <div className="text-xs text-steel-500 truncate">{sub}</div>}
+        <div className="text-ofc-body font-medium text-ofc-text truncate">{label}</div>
+        {sub && <div className="text-ofc-caption text-ofc-text-3 truncate">{sub}</div>}
       </div>
-      {right && <div className="text-sm font-semibold text-steel-900 shrink-0 tabular-nums">{right}</div>}
+      {right && <div className="text-ofc-body font-semibold text-ofc-text shrink-0 tabular-nums">{right}</div>}
     </Link>
   );
 }
 
-/** Número do resumo rápido */
-function Stat({ to, icon, label, value, note, muted = false, tone }: {
-  to: string; icon: IconName; label: string; value: string; note?: string; muted?: boolean; tone?: 'good' | 'warn';
-}) {
-  const valueCls = tone === 'warn' ? 'text-pending-700' : tone === 'good' && !muted ? 'text-signal-700' : muted ? 'text-steel-300' : 'text-steel-900';
+/** Indicador da faixa do dia */
+function Figure({ to, label, value, note, warn = false }: { to: string; label: string; value: string; note: string; warn?: boolean }) {
   return (
-    <Link to={to} className="group flex flex-col justify-between min-h-[88px] rounded-xl bg-white ring-1 ring-steel-200/70 hover:ring-steel-300 px-4 py-3 transition">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-steel-500">
-        <Icon name={icon} size={14} className="text-steel-400" />
-        <span className="truncate">{label}</span>
-      </div>
-      <div>
-        <div className={`text-xl lg:text-2xl font-bold tracking-tight tabular-nums truncate ${valueCls}`}>{value}</div>
-        <div className="text-[11px] text-steel-500 truncate h-4">{note}</div>
-      </div>
+    <Link to={to} className="block bg-ofc-surface hover:bg-ofc-muted/60 px-4 py-4 min-w-0 transition">
+      <dt className="text-ofc-caption font-medium text-ofc-text-2 leading-snug">{label}</dt>
+      <dd className={`mt-1.5 text-ofc-number font-bold tabular-nums truncate ${warn ? 'text-ofc-warning' : 'text-ofc-text'}`}>{value}</dd>
+      <dd className="text-ofc-caption text-ofc-text-3 truncate">{note}</dd>
     </Link>
   );
 }
 
 /** Linha de "Hoje na oficina" */
-function Line({ to, icon, label, value, note, muted = false }: {
-  to: string; icon: IconName; label: string; value: string; note?: string; muted?: boolean;
-}) {
+function Line({ to, label, value, note }: { to: string; label: string; value: string; note?: string }) {
   return (
-    <Link to={to} className="flex items-center gap-3 px-4 min-h-[60px] py-2.5 hover:bg-steel-50 transition first:rounded-t-xl last:rounded-b-xl">
-      <span className="h-8 w-8 rounded-lg bg-steel-100 text-steel-500 grid place-items-center shrink-0"><Icon name={icon} size={16} /></span>
-      <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-steel-800 truncate">{label}</div>
-        {note && <div className="text-[11px] text-steel-500 truncate">{note}</div>}
+    <Link to={to} className="flex items-center justify-between gap-3 px-4 min-h-[52px] py-2.5 hover:bg-ofc-muted/60 transition">
+      <div className="min-w-0">
+        <div className="text-ofc-body text-ofc-text-2 truncate">{label}</div>
+        {note && <div className="text-ofc-caption text-ofc-text-3 truncate">{note}</div>}
       </div>
-      <div className={`text-base font-bold tabular-nums ${muted ? 'text-steel-300' : 'text-steel-900'}`}>{value}</div>
+      <div className="text-ofc-body font-bold text-ofc-text tabular-nums shrink-0">{value}</div>
     </Link>
   );
 }
@@ -671,8 +638,8 @@ function Line({ to, icon, label, value, note, muted = false }: {
 function Fact({ label, value, warn = false }: { label: string; value: string; warn?: boolean }) {
   return (
     <div className="flex justify-between gap-3">
-      <dt className="text-steel-500">{label}</dt>
-      <dd className={`font-medium text-right truncate ${warn ? 'text-pending-700' : 'text-steel-800'}`}>{value}</dd>
+      <dt className="text-ofc-text-3">{label}</dt>
+      <dd className={`font-medium text-right truncate ${warn ? 'text-ofc-warning' : 'text-ofc-text'}`}>{value}</dd>
     </div>
   );
 }

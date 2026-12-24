@@ -914,7 +914,7 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
                         <select className={`input !py-2 text-sm flex-1 min-w-0 ${!p.method || isUnsure('pagamentos') ? '!border-pending-500 !bg-pending-50' : ''}`}
                           value={p.method} onChange={e => setPay(p.key, { method: e.target.value as PayMethod, installments: 1 })}>
                           <option value="">Forma de pagamento…</option>
-                          {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].icon} {METHODS[m].label}</option>)}
+                          {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].label}</option>)}
                           <option value="depois">🕒 Pagar depois (F)</option>
                         </select>
                         {p.method === 'credito' && (
@@ -956,7 +956,7 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
                               <select className={`input !py-2 text-sm mt-0.5 ${laterPaidMethod ? '' : '!border-pending-500 !bg-pending-50'}`} value={laterPaidMethod}
                                 onChange={e => setLaterPaidMethod(e.target.value as PayMethod)}>
                                 <option value="">Forma…</option>
-                                {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].icon} {METHODS[m].label}</option>)}
+                                {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].label}</option>)}
                               </select>
                             </label>
                             <label className="text-[11px] text-steel-500">Pagou em

@@ -45,26 +45,26 @@ export default function SaleReceipt({ os, items, shop, phone }: {
   const cupom = paper === 'cupom';
 
   return (
-    <div className="min-h-screen bg-steel-100 print:bg-white py-6 print:py-0">
+    <div className="min-h-screen bg-ofc-muted print:bg-white py-6 print:py-0">
       <style>{cupom
         ? `@page { size: 80mm auto; margin: 3mm; } @media print { body { background: #fff !important; } }`
         : `@page { size: A4; margin: 12mm; } @media print { body { background: #fff !important; } }`}</style>
 
       {/* Barra de ações (não sai na impressão) */}
       <div className="print:hidden max-w-[210mm] mx-auto mb-4 px-4 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/oficina/caixa" className="text-sm text-steel-600 hover:text-steel-900">← Voltar para o caixa</Link>
+        <Link to="/oficina/caixa" className="text-sm text-ofc-text-2 hover:text-ofc-text">← Voltar para o caixa</Link>
         <div className="flex flex-wrap items-center gap-2">
-          <div role="tablist" aria-label="Papel" className="inline-flex rounded-xl bg-steel-200 p-1">
+          <div role="tablist" aria-label="Papel" className="inline-flex rounded-ofc bg-ofc-line p-1">
             {([['cupom', 'Cupom 80 mm'], ['a4', 'Folha A4']] as const).map(([v, l]) => (
               <button key={v} role="tab" aria-selected={paper === v} onClick={() => choose(v)}
-                className={`min-h-[36px] px-3 rounded-lg text-sm font-semibold ${paper === v ? 'bg-white text-steel-900 shadow-sm' : 'text-steel-600'}`}>{l}</button>
+                className={`min-h-[36px] px-3 rounded-lg text-sm font-semibold ${paper === v ? 'bg-white text-ofc-text shadow-sm' : 'text-ofc-text-2'}`}>{l}</button>
             ))}
           </div>
-          <button onClick={() => window.print()} className="btn-primary">🖨️ Imprimir</button>
+          <button onClick={() => window.print()} className="btn-primary">Imprimir</button>
         </div>
       </div>
 
-      <div className={`mx-auto bg-white shadow-xl print:shadow-none text-steel-900 leading-snug ${cupom
+      <div className={`mx-auto bg-white shadow-xl print:shadow-none text-ofc-text leading-snug ${cupom
         ? 'w-[80mm] max-w-full p-3 print:p-0 text-[11px] font-mono'
         : 'max-w-[210mm] p-[12mm] print:p-0 text-[12px]'}`}>
         {/* Loja */}
@@ -79,7 +79,7 @@ export default function SaleReceipt({ os, items, shop, phone }: {
         <div className={`text-center py-2 ${cupom ? 'border-b border-dashed border-steel-500' : ''}`}>
           <div className="font-bold uppercase tracking-wide">Comprovante de venda</div>
           <div>Nº {osNumber(os)} · {when}</div>
-          <div className="text-[10px] text-steel-500">Documento sem valor fiscal</div>
+          <div className="text-[10px] text-ofc-text-3">Documento sem valor fiscal</div>
         </div>
 
         {c && (
@@ -105,7 +105,7 @@ export default function SaleReceipt({ os, items, shop, phone }: {
           ) : (
             <table className="w-full border-collapse">
               <thead>
-                <tr className="bg-steel-100 text-[10px] uppercase tracking-wider text-steel-600">
+                <tr className="bg-ofc-muted text-[10px] uppercase tracking-wider text-ofc-text-2">
                   <th className="text-left py-1.5 px-2">Descrição</th>
                   <th className="text-right py-1.5 px-2 w-14">Qtd</th>
                   <th className="text-right py-1.5 px-2 w-24">Valor unit.</th>
@@ -114,7 +114,7 @@ export default function SaleReceipt({ os, items, shop, phone }: {
               </thead>
               <tbody>
                 {items.map(i => (
-                  <tr key={i.id} className="border-b border-steel-200">
+                  <tr key={i.id} className="border-b border-ofc-line">
                     <td className="py-1.5 px-2">{i.description}</td>
                     <td className="py-1.5 px-2 text-right">{qty(i.quantity)}</td>
                     <td className="py-1.5 px-2 text-right">{fmtBRL(i.unit_price)}</td>
@@ -141,7 +141,7 @@ export default function SaleReceipt({ os, items, shop, phone }: {
           {change > 0 && <Row label="Troco" value={fmtBRL(change)} />}
         </div>
 
-        <footer className={`text-center pt-2 text-[10px] text-steel-500 ${cupom ? 'border-t border-dashed border-steel-500' : 'mt-6 border-t border-steel-200'}`}>
+        <footer className={`text-center pt-2 text-[10px] text-ofc-text-3 ${cupom ? 'border-t border-dashed border-steel-500' : 'mt-6 border-t border-ofc-line'}`}>
           Peças com garantia legal de 90 dias (CDC, art. 26, II).<br />Obrigado pela preferência!
         </footer>
       </div>

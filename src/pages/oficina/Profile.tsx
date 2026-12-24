@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { FormEvent, useEffect, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
@@ -210,8 +211,8 @@ export default function WorkshopProfile() {
 
   return (
     <WorkshopLayout>
-      <h1 className="text-3xl font-bold tracking-tight mb-2">Perfil da oficina</h1>
-      <p className="text-steel-500 text-sm mb-8">Gerencie as informações da sua oficina.</p>
+      <div className="max-w-6xl mx-auto">
+      <div className="mb-5"><PageHeader title="Perfil da oficina" subtitle="Gerencie as informações da sua oficina." /></div>
 
       <div className="max-w-2xl space-y-6">
 
@@ -381,6 +382,7 @@ export default function WorkshopProfile() {
             {busy ? 'Salvando…' : 'Salvar alterações'}
           </button>
         </form>
+      </div>
       </div>
     </WorkshopLayout>
   );

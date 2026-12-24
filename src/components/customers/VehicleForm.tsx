@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -38,7 +39,7 @@ export default function VehicleForm({ workshopId, customerId, customerName, vehi
       : await supabase.from('vehicles').insert({ ...payload, customer_id: customerId, workshop_id: workshopId });
     setSaving(false);
     if (error) { toast.error('Não foi possível salvar: ' + error.message); return; }
-    toast.success(editing ? 'Carro atualizado ✓' : 'Carro cadastrado ✓');
+    toast.success(editing ? 'Carro atualizado' : 'Carro cadastrado');
     onSaved();
   }
 
@@ -47,7 +48,7 @@ export default function VehicleForm({ workshopId, customerId, customerName, vehi
       <form onSubmit={submit} onClick={e => e.stopPropagation()} className="card max-w-md w-full space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">{editing ? 'Editar carro' : `Novo carro — ${customerName.split(' ')[0]}`}</h2>
-          <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl">✕</button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="text-steel-400 hover:text-steel-700"><X className="w-5 h-5" aria-hidden /></button>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div><label className="label">Placa *</label>

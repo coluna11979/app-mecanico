@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { Download as DownloadIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import PeriodPicker, { usePeriod } from '@/components/PeriodPicker';
@@ -115,14 +117,9 @@ export default function CurvaAbc() {
   return (
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="text-sm text-steel-500">Relatórios</div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Curva ABC</h1>
-            <div className="text-xs text-steel-400 mt-0.5">{currentWorkshop?.business_name}{multi && scope === 'todas' ? ' e outras lojas' : ''} · {period.label}</div>
-          </div>
-          <button className="btn-primary text-sm !py-2" onClick={exportCsv} disabled={!list.length}>⬇ Baixar planilha</button>
-        </div>
+        <PageHeader eyebrow="Relatórios" title="Curva ABC"
+          subtitle={<>{currentWorkshop?.business_name}{multi && scope === 'todas' ? ' e outras lojas' : ''} · {period.label}</>}
+          actions={<button className="btn-primary" onClick={exportCsv} disabled={!list.length}><DownloadIcon className="w-4 h-4" aria-hidden />Baixar planilha</button>} />
 
         <div className="card space-y-3">
           <div className="flex flex-wrap items-center gap-2">

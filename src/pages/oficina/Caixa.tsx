@@ -1,3 +1,6 @@
+import { CirclePlus, Coins, Landmark, Receipt, UserRound, type LucideIcon } from 'lucide-react';
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { CircleCheck as CircleCheckIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -45,7 +48,7 @@ const osNum = (o: { id: string; number: number | null }) => (o.number != null ? 
 const remainingOf = (o: OpenOs) => Math.round((o.price - o.counter_discount - o.paid_amount) * 100) / 100;
 /* Filtro por data: concluída em (ou aberta em, se ainda não concluiu) */
 type DatePeriod = 'today' | 'yesterday' | '7d' | '30d' | 'all' | 'custom';
-const DATE_PERIODS: [DatePeriod, string][] = [['today', 'Hoje'], ['yesterday', 'Ontem'], ['7d', '7 dias'], ['30d', '30 dias'], ['all', 'Todas'], ['custom', '📅 Escolher datas']];
+const DATE_PERIODS: [DatePeriod, string][] = [['today', 'Hoje'], ['yesterday', 'Ontem'], ['7d', '7 dias'], ['30d', '30 dias'], ['all', 'Todas'], ['custom', 'Escolher datas']];
 const osDate = (o: { completed_at: string | null; created_at: string }) => new Date(o.completed_at ?? o.created_at).getTime();
 
 function periodRange(p: DatePeriod, from: string, to: string): [number | null, number | null] {
@@ -123,22 +126,18 @@ export default function Caixa() {
   useEffect(() => { load(); }, [load]);
 
   if (reg === undefined) {
-    return <WorkshopLayout><div className="max-w-5xl mx-auto space-y-3">{[1, 2].map(i => <div key={i} className="h-32 bg-white rounded-2xl animate-pulse" />)}</div></WorkshopLayout>;
+    return <WorkshopLayout><div className="max-w-5xl mx-auto space-y-3">{[1, 2].map(i => <div key={i} className="h-32 bg-white rounded-ofc-card animate-pulse" />)}</div></WorkshopLayout>;
   }
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto">
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">💰 Caixa</h1>
-            <p className="text-sm text-steel-500 mt-1">
-              {reg
-                ? <>Aberto às {hhmm(reg.opened_at)} de {new Date(reg.opened_at).toLocaleDateString('pt-BR')}{reg.opened_by && ops[reg.opened_by] ? ` por ${ops[reg.opened_by]}` : ''}</>
-                : 'Caixa fechado'}
-            </p>
-          </div>
-          {reg && <span className="badge bg-signal-100 text-signal-700">● Caixa aberto</span>}
+      <div className="ofc-os max-w-6xl mx-auto">
+        <div className="mb-5">
+          <PageHeader title="Caixa"
+            subtitle={reg
+              ? <>Aberto às {hhmm(reg.opened_at)} de {new Date(reg.opened_at).toLocaleDateString('pt-BR')}{reg.opened_by && ops[reg.opened_by] ? ` por ${ops[reg.opened_by]}` : ''}</>
+              : 'Caixa fechado'}
+            actions={reg && <span className="badge bg-ofc-success-soft text-ofc-success"><CircleCheckIcon className="w-3.5 h-3.5" aria-hidden />Caixa aberto</span>} />
         </div>
 
         {!reg ? (
@@ -152,12 +151,12 @@ export default function Caixa() {
               <Kpi label="Saídas (vales, despesas, sangrias)" value={brl(Number(summary?.by_kind.vale ?? 0) + Number(summary?.by_kind.despesa ?? 0) + Number(summary?.by_kind.sangria ?? 0))} />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              {([['vender', '🛒 Vender peças'], ['receber', '🧾 Receber OS'], ['movimentos', '↕️ Movimentações'], ['cancelamentos', `🚫 Cancelamentos${cancelledCount ? ` (${cancelledCount})` : ''}`], ['fechar', '🔒 Fechar caixa']] as [Tab, string][])
+            <div className="flex items-center gap-2 mb-4 overflow-x-auto no-scrollbar [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+              {([['vender', 'Vender peças'], ['receber', 'Receber OS'], ['movimentos', 'Movimentações'], ['cancelamentos', `Cancelamentos${cancelledCount ? ` (${cancelledCount})` : ''}`], ['fechar', 'Fechar caixa']] as [Tab, string][])
                 .filter(([k]) => okTabs.includes(k) && (k !== 'cancelamentos' || cancelledCount > 0 || tab === 'cancelamentos')).map(([k, l]) => (
                 <button key={k} onClick={() => setTab(k)}
-                  className={`text-sm font-semibold px-4 py-2 rounded-full border transition ${
-                    tab === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                  className={`text-sm font-semibold px-4 py-2 rounded-ofc border transition ${
+                    tab === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
                   {l}
                 </button>
               ))}
@@ -185,7 +184,7 @@ export default function Caixa() {
           <NewOsModal workshopId={wid} onClose={() => setNewOsTop(false)}
             onCreated={(id, number) => {
               setNewOsTop(false);
-              toast.success(`OS nº ${String(number ?? '').padStart(4, '0')} aberta ✓ — lance as peças e serviços e toque em Receber no caixa`);
+              toast.success(`OS nº ${String(number ?? '').padStart(4, '0')} aberta — lance as peças e serviços e toque em Receber no caixa`);
               navTop(`/oficina/os/${id}`);
             }} />
         )}
@@ -196,9 +195,9 @@ export default function Caixa() {
 
 function Kpi({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`rounded-2xl px-4 py-3 border ${strong ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200'}`}>
-      <div className={`text-[11px] ${strong ? 'text-steel-400' : 'text-steel-500'}`}>{label}</div>
-      <div className="text-xl font-bold mt-0.5">{value}</div>
+    <div className={`rounded-ofc-card px-4 py-3 border ${strong ? 'bg-white border-ofc-navy' : 'bg-white border-ofc-line'}`}>
+      <div className={`text-[11px] ${'text-ofc-text-3'}`}>{label}</div>
+      <div className="text-xl font-bold mt-0.5 tabular-nums">{value}</div>
     </div>
   );
 }
@@ -235,7 +234,7 @@ function OpenRegister({ wid, sid, lastClosed, ops, canReopen, onDone }: {
     <div className="grid md:grid-cols-2 gap-4">
       <div className="card">
         <h2 className="text-lg font-bold">Abrir o caixa</h2>
-        <p className="text-sm text-steel-500 mt-1">Informe quanto tem de troco na gaveta para começar.</p>
+        <p className="text-sm text-ofc-text-3 mt-1">Informe quanto tem de troco na gaveta para começar.</p>
         <div className="label mt-4 mb-1">Troco inicial (R$)</div>
         <input className="input text-lg" inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} />
         <button onClick={open} disabled={busy} className="btn-primary w-full mt-4 btn-lg">{busy ? 'Abrindo…' : 'Abrir caixa'}</button>
@@ -243,7 +242,7 @@ function OpenRegister({ wid, sid, lastClosed, ops, canReopen, onDone }: {
 
       {lastClosed && (
         <div className="card">
-          <div className="text-xs text-steel-500">Último fechamento</div>
+          <div className="text-xs text-ofc-text-3">Último fechamento</div>
           <div className="font-semibold">
             {new Date(lastClosed.closed_at!).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
             {lastClosed.closed_by && ops[lastClosed.closed_by] ? ` · ${ops[lastClosed.closed_by]}` : ''}
@@ -253,10 +252,10 @@ function OpenRegister({ wid, sid, lastClosed, ops, canReopen, onDone }: {
             <Line label="Dinheiro contado" value={brl(lastClosed.counted_cash)} />
             {diff !== null && (
               <Line label="Diferença" value={`${diff > 0 ? '+' : ''}${brl(diff)}`}
-                cls={Math.abs(diff) < 0.005 ? 'text-signal-700' : 'text-alert-600'} />
+                cls={Math.abs(diff) < 0.005 ? 'text-ofc-success' : 'text-ofc-danger'} />
             )}
           </div>
-          {lastClosed.close_notes && <div className="text-xs text-steel-500 mt-2">📝 {lastClosed.close_notes}</div>}
+          {lastClosed.close_notes && <div className="text-xs text-ofc-text-3 mt-2">{lastClosed.close_notes}</div>}
           {canReopen && <button onClick={reopen} className="btn-ghost text-sm mt-3">Reabrir este caixa</button>}
         </div>
       )}
@@ -265,7 +264,7 @@ function OpenRegister({ wid, sid, lastClosed, ops, canReopen, onDone }: {
 }
 
 function Line({ label, value, cls = '' }: { label: string; value: string; cls?: string }) {
-  return <div className="flex justify-between gap-3"><span className="text-steel-500">{label}</span><span className={`font-semibold ${cls}`}>{value}</span></div>;
+  return <div className="flex justify-between gap-3"><span className="text-ofc-text-3">{label}</span><span className={`font-semibold ${cls}`}>{value}</span></div>;
 }
 
 /* ── Receber OS ──────────────────────────────────────────────────────────── */
@@ -318,8 +317,8 @@ function ReceiveTab({ wid, sid, registerId, entriesCount, canDiscount, canFix, c
     // sem fim = até a meia-noite de amanhã (valor fixo no dia, para a lista não recarregar a cada render)
     : { workshopId: wid, from: new Date(pStart ?? 0).toISOString(), to: new Date(pEnd ?? (() => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); })()).toISOString() };
   const paidTitle = 'registerId' in paidFilter
-    ? '✅ Recebidas neste caixa'
-    : `✅ Recebidas · ${period === 'custom' ? [from, to].filter(Boolean).map(d => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR')).join(' até ') : periodName}`;
+    ? 'Recebidas neste caixa'
+    : `Recebidas · ${period === 'custom' ? [from, to].filter(Boolean).map(d => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR')).join(' até ') : periodName}`;
 
   const matches = (o: OpenOs, t: string) => !t ||
     osNum(o).includes(t) ||
@@ -349,36 +348,36 @@ function ReceiveTab({ wid, sid, registerId, entriesCount, canDiscount, canFix, c
   const osRow = (o: OpenOs) => {
     const rem = remainingOf(o);
     return (
-      <div key={o.id} className="flex items-center gap-3 px-4 py-3">
-        <div className="flex-1 min-w-0">
+      <div key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+        <div className="flex-1 min-w-[200px]">
           <div className="font-semibold truncate">
             OS nº {osNum(o)} · {o.customer?.full_name ?? 'Sem cliente'}
           </div>
-          <div className="text-xs text-steel-500 truncate">
+          <div className="text-xs text-ofc-text-3 truncate">
             {[o.vehicle?.plate, [o.vehicle?.make, o.vehicle?.model].filter(Boolean).join(' '), o.title].filter(Boolean).join(' · ')}
           </div>
           <div className="flex gap-1 mt-1">
-            <span className={`badge text-[10px] ${o.status === 'completed' ? 'bg-signal-100 text-signal-700' : 'bg-steel-100 text-steel-600'}`}>{STATUS_LABEL[o.status] ?? o.status}</span>
-            <span className="text-[10px] text-steel-400 self-center">
+            <span className={`badge text-[10px] ${o.status === 'completed' ? 'bg-ofc-success-soft text-ofc-success' : 'bg-ofc-muted text-ofc-text-2'}`}>{STATUS_LABEL[o.status] ?? o.status}</span>
+            <span className="text-[10px] text-ofc-text-3 self-center">
               {o.completed_at ? 'concluída' : 'aberta'} em {new Date(osDate(o)).toLocaleDateString('pt-BR')}
             </span>
-            {o.paid_amount > 0 && <span className="badge text-[10px] bg-pending-100 text-pending-800">Parcialmente paga</span>}
+            {o.paid_amount > 0 && <span className="badge text-[10px] bg-ofc-warning-soft text-ofc-warning">Parcialmente paga</span>}
             {o.pay_later_due && (
-              <span className={`badge text-[10px] ${daysToDue(o.pay_later_due) < 0 ? 'bg-alert-100 text-alert-700' : 'bg-brand-50 text-brand-700'}`}>
-                🕒 Pagar depois · {dueLabel(o.pay_later_due)}
+              <span className={`badge text-[10px] ${daysToDue(o.pay_later_due) < 0 ? 'bg-ofc-danger-soft text-ofc-danger' : 'bg-ofc-muted text-ofc-text'}`}>
+                Pagar depois · {dueLabel(o.pay_later_due)}
               </span>
             )}
           </div>
         </div>
         <div className="text-right shrink-0">
           <div className="font-bold">{brl(rem)}</div>
-          {o.paid_amount > 0 && <div className="text-[11px] text-steel-400">de {brl(o.price)}</div>}
-          {o.pay_later_note && <div className="text-[11px] text-steel-500 max-w-[160px] truncate" title={o.pay_later_note}>📝 {o.pay_later_note}</div>}
+          {o.paid_amount > 0 && <div className="text-[11px] text-ofc-text-3">de {brl(o.price)}</div>}
+          {o.pay_later_note && <div className="text-[11px] text-ofc-text-3 max-w-[160px] truncate" title={o.pay_later_note}>{o.pay_later_note}</div>}
         </div>
-        <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-          <Link to={`/oficina/os/${o.id}`} className="btn-secondary text-sm text-center" title="Serviços, valores, quem fez e agendamento">✏️ Editar OS</Link>
+        <div className="flex gap-2 w-full sm:w-auto shrink-0 [&>*]:flex-1 [&>*]:whitespace-nowrap">
+          <Link to={`/oficina/os/${o.id}`} className="btn-secondary text-sm text-center" title="Serviços, valores, quem fez e agendamento">Editar OS</Link>
           {canCallMechanic && o.status !== 'completed' && (
-            <button onClick={() => setCalling(o)} className="btn-secondary text-sm" title="Publicar demanda com os serviços desta OS">🔧 Chamar mecânico</button>
+            <button onClick={() => setCalling(o)} className="btn-secondary text-sm" title="Publicar demanda com os serviços desta OS">Chamar mecânico</button>
           )}
           <button onClick={() => setPicked(o)} className="btn-primary text-sm">Receber</button>
         </div>
@@ -391,31 +390,31 @@ function ReceiveTab({ wid, sid, registerId, entriesCount, canDiscount, canFix, c
       <div className="flex flex-wrap gap-2 mb-3">
         <input className="input flex-1 min-w-[200px]" placeholder="Buscar por nº da OS, cliente, placa…" value={q} onChange={e => setQ(e.target.value)} autoFocus />
       </div>
-      <div className="flex flex-wrap items-center gap-2 mb-3">
+      <div className="flex items-center gap-2 mb-3 overflow-x-auto no-scrollbar [&>*]:shrink-0 [&>*]:whitespace-nowrap">
         {DATE_PERIODS.map(([k, l]) => (
           <button key={k} onClick={() => setPeriod(k)}
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
-              period === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+            className={`text-xs font-semibold px-3 py-1.5 rounded-ofc border transition ${
+              period === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
             {l}
           </button>
         ))}
         {period === 'custom' && (
-          <div className="flex items-center gap-1.5 text-xs text-steel-500">
+          <div className="flex items-center gap-1.5 text-xs text-ofc-text-3">
             <input type="date" className="input !py-1.5 !text-xs w-auto" value={from} onChange={e => setFrom(e.target.value)} />
             até
             <input type="date" className="input !py-1.5 !text-xs w-auto" value={to} onChange={e => setTo(e.target.value)} />
           </div>
         )}
-        {list && <span className="text-xs text-steel-400 ml-auto">{shown.length} OS · {brl(shown.reduce((a, o) => a + remainingOf(o), 0))} em aberto</span>}
+        {list && <span className="text-xs text-ofc-text-3 ml-auto">{shown.length} OS · {brl(shown.reduce((a, o) => a + remainingOf(o), 0))} em aberto</span>}
       </div>
       {list === null ? (
-        <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-2xl animate-pulse" />)}</div>
+        <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-ofc-card animate-pulse" />)}</div>
       ) : shown.length === 0 ? (
-        <div className="card text-center py-10 text-sm text-steel-500">
-          {list.length === 0 ? 'Nenhuma OS com valor em aberto.' : later.length && !list.some(o => !o.pay_later_due) ? 'Nenhuma OS para receber agora. As combinadas para pagar depois ficam no botão “🕒 Pagar depois” abaixo.' : 'Nenhuma OS encontrada.'}
+        <div className="card text-center py-10 text-sm text-ofc-text-3">
+          {list.length === 0 ? 'Nenhuma OS com valor em aberto.' : later.length && !list.some(o => !o.pay_later_due) ? 'Nenhuma OS para receber agora. As combinadas para pagar depois ficam no botão “Pagar depois” abaixo.' : 'Nenhuma OS encontrada.'}
         </div>
       ) : (
-        <div className="card p-0 divide-y divide-steel-100">
+        <div className="card p-0 divide-y divide-ofc-line">
           {shown.map(osRow)}
         </div>
       )}
@@ -426,16 +425,16 @@ function ReceiveTab({ wid, sid, registerId, entriesCount, canDiscount, canFix, c
         return (
           <div className="mt-6">
             <button type="button" onClick={() => setShowLater(v => !v)}
-              className="w-full flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-steel-200 bg-white px-4 py-3 hover:border-brand-300 transition text-left">
-              <span className="text-sm font-bold text-steel-700">🕒 Pagar depois <span className="font-normal text-steel-500">({later.length} OS)</span></span>
-              <span className="text-xs text-steel-500 flex items-center gap-2">
-                <strong className="text-steel-700">{brl(later.reduce((a, o) => a + remainingOf(o), 0))}</strong>
-                {overdue.length > 0 && <span className="text-alert-600 font-semibold">· {brl(overdue.reduce((a, o) => a + remainingOf(o), 0))} vencido</span>}
-                <span className="font-semibold text-brand-600">{open ? 'Fechar ▴' : 'Ver ▾'}</span>
+              className="w-full flex flex-wrap items-center justify-between gap-2 rounded-ofc-card border border-ofc-line bg-white px-4 py-3 hover:border-ofc-line-strong transition text-left">
+              <span className="text-sm font-bold text-ofc-text">Pagar depois <span className="font-normal text-ofc-text-3">({later.length} OS)</span></span>
+              <span className="text-xs text-ofc-text-3 flex items-center gap-2">
+                <strong className="text-ofc-text">{brl(later.reduce((a, o) => a + remainingOf(o), 0))}</strong>
+                {overdue.length > 0 && <span className="text-ofc-danger font-semibold">· {brl(overdue.reduce((a, o) => a + remainingOf(o), 0))} vencido</span>}
+                <span className="font-semibold text-ofc-text">{open ? 'Fechar' : 'Ver'}</span>
               </span>
             </button>
             {open && (
-              <div className="card p-0 divide-y divide-steel-100 mt-2">
+              <div className="card p-0 divide-y divide-ofc-line mt-2">
                 {later.map(osRow)}
               </div>
             )}
@@ -447,12 +446,12 @@ function ReceiveTab({ wid, sid, registerId, entriesCount, canDiscount, canFix, c
         <PaymentsList hideCancelled filter={paidFilter} reloadKey={`${entriesCount}-${paidKey}`} fix={canFix ? { wid, sid } : undefined} title={paidTitle} empty={paidFilter && 'registerId' in paidFilter ? 'Nenhuma OS recebida neste caixa ainda.' : 'Nenhuma OS recebida neste período.'}
           action={os => (
             <div className="flex flex-col sm:flex-row gap-1.5">
-              <Link to={`/oficina/os/${os.id}`} className="btn-secondary text-xs !px-3 !py-1.5 whitespace-nowrap text-center">✏️ Editar OS</Link>
+              <Link to={`/oficina/os/${os.id}`} className="btn-secondary text-xs !px-3 !py-1.5 whitespace-nowrap text-center">Editar OS</Link>
               {canCallMechanic && os.items?.some(i => i.kind === 'labor' && i.executor === 'platform') && (
-                <button onClick={() => setCalling(os)} className="btn-secondary text-xs !px-3 !py-1.5 whitespace-nowrap">🔧 Chamar mecânico</button>
+                <button onClick={() => setCalling(os)} className="btn-secondary text-xs !px-3 !py-1.5 whitespace-nowrap">Chamar mecânico</button>
               )}
               <button onClick={() => setSetting(os)} className="btn-secondary text-xs !px-3 !py-1.5 whitespace-nowrap">
-                {paidResponsibles(os).missing ? '⚠️ Definir responsáveis' : '👥 Responsáveis'}
+                {paidResponsibles(os).missing ? 'Definir responsáveis' : 'Responsáveis'}
               </button>
             </div>
           )} />
@@ -498,29 +497,29 @@ function CancelledTab({ entries, ops }: { entries: CashEntry[]; ops: Record<stri
         .map(x => [x.id, x.service_order]))));
   }, [entries]);
 
-  if (!entries.length) return <div className="card text-center py-10 text-sm text-steel-500">Nenhum cancelamento neste caixa.</div>;
+  if (!entries.length) return <div className="card text-center py-10 text-sm text-ofc-text-3">Nenhum cancelamento neste caixa.</div>;
   return (
     <div>
-      <p className="text-xs text-steel-500 mb-2">Registro do que foi estornado neste caixa. Esses valores já estão fora do caixa: não contam em nenhum total.</p>
-      <div className="card p-0 divide-y divide-steel-100">
+      <p className="text-xs text-ofc-text-3 mb-2">Registro do que foi estornado neste caixa. Esses valores já estão fora do caixa: não contam em nenhum total.</p>
+      <div className="card p-0 divide-y divide-ofc-line">
         {entries.map(e => {
           const k = KINDS[e.kind];
           const os = e.payment_id ? payOs[e.payment_id] : undefined;
           return (
             <div key={e.id} className="flex items-center gap-3 px-4 py-3">
-              <div className="text-xs text-steel-400 w-10 shrink-0">{hhmm(e.cancelled_at ?? e.created_at)}</div>
+              <div className="text-xs text-ofc-text-3 w-10 shrink-0">{hhmm(e.cancelled_at ?? e.created_at)}</div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold truncate">
-                  {k.icon} {k.label}
+                  {k.label}
                   {e.kind === 'recebimento' && ` · ${METHODS[e.method].label}`}
-                  {os && <> · <Link to={`/oficina/os/${os.id}`} className="text-brand-600 hover:underline">OS {String(os.number ?? '').padStart(4, '0')}</Link></>}
+                  {os && <> · <Link to={`/oficina/os/${os.id}`} className="text-ofc-text hover:underline">OS {String(os.number ?? '').padStart(4, '0')}</Link></>}
                 </div>
-                <div className="text-xs text-steel-500 truncate">
+                <div className="text-xs text-ofc-text-3 truncate">
                   {[e.cancel_reason ? `motivo: ${e.cancel_reason}` : null, e.operator_id && ops[e.operator_id] ? `lançado por ${ops[e.operator_id]}` : null,
                     `lançado às ${hhmm(e.created_at)}`].filter(Boolean).join(' · ')}
                 </div>
               </div>
-              <div className="font-bold shrink-0 text-steel-400">{brl(e.amount)}</div>
+              <div className="font-bold shrink-0 text-ofc-text-3">{brl(e.amount)}</div>
             </div>
           );
         })}
@@ -530,6 +529,12 @@ function CancelledTab({ entries, ops }: { entries: CashEntry[]; ops: Record<stri
 }
 
 /* ── Movimentações ───────────────────────────────────────────────────────── */
+
+const KIND_ICON: Partial<Record<EntryKind, LucideIcon>> = { vale: UserRound, despesa: Receipt, sangria: Landmark, suprimento: Coins, entrada: CirclePlus };
+function KindIcon({ kind }: { kind: EntryKind }) {
+  const Icon = KIND_ICON[kind] ?? Receipt;
+  return <Icon className="w-5 h-5 text-ofc-text-2" aria-hidden />;
+}
 
 const MOVE_KINDS: EntryKind[] = ['vale', 'despesa', 'sangria', 'suprimento', 'entrada'];
 
@@ -567,44 +572,44 @@ function MovementsTab({ wid, sid, entries, ops, team, canCancel, onDone }: {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
         {MOVE_KINDS.map(k => (
           <button key={k} onClick={() => setKind(k)}
-            className="rounded-2xl border border-steel-200 bg-white hover:border-brand-500 hover:shadow-sm transition px-3 py-3 text-left">
-            <div className="text-lg">{KINDS[k].icon}</div>
+            className="rounded-ofc-card border border-ofc-line bg-white hover:border-ofc-line-strong hover:shadow-sm transition px-3 py-3 text-left">
+            <KindIcon kind={k} />
             <div className="text-sm font-semibold mt-1">{KINDS[k].label}</div>
-            <div className={`text-[11px] ${KINDS[k].sign > 0 ? 'text-signal-700' : 'text-alert-600'}`}>{KINDS[k].sign > 0 ? 'entra na gaveta' : 'sai da gaveta'}</div>
+            <div className={`text-[11px] ${KINDS[k].sign > 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>{KINDS[k].sign > 0 ? 'entra na gaveta' : 'sai da gaveta'}</div>
           </button>
         ))}
       </div>
 
       {entries.length === 0 ? (
-        <div className="card text-center py-10 text-sm text-steel-500">Nenhum lançamento neste caixa ainda.</div>
+        <div className="card text-center py-10 text-sm text-ofc-text-3">Nenhum lançamento neste caixa ainda.</div>
       ) : (
-        <div className="card p-0 divide-y divide-steel-100">
+        <div className="card p-0 divide-y divide-ofc-line">
           {entries.map(e => {
             const k = KINDS[e.kind];
             const cancelled = !!e.cancelled_at;
             return (
               <div key={e.id} className={`flex items-center gap-3 px-4 py-3 ${cancelled ? 'opacity-50' : ''}`}>
-                <div className="text-xs text-steel-400 w-10 shrink-0">{hhmm(e.created_at)}</div>
+                <div className="text-xs text-ofc-text-3 w-10 shrink-0">{hhmm(e.created_at)}</div>
                 <div className="flex-1 min-w-0">
                   <div className={`text-sm font-semibold truncate ${cancelled ? 'line-through' : ''}`}>
-                    {k.icon} {k.label}
+                    {k.label}
                     {e.kind === 'recebimento' && ` · ${METHODS[e.method].label}${e.installments > 1 ? ` ${e.installments}x` : ''}`}
                     {e.kind === 'vale' && teamName(e.mechanic_id) && ` · ${teamName(e.mechanic_id)}`}
                     {e.category && ` · ${e.category}`}
                   </div>
-                  <div className="text-xs text-steel-500 truncate">
+                  <div className="text-xs text-ofc-text-3 truncate">
                     {e.kind === 'recebimento' && e.payment_id && payOs[e.payment_id] && (
-                      <Link to={`/oficina/os/${payOs[e.payment_id]}`} className="text-brand-600 font-semibold hover:underline mr-1">ver OS ›</Link>
+                      <Link to={`/oficina/os/${payOs[e.payment_id]}`} className="text-ofc-text font-semibold hover:underline mr-1">ver OS ›</Link>
                     )}
                     {[e.description, e.operator_id && ops[e.operator_id] ? `por ${ops[e.operator_id]}` : null,
                       cancelled ? `estornado: ${e.cancel_reason}` : null].filter(Boolean).join(' · ')}
                   </div>
                 </div>
-                <div className={`font-bold shrink-0 ${e.method !== 'dinheiro' ? 'text-steel-700' : k.sign > 0 ? 'text-signal-700' : 'text-alert-600'}`}>
+                <div className={`font-bold shrink-0 ${e.method !== 'dinheiro' ? 'text-ofc-text' : k.sign > 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
                   {k.sign > 0 ? '+' : '−'} {brl(e.amount)}
                 </div>
                 {canCancel && !cancelled && (
-                  <button onClick={() => cancel(e)} className="text-[11px] text-steel-400 hover:text-alert-600 shrink-0">Estornar</button>
+                  <button onClick={() => cancel(e)} className="text-[11px] text-ofc-text-3 hover:text-ofc-danger shrink-0">Estornar</button>
                 )}
               </div>
             );
@@ -645,10 +650,10 @@ function MovementModal({ kind, wid, sid, team, onClose, onDone }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
-        <h2 className="text-xl font-bold">{k.icon} {k.label}</h2>
-        <p className="text-sm text-steel-500">{k.desc}</p>
+    <div className="ofc-os fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-ofc-card w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
+        <h2 className="text-xl font-bold">{k.label}</h2>
+        <p className="text-sm text-ofc-text-3">{k.desc}</p>
 
         {kind === 'vale' && (
           <>
@@ -671,7 +676,7 @@ function MovementModal({ kind, wid, sid, team, onClose, onDone }: {
         <div className="label mt-4 mb-1">Valor (R$)</div>
         <input className="input text-lg" inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} autoFocus />
 
-        <div className="label mt-4 mb-1">Observação {kind !== 'entrada' && <span className="text-steel-400 font-normal">(opcional)</span>}</div>
+        <div className="label mt-4 mb-1">Observação {kind !== 'entrada' && <span className="text-ofc-text-3 font-normal">(opcional)</span>}</div>
         <input className="input" value={desc} onChange={e => setDesc(e.target.value)}
           placeholder={kind === 'sangria' ? 'Ex.: levado para o cofre' : kind === 'entrada' ? 'Ex.: venda de óleo no balcão' : ''} />
 
@@ -714,15 +719,15 @@ function CloseTab({ wid, sid, summary, onDone }: { wid: string; sid: string | nu
         <div className="mt-3 space-y-1 text-sm">
           <Line label="Troco inicial" value={brl(summary.opening)} />
           {methods.length === 0 && <Line label="Recebimentos" value={brl(0)} />}
-          {methods.map(m => <Line key={m} label={`${METHODS[m].icon} Recebido em ${METHODS[m].label}`} value={brl(summary.by_method[m])} />)}
+          {methods.map(m => <Line key={m} label={`$Recebido em ${METHODS[m].label}`} value={brl(summary.by_method[m])} />)}
           {(['entrada', 'suprimento', 'vale', 'despesa', 'sangria'] as EntryKind[]).filter(k => Number(summary.by_kind[k] ?? 0) > 0).map(k => (
-            <Line key={k} label={`${KINDS[k].icon} ${KINDS[k].label}`} value={`${KINDS[k].sign > 0 ? '+' : '−'} ${brl(summary.by_kind[k])}`} />
+            <Line key={k} label={`$${KINDS[k].label}`} value={`${KINDS[k].sign > 0 ? '+' : '−'} ${brl(summary.by_kind[k])}`} />
           ))}
-          <div className="flex justify-between pt-2 mt-2 border-t border-steel-200 text-base">
+          <div className="flex justify-between pt-2 mt-2 border-t border-ofc-line text-base">
             <span className="font-semibold">Dinheiro esperado na gaveta</span><span className="font-bold">{brl(expected)}</span>
           </div>
         </div>
-        <p className="text-[11px] text-steel-400 mt-3">PIX e cartões não entram na gaveta: confira no extrato do banco e da maquininha.</p>
+        <p className="text-[11px] text-ofc-text-3 mt-3">PIX e cartões não entram na gaveta: confira no extrato do banco e da maquininha.</p>
       </div>
 
       <div className="card">
@@ -730,13 +735,13 @@ function CloseTab({ wid, sid, summary, onDone }: { wid: string; sid: string | nu
         <div className="label mt-3 mb-1">Dinheiro contado na gaveta (R$)</div>
         <input className="input text-lg" inputMode="decimal" placeholder="0,00" value={counted} onChange={e => setCounted(e.target.value)} />
         {diff !== null && (
-          <div className={`mt-2 text-sm font-semibold ${Math.abs(diff) < 0.005 ? 'text-signal-700' : 'text-alert-600'}`}>
-            {Math.abs(diff) < 0.005 ? '✓ Bateu certinho' : diff > 0 ? `Sobrando ${brl(diff)}` : `Faltando ${brl(-diff)}`}
+          <div className={`mt-2 text-sm font-semibold ${Math.abs(diff) < 0.005 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
+            {Math.abs(diff) < 0.005 ? 'Bateu certinho' : diff > 0 ? `Sobrando ${brl(diff)}` : `Faltando ${brl(-diff)}`}
           </div>
         )}
         <div className="label mt-4 mb-1">Observação</div>
         <textarea className="input min-h-[70px]" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Explique qualquer diferença" />
-        <button onClick={close} disabled={busy} className="btn-primary w-full mt-4 btn-lg">{busy ? 'Fechando…' : '🔒 Fechar caixa'}</button>
+        <button onClick={close} disabled={busy} className="btn-primary w-full mt-4 btn-lg">{busy ? 'Fechando…' : 'Fechar caixa'}</button>
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { Plus as PlusIcon } from 'lucide-react';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -170,15 +172,9 @@ export default function Tarefas() {
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto space-y-5">
         {/* Cabeçalho */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Tarefas</h1>
-            <p className="text-sm text-steel-500 mt-0.5">
-              {view === 'minhas' ? `Suas tarefas${meName ? `, ${meName.split(' ')[0]}` : ''}` : 'Tudo o que a equipe tem para fazer'}
-            </p>
-          </div>
-          <button type="button" onClick={() => setEditing('nova')} className="btn-primary min-h-[44px]">＋ Nova tarefa</button>
-        </div>
+        <PageHeader title="Tarefas"
+          subtitle={view === 'minhas' ? `Suas tarefas${meName ? `, ${meName.split(' ')[0]}` : ''}` : 'Tudo o que a equipe tem para fazer'}
+          actions={<button type="button" onClick={() => setEditing('nova')} className="btn-primary"><PlusIcon className="w-4 h-4" aria-hidden />Nova tarefa</button>} />
 
         {/* Cards (clique filtra) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

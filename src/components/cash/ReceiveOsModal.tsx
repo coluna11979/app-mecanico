@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -25,7 +26,7 @@ const osNum = (o: { id: string; number: number | null }) => (o.number != null ? 
 const remainingOf = (o: ReceiveOs) => Math.round((o.price - o.counter_discount - o.paid_amount) * 100) / 100;
 
 function Line({ label, value, cls = '' }: { label: string; value: string; cls?: string }) {
-  return <div className="flex justify-between gap-3"><span className="text-steel-500">{label}</span><span className={`font-semibold ${cls}`}>{value}</span></div>;
+  return <div className="flex justify-between gap-3"><span className="text-ofc-text-3">{label}</span><span className={`font-semibold ${cls}`}>{value}</span></div>;
 }
 
 /** 'depois' = Pagar depois: essa parte não entra no caixa agora, vira conta a receber com vencimento */
@@ -110,7 +111,7 @@ export default function ReceiveOsModal({ os, wid, sid, canDiscount, team, cashCl
         p_workshop: wid, p_session: sid, p_os: os.id,
         p_due: deferring ? dueDate : null, p_note: deferring ? laterNote : null,
       });
-      if (error) { setBusy(false); return toast.error((paidNow > 0 ? 'Recebimento registrado, mas o "pagar depois" não foi salvo: ' : '') + error.message); }
+      if (error) { setBusy(false); return toast.error((paidNow > 0 ? 'Recebimento registrado, mas o "pagar depois" não foi salvo:' : '') + error.message); }
     }
     setBusy(false);
     toast.success(deferring
@@ -120,22 +121,22 @@ export default function ReceiveOsModal({ os, wid, sid, canDiscount, team, cashCl
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+    <div className="ofc-os fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-ofc-card w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">Receber OS nº {osNum(os)}</h2>
-            <div className="text-sm text-steel-500">{os.customer?.full_name ?? 'Sem cliente'}{os.vehicle?.plate ? ` · ${os.vehicle.plate}` : ''}</div>
+            <div className="text-sm text-ofc-text-3">{os.customer?.full_name ?? 'Sem cliente'}{os.vehicle?.plate ? ` · ${os.vehicle.plate}` : ''}</div>
           </div>
-          <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
+          <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-xl leading-none" aria-label="Fechar">×</button>
         </div>
 
-        <div className="rounded-2xl bg-steel-50 px-4 py-3 mt-4 space-y-1 text-sm">
+        <div className="rounded-ofc-card bg-ofc-muted px-4 py-3 mt-4 space-y-1 text-sm">
           <Line label="Total da OS" value={brl(os.price)} />
           {os.counter_discount > 0 && <Line label="Desconto já dado" value={`− ${brl(os.counter_discount)}`} />}
           {os.paid_amount > 0 && <Line label="Já pago" value={`− ${brl(os.paid_amount)}`} />}
           {disc > 0 && <Line label="Desconto agora" value={`− ${brl(disc)}`} />}
-          <div className="flex justify-between pt-1 border-t border-steel-200 text-base">
+          <div className="flex justify-between pt-1 border-t border-ofc-line text-base">
             <span className="font-semibold">A receber</span><span className="font-bold">{brl(due)}</span>
           </div>
         </div>
@@ -143,7 +144,7 @@ export default function ReceiveOsModal({ os, wid, sid, canDiscount, team, cashCl
         <ReceiveAssignments a={who} team={team} />
         <OsCommission c={comm} team={team} />
         {who.callPlatform && (
-          <p className="text-[11px] text-steel-500 mt-1">Depois de confirmar, abre a chamada do mecânico da plataforma com esses serviços.</p>
+          <p className="text-[11px] text-ofc-text-3 mt-1">Depois de confirmar, abre a chamada do mecânico da plataforma com esses serviços.</p>
         )}
 
         {canDiscount && (
@@ -153,23 +154,23 @@ export default function ReceiveOsModal({ os, wid, sid, canDiscount, team, cashCl
           </div>
         )}
 
-        <div className="mt-4 rounded-2xl border border-steel-200 px-3 py-2.5">
+        <div className="mt-4 rounded-ofc-card border border-ofc-line px-3 py-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="label !mb-0">📅 Data do pagamento</span>
+            <span className="label !mb-0">Data do pagamento</span>
             <button type="button" onClick={() => setPayDay(todayYmd)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${!pastPay ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+              className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${!pastPay ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
               Hoje
             </button>
             <input type="date" className="input !py-1.5 !text-xs !w-auto ml-auto" max={todayYmd} value={payDay}
               onChange={e => setPayDay(e.target.value && e.target.value <= todayYmd ? e.target.value : todayYmd)} />
           </div>
           {cashClosed && !pastPay && paidNow > 0 && (
-            <p className="text-[11px] text-pending-800 mt-1.5">
-              ⚠️ O caixa está fechado. Para receber com data de hoje, abra o caixa — ou escolha acima a data em que o cliente pagou.
+            <p className="text-[11px] text-ofc-warning mt-1.5">
+              O caixa está fechado. Para receber com data de hoje, abra o caixa — ou escolha acima a data em que o cliente pagou.
             </p>
           )}
           {pastPay && (
-            <p className="text-[11px] text-brand-700 mt-1.5">
+            <p className="text-[11px] text-ofc-text mt-1.5">
               Pago em {new Date(`${payDay}T12:00:00`).toLocaleDateString('pt-BR')}: entra nessa data, <strong>fora do caixa de hoje</strong> (não conta na gaveta) e aparece nos Recebimentos daquele dia.
             </p>
           )}
@@ -179,9 +180,9 @@ export default function ReceiveOsModal({ os, wid, sid, canDiscount, team, cashCl
         <div className="space-y-2">
           {parts.map((p, i) => (
             <div key={i} className="flex gap-2 items-center">
-              <select className={`input flex-1 min-w-0 ${p.method === LATER ? '!border-brand-300 !bg-brand-50' : ''}`} value={p.method} onChange={e => setPart(i, { method: e.target.value as Part['method'], installments: 1 })}>
-                {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].icon} {METHODS[m].label}</option>)}
-                <option value={LATER}>🕒 Pagar depois</option>
+              <select className={`input flex-1 min-w-0 ${p.method === LATER ? '!border-ofc-line-strong !bg-ofc-muted' : ''}`} value={p.method} onChange={e => setPart(i, { method: e.target.value as Part['method'], installments: 1 })}>
+                {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].label}</option>)}
+                <option value={LATER}>Pagar depois</option>
               </select>
               {p.method === 'credito' && (
                 <select className="input !w-16 shrink-0 !px-2" value={p.installments} onChange={e => setPart(i, { installments: Number(e.target.value) })}>
@@ -190,27 +191,27 @@ export default function ReceiveOsModal({ os, wid, sid, canDiscount, team, cashCl
               )}
               <input className="input !w-28 shrink-0 text-right" inputMode="decimal" placeholder="0,00" value={p.amount} onChange={e => setPart(i, { amount: e.target.value })} />
               {parts.length > 1 && (
-                <button onClick={() => setParts(ps => ps.filter((_, j) => j !== i))} className="text-steel-400 hover:text-alert-600 px-1" aria-label="Remover">✕</button>
+                <button onClick={() => setParts(ps => ps.filter((_, j) => j !== i))} className="text-ofc-text-3 hover:text-ofc-danger px-1" aria-label="Remover"><X className="w-4 h-4" aria-hidden /></button>
               )}
             </div>
           ))}
         </div>
-        <button onClick={addPart} className="text-sm font-semibold text-brand-600 mt-2">+ Adicionar outra forma</button>
+        <button onClick={addPart} className="text-sm font-semibold text-ofc-text mt-2">+ Adicionar outra forma</button>
 
-        <div className={`mt-3 text-sm font-semibold ${Math.abs(missing) < 0.005 ? 'text-signal-700' : missing > 0 ? 'text-pending-800' : 'text-alert-600'}`}>
-          {Math.abs(missing) < 0.005 ? '✓ Valor fechado' : missing > 0 ? `Falta ${brl(missing)}` : `Passou ${brl(-missing)} do valor em aberto`}
+        <div className={`mt-3 text-sm font-semibold ${Math.abs(missing) < 0.005 ? 'text-ofc-success' : missing > 0 ? 'text-ofc-warning' : 'text-ofc-danger'}`}>
+          {Math.abs(missing) < 0.005 ? 'Valor fechado' : missing > 0 ? `Falta ${brl(missing)}` : `Passou ${brl(-missing)} do valor em aberto`}
         </div>
 
         {/* Pagar depois (forma escolhida acima) */}
         {deferring && (
-          <div className="mt-3 rounded-2xl border-2 border-brand-300 bg-brand-50/40 p-3">
-            <div className="font-semibold text-sm">🕒 {brl(laterAmount)} para pagar depois</div>
-            <div className="text-[11px] text-steel-500">Não entra na gaveta; fica em "Pagar depois" e no Financeiro até o cliente pagar.</div>
+          <div className="mt-3 rounded-ofc-card border-2 border-ofc-line-strong bg-ofc-muted/40 p-3">
+            <div className="font-semibold text-sm">{brl(laterAmount)} para pagar depois</div>
+            <div className="text-[11px] text-ofc-text-3">Não entra na gaveta; fica em "Pagar depois" e no Financeiro até o cliente pagar.</div>
             <div className="grid sm:grid-cols-2 gap-2 mt-3">
-              <label className="text-[11px] text-steel-500">Vai pagar até *
+              <label className="text-[11px] text-ofc-text-3">Vai pagar até *
                 <input type="date" className="input mt-0.5" value={dueDate} onChange={e => setDueDate(e.target.value)} />
               </label>
-              <label className="text-[11px] text-steel-500">Observação (opcional)
+              <label className="text-[11px] text-ofc-text-3">Observação (opcional)
                 <input className="input mt-0.5" placeholder="Ex.: paga no dia 10" value={laterNote} onChange={e => setLaterNote(e.target.value)} />
               </label>
             </div>
@@ -223,9 +224,9 @@ export default function ReceiveOsModal({ os, wid, sid, canDiscount, team, cashCl
               <div className="label mb-1">Cliente entregou (R$)</div>
               <input className="input" inputMode="decimal" placeholder={moneyStr(cashPart)} value={given} onChange={e => setGiven(e.target.value)} />
             </div>
-            <div className="rounded-xl bg-steel-50 px-3 py-2.5">
-              <div className="text-[11px] text-steel-500">Troco</div>
-              <div className={`text-lg font-bold ${change < 0 ? 'text-alert-600' : ''}`}>{brl(Math.max(0, change))}</div>
+            <div className="rounded-ofc bg-ofc-muted px-3 py-2.5">
+              <div className="text-[11px] text-ofc-text-3">Troco</div>
+              <div className={`text-lg font-bold ${change < 0 ? 'text-ofc-danger' : ''}`}>{brl(Math.max(0, change))}</div>
             </div>
           </div>
         )}

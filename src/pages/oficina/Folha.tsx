@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { Plus as PlusIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -163,18 +165,10 @@ export default function Folha() {
   return (
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto space-y-5">
-        <div>
-          <TeamTabs />
-        </div>
-        <div className="flex flex-wrap items-end justify-between gap-3 !mt-0">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">💼 Folha</h1>
-            <p className="text-sm text-steel-500 mt-1">
-              Salário − faltas − vales. A comissão é paga à parte, nos dias 15 e 30: <Link to="/oficina/comissoes" className="font-semibold text-brand-700">Fechar comissões →</Link>
-            </p>
-          </div>
-          <div className="flex flex-wrap items-end gap-3">
-            <button className="btn-secondary !py-2.5" onClick={() => setValeOpen(true)} disabled={!rows?.length}>➕ Registrar vale</button>
+        <PageHeader title="Folha"
+          subtitle={<>Salário − faltas − vales. A comissão é paga à parte, nos dias 15 e 30: <Link to="/oficina/comissoes" className="font-semibold text-ofc-text underline underline-offset-2">Fechar comissões</Link></>}
+          actions={<>
+            <button className="btn-secondary" onClick={() => setValeOpen(true)} disabled={!rows?.length}><PlusIcon className="w-4 h-4" aria-hidden />Registrar vale</button>
             <div>
               <label className="label">Competência</label>
               <input type="month" className="input !w-auto" value={competence} onChange={e => setCompetence(e.target.value || todayISO().slice(0, 7))} />
@@ -183,8 +177,8 @@ export default function Folha() {
               <label className="label">Pagar em</label>
               <input type="date" className="input !w-auto" value={due} onChange={e => setDue(e.target.value || todayISO())} />
             </div>
-          </div>
-        </div>
+          </>} />
+        <TeamTabs />
 
         {prevOpen && prevOpen.competence !== competence && (
           <div className="card !py-3 border-l-4 border-l-pending-500 flex flex-wrap items-center justify-between gap-3 text-sm">

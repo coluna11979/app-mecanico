@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { Check, MessageCircle, Plus, X } from 'lucide-react';
+import { Button, buttonClass } from '@/components/oficina-ui/Button';
 import { fmtBRL } from '@/components/os/osHelpers';
 import { daysToRemind, type ClientRecs, type RecFollow } from '@/lib/recsFollowUp';
 
@@ -18,9 +20,9 @@ export const newOsForClient = (g: ClientRecs) => {
 function RemindBadge({ remind }: { remind: Date | null }) {
   const d = daysToRemind({ remind });
   if (d == null || !remind) return <span className="text-[10px] text-steel-400">sem data</span>;
-  const cls = d < 0 ? 'bg-alert-100 text-alert-700' : d <= 7 ? 'bg-pending-100 text-pending-800' : 'bg-steel-100 text-steel-600';
+  const cls = d < 0 ? 'bg-ofc-danger-soft text-ofc-danger' : d <= 7 ? 'bg-ofc-warning-soft text-ofc-warning' : 'bg-ofc-muted text-ofc-text-2';
   const label = d < 0 ? `venceu ${dm(remind)}` : d === 0 ? 'lembrar hoje' : d === 1 ? 'lembrar amanhã' : `lembrar ${dm(remind)}`;
-  return <span className={`shrink-0 text-[10px] font-bold rounded-full px-2 py-0.5 ${cls}`}>{label}</span>;
+  return <span className={`shrink-0 inline-block text-ofc-label font-semibold rounded-md px-1.5 py-0.5 ${cls}`}>{label}</span>;
 }
 
 export type RecHandlers = {
@@ -44,9 +46,9 @@ function Items({ g, h }: { g: ClientRecs; h: RecHandlers }) {
             </div>
           </div>
           <button type="button" onClick={() => h.onDone(r)} title="Marcar como feito" aria-label={`Marcar ${r.name} como feito`}
-            className="h-8 w-8 shrink-0 rounded-lg grid place-items-center text-signal-700 hover:bg-signal-50">✓</button>
+            className="h-8 w-8 shrink-0 rounded-lg grid place-items-center text-ofc-success hover:bg-ofc-success-soft"><Check className="w-4 h-4" aria-hidden /></button>
           <button type="button" onClick={() => h.onDismiss(r)} title="Descartar" aria-label={`Descartar ${r.name}`}
-            className="h-8 w-8 shrink-0 rounded-lg grid place-items-center text-steel-400 hover:text-alert-600 hover:bg-alert-50">✕</button>
+            className="h-8 w-8 shrink-0 rounded-lg grid place-items-center text-ofc-text-3 hover:text-ofc-danger hover:bg-ofc-danger-soft"><X className="w-4 h-4" aria-hidden /></button>
         </li>
       ))}
     </ul>
@@ -56,7 +58,7 @@ function Items({ g, h }: { g: ClientRecs; h: RecHandlers }) {
 /** Card da coluna "Lembrar depois": um por cliente */
 export function ClientCard({ g, h }: { g: ClientRecs; h: RecHandlers }) {
   return (
-    <div className="bg-white rounded-xl ring-1 ring-steel-200/70 p-3">
+    <div className="bg-ofc-surface rounded-ofc border border-ofc-line shadow-ofc p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-sm font-semibold text-steel-900 truncate">{g.customer?.full_name ?? 'Cliente avulso'}</div>
@@ -73,9 +75,9 @@ export function ClientCard({ g, h }: { g: ClientRecs; h: RecHandlers }) {
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
         {g.customer?.phone && (
-          <button type="button" onClick={() => h.onWa(g)} className="text-xs font-bold text-emerald-700 hover:underline min-h-[32px]">💬 WhatsApp</button>
+          <button type="button" onClick={() => h.onWa(g)} className="inline-flex items-center gap-1 text-ofc-caption font-semibold text-ofc-text hover:underline min-h-[32px]"><MessageCircle className="w-3.5 h-3.5" aria-hidden />WhatsApp</button>
         )}
-        {h.canOpenOs && <Link to={newOsForClient(g)} className="text-xs font-bold text-brand-700 hover:underline min-h-[32px] inline-flex items-center">➕ Nova OS com tudo</Link>}
+        {h.canOpenOs && <Link to={newOsForClient(g)} className="inline-flex items-center gap-1 text-ofc-caption font-semibold text-ofc-text hover:underline min-h-[32px]"><Plus className="w-3.5 h-3.5" aria-hidden />Nova OS com tudo</Link>}
       </div>
     </div>
   );
@@ -84,7 +86,7 @@ export function ClientCard({ g, h }: { g: ClientRecs; h: RecHandlers }) {
 /** Linha da lista (etapa "Lembrar depois"): um cliente por linha */
 export function ClientRow({ g, h }: { g: ClientRecs; h: RecHandlers }) {
   return (
-    <li className="px-5 py-3 flex flex-col lg:flex-row lg:items-start gap-3 lg:gap-6">
+    <li className="px-4 py-3 flex flex-col lg:flex-row lg:items-start gap-3 lg:gap-6">
       <div className="lg:w-64 shrink-0 space-y-1">
         <div className="text-sm font-semibold truncate">{g.customer?.full_name ?? 'Cliente avulso'}</div>
         <div className="text-[11px] text-steel-400 truncate">{g.cars.join(' · ') || 'Veículo não informado'}</div>
@@ -94,8 +96,8 @@ export function ClientRow({ g, h }: { g: ClientRecs; h: RecHandlers }) {
       <div className="lg:text-right shrink-0">
         <div className="text-sm font-bold">{g.total > 0 ? fmtBRL(g.total) : <span className="text-xs text-steel-400">sem valor</span>}</div>
         <div className="mt-2 flex flex-wrap lg:justify-end gap-2">
-          {g.customer?.phone && <button type="button" onClick={() => h.onWa(g)} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#25D366] text-white">WhatsApp</button>}
-          {h.canOpenOs && <Link to={newOsForClient(g)} className="btn-primary text-xs !py-1.5">Nova OS com tudo</Link>}
+          {g.customer?.phone && <Button size="sm" icon={MessageCircle} onClick={() => h.onWa(g)}>WhatsApp</Button>}
+          {h.canOpenOs && <Link to={newOsForClient(g)} className={buttonClass('primary', 'sm')}>Nova OS com tudo</Link>}
         </div>
       </div>
     </li>

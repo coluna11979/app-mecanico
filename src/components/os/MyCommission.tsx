@@ -93,15 +93,15 @@ export function halfOf(doneAt: string) {
 export function MyCommissionSummary({ c }: { c: MyCommission }) {
   if (!c.loaded || !c.mech) return null;
   if (c.mech.no_commission) {
-    return <div className="card !py-3 mb-4 text-sm text-steel-600">💰 Salário fixo — você não recebe comissão por OS.</div>;
+    return <div className="card !py-3 mb-4 text-sm text-steel-600">Salário fixo — você não recebe comissão por OS.</div>;
   }
   if (c.mech.commission_revenue_only) {
-    return <div className="card !py-3 mb-4 text-sm text-steel-600">💰 Você ganha só a % do faturamento da loja — sem comissão por OS.</div>;
+    return <div className="card !py-3 mb-4 text-sm text-steel-600">Você ganha só a % do faturamento da loja — sem comissão por OS.</div>;
   }
   return (
     <div className="card !py-3 mb-4 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-xs font-bold uppercase tracking-widest text-steel-500">💰 Suas comissões</div>
+        <div className="text-xs font-bold uppercase tracking-widest text-steel-500">Suas comissões</div>
         <div className="text-[11px] text-steel-400 truncate">{c.rule}</div>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -109,7 +109,7 @@ export function MyCommissionSummary({ c }: { c: MyCommission }) {
           <div key={`${h.competence}-${h.half}`} className={`rounded-xl px-3 py-2 ${i === 0 ? 'bg-signal-50' : 'bg-steel-50'}`}>
             <div className="text-[11px] font-semibold text-steel-500">{i === 0 ? 'Agora' : 'Anterior'} · {halfLabel(h.competence, h.half)}</div>
             <div className="text-xl font-bold font-display text-steel-900">{brl(h.value)}</div>
-            <div className="text-[11px] text-steel-500">{h.count} {h.count === 1 ? 'OS' : 'OS'}{h.closed ? ' · ✓ fechada' : ' · prevista'}</div>
+            <div className="text-[11px] text-steel-500">{h.count} {h.count === 1 ? 'OS' : 'OS'}{h.closed ? ' · fechada' : ' · prevista'}</div>
           </div>
         ))}
       </div>

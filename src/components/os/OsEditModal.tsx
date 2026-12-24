@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import CarFields from './CarFields';
 import { FormEvent, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -101,7 +102,7 @@ export default function OsEditModal({ os, workshopId, onClose, onSaved }: Props)
       toast.error('Não foi possível salvar: ' + error.message);
       return;
     }
-    toast.success('OS atualizada ✓');
+    toast.success('OS atualizada');
     onSaved();
   }
 
@@ -111,7 +112,7 @@ export default function OsEditModal({ os, workshopId, onClose, onSaved }: Props)
         className="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl">
         <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
           <h2 className="text-xl font-bold">Editar OS</h2>
-          <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl">✕</button>
+          <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl"><X className="w-4 h-4" aria-hidden /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
@@ -165,7 +166,7 @@ export default function OsEditModal({ os, workshopId, onClose, onSaved }: Props)
                 </select>
                 {form.customer_id && !newCar && (
                   <button type="button" onClick={() => setNewCar(true)} className="mt-1.5 text-sm font-semibold text-brand-600 hover:underline">
-                    ➕ Cadastrar carro novo
+                    Cadastrar carro novo
                   </button>
                 )}
               </div>
@@ -173,7 +174,7 @@ export default function OsEditModal({ os, workshopId, onClose, onSaved }: Props)
             {newCar && form.customer_id && (
               <div className="rounded-xl bg-steel-50 p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">🚗 Carro novo deste cliente</div>
+                  <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Carro novo deste cliente</div>
                   <button type="button" onClick={() => { setNewCar(false); setCar({ plate: '', make: '', model: '', year: '' }); }}
                     className="text-xs text-steel-500 hover:text-steel-800 underline">cancelar</button>
                 </div>

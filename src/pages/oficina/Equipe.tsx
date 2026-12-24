@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { Plus as PlusIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -254,12 +256,9 @@ export default function Equipe() {
   return (
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">👷 Equipe</h1>
-            <p className="text-sm text-steel-500 mt-1">Quem está trabalhando hoje e o que precisa de atenção.</p>
-          </div>
-          <Link to="/oficina/equipe/novo" className="btn-primary">+ Novo colaborador</Link>
+        <div className="mb-4">
+          <PageHeader title="Equipe" subtitle="Quem está trabalhando hoje e o que precisa de atenção."
+            actions={<Link to="/oficina/equipe/novo" className="btn-primary"><PlusIcon className="w-4 h-4" aria-hidden />Novo colaborador</Link>} />
         </div>
 
         <TeamTabs />

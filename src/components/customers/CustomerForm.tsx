@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -41,12 +42,12 @@ export async function findDuplicatesRemote(workshopId: string, input: { phone?: 
 export function DuplicateWarning({ dups, onIgnore, ignoreLabel }: { dups: Dup[]; onIgnore: () => void; ignoreLabel: string }) {
   return (
     <div className="bg-pending-50 border border-pending-200 rounded-xl p-3 text-sm space-y-2">
-      <div className="font-semibold text-pending-900">⚠️ Parece que esse cliente já está cadastrado:</div>
+      <div className="font-semibold text-pending-900">Parece que esse cliente já está cadastrado:</div>
       <ul className="space-y-1">
         {dups.map(d => (
           <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
             <span><strong>{d.full_name}</strong> <span className="text-xs text-steel-600">· {d.reason}</span></span>
-            <Link to={`/oficina/clientes/${d.id}`} className="text-xs font-semibold text-brand-600 hover:underline">Abrir ficha →</Link>
+            <Link to={`/oficina/clientes/${d.id}`} className="text-xs font-semibold text-brand-600 hover:underline">Abrir ficha</Link>
           </li>
         ))}
       </ul>
@@ -107,7 +108,7 @@ export default function CustomerForm({ workshopId, customer, initial, source, on
       const { error } = await supabase.from('customers').update(payload).eq('id', customer!.id);
       setSaving(false);
       if (error) { toast.error('Não foi possível salvar: ' + error.message); return; }
-      toast.success('Cliente atualizado ✓');
+      toast.success('Cliente atualizado');
       onSaved(customer!.id);
       return;
     }
@@ -122,7 +123,7 @@ export default function CustomerForm({ workshopId, customer, initial, source, on
       if (vErr) toast.error('Cliente salvo, mas o carro não: ' + vErr.message);
     }
     setSaving(false);
-    toast.success('Cliente cadastrado ✓');
+    toast.success('Cliente cadastrado');
     onSaved(data.id);
   }
 
@@ -131,7 +132,7 @@ export default function CustomerForm({ workshopId, customer, initial, source, on
       <form onSubmit={submit} onClick={e => e.stopPropagation()} className="card max-w-lg w-full space-y-4 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">{editing ? 'Editar cliente' : 'Novo cliente'}</h2>
-          <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl">✕</button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="text-steel-400 hover:text-steel-700"><X className="w-5 h-5" aria-hidden /></button>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-3">
@@ -181,7 +182,7 @@ export default function CustomerForm({ workshopId, customer, initial, source, on
 
         {!editing && (
           <div className="bg-steel-50 rounded-xl p-3 space-y-3">
-            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">🚗 Carro (opcional — cadastra junto)</div>
+            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Carro (opcional — cadastra junto)</div>
             <div className="grid grid-cols-2 gap-3">
               <input className="input uppercase" value={f.veh_plate} placeholder="Placa ABC1D23"
                 onChange={e => { setF(s => ({ ...s, veh_plate: e.target.value.toUpperCase() })); setIgnoreDups(false); setDups([]); }} />

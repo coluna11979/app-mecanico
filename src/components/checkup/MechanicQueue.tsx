@@ -34,7 +34,7 @@ const FINISHED_LIMIT = 10;
 const STALE_HOURS = 2;
 
 /** Cliente + tipo do check-up (quando não é o completo): o mecânico sabe o que vai olhar */
-const subOf = (d: Draft) => [d.customer_name, d.template_key && `${modelOf(d.template_key).icon} ${modelLabel(d.template_key, systemsOf(d.items))}`]
+const subOf = (d: Draft) => [d.customer_name, d.template_key && `$${modelLabel(d.template_key, systemsOf(d.items))}`]
   .filter(Boolean).join(' · ') || null;
 
 const carOf = (v: { make: string | null; model: string | null; year: number | null } | null) =>
@@ -146,23 +146,23 @@ export default function MechanicQueue({ workshopId, mechanicId, mechanicName, on
   const nothing    = !started.length && !todayCount && !freeDrafts.length && !freeSched.length;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
+    <div className="ofc-os max-w-2xl mx-auto space-y-5">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{first ? `Olá, ${first} 👋` : '🩺 Meus check-ups'}</h1>
-          <p className="text-sm text-steel-500 mt-0.5">O que fazer agora, em ordem.</p>
+          <h1 className="text-2xl font-bold tracking-tight">{first ? `Olá, ${first}` : 'Meus check-ups'}</h1>
+          <p className="text-sm text-ofc-text-3 mt-0.5">O que fazer agora, em ordem.</p>
         </div>
         {onNew && <button onClick={onNew} className="btn-primary text-sm !py-2.5 shrink-0">+ Novo check-up</button>}
       </div>
 
       {finished !== null && (
-        <div className="card !py-3 bg-signal-50 border-signal-200 text-signal-800 font-semibold text-sm">
-          ✅ Pronto! O gestor já recebeu{finished ? ` o check-up do ${finished}` : ''}.
+        <div className="card !py-3 bg-ofc-success-soft border-ofc-success/30 text-ofc-success font-semibold text-sm">
+          Pronto! O gestor já recebeu{finished ? ` o check-up do ${finished}` : ''}.
         </div>
       )}
 
       {!mechanicId && (
-        <div className="card !py-3 bg-pending-50 border-pending-200 text-sm text-steel-700">
+        <div className="card !py-3 bg-ofc-warning-soft border-ofc-warning/30 text-sm text-ofc-text">
           Seu acesso ainda não está ligado ao seu nome na Equipe. Peça ao gestor para ligar em <strong>Acessos e funções</strong> —
           aí aparecem aqui os check-ups que são seus.
         </div>
@@ -175,12 +175,12 @@ export default function MechanicQueue({ workshopId, mechanicId, mechanicName, on
       </div>
 
       {loading ? (
-        <div className="card text-center text-steel-500 text-sm py-10">Carregando…</div>
+        <div className="card text-center text-ofc-text-3 text-sm py-10">Carregando…</div>
       ) : nothing ? (
         <div className="card text-center py-10 space-y-2">
-          <div className="text-4xl">👍</div>
-          <div className="font-bold text-steel-800">Nada pra fazer agora</div>
-          <p className="text-sm text-steel-500">Quando o gestor mandar um check-up pra você, ele aparece aqui.</p>
+          <div className="text-4xl"></div>
+          <div className="font-bold text-ofc-text">Nada pra fazer agora</div>
+          <p className="text-sm text-ofc-text-3">Quando o gestor mandar um check-up pra você, ele aparece aqui.</p>
         </div>
       ) : (
         <>
@@ -193,11 +193,11 @@ export default function MechanicQueue({ workshopId, mechanicId, mechanicName, on
                 <Card key={d.id} plate={d.plate} car={carOf(d)} sub={subOf(d)}
                   extra={<>
                     <Progress done={c.answered} total={c.total} />
-                    <div className="text-xs text-steel-500 flex flex-wrap gap-x-3">
+                    <div className="text-xs text-ofc-text-3 flex flex-wrap gap-x-3">
                       <span>Faltam {c.pending}</span>
-                      {c.warn > 0 && <span>🟡 {c.warn}</span>}
-                      {c.urgent > 0 && <span>🔴 {c.urgent}</span>}
-                      <span className={stale ? 'text-pending-700 font-semibold' : ''}>{stale ? `parado ${ago(last)}` : `mexido ${ago(last)}`}</span>
+                      {c.warn > 0 && <span>{c.warn}</span>}
+                      {c.urgent > 0 && <span>{c.urgent}</span>}
+                      <span className={stale ? 'text-ofc-warning font-semibold' : ''}>{stale ? `parado ${ago(last)}` : `mexido ${ago(last)}`}</span>
                     </div>
                   </>}
                   action="Continuar →" busy={busy === d.id} onClick={() => navigate(`/oficina/checkup/${d.id}`)} />
@@ -213,7 +213,7 @@ export default function MechanicQueue({ workshopId, mechanicId, mechanicName, on
             ))}
             {toStart.map(d => (
               <Card key={d.id} plate={d.plate} car={carOf(d)} sub={subOf(d)}
-                extra={<div className="text-xs text-steel-500">{d.items.length} itens para olhar</div>}
+                extra={<div className="text-xs text-ofc-text-3">{d.items.length} itens para olhar</div>}
                 action="Começar" busy={busy === d.id} onClick={() => navigate(`/oficina/checkup/${d.id}`)} />
             ))}
           </Section>
@@ -226,7 +226,7 @@ export default function MechanicQueue({ workshopId, mechanicId, mechanicName, on
             ))}
             {freeDrafts.map(d => (
               <Card key={d.id} plate={d.plate} car={carOf(d)} sub={subOf(d)}
-                extra={<div className="text-xs text-steel-500">Criado {ago(d.created_at)}</div>}
+                extra={<div className="text-xs text-ofc-text-3">Criado {ago(d.created_at)}</div>}
                 action="Pegar este" secondary disabled={!mechanicId} busy={busy === d.id} onClick={() => take(d)} />
             ))}
           </Section>
@@ -242,12 +242,12 @@ export default function MechanicQueue({ workshopId, mechanicId, mechanicName, on
                 className="card !p-3 w-full text-left flex items-center gap-3 hover:shadow-md transition">
                 {d.plate && <LicensePlate plate={d.plate} size="sm" />}
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-steel-800 truncate">{carOf(d)}{d.customer_name && <span className="font-normal text-steel-500"> · {d.customer_name}</span>}</div>
-                  <div className="text-xs text-steel-500">
-                    Terminado {ago(d.completed_at)} · 🟡 {c.warn} · 🔴 {c.urgent}{d.sale_os_id && ' · ✅ virou serviço'}
+                  <div className="text-sm font-semibold text-ofc-text truncate">{carOf(d)}{d.customer_name && <span className="font-normal text-ofc-text-3"> · {d.customer_name}</span>}</div>
+                  <div className="text-xs text-ofc-text-3">
+                    Terminado {ago(d.completed_at)} · {c.warn} · {c.urgent}{d.sale_os_id && ' · virou serviço'}
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-brand-600 shrink-0">Ver →</span>
+                <span className="text-xs font-semibold text-ofc-text shrink-0">Ver →</span>
               </button>
             );
           })}
@@ -255,9 +255,9 @@ export default function MechanicQueue({ workshopId, mechanicId, mechanicName, on
       )}
 
       {mechanicId && week.done > 0 && (
-        <div className="text-center text-sm text-steel-500 pb-4">
-          ✅ Seus check-ups da semana: <strong className="text-steel-800">{week.done}</strong>
-          {week.sold > 0 && <> · <strong className="text-steel-800">{week.sold}</strong> {week.sold === 1 ? 'virou serviço' : 'viraram serviço'}</>}
+        <div className="text-center text-sm text-ofc-text-3 pb-4">
+          Seus check-ups da semana: <strong className="text-ofc-text">{week.done}</strong>
+          {week.sold > 0 && <> · <strong className="text-ofc-text">{week.sold}</strong> {week.sold === 1 ? 'virou serviço' : 'viraram serviço'}</>}
         </div>
       )}
     </div>
@@ -267,8 +267,8 @@ export default function MechanicQueue({ workshopId, mechanicId, mechanicName, on
 function Kpi({ label, value }: { label: string; value: number }) {
   return (
     <div className="card !p-3 text-center">
-      <div className="text-2xl font-bold font-display text-steel-900">{value}</div>
-      <div className="text-[11px] text-steel-500 leading-tight">{label}</div>
+      <div className="text-2xl font-bold text-ofc-text">{value}</div>
+      <div className="text-[11px] text-ofc-text-3 leading-tight">{label}</div>
     </div>
   );
 }
@@ -277,7 +277,7 @@ function Section({ title, show, children }: { title: string; show: boolean; chil
   if (!show) return null;
   return (
     <section className="space-y-2">
-      <h2 className="text-[11px] font-bold uppercase tracking-widest text-steel-500">{title}</h2>
+      <h2 className="text-[11px] font-bold uppercase tracking-widest text-ofc-text-3">{title}</h2>
       <div className="space-y-2">{children}</div>
     </section>
   );
@@ -292,13 +292,13 @@ function Card({ plate, car, sub, extra, action, onClick, busy, secondary, disabl
       <div className="space-y-1.5">
         <div className="flex items-center gap-2 min-w-0">
           {plate && <LicensePlate plate={plate} />}
-          <span className="font-semibold text-steel-800 truncate">{car}</span>
+          <span className="font-semibold text-ofc-text truncate">{car}</span>
         </div>
-        {sub && <div className="text-xs text-steel-500 truncate">{sub}</div>}
+        {sub && <div className="text-xs text-ofc-text-3 truncate">{sub}</div>}
         {extra}
       </div>
       <button onClick={onClick} disabled={busy || disabled}
-        className={`w-full !py-3 text-base ${secondary ? 'btn-ghost border border-steel-300 bg-white font-semibold' : 'btn-primary'}`}>
+        className={`w-full !py-3 text-base ${secondary ? 'btn-ghost border border-ofc-line-strong bg-white font-semibold' : 'btn-primary'}`}>
         {busy ? 'Abrindo…' : action}
       </button>
     </div>
@@ -309,10 +309,10 @@ function Progress({ done, total }: { done: number; total: number }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     <div className="flex items-center gap-2">
-      <div className="h-2 flex-1 rounded-full bg-steel-100 overflow-hidden">
-        <div className="h-full bg-brand-500" style={{ width: `${pct}%` }} />
+      <div className="h-2 flex-1 rounded-full bg-ofc-muted overflow-hidden">
+        <div className="h-full bg-ofc-navy" style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs font-semibold text-steel-600 shrink-0">{done} de {total}</span>
+      <span className="text-xs font-semibold text-ofc-text-2 shrink-0">{done} de {total}</span>
     </div>
   );
 }
@@ -323,8 +323,8 @@ function When({ iso }: { iso: string }) {
   const late = d.getTime() < Date.now();
   const time = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   return (
-    <div className={`text-xs font-semibold ${late ? 'text-alert-600' : 'text-brand-600'}`}>
-      📅 {today ? `Hoje às ${time}` : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} às ${time}`}
+    <div className={`text-xs font-semibold ${late ? 'text-ofc-danger' : 'text-ofc-text'}`}>
+      {today ? `Hoje às ${time}` : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} às ${time}`}
       {late && ' · atrasado'}
     </div>
   );

@@ -52,7 +52,9 @@ export function AddItem({ system, onAdd }: { system: string; onAdd: (label: stri
 }
 
 /* ─── Item do checklist ────────────────────────────────────── */
-export function ItemRow({ item, uploadPhoto, onPatch, onRemove }: {
+export function ItemRow({ item, uploadPhoto, onPatch, onRemove, sober }: {
+  /** Tela da oficina: sem emoji */
+  sober?: boolean;
   item: CheckupItem;
   /** Envia a foto e devolve o path salvo (ou uma URL blob: na demonstração) */
   uploadPhoto: (file: File, itemKey: string) => Promise<string>;
@@ -97,7 +99,7 @@ export function ItemRow({ item, uploadPhoto, onPatch, onRemove }: {
       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
         <button onClick={() => setExpanded(v => !v)} className="text-sm text-steel-800 text-left flex-1 min-w-0">
           {item.label}
-          {(item.photo_path || item.note) && <span className="ml-1.5 text-[11px]">{item.photo_path ? '📷' : ''}{item.note ? '📝' : ''}</span>}
+          {(item.photo_path || item.note) && <span className="ml-1.5 text-[11px]">{sober ? [item.photo_path && 'foto', item.note && 'nota'].filter(Boolean).join(' · ') : <>{item.photo_path ? '📷' : ''}{item.note ? '📝' : ''}</>}</span>}
         </button>
         <div className="flex gap-1.5 shrink-0">
           {(['ok', 'warn', 'urgent'] as const).map(s => (
@@ -105,7 +107,7 @@ export function ItemRow({ item, uploadPhoto, onPatch, onRemove }: {
               className={`px-3 py-2 rounded-xl text-xs font-bold border transition active:scale-95 flex-1 sm:flex-none ${
                 item.status === s ? STATUS_ON[s] : 'border-steel-200 text-steel-600 bg-white hover:bg-steel-50'
               }`}>
-              {STATUS_META[s].dot} {STATUS_META[s].short}
+              {!sober && `${STATUS_META[s].dot} `}{STATUS_META[s].short}
             </button>
           ))}
           <button onClick={() => onPatch({ status: item.status === 'na' ? null : 'na' })}
@@ -144,13 +146,13 @@ export function ItemRow({ item, uploadPhoto, onPatch, onRemove }: {
             <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} className="hidden" />
             <button onClick={() => fileRef.current?.click()} disabled={uploading}
               className={flagged && !item.photo_path ? 'btn-primary text-sm !py-2.5' : 'btn-ghost text-xs !py-2 border border-steel-200 bg-white'}>
-              {uploading ? 'Enviando…' : item.photo_path ? '📷 Trocar foto' : flagged ? '📷 Tirar foto' : '📷 Adicionar foto'}
+              {!sober && !uploading && '📷 '}{uploading ? 'Enviando…' : item.photo_path ? 'Trocar foto' : flagged ? 'Tirar foto' : 'Adicionar foto'}
             </button>
             {item.photo_path && (
               <button onClick={() => onPatch({ photo_path: null })} className="text-xs text-steel-500 px-2 hover:text-alert-600">Remover</button>
             )}
             {onRemove && (
-              <button onClick={onRemove} className="ml-auto text-xs text-steel-400 px-2 hover:text-alert-600">🗑 Remover item</button>
+              <button onClick={onRemove} className="ml-auto text-xs text-steel-400 px-2 hover:text-alert-600">{sober ? '' : '🗑 '}Remover item</button>
             )}
           </div>
         </div>

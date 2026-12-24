@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -84,12 +85,10 @@ export default function Desempenho() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto">
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">🏆 Desempenho</h1>
-            <p className="text-sm text-steel-500 mt-1">O que cada colaborador concluiu no período, pelas OS.</p>
-          </div>
+      <div className="max-w-6xl mx-auto">
+        <div className="space-y-4 mb-4">
+        <PageHeader title="Desempenho" subtitle="O que cada colaborador concluiu no período, pelas OS."
+          actions={
           <div className="flex flex-wrap gap-1.5">
             {PERIODS.map(p => (
               <button key={p.key} onClick={() => setPeriod(p.key)}
@@ -99,6 +98,7 @@ export default function Desempenho() {
               </button>
             ))}
           </div>
+          } />
         </div>
 
         <TeamTabs />

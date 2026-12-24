@@ -1,3 +1,8 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { CalendarDays as CalendarDaysIcon, ClipboardList, Columns3, List as ListIcon, Plus as PlusIcon, Search, SearchX, Wrench } from 'lucide-react';
+import { Button } from '@/components/oficina-ui/Button';
+import { EmptyState, ListSkeleton } from '@/components/oficina-ui/States';
+import { cx, FOCUS } from '@/components/oficina-ui/cx';
 import { useEffect, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
@@ -9,9 +14,6 @@ import type {
 } from '@/types/database';
 import OsCardNew from '@/components/os/OsCard';
 import OsBoard from '@/components/os/OsBoard';
-import StatusChips from '@/components/os/StatusChips';
-import EmptyState from '@/components/os/EmptyState';
-import OsSkeleton from '@/components/os/OsSkeleton';
 import { toast } from '@/components/ui/Toast';
 import NewOsModal, { type NewOsPreset } from '@/components/os/NewOsModal';
 import { OS_STATUS_FLOW, openPause, osStatusLabel, statusChange } from '@/components/os/osHelpers';
@@ -33,7 +35,7 @@ type OsRow = ServiceOrder & {
 
 type PeriodFilter = 'all' | 'today' | 'yesterday' | 'week' | 'month' | 'custom';
 const PERIODS: [PeriodFilter, string][] = [
-  ['all', 'Todo período'], ['today', 'Hoje'], ['yesterday', 'Ontem'], ['week', '7 dias'], ['month', '30 dias'], ['custom', '📅 Escolher datas'],
+  ['all', 'Todo período'], ['today', 'Hoje'], ['yesterday', 'Ontem'], ['week', '7 dias'], ['month', '30 dias'], ['custom', 'Escolher datas'],
 ];
 const PERIOD_LABEL: Record<PeriodFilter, string> = Object.fromEntries(PERIODS) as Record<PeriodFilter, string>;
 
@@ -68,6 +70,14 @@ const STATUSES: readonly OsStatus[] = OS_STATUS_FLOW;
 const PRE_START: OsStatus[] = ['open', 'awaiting_approval', 'approved'];
 
 
+const STATUS_OPTIONS: [OsStatus | 'all', string][] = [
+  ['all', 'Todas as situações'], ['open', 'Abertas'], ['awaiting_approval', 'Aguardando aprovação'], ['approved', 'Aprovadas'],
+  ['in_progress', 'Em andamento'], ['completed', 'Concluídas'], ['cancelled', 'Canceladas'],
+];
+
+const CONTROL = cx('shrink-0 h-11 sm:h-9 rounded-ofc border text-base sm:text-ofc-body font-medium', FOCUS);
+const controlTone = (on: boolean) => on ? 'bg-ofc-navy border-ofc-navy text-white' : 'bg-ofc-surface border-ofc-line-strong text-ofc-text-2 hover:bg-ofc-muted';
+
 /* ══════════════════════════════════════════════════════════════
    Componente principal
 ══════════════════════════════════════════════════════════════ */
@@ -89,12 +99,11 @@ export default function ServiceOrders() {
   const [allLoaded, setAllLoaded]         = useState(false);
   const [loadingOlder, setLoadingOlder]   = useState(false);
   const [onlyScheduled, setOnlyScheduled] = useState(false);
-  const [showFilters, setShowFilters]     = useState(false);
   // Lista ou quadro em colunas (só no computador); fica guardado no aparelho
   const [view, setViewState] = useState<'lista' | 'colunas'>(() => {
     try { return localStorage.getItem('os_view') === 'colunas' ? 'colunas' : 'lista'; } catch { return 'lista'; }
   });
-  const setView = (v: 'lista' | 'colunas') => { setViewState(v); try { localStorage.setItem('os_view', v); } catch { /* sem localStorage */ } };   // celular: período e responsável ficam atrás de "Filtros"
+  const setView = (v: 'lista' | 'colunas') => { setViewState(v); try { localStorage.setItem('os_view', v); } catch { /* sem localStorage */ } };
   const op = useOperator();
   // Mecânico (PIN): só as OS dele (responsável ou que fez algum serviço), sem valores e sem ações comerciais
   const access = useCheckupAccess();
@@ -303,125 +312,94 @@ export default function ServiceOrders() {
     <WorkshopLayout>
 
       {/* Cabeçalho */}
-      <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-2 mb-5">
-        <div className="min-w-0">
-          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight leading-tight">{mech ? 'Minhas OS' : 'Ordens de serviço'}</h1>
-          <p className="text-sm text-steel-500">
-            {mech ? `${list.filter(mine).length} OS suas` : allLoaded ? `${list.length} OS cadastradas` : `${list.length} OS · abertas e dos últimos ${RECENT_DAYS} dias`}
-          </p>
-        </div>
-        <div className="flex gap-2 shrink-0">
-          <div className="hidden md:flex rounded-xl border border-steel-200 bg-white p-0.5">
-            {(['lista', 'colunas'] as const).map(v => (
-              <button key={v} type="button" onClick={() => setView(v)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${view === v ? 'bg-steel-900 text-white' : 'text-steel-600 hover:bg-steel-50'}`}>
-                {v === 'lista' ? '☰ Lista' : '▥ Colunas'}
-              </button>
-            ))}
+      <div className="mb-5">
+      <PageHeader title={mech ? 'Minhas OS' : 'Ordens de serviço'}
+        subtitle={mech ? `${list.filter(mine).length} OS suas` : allLoaded ? `${list.length} OS cadastradas` : `${list.length} OS · abertas e dos últimos ${RECENT_DAYS} dias`}
+        actions={<>
+          <div className="hidden md:flex rounded-ofc border border-ofc-line-strong bg-ofc-surface p-0.5" role="group" aria-label="Visualização">
+            {(['lista', 'colunas'] as const).map(v => {
+              const Icon = v === 'lista' ? ListIcon : Columns3;
+              return (
+                <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+                  className={cx('inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-ofc-body font-semibold', FOCUS, view === v ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:bg-ofc-muted')}>
+                  <Icon className="w-4 h-4" aria-hidden />{v === 'lista' ? 'Lista' : 'Colunas'}
+                </button>
+              );
+            })}
           </div>
           {canOpen('/oficina/agenda') && (
-            <button onClick={() => nav('/oficina/agenda')} className="btn-secondary !py-2 !px-4 text-sm">📅 Agenda</button>
+            <button onClick={() => nav('/oficina/agenda')} className="btn-secondary"><CalendarDaysIcon className="w-4 h-4" aria-hidden />Agenda</button>
           )}
-          {!mech && <button onClick={() => setNewOs({})} className="btn-primary !py-2 !px-4 text-sm">+ Nova OS</button>}
-        </div>
+          {!mech && <button onClick={() => setNewOs({})} className="btn-primary"><PlusIcon className="w-4 h-4" aria-hidden />Nova OS</button>}
+        </>} />
       </div>
 
       {mech && access.mechanicId && <MyCommissionSummary c={myComm} />}
       {mech && access.mechanicId && currentWorkshop && <MyGoalCard wid={currentWorkshop.id} mechanicId={access.mechanicId} />}
 
       {mech && access.ready && !access.mechanicId && (
-        <div className="card !py-3 mb-4 bg-pending-50 border-pending-200 text-sm text-steel-700">
+        <div className="mb-4 rounded-ofc-card border border-ofc-line bg-ofc-warning-soft px-4 py-3 text-ofc-body text-ofc-text">
           Seu acesso ainda não está ligado ao seu nome na Equipe. Peça ao gestor para ligar em <strong>Acessos e funções</strong> —
           aí aparecem aqui as suas OS.
         </div>
       )}
 
-      <div className="space-y-4">
-        {/* Busca + situação */}
-        <div className="space-y-3">
-          <div className="flex gap-2 items-center">
-            <div className="relative flex-1 min-w-0 lg:max-w-md">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">🔍</span>
-              <input
-                className="input pl-9 text-sm"
-                placeholder="Buscar OS, cliente, placa, mecânico…"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-              />
-            </div>
-            <button type="button" onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters}
-              className={`lg:hidden shrink-0 text-sm font-semibold px-3 py-2.5 rounded-xl border transition ${
-                showFilters || filterPeriod !== 'all' || (!mech && filterMech !== 'all') ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-700 border-steel-200'}`}>
-              Filtros{(filterPeriod !== 'all' || filterMech !== 'all') ? ' •' : ''}
+      <div className="space-y-3">
+        {/* Filtros numa fileira só (no celular a busca fica em cima e o resto rola de lado) */}
+        <div className="flex flex-col md:flex-row md:items-center gap-2 min-w-0">
+          <label className="relative md:flex-1 md:min-w-[150px] md:max-w-[240px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ofc-text-3" aria-hidden />
+            <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="OS, cliente, placa, mecânico" aria-label="Buscar OS, cliente, placa ou mecânico"
+              className={cx('w-full h-11 sm:h-9 pl-9 pr-3 rounded-ofc border border-ofc-line-strong bg-ofc-surface text-base sm:text-ofc-body text-ofc-text placeholder:text-ofc-text-3', FOCUS)} />
+          </label>
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 p-1 -m-1">
+            {/* no quadro as colunas já são a situação */}
+            <select aria-label="Situação" value={filterStatus} onChange={e => setFilterStatus(e.target.value as OsStatus | 'all')}
+              className={cx(CONTROL, controlTone(filterStatus !== 'all'), 'px-2', view === 'colunas' && 'md:hidden')}>
+              {STATUS_OPTIONS.map(([k, l]) => <option key={k} value={k} className="bg-white text-steel-900">{l} ({k === 'all' ? base.length : counts[k] ?? 0})</option>)}
+            </select>
+            <select aria-label="Período" value={filterPeriod} onChange={e => setFilterPeriod(e.target.value as PeriodFilter)}
+              className={cx(CONTROL, controlTone(filterPeriod !== 'all'), 'px-2')}>
+              {PERIODS.map(([k, l]) => <option key={k} value={k} className="bg-white text-steel-900">{l}</option>)}
+            </select>
+            {filterPeriod === 'custom' && <>
+              <input type="date" aria-label="De" className={cx(CONTROL, controlTone(false), 'px-2')} value={periodFrom} onChange={e => setPeriodFrom(e.target.value)} />
+              <span className="text-ofc-caption text-ofc-text-3">até</span>
+              <input type="date" aria-label="Até" className={cx(CONTROL, controlTone(false), 'px-2')} value={periodTo} onChange={e => setPeriodTo(e.target.value)} />
+            </>}
+            {!mech && <select aria-label="Responsável" value={filterMech} onChange={e => setFilterMech(e.target.value)}
+              className={cx(CONTROL, controlTone(filterMech !== 'all'), 'px-2 max-w-[190px]')}>
+              <option value="all" className="bg-white text-steel-900">Todos os responsáveis</option>
+              <option value="none" className="bg-white text-steel-900">Sem responsável</option>
+              <option value="platform" className="bg-white text-steel-900">Mecânico da plataforma</option>
+              {internalMechs.map(m => <option key={m.id} value={m.id} className="bg-white text-steel-900">{m.name}</option>)}
+            </select>}
+            <button type="button" onClick={() => setOnlyScheduled(v => !v)} aria-pressed={onlyScheduled}
+              className={cx(CONTROL, controlTone(onlyScheduled), 'inline-flex items-center gap-2 px-3 whitespace-nowrap')}>
+              <CalendarDaysIcon className="w-4 h-4" aria-hidden />Agendadas <span className="tabular-nums opacity-70">{scheduledCount}</span>
             </button>
           </div>
-
-          <div className={view === 'colunas' ? 'md:hidden' : ''}>
-            <StatusChips value={filterStatus} counts={counts} total={base.length} onChange={setFilterStatus} />
-          </div>
-
-          <div className="flex items-center gap-3">
-          <button type="button" onClick={() => setOnlyScheduled(v => !v)} aria-pressed={onlyScheduled}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold transition ${
-              onlyScheduled ? 'bg-brand-100 text-brand-800 border-brand-300' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
-            📅 Agendadas
-            <span className={`rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums ${onlyScheduled ? 'bg-black/15' : 'bg-steel-100 text-steel-600'}`}>
-              {scheduledCount}
-            </span>
-          </button>
-          {hasFilters && (
-            <button type="button" onClick={clearFilters} className="ml-auto text-xs text-steel-400 hover:text-steel-700 hover:underline">
-              Limpar filtros
-            </button>
-          )}
-          </div>
-        </div>
-
-        {/* Período e responsável (no celular, atrás de "Filtros") */}
-        <div className={`${showFilters ? 'flex' : 'hidden'} lg:flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4`}>
-          <div className="flex flex-wrap items-center gap-2">
-            {PERIODS.map(([k, l]) => (
-              <button key={k} type="button" onClick={() => setFilterPeriod(k)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
-                  filterPeriod === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
-                {l}
-              </button>
-            ))}
-            {filterPeriod === 'custom' && (
-              <div className="flex items-center gap-1.5 text-xs text-steel-500">
-                <input type="date" className="input !py-1.5 !text-xs !w-auto" value={periodFrom} onChange={e => setPeriodFrom(e.target.value)} />
-                até
-                <input type="date" className="input !py-1.5 !text-xs !w-auto" value={periodTo} onChange={e => setPeriodTo(e.target.value)} />
-              </div>
-            )}
-          </div>
-          {!mech && <select className="input lg:max-w-[220px] text-sm" value={filterMech} onChange={e => setFilterMech(e.target.value)}>
-            <option value="all">Todos os responsáveis</option>
-            <option value="none">Sem responsável</option>
-            <option value="platform">🌐 Mecânico da plataforma</option>
-            {internalMechs.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-          </select>}
         </div>
 
         {hasFilters && (() => {
           const labels = [
-            filterPeriod !== 'all' && `📆 ${PERIOD_LABEL[filterPeriod]}`,
-            onlyScheduled && '📅 Só agendadas',
+            filterPeriod !== 'all' && PERIOD_LABEL[filterPeriod],
+            onlyScheduled && 'Só agendadas',
             filterStatus !== 'all' && `Situação: ${osStatusLabel({ status: filterStatus })}`,
             !mech && filterMech !== 'all' && `Responsável: ${filterMech === 'none' ? 'sem responsável' : filterMech === 'platform' ? 'plataforma' : internalMechs.find(m => m.id === filterMech)?.name ?? '—'}`,
             search && `Busca: “${search}”`,
           ].filter(Boolean) as string[];
           return (
-            <div className="rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-xs text-brand-900 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-semibold">Filtros ativos: {labels.join(' · ')}</span>
-              <span className="text-brand-700">Outra pessoa ou outro computador pode estar com filtros diferentes.</span>
-              <button type="button" onClick={clearFilters} className="ml-auto font-bold underline">Limpar filtros</button>
-            </div>
+            <p className="text-ofc-caption text-ofc-text-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-semibold text-ofc-text-2">Filtros ativos: {labels.join(' · ')}.</span>
+              <span>Outra pessoa ou outro computador pode estar com filtros diferentes.</span>
+              <button type="button" onClick={clearFilters} className={cx('font-bold text-ofc-text underline rounded', FOCUS)}>Limpar filtros</button>
+            </p>
           );
         })()}
 
         {loading || (mech && (!access.ready || (!!access.mechanicId && myOsIds === null))) ? (
-          <OsSkeleton count={3} />
+          <ListSkeleton rows={5} />
         ) : view === 'colunas' && typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches ? (
           <OsBoard
             list={onlyScheduled ? boardBase.filter(isScheduled) : boardBase}
@@ -432,37 +410,23 @@ export default function ServiceOrders() {
           />
         ) : filtered.length === 0 ? (
           mech ? (
-            <EmptyState icon="🔧" title={hasFilters ? 'Nenhuma OS sua com esses filtros' : 'Nenhuma OS sua ainda'}
+            <EmptyState icon={Wrench} title={hasFilters ? 'Nenhuma OS sua com esses filtros' : 'Nenhuma OS sua ainda'}
               description="Aqui aparecem as OS em que você é o responsável ou fez algum serviço." />
           ) : list.length === 0 ? (
-            <EmptyState
-              icon="📋"
-              title="Nenhuma OS ainda"
-              description="Crie a sua primeira ordem de serviço."
-              actions={<button onClick={() => setNewOs({})} className="btn-primary text-sm !py-2">+ Nova OS</button>}
-            />
+            <EmptyState icon={ClipboardList} title="Nenhuma OS ainda" description="Crie a sua primeira ordem de serviço."
+              action={<Button variant="primary" icon={PlusIcon} onClick={() => setNewOs({})}>Nova OS</Button>} />
           ) : onlyScheduled && !otherFilters ? (
-            <EmptyState
-              icon="📅"
-              title="Nenhum serviço agendado"
-              description='Ao criar uma OS, escolha "Agendar para uma data".'
-              actions={<button onClick={() => setNewOs({ schedule: true })} className="btn-primary text-sm !py-2">+ Agendar OS</button>}
-            />
+            <EmptyState icon={CalendarDaysIcon} title="Nenhum serviço agendado" description='Ao criar uma OS, escolha "Agendar para uma data".'
+              action={<Button variant="primary" icon={PlusIcon} onClick={() => setNewOs({ schedule: true })}>Agendar OS</Button>} />
           ) : (
-            <EmptyState
-              icon="🔎"
-              title="Nenhuma OS com esses filtros"
-              description="Ajuste a busca ou limpe os filtros para ver mais resultados."
-              actions={
-                <>
-                  <button onClick={clearFilters} className="btn-ghost text-sm !py-2 border border-steel-200">Limpar filtros</button>
-                  <button onClick={() => setNewOs({})} className="btn-primary text-sm !py-2">+ Nova OS</button>
-                </>
-              }
-            />
+            <EmptyState icon={SearchX} title="Nenhuma OS com esses filtros" description="Ajuste a busca ou limpe os filtros para ver mais resultados."
+              action={<>
+                <Button onClick={clearFilters}>Limpar filtros</Button>
+                <Button variant="primary" icon={PlusIcon} onClick={() => setNewOs({})}>Nova OS</Button>
+              </>} />
           )
         ) : (
-          <div className="space-y-2">
+          <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card shadow-ofc divide-y divide-ofc-line overflow-hidden">
             {filtered.map(os => (
               <OsCardNew
                 key={os.id}
@@ -478,9 +442,9 @@ export default function ServiceOrders() {
         )}
         {!loading && !allLoaded && (
           <div className="text-center pt-1">
-            <button onClick={loadOlder} disabled={loadingOlder} className="btn-ghost text-sm !py-2 border border-steel-200">
+            <Button onClick={loadOlder} disabled={loadingOlder} className="!whitespace-normal !h-auto min-h-11 sm:min-h-10 py-2">
               {loadingOlder ? 'Carregando…' : `Mostrar OS mais antigas (concluídas há mais de ${RECENT_DAYS} dias)`}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -497,10 +461,10 @@ export default function ServiceOrders() {
             const n = String(number ?? '').padStart(4, '0');
             if (isCheckup) {
               // Check-up sempre vira inspeção com relatório (a tela de check-up cria o dela ligado à OS)
-              toast.success(`OS nº ${n} aberta ✓ — faça o check-up`);
+              toast.success(`OS nº ${n} aberta — faça o check-up`);
               nav(`/oficina/checkup?os=${id}`);
             } else {
-              toast.success(`OS nº ${n} aberta ✓ — lance as peças e serviços`);
+              toast.success(`OS nº ${n} aberta — lance as peças e serviços`);
               nav(`/oficina/os/${id}`);
             }
           }}

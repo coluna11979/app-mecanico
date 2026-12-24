@@ -1,3 +1,4 @@
+import { ArrowLeft as ArrowLeftIcon, Download as DownloadIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -237,8 +238,8 @@ export default function TransferenciasEstoque() {
       <div className="max-w-6xl mx-auto space-y-4 pb-24">
         <StockTabs title="Transferências entre lojas" subtitle={`O que ${currentWorkshop?.business_name ?? 'esta loja'} enviou e recebeu das outras lojas, e o que falta acertar.`}
           actions={<>
-            <Link to="/oficina/pecas" className="btn-ghost border border-steel-200 text-sm !py-2">← Peças</Link>
-            <button className="btn-primary text-sm !py-2" onClick={exportCsv} disabled={!list.length}>⬇ Baixar planilha</button>
+            <Link to="/oficina/pecas" className="btn-ghost border border-steel-200 text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Peças</Link>
+            <button className="btn-primary text-sm !py-2" onClick={exportCsv} disabled={!list.length}><DownloadIcon className="w-4 h-4" aria-hidden />Baixar planilha</button>
           </>} />
 
         {/* Período e filtros */}

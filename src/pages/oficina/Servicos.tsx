@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { Download as DownloadIcon, Settings as SettingsIcon, Plus as PlusIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
@@ -126,22 +128,17 @@ export default function Servicos() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">🛠️ Tabela de serviços</h1>
-            <p className="text-sm text-steel-500 mt-1">A mão de obra que a oficina cobra. Na OS, é só digitar o nome que o preço vem sozinho.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+      <div className="max-w-6xl mx-auto space-y-5">
+        <PageHeader title="Tabela de serviços" subtitle="A mão de obra que a oficina cobra. Na OS, é só digitar o nome que o preço vem sozinho."
+          actions={<>
             {history.length > 0 && (list?.length ?? 0) > 0 && (
-              <button className="btn-ghost border border-steel-200 bg-white" onClick={importHistory} disabled={busy}>
-                📥 Trazer das OS ({history.length})
+              <button className="btn-ghost" onClick={importHistory} disabled={busy}>
+                <DownloadIcon className="w-4 h-4" aria-hidden />Trazer das OS ({history.length})
               </button>
             )}
-            <button className="btn-ghost border border-steel-200 bg-white" onClick={() => setCatsOpen(true)}>⚙️ Categorias</button>
-            <button className="btn-primary" onClick={() => setEditing('new')}>+ Novo serviço</button>
-          </div>
-        </div>
+            <button className="btn-ghost" onClick={() => setCatsOpen(true)}><SettingsIcon className="w-4 h-4" aria-hidden />Categorias</button>
+            <button className="btn-primary" onClick={() => setEditing('new')}><PlusIcon className="w-4 h-4" aria-hidden />Novo serviço</button>
+          </>} />
 
         {list === null ? (
           <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-2xl animate-pulse" />)}</div>

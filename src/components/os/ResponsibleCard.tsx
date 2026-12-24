@@ -1,3 +1,4 @@
+import { Globe } from 'lucide-react';
 import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -91,14 +92,14 @@ export default function ResponsibleCard({
       <div className="flex flex-wrap items-center gap-2">
         <span className={`badge ${TONE[st.tone]}`}>{st.label}</span>
         {canTrack && (
-          <Link to={`/oficina/job/${j.id}/tracking`} className="ml-auto btn-primary !py-1.5 !px-3 text-xs">Acompanhar</Link>
+          <Link to={`/oficina/job/${j.id}/tracking`} className="ml-auto btn-ghost border border-steel-200 !py-1.5 !px-3 text-xs">Acompanhar</Link>
         )}
       </div>
     );
   };
 
   const estimate = os.estimated_hours != null && (
-    <div className="text-xs text-steel-500 mt-2">⏱ Tempo estimado: {String(os.estimated_hours).replace('.', ',')}h</div>
+    <div className="text-xs text-steel-500 mt-2">Tempo estimado: {String(os.estimated_hours).replace('.', ',')}h</div>
   );
 
   const past = history.length > 0 && (
@@ -117,7 +118,7 @@ export default function ResponsibleCard({
   /* Cada serviço com o seu responsável: a divisão é o que vale; o responsável geral só leva as peças sem serviço */
   if (split) {
     const general = hasTeam ? os.mechanic!.name
-      : isPlatform ? (current ? `🌐 Plataforma${proName ? ` · ${proName}` : ''}` : '🌐 Plataforma (sem demanda vinculada)')
+      : isPlatform ? (current ? `Plataforma${proName ? ` · ${proName}` : ''}` : 'Plataforma (sem demanda vinculada)')
       : 'não definido';
     return (
       <div className="card !p-4">
@@ -150,7 +151,7 @@ export default function ResponsibleCard({
       <div className="card !p-4">
         {header(changeLink)}
         <div className="flex items-center gap-3 mb-2.5">
-          <div className="h-10 w-10 rounded-full bg-brand-500/10 grid place-items-center shrink-0">🌐</div>
+          <div className="h-10 w-10 rounded-full bg-brand-500/10 grid place-items-center shrink-0"><Globe className="w-5 h-5 text-steel-500" aria-hidden /></div>
           <div className="min-w-0">
             <div className="font-semibold text-steel-900 truncate">{proName ?? (current.status === 'open' ? 'Aguardando um profissional aceitar' : 'Profissional da plataforma')}</div>
             <div className="text-xs text-steel-500">Profissional da plataforma</div>
@@ -181,7 +182,7 @@ export default function ResponsibleCard({
         </div>
         {current && (
           <div className="mt-3 pt-3 border-t border-steel-100">
-            <div className="text-xs text-steel-500 mb-1.5">🌐 Serviço com profissional da plataforma{proName ? ` · ${proName}` : ''}</div>
+            <div className="text-xs text-steel-500 mb-1.5">Serviço com profissional da plataforma{proName ? ` · ${proName}` : ''}</div>
             {jobLine(current)}
           </div>
         )}
@@ -197,7 +198,7 @@ export default function ResponsibleCard({
       <div className="card !p-4">
         {header(changeLink)}
         <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-full bg-steel-100 grid place-items-center shrink-0">🌐</div>
+          <div className="h-10 w-10 rounded-full bg-steel-100 grid place-items-center shrink-0"><Globe className="w-5 h-5 text-steel-500" aria-hidden /></div>
           <p className="text-sm text-steel-600">Serviço indicado como externo, mas sem demanda vinculada no MecânicoApp.</p>
         </div>
         {active && canPublish && (
@@ -218,7 +219,7 @@ export default function ResponsibleCard({
       </p>
       {editable && (
         <div className="flex flex-col sm:flex-row gap-2 mt-3">
-          <button onClick={onDefine} className="btn-primary !py-2 text-sm flex-1">Definir responsável</button>
+          <button onClick={onDefine} className="btn-ghost border border-steel-200 !py-2 text-sm flex-1">Definir responsável</button>
           {active && canPublish && (
             <button onClick={onCallPlatform} className="btn-secondary !py-2 text-sm flex-1">Buscar profissional no MecânicoApp</button>
           )}

@@ -15,7 +15,7 @@ export default function CheckupFunnelDemo() {
           <Link to="/" className="text-sm font-semibold text-steel-300 hover:text-white">Conhecer o MecânicoApp →</Link>
         </div>
       </header>
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-5">
+      <main className="ofc ofc-os max-w-6xl mx-auto px-4 py-6 space-y-5">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">🩺 Funil de vendas do Check-up</h1>
           <p className="text-sm text-steel-500 mt-1 max-w-2xl">

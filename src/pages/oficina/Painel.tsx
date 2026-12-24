@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -126,13 +127,8 @@ export default function Painel() {
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto space-y-5">
         {/* Cabeçalho + período */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="text-sm text-steel-500">Painel de vendas</div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">{currentWorkshop?.business_name ?? '…'}</h1>
-            <div className="text-xs text-steel-400 mt-0.5">{period.label}</div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+        <PageHeader eyebrow="Painel de vendas" title={currentWorkshop?.business_name ?? '…'} subtitle={period.label}
+          actions={<>
             {(serviceOptions.length > 0 || service) && (
               <label className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-steel-500">Serviço</span>
@@ -146,8 +142,7 @@ export default function Painel() {
               </label>
             )}
             <PeriodPicker period={period} />
-          </div>
-        </div>
+          </>} />
 
         {service && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm">

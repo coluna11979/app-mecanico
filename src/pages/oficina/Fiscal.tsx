@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
@@ -35,11 +36,8 @@ export default function Fiscal() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold">Nota fiscal (NF-e)</h1>
-          <p className="text-sm text-steel-500">Emite a NF-e das peças da OS pela Focus NFe. Serviços entram numa próxima fase.</p>
-        </div>
+      <div className="max-w-6xl mx-auto space-y-4">
+        <PageHeader title="Nota fiscal (NF-e)" subtitle="Emite a NF-e das peças da OS pela Focus NFe. Serviços entram numa próxima fase." />
         <div className="flex gap-1 border-b border-steel-200">
           {([['loja', 'Dados da loja'], ['dia', 'Notas do dia'], ['pecas', 'Peças (NCM)'], ['notas', 'Notas emitidas'], ['exportar', 'Exportar XML']] as const).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)}

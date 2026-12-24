@@ -35,7 +35,7 @@ export function ResponsiblePicker({ team, value, onChange }: {
           </optgroup>
         )}
         <optgroup label="Mecânico de fora">
-          <option value={PLATFORM}>🌐 Mecânico da plataforma</option>
+          <option value={PLATFORM}>Mecânico da plataforma</option>
         </optgroup>
       </select>
     </div>
@@ -76,7 +76,7 @@ export function ResponsibleModal({ wid, os, team, current, onClose, onSaved, all
         <ResponsiblePicker team={team} value={value} onChange={setValue} />
         {value === PLATFORM && allowCall ? (
           // Mecânico da plataforma sempre passa por uma demanda (pagamento, taxa e histórico no app)
-          <button onClick={() => save(true)} disabled={busy} className="btn-primary w-full mt-5">🔧 Salvar e chamar mecânico da plataforma</button>
+          <button onClick={() => save(true)} disabled={busy} className="btn-primary w-full mt-5">Salvar e chamar mecânico da plataforma</button>
         ) : (
           <button onClick={() => save(false)} disabled={busy || !value} className="btn-primary w-full mt-5">Salvar</button>
         )}

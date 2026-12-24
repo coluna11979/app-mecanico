@@ -34,7 +34,7 @@ export default function ServiceAssign({ items, team, osMechanicId, onChanged }: 
 
   return (
     <div className="rounded-xl border border-steel-200 divide-y divide-steel-100 mb-4">
-      <div className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">🔧 Quem vai fazer cada serviço</div>
+      <div className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">Quem vai fazer cada serviço</div>
       {services.map(i => (
         <div key={i.id} className="px-4 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <div className="flex-1 min-w-[160px]">
@@ -45,7 +45,7 @@ export default function ServiceAssign({ items, team, osMechanicId, onChanged }: 
             onChange={e => assign(i, e.target.value)}>
             <option value="">{osName ? `${osName} (responsável da OS)` : 'Escolher…'}</option>
             {team.filter(m => (m.active ?? true) && m.id !== osMechanicId).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-            <option value={PLATFORM_ITEM}>🌐 Mecânico da plataforma</option>
+            <option value={PLATFORM_ITEM}>Mecânico da plataforma</option>
           </select>
         </div>
       ))}

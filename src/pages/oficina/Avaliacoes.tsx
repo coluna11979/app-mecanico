@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import SendWhatsAppModal from '@/components/os/SendWhatsAppModal';
@@ -90,14 +91,9 @@ export default function Avaliacoes() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-3xl space-y-5">
-        <div>
-          <h1 className="text-2xl font-bold">⭐ Avaliações no Google</h1>
-          <p className="text-sm text-steel-500 mt-1">
-            Quando uma OS é concluída e quitada, o cliente entra na fila. Você confere e envia o pedido pelo WhatsApp com 1 clique.
-            Cada cliente recebe no máximo 1 pedido a cada 90 dias.
-          </p>
-        </div>
+      <div className="ofc-narrow max-w-6xl mx-auto space-y-5">
+        <PageHeader title="Avaliações no Google"
+          subtitle="Quando uma OS é concluída e quitada, o cliente entra na fila. Você confere e envia o pedido pelo WhatsApp com 1 clique. Cada cliente recebe no máximo 1 pedido a cada 90 dias." />
 
         <div className={`card space-y-2 ${savedLink ? '' : 'border-amber-300 bg-amber-50'}`}>
           <label className="label">Link de avaliação do Google desta loja ({currentWorkshop?.business_name})</label>

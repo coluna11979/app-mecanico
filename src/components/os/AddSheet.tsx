@@ -1,3 +1,4 @@
+import { ArrowLeft, Check, Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RULE } from '@/lib/commission';
 import { CATEGORY_SUBS, PART_CATEGORIES, fmtQty, inCategory, subOf } from '@/lib/parts';
@@ -180,7 +181,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           {price && <span className="block text-sm font-bold text-steel-900">{price}</span>}
           {tag && <span className="block mt-0.5 text-[11px] text-steel-400">{tag.text}</span>}
         </span>
-        <span className={`h-11 w-11 shrink-0 rounded-xl grid place-items-center text-xl font-bold transition ${done ? 'bg-signal-500 text-white' : 'bg-brand-50 text-brand-700'}`}>{done ? '✓' : '+'}</span>
+        <span className={`h-11 w-11 shrink-0 rounded-xl grid place-items-center text-xl font-bold transition ${done ? 'bg-signal-500 text-white' : 'bg-brand-50 text-brand-700'}`}>{done ? <Check className="w-5 h-5" aria-hidden /> : <Plus className="w-5 h-5" aria-hidden />}</span>
       </button>
     </li>
   );
@@ -199,13 +200,13 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
         <div className="px-4 pt-4 pb-3 border-b border-steel-100">
           <div className="flex items-center gap-3">
             {cur.kind === 'part' && mode.kind === 'top' && (
-              <button type="button" onClick={() => setCur({ kind: 'top' })} className="h-11 w-11 -ml-2 rounded-xl grid place-items-center text-steel-600 hover:bg-steel-100" aria-label="Voltar">←</button>
+              <button type="button" onClick={() => setCur({ kind: 'top' })} className="h-11 w-11 -ml-2 rounded-xl grid place-items-center text-steel-600 hover:bg-steel-100" aria-label="Voltar"><ArrowLeft className="w-5 h-5" aria-hidden /></button>
             )}
             <div className="flex-1 min-w-0">
               <h3 className="font-bold text-lg text-steel-900 truncate">{title}</h3>
               <div className="text-xs text-steel-500">{vehicleLabel || 'Sem veículo na OS'}</div>
             </div>
-            <button type="button" onClick={onClose} className="h-11 w-11 rounded-xl grid place-items-center text-steel-500 hover:bg-steel-100 text-lg" aria-label="Fechar">✕</button>
+            <button type="button" onClick={onClose} className="h-11 w-11 rounded-xl grid place-items-center text-steel-500 hover:bg-steel-100 text-lg" aria-label="Fechar"><X className="w-5 h-5" aria-hidden /></button>
           </div>
           <div className="relative mt-3">
             <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-steel-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -215,7 +216,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           </div>
           {!partMode && svcCats.length > 0 && (chip || ws.length > 0) && (
             <div className="flex gap-2 mt-3 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <button type="button" className={chipCls(chip === null)} onClick={() => setChip(null)}>{chip ? '← Todas' : 'Tudo'}</button>
+              <button type="button" className={chipCls(chip === null)} onClick={() => setChip(null)}>{chip ? 'Todas' : 'Tudo'}</button>
               {svcCats.map(c => <button key={c} type="button" className={chipCls(chip === c)} onClick={() => setChip(chip === c ? null : c)}>{c}</button>)}
             </div>
           )}
@@ -350,7 +351,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
             <li className="px-4 pt-3">
               <button type="button" onClick={() => setScope('all')}
                 className="w-full min-h-[48px] px-4 rounded-xl border border-steel-200 text-sm font-semibold text-steel-700 text-left hover:bg-steel-50">
-                👁 Procurar “{q.trim()}” em todas as peças do cadastro
+                Procurar “{q.trim()}” em todas as peças do cadastro
               </button>
             </li>
           )}
@@ -360,7 +361,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
             <li className="px-4 pt-3">
               <button type="button" onClick={() => setScope(scope === 'item' && hasFamily ? 'family' : 'all')}
                 className="w-full min-h-[48px] px-4 rounded-xl border border-steel-200 text-sm font-semibold text-steel-700 text-left hover:bg-steel-50">
-                {scope === 'item' && hasFamily ? '👁 Ver mais peças deste tipo (de outros carros)' : '👁 Ver todas as peças do cadastro'}
+                {scope === 'item' && hasFamily ? 'Ver mais peças deste tipo (de outros carros)' : 'Ver todas as peças do cadastro'}
               </button>
             </li>
           )}
@@ -380,7 +381,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
               )}
               {partMode && onNewPart && (
                 <button type="button" onClick={() => onNewPart(q.trim(), target)} className="w-full min-h-[44px] px-4 rounded-xl border border-steel-200 text-left text-sm font-semibold text-steel-700 hover:bg-steel-50">
-                  🔩 Cadastrar “{q.trim()}” no estoque
+                  Cadastrar “{q.trim()}” no estoque
                 </button>
               )}
             </li>

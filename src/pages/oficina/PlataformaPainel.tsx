@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -127,14 +128,8 @@ export default function PlataformaPainel() {
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto space-y-5">
         {/* Cabeçalho + período */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-sm text-steel-500">Painel da Plataforma</div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight truncate">{currentWorkshop?.business_name ?? '…'}</h1>
-            <div className="text-xs text-steel-400 mt-0.5">{period.label}</div>
-          </div>
-          <PeriodPicker period={period} />
-        </div>
+        <PageHeader eyebrow="Painel da Plataforma" title={currentWorkshop?.business_name ?? '…'} subtitle={period.label}
+          actions={<PeriodPicker period={period} />} />
 
         {loading ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

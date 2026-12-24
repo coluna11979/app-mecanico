@@ -1,3 +1,4 @@
+import { Receipt as ReceiptIcon, Plus as PlusIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -59,8 +60,8 @@ export default function Fornecedores() {
       <div className="max-w-6xl mx-auto space-y-4">
         <StockTabs title="Fornecedores" subtitle="De quem você compra, quanto já comprou e quanto ainda deve."
           actions={<>
-            <Link to="/oficina/compras/nova" className="btn-ghost border border-steel-200 text-sm !py-2">🧾 Lançar nota</Link>
-            <button className="btn-primary text-sm !py-2" onClick={() => setEditing('new')}>+ Novo fornecedor</button>
+            <Link to="/oficina/compras/nova" className="btn-ghost border border-steel-200 text-sm !py-2"><ReceiptIcon className="w-4 h-4" aria-hidden />Lançar nota</Link>
+            <button className="btn-primary text-sm !py-2" onClick={() => setEditing('new')}><PlusIcon className="w-4 h-4" aria-hidden />Novo fornecedor</button>
           </>} />
 
         {list && list.length > 0 && (

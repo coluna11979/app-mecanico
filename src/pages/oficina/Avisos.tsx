@@ -1,12 +1,13 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { NotificationsPanel } from '@/components/NotificationsPanel';
 
 export default function WorkshopAvisos() {
   return (
     <WorkshopLayout>
-      <h1 className="text-3xl font-bold tracking-tight text-steel-900 mb-6">Avisos</h1>
-      <div className="max-w-2xl">
-        <NotificationsPanel />
+      <div className="max-w-6xl mx-auto mb-5"><PageHeader title="Avisos" /></div>
+      <div className="max-w-6xl mx-auto">
+        <div className="max-w-2xl"><NotificationsPanel /></div>
       </div>
     </WorkshopLayout>
   );

@@ -1,3 +1,4 @@
+import { Camera as CameraIcon, Receipt as ReceiptIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -117,8 +118,8 @@ export default function Compras() {
       <div className="max-w-6xl mx-auto space-y-4">
         <StockTabs title="Compras" subtitle="Cada nota lançada coloca as peças no estoque e as parcelas nas contas a pagar."
           actions={<>
-            <Link to="/oficina/compras/importar" className="btn-ghost border border-steel-200 text-sm !py-2">📷 Importar fotos das notas</Link>
-            <Link to="/oficina/compras/nova" className="btn-primary text-sm !py-2">🧾 Lançar nota</Link>
+            <Link to="/oficina/compras/importar" className="btn-ghost border border-steel-200 text-sm !py-2"><CameraIcon className="w-4 h-4" aria-hidden />Importar fotos das notas</Link>
+            <Link to="/oficina/compras/nova" className="btn-primary text-sm !py-2"><ReceiptIcon className="w-4 h-4" aria-hidden />Lançar nota</Link>
           </>} />
 
         {list === null ? (
