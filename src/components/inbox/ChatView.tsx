@@ -7,6 +7,12 @@ import {
   type Sector, type WaChat, type WaMessage,
 } from '@/lib/inbox';
 import { useAuth } from '@/contexts/AuthContext';
+import { Icon } from '@/components/home/ui';
+import type { Deal } from '@/lib/inboxDeals';
+import type { PanelTab } from './ClientPanel';
+import StageMenu from './StageMenu';
+import QuickActions from './QuickActions';
+import InboxIcon from './InboxIcon';
 import ChatAvatar from './ChatAvatar';
 import VoiceRecorder from './VoiceRecorder';
 import EmojiPicker from './EmojiPicker';
@@ -17,10 +23,12 @@ import { QuickRepliesModal, QuickReplySuggest, fillReply, matchReplies, useQuick
 const PAGE = 60;
 
 /** Conversa aberta: mensagens em tempo real + caixa de resposta */
-export default function ChatView({ chat, workshopId, connected, onBack, onToggleClient, clientOpen, onResolve, onConnect, sectors, onTransfer, onArchive, transferText }: {
+export default function ChatView({ chat, workshopId, connected, onBack, onToggleClient, clientOpen, onResolve, onConnect, deal, hasOs, onStageChanged, onOpenPanel, sectors, onTransfer, onArchive, transferText }: {
   chat: WaChat; workshopId: string; connected: boolean;
   onBack: () => void; onToggleClient: () => void; clientOpen?: boolean;
   onResolve: (resolved: boolean) => void; onConnect: () => void;
+  /** Etapa do funil e as OS por trás dela */
+  deal: Deal; hasOs: boolean; onStageChanged: () => void; onOpenPanel: (tab: PanelTab) => void;
   /** Setores ativos da oficina (sem = Inbox sem setores) */
   sectors?: Sector[];
   onTransfer?: (sectorId: string, opts: TransferOpts) => Promise<void>;
@@ -32,6 +40,8 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
   const [messages, setMessages] = useState<WaMessage[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const pushCompose = useComposeInject(s => s.push);
@@ -41,12 +51,14 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
   useEffect(() => {
     let alive = true;
     setLoading(true);
+    setFailed(false);
     setMessages([]);
     stickToBottom.current = true;
     supabase.from('whatsapp_messages').select('*').eq('chat_id', chat.id)
       .order('sent_at', { ascending: false }).limit(PAGE)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (!alive) return;
+        setFailed(!!error);
         setMessages(((data ?? []) as WaMessage[]).reverse());
         setHasMore((data?.length ?? 0) === PAGE);
         setLoading(false);
@@ -64,7 +76,7 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
       })
       .subscribe();
     return () => { alive = false; supabase.removeChannel(ch); };
-  }, [chat.id]);
+  }, [chat.id, attempt]);
 
   // Abriu a conversa → zera não lidas
   useEffect(() => {
@@ -95,34 +107,41 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
   return (
     <div className="flex-1 min-w-0 flex flex-col">
       {/* Cabeçalho */}
-      <div className="relative flex items-center gap-2 px-3 sm:px-4 py-2.5 border-b border-steel-100 bg-white shrink-0">
-        <button type="button" onClick={onBack} className="lg:hidden h-8 w-8 rounded-lg bg-steel-100 grid place-items-center text-steel-600 shrink-0" aria-label="Voltar">←</button>
-        <ChatAvatar chat={chat} size={40} />
-        <button type="button" onClick={onToggleClient} className="flex-1 min-w-0 text-left group" title={clientOpen ? 'Fechar dados do contato' : 'Ver dados do contato'}>
-          <p className="font-bold text-steel-900 truncate group-hover:text-brand-600">{chatTitle(chat)}</p>
-          <p className="text-xs text-steel-500 truncate whitespace-nowrap">{fmtPhone(chat.phone)}</p>
-        </button>
-        {waitMin > 0 && (
-          <span className={`hidden sm:inline-flex text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 ${waitMin >= URGENT_MIN ? 'bg-alert-500/10 text-alert-600' : 'bg-pending-500/10 text-pending-700'}`}>
-            ⏱ Aguardando {fmtWait(waitMin)}
-          </span>
-        )}
-        {sectors && onTransfer && <TransferMenu chat={chat} sectors={sectors} onTransfer={onTransfer} transferText={transferText ?? null} />}
-        <button type="button" onMouseDown={e => e.stopPropagation()} onClick={() => setAgendaOpen(v => !v)}
-          className={`btn-ghost !py-1.5 !px-2.5 text-xs shrink-0 ${agendaOpen ? '!bg-sky-50 !text-sky-700' : ''}`} title="Agenda: horários livres e compromissos">
-          📅<span className="hidden 2xl:inline ml-1">Agenda</span>
-        </button>
-        {agendaOpen && (
-          <MiniAgenda workshopId={workshopId} onClose={() => setAgendaOpen(false)}
-            onPropose={text => { pushCompose(text); setAgendaOpen(false); }} />
-        )}
-        {onArchive && !chat.archived_at && <ArchiveMenu onArchive={onArchive} />}
-        {chat.status === 'open' ? (
-          <button type="button" onClick={() => onResolve(true)} className="btn-secondary !py-1.5 !px-3 text-xs shrink-0">✓ Concluir</button>
-        ) : (
-          <button type="button" onClick={() => onResolve(false)} className="btn-ghost !py-1.5 !px-3 text-xs shrink-0">↺ Reabrir</button>
-        )}
-        <button type="button" onClick={onToggleClient} className={`btn-ghost !py-1.5 !px-2.5 text-xs shrink-0 ${clientOpen ? '!bg-brand-50 !text-brand-700' : ''}`} title="Dados do contato">👤</button>
+      <div className="px-2.5 sm:px-4 py-2 border-b border-steel-200 bg-white shrink-0 space-y-1.5">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={onBack} className={`lg:hidden ${ICON_BTN}`} aria-label="Voltar para a lista"><InboxIcon name="back" size={20} /></button>
+          <button type="button" onClick={onToggleClient} className="flex-1 min-w-0 flex items-center gap-2.5 text-left rounded-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" title={clientOpen ? 'Fechar dados do cliente' : 'Ver dados do cliente'}>
+            <ChatAvatar chat={chat} size={38} />
+            <span className="min-w-0">
+              <span className="block font-bold text-steel-900 truncate group-hover:text-brand-700">{chatTitle(chat)}</span>
+              <span className="block text-xs text-steel-500 truncate">
+                {fmtPhone(chat.phone)}
+                {waitMin > 0 && <span className={waitMin >= URGENT_MIN ? 'font-semibold text-brand-700' : ''}> · esperando há {fmtWait(waitMin)}</span>}
+              </span>
+            </span>
+          </button>
+          {chat.status === 'open' ? (
+            <button type="button" onClick={() => onResolve(true)} className="btn-secondary h-10 !py-0 !px-3 !rounded-lg text-[13px] shrink-0 !gap-1.5"><Icon name="check" size={15} />Finalizar</button>
+          ) : (
+            <button type="button" onClick={() => onResolve(false)} className="btn h-10 !py-0 !px-3 !rounded-lg text-[13px] shrink-0 border border-steel-200 text-steel-800 hover:bg-steel-50">Reabrir</button>
+          )}
+          <button type="button" onClick={onToggleClient} aria-pressed={!!clientOpen} aria-label="Dados do cliente" title="Dados do cliente"
+            className={`${ICON_BTN} ${clientOpen ? '!bg-steel-100 !text-steel-900' : ''}`}><Icon name="user" size={19} /></button>
+        </div>
+        <div className="relative flex items-center gap-1.5">
+          <StageMenu chat={chat} deal={deal} hasOs={hasOs} onLead={() => onOpenPanel('cliente')} onChanged={onStageChanged} />
+          {sectors && onTransfer && <TransferMenu chat={chat} sectors={sectors} onTransfer={onTransfer} transferText={transferText ?? null} />}
+          <span className="flex-1" />
+          <button type="button" onMouseDown={e => e.stopPropagation()} onClick={() => setAgendaOpen(v => !v)} aria-expanded={agendaOpen}
+            aria-label="Agenda: horários livres" title="Agenda: horários livres e compromissos" className={`${BAR_BTN} ${agendaOpen ? '!bg-steel-100' : ''}`}>
+            <Icon name="calendar" size={16} /><span className="hidden sm:inline">Agenda</span>
+          </button>
+          {agendaOpen && (
+            <MiniAgenda workshopId={workshopId} onClose={() => setAgendaOpen(false)}
+              onPropose={text => { pushCompose(text); setAgendaOpen(false); }} />
+          )}
+          {onArchive && !chat.archived_at && <ArchiveMenu onArchive={onArchive} />}
+        </div>
       </div>
 
       {chat.archived_at && (
@@ -135,25 +154,25 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
         </div>
       )}
       {chat.transferred_at && (
-        <div className="flex items-start gap-2 px-4 py-2 bg-sky-50 border-b border-sky-100 shrink-0">
+        <div className="flex items-start gap-2 px-4 py-2 bg-steel-50 border-b border-steel-200 shrink-0">
           <span className="text-sm">↪</span>
           <div className="flex-1 min-w-0 text-sm">
-            <span className="font-semibold text-sky-800">Veio do {chat.transferred_from ?? 'outro setor'}</span>
+            <span className="font-semibold text-steel-900">Veio do {chat.transferred_from ?? 'outro setor'}</span>
             {chat.transfer_note && <span className="text-steel-700"> · “{chat.transfer_note}”</span>}
           </div>
           <button type="button" onClick={() => supabase.from('whatsapp_chats').update({ transferred_at: null }).eq('id', chat.id).then()}
-            className="text-xs font-semibold text-sky-700 hover:underline shrink-0">Entendi</button>
+            className="text-xs font-semibold text-brand-700 hover:underline shrink-0">Entendi</button>
         </div>
       )}
       {chat.agent_state === 'active' && (
-        <div className="flex items-start gap-2 px-4 py-2 bg-violet-50 border-b border-violet-100 shrink-0">
-          <span className="text-sm">🤖</span>
-          <div className="flex-1 min-w-0 text-sm text-violet-900">
+        <div className="flex items-start gap-2 px-4 py-2 bg-steel-50 border-b border-steel-200 shrink-0">
+          <Icon name="bot" size={18} className="text-steel-700" />
+          <div className="flex-1 min-w-0 text-sm text-steel-900">
             <span className="font-semibold">A Recepção (IA) está atendendo</span>
-            <span className="text-violet-700"> · ela sai sozinha quando você responder</span>
+            <span className="text-steel-600"> · ela sai sozinha quando você responder</span>
           </div>
           <button type="button" onClick={() => supabase.from('whatsapp_chats').update({ agent_state: 'off' }).eq('id', chat.id).then()}
-            className="text-xs font-semibold text-violet-700 hover:underline shrink-0">Tirar a IA</button>
+            className="text-xs font-semibold text-brand-700 hover:underline shrink-0">Tirar a IA</button>
         </div>
       )}
 
@@ -164,7 +183,7 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
           const el = e.currentTarget;
           stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
-        className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 bg-[#efeae2]"
+        className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 bg-steel-50"
       >
         {hasMore && (
           <div className="text-center mb-3">
@@ -174,14 +193,22 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
           </div>
         )}
         {loading ? (
-          <p className="text-center text-sm text-steel-500 py-10">Carregando…</p>
+          <div className="space-y-3 animate-pulse" aria-label="Carregando mensagens">
+            {['w-1/2', 'w-2/5 ml-auto', 'w-3/5', 'w-1/3 ml-auto'].map(w => <div key={w} className={`h-12 rounded-xl bg-steel-200/60 ${w}`} />)}
+          </div>
+        ) : failed && messages.length === 0 ? (
+          <div className="text-center py-10">
+            <p className="text-sm font-semibold text-steel-900">Não consegui carregar as mensagens</p>
+            <button type="button" onClick={() => setAttempt(n => n + 1)} className="mt-2 text-sm font-semibold text-brand-700 underline underline-offset-2">Tentar de novo</button>
+          </div>
         ) : messages.length === 0 ? (
           <p className="text-center text-sm text-steel-500 py-10">Nenhuma mensagem ainda. Mande a primeira!</p>
         ) : (
           messages.map((m, i) => {
             const prev = messages[i - 1];
             const newDay = !prev || new Date(prev.sent_at).toDateString() !== new Date(m.sent_at).toDateString();
-            const sameSide = prev && !newDay && prev.from_me === m.from_me;
+            // Troca de autor (equipe → automática) abre um bloco novo, com o nome e o selo
+            const sameSide = prev && !newDay && prev.from_me === m.from_me && !!prev.by_agent === !!m.by_agent && prev.sent_by_name === m.sent_by_name;
             return (
               <div key={m.id}>
                 {newDay && (
@@ -197,7 +224,7 @@ export default function ChatView({ chat, workshopId, connected, onBack, onToggle
       </div>
 
       {connected ? (
-        <Composer chat={chat} workshopId={workshopId} onSent={() => { stickToBottom.current = true; }} />
+        <Composer chat={chat} workshopId={workshopId} actions={<QuickActions chat={chat} deal={deal} hasOs={hasOs} onAgenda={() => setAgendaOpen(true)} onFollowUp={() => onOpenPanel('retorno')} />} onSent={() => { stickToBottom.current = true; }} />
       ) : (
         <div className="p-3 border-t border-steel-100 bg-alert-500/5 flex items-center gap-3 shrink-0">
           <p className="text-sm text-alert-600 font-semibold flex-1">WhatsApp desconectado — não dá para enviar nem receber mensagens.</p>
@@ -216,14 +243,20 @@ const TICKS: Record<WaMessage['status'], { icon: string; cls: string; title: str
   failed:    { icon: '⚠',  cls: 'text-alert-600', title: 'Falhou' },
 };
 
+const ICON_BTN = 'h-10 w-10 shrink-0 grid place-items-center rounded-lg text-steel-600 hover:bg-steel-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
+const BAR_BTN = 'inline-flex items-center gap-1.5 h-9 px-2 rounded-lg text-xs font-semibold text-steel-600 hover:bg-steel-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
+
 function Bubble({ m, tight }: { m: WaMessage; tight: boolean }) {
   const time = new Date(m.sent_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const tick = TICKS[m.status];
   return (
     <div className={`flex ${m.from_me ? 'justify-end' : 'justify-start'} ${tight ? 'mt-0.5' : 'mt-2'}`}>
-      <div className={`max-w-[85%] sm:max-w-[70%] rounded-xl px-2.5 py-1.5 shadow-sm ${m.from_me ? 'bg-[#d9fdd3]' : 'bg-white'}`}>
-        {m.from_me && m.sent_by_name && !tight && (
-          <p className={`text-[11px] font-bold mb-0.5 ${m.by_agent ? 'text-violet-700' : 'text-emerald-700'}`}>{m.sent_by_name}</p>
+      <div className={`max-w-[85%] sm:max-w-[70%] rounded-xl px-3 py-1.5 border ${!m.from_me ? 'bg-white border-steel-200 rounded-bl-sm' : m.by_agent ? 'bg-steel-100 border-dashed border-steel-300 rounded-br-sm' : 'bg-brand-100/70 border-brand-200/70 rounded-br-sm'}`}>
+        {m.from_me && !tight && (m.sent_by_name || m.by_agent) && (
+          <p className="flex items-center gap-1.5 text-[11px] font-bold mb-0.5 text-steel-700">
+            {m.by_agent && <span className="rounded bg-steel-700 text-white px-1 py-px text-[10px] font-semibold">automático</span>}
+            {!(m.by_agent && m.sent_by_name === 'Mensagem automática') && m.sent_by_name}
+          </p>
         )}
         {m.is_deleted ? (
           <p className="text-sm italic text-steel-500">🚫 Mensagem apagada</p>
@@ -239,14 +272,14 @@ function Bubble({ m, tight }: { m: WaMessage; tight: boolean }) {
           </>
         )}
         {!m.is_deleted && m.buttons && m.buttons.length > 0 && (
-          <div className="mt-1.5 -mx-2.5 border-t border-steel-200/70 divide-y divide-steel-200/70">
+          <div className="mt-1.5 -mx-3 border-t border-steel-200/70 divide-y divide-steel-200/70">
             {m.buttons.map((b, i) => b.url ? (
               <a key={i} href={b.url} target="_blank" rel="noreferrer"
-                className="flex items-center justify-center gap-1.5 py-1.5 text-sm font-semibold text-sky-700 hover:bg-black/[0.03]">
+                className="flex items-center justify-center gap-1.5 py-1.5 text-sm font-semibold text-brand-700 hover:bg-black/[0.03]">
                 🔗 {b.text}
               </a>
             ) : (
-              <div key={i} className="flex items-center justify-center gap-1.5 py-1.5 text-sm font-semibold text-sky-700/80" title="Botão de resposta (o cliente toca no celular)">
+              <div key={i} className="flex items-center justify-center gap-1.5 py-1.5 text-sm font-semibold text-steel-600" title="Botão de resposta (o cliente toca no celular)">
                 ↩ {b.text}
               </div>
             ))}
@@ -265,7 +298,7 @@ function Bubble({ m, tight }: { m: WaMessage; tight: boolean }) {
 function waFormat(text: string): ReactNode[] {
   const re = /(\*[^*\n]+\*|_[^_\n]+_|~[^~\n]+~|https?:\/\/[^\s]+)/g;
   return text.split(re).map((part, i) => {
-    if (/^https?:\/\//.test(part)) return <a key={i} href={part} target="_blank" rel="noreferrer" className="text-sky-700 underline break-all">{part}</a>;
+    if (/^https?:\/\//.test(part)) return <a key={i} href={part} target="_blank" rel="noreferrer" className="text-brand-700 underline break-all">{part}</a>;
     if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) return <strong key={i}>{part.slice(1, -1)}</strong>;
     if (part.length > 2 && part.startsWith('_') && part.endsWith('_')) return <em key={i}>{part.slice(1, -1)}</em>;
     if (part.length > 2 && part.startsWith('~') && part.endsWith('~')) return <s key={i}>{part.slice(1, -1)}</s>;
@@ -299,7 +332,7 @@ function Media({ m }: { m: WaMessage }) {
 
 const MAX_MB = 16;
 
-function Composer({ chat, workshopId, onSent }: { chat: WaChat; workshopId: string; onSent: () => void }) {
+function Composer({ chat, workshopId, actions, onSent }: { chat: WaChat; workshopId: string; actions?: ReactNode; onSent: () => void }) {
   const chatId = chat.id;
   const { currentWorkshop } = useAuth();
   const [text, setText] = useState('');
@@ -441,10 +474,12 @@ function Composer({ chat, workshopId, onSent }: { chat: WaChat; workshopId: stri
     setFile(f);
   }
 
-  const toolBtn = 'h-10 w-9 shrink-0 rounded-xl text-lg text-steel-500 hover:bg-steel-100 grid place-items-center';
+  const toolBtn = 'h-10 w-9 shrink-0 rounded-lg text-steel-600 hover:bg-steel-100 grid place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
 
   return (
-    <form onSubmit={send} className="relative border-t border-steel-100 bg-white p-2.5 shrink-0">
+    <form onSubmit={send} className="relative border-t border-steel-200 bg-white shrink-0">
+      {actions}
+      <div className="p-2.5">
       {emojiOpen && <EmojiPicker onPick={e => insert(e)} onClose={() => setEmojiOpen(false)} />}
       {file && (
         <div className="flex items-center gap-2 mb-2 px-2 py-1.5 rounded-lg bg-steel-50 border border-steel-200 text-sm">
@@ -458,12 +493,12 @@ function Composer({ chat, workshopId, onSent }: { chat: WaChat; workshopId: stri
       ) : (
         <div className="flex items-end gap-1">
           <input ref={fileInput} type="file" className="hidden" onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} />
-          <button type="button" onClick={() => setRepliesOpen(true)} className={toolBtn} title="Respostas rápidas (ou digite /)">⚡</button>
-          <button type="button" onClick={() => setMaterialsOpen(true)} className={toolBtn} title="Biblioteca de materiais">📁</button>
-          <button type="button" onClick={() => fileInput.current?.click()} className={toolBtn} title="Anexar foto ou arquivo">📎</button>
+          <button type="button" onClick={() => setRepliesOpen(true)} className={toolBtn} title="Respostas rápidas (ou digite /)" aria-label="Respostas rápidas"><Icon name="zap" size={19} /></button>
+          <button type="button" onClick={() => setMaterialsOpen(true)} className={toolBtn} title="Biblioteca de materiais" aria-label="Biblioteca de materiais"><InboxIcon name="folder" size={19} /></button>
+          <button type="button" onClick={() => fileInput.current?.click()} className={toolBtn} title="Anexar foto ou arquivo" aria-label="Anexar foto ou arquivo"><InboxIcon name="clip" size={19} /></button>
           {/* No celular o teclado já tem emojis */}
           <button type="button" onMouseDown={e => e.stopPropagation()} onClick={() => setEmojiOpen(v => !v)}
-            className={`${toolBtn} !hidden sm:!grid ${emojiOpen ? 'bg-steel-100' : ''}`} title="Emojis">😊</button>
+            className={`${toolBtn} !hidden sm:!grid ${emojiOpen ? 'bg-steel-100' : ''}`} title="Emojis" aria-label="Emojis"><InboxIcon name="smile" size={19} /></button>
           <div className="relative flex-1 ml-1">
             {slashQuery != null && <QuickReplySuggest list={replies.list} query={slashQuery} active={suggestIdx} onPick={applyReply} />}
             <textarea
@@ -473,20 +508,22 @@ function Composer({ chat, workshopId, onSent }: { chat: WaChat; workshopId: stri
               onChange={e => setText(e.target.value)}
               onKeyDown={onKey}
               onPaste={e => { const f = e.clipboardData.files?.[0]; if (f) { e.preventDefault(); pick(f); } }}
-              placeholder={file ? 'Legenda (opcional)…' : 'Digite uma mensagem ou / para respostas rápidas…'}
-              className="input w-full !py-2.5 text-sm resize-none leading-5"
+              placeholder={file ? 'Legenda (opcional)…' : 'Mensagem'}
+              className="input w-full !py-2.5 !text-base sm:!text-sm resize-none leading-5 !rounded-lg"
+              aria-label="Mensagem"
             />
           </div>
           {!text.trim() && !file ? (
             <button type="button" onClick={() => setRecording(true)} disabled={sending}
-              className="btn-primary h-10 !px-3.5 shrink-0 ml-1 disabled:opacity-40" title="Gravar áudio">{sending ? '…' : '🎤'}</button>
+              className="btn-primary h-10 !px-3.5 shrink-0 ml-1 disabled:opacity-40" title="Gravar áudio" aria-label="Gravar áudio">{sending ? '…' : <InboxIcon name="mic" />}</button>
           ) : (
-            <button type="submit" disabled={sending} className="btn-primary h-10 !px-4 shrink-0 ml-1 disabled:opacity-40" title="Enviar">
-              {sending ? '…' : '➤'}
+            <button type="submit" disabled={sending} className="btn-primary h-10 !px-4 shrink-0 ml-1 disabled:opacity-40" title="Enviar" aria-label="Enviar">
+              {sending ? '…' : <InboxIcon name="send" />}
             </button>
           )}
         </div>
       )}
+      </div>
       {repliesOpen && (
         <QuickRepliesModal workshopId={workshopId} list={replies.list} reload={replies.reload}
           onPick={applyReply} onClose={() => setRepliesOpen(false)} />
@@ -518,9 +555,9 @@ function TransferMenu({ chat, sectors, onTransfer, transferText }: {
   const current = sectors.find(s => s.id === chat.sector_id) ?? null;
   return (
     <div ref={box} className="relative shrink-0">
-      <button type="button" onClick={() => setOpen(v => !v)} title="Setor da conversa — clique para transferir"
-        className="btn-ghost !py-1.5 !px-2.5 text-xs">
-        {current ? `${current.icon}` : '🗂️'}<span className="hidden 2xl:inline ml-1">{current?.name ?? 'Sem setor'}</span> ▾
+      <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} title="Setor da conversa — clique para transferir"
+        className={BAR_BTN}>
+        {current?.name ?? 'Sem setor'}<Icon name="chevron" size={13} />
       </button>
       {open && (
         <div className="absolute right-0 top-full mt-1 w-56 rounded-xl border border-steel-200 bg-white shadow-xl z-30 py-1">
@@ -605,7 +642,7 @@ function ArchiveMenu({ onArchive }: { onArchive: (mode: 'reply' | 'always') => v
   }, [open]);
   return (
     <div ref={box} className="relative shrink-0">
-      <button type="button" onClick={() => setOpen(v => !v)} className="btn-ghost !py-1.5 !px-2.5 text-xs" title="Arquivar (não é cliente)">🗄️</button>
+      <button type="button" onClick={() => setOpen(v => !v)} className={BAR_BTN} aria-label="Arquivar" title="Arquivar (não é cliente)"><InboxIcon name="archive" size={16} /><span className="hidden sm:inline">Arquivar</span></button>
       {open && (
         <div className="absolute right-0 top-full mt-1 w-64 rounded-xl border border-steel-200 bg-white shadow-xl z-30 py-1">
           <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-steel-400">Arquivar conversa</p>

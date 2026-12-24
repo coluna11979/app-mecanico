@@ -16,6 +16,7 @@ import { useInboxAlerts } from '@/hooks/useInboxAlerts';
 import { useWallet } from '@/lib/wallet';
 import WalletChip from '@/components/wallet/WalletChip';
 import { Icon, type IconName } from '@/components/home/ui';
+import { useApprovals } from '@/lib/approvals';
 
 type ArrivalAlert = { jobId: string; title: string };
 type FinishedAlert = { jobId: string; title: string; price: number; completedAt: string | null };
@@ -40,6 +41,7 @@ const TOP_ITEMS: NavItem[] = [
  * Menu por fluxo de trabalho. Só muda a organização e os nomes: as rotas (e com elas as permissões
  * do modo balcão e os módulos do superadmin) são as mesmas. `icon` (emoji) é usado só na gaveta do celular.
  */
+const APPROVALS = '/oficina/inbox/aprovacoes';
 const SECTIONS: NavGroup[] = [
   { key: 'atendimento', title: 'Atendimento', items: [
     { to: '/oficina/os',         icon: '📋', label: 'Ordens de serviço'    },
@@ -56,7 +58,8 @@ const SECTIONS: NavGroup[] = [
     { to: '/oficina/checkup/modelos',   icon: '🧩', label: 'Modelos'         },
   ] },
   { key: 'comunicacao', title: 'Comunicação', items: [
-    { to: '/oficina/inbox',      icon: '💬', label: 'WhatsApp dos clientes' },
+    { to: '/oficina/inbox',      icon: '💬', label: 'WhatsApp' },
+    { to: '/oficina/inbox/aprovacoes', icon: '✅', label: 'Aprovações' },
     { to: '/oficina/inbox/painel', icon: '📊', label: 'Painel do WhatsApp' },
     { to: '/oficina/inbox/status', icon: '📣', label: 'Status do WhatsApp' },
     { to: '/oficina/avaliacoes', icon: '⭐', label: 'Avaliações Google'    },
@@ -619,10 +622,27 @@ export default function WorkshopLayout({ children }: { children: ReactNode }) {
     // Meus cadastros é o básico de quem não tem o módulo Clientes: com ele ligado, usa o completo
     && !(to === '/oficina/plataforma/clientes' && !mods.disabled.includes('clientes'))
     && !(to === '/oficina/carteira' && !wallet.enabled)
+    && !(to === APPROVALS && !!role && role !== 'gestor')
     && moduleAllows(mods.disabled, to) && (!role || sessionAllows(op.session!, to));
   // WhatsApp: conversas não lidas no menu + som de mensagem nova (só para quem pode abrir o Inbox)
   const inboxUnread = useInboxAlerts(shopId, allowed('/oficina/inbox'), role);
-  const badgeOf = (to: string) => (to === '/oficina/mensagens' ? unread : to === '/oficina/inbox' ? inboxUnread : 0);
+  // Mensagens prontas esperando o gestor aprovar (contador no menu e no Inbox)
+  const canApprove = allowed(APPROVALS);
+  const loadApprovals = useApprovals(s => s.load);
+  const approvals = useApprovals(s => (canApprove && s.workshopId === shopId ? s.items?.length ?? 0 : 0));
+  const hasOsMod = moduleAllows(mods.disabled, '/oficina/os');
+  const hasReviewMod = moduleAllows(mods.disabled, '/oficina/avaliacoes');
+  useEffect(() => {
+    if (!shopId || !mods.loaded || !canApprove) return;
+    const run = () => loadApprovals({
+      workshopId: shopId, shop: currentWorkshop?.business_name ?? 'a oficina',
+      reviewLink: currentWorkshop?.google_review_url?.trim() || null, hasOs: hasOsMod, hasReviews: hasReviewMod,
+    });
+    run();
+    const t = setInterval(run, 5 * 60000);
+    return () => clearInterval(t);
+  }, [shopId, mods.loaded, canApprove, hasOsMod, hasReviewMod, currentWorkshop?.google_review_url]); // eslint-disable-line react-hooks/exhaustive-deps
+  const badgeOf = (to: string) => (to === '/oficina/mensagens' ? unread : to === '/oficina/inbox' ? inboxUnread : to === APPROVALS ? approvals : 0);
   // Tela de entrada desligada (ex.: Painel do check-up) → o item leva pra primeira ferramenta liberada do módulo
   const fix = <T extends NavItem>(i: T): T => ({ ...i, to: moduleEntry(mods.disabled, i.to) ?? i.to });
   // Permissões alteradas pelo gestor valem sem precisar digitar o PIN de novo
@@ -1378,7 +1398,7 @@ function SideItem({ T, to, label, badge }: { T: SideTokens; to: string; label: s
   return (
     <NavLink to={to}
       // Peças e Check-up têm sub-rotas com item próprio no menu
-      end={to === '/oficina/pecas' || to === '/oficina/checkup'}
+      end={to === '/oficina/pecas' || to === '/oficina/checkup' || to === '/oficina/inbox'}
       className={({ isActive }) => `relative flex items-center gap-2 h-8 px-2.5 rounded-md text-[13px] transition ${
         isActive ? `${T.itemActive} font-semibold` : T.item}`}>
       {({ isActive }) => (

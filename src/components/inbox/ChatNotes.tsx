@@ -12,7 +12,7 @@ type Note = { id: string; body: string; tag: Tag | null; author_name: string | n
 const TAGS: Record<Tag, { label: string; cls: string }> = {
   atencao:    { label: '⚠️ Atenção',    cls: 'bg-alert-500/10 text-alert-600 border-alert-500/30' },
   importante: { label: '⭐ Importante', cls: 'bg-pending-500/10 text-pending-700 border-pending-500/30' },
-  retorno:    { label: '📞 Retornar',   cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+  retorno:    { label: '📞 Retornar',   cls: 'bg-steel-100 text-steel-700 border-steel-200' },
 };
 
 export default function ChatNotes({ chatId, workshopId }: { chatId: string; workshopId: string }) {

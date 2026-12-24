@@ -1,3 +1,4 @@
+import { fmtPhone } from '@/components/os/osHelpers';
 import { useCallback, useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { supabase } from '@/lib/supabase';
@@ -161,7 +162,7 @@ export function fmtDay(iso: string) {
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-export const chatTitle = (c: WaChat) => c.customer?.full_name || c.name || c.phone;
+export const chatTitle = (c: WaChat) => c.customer?.full_name || c.name || fmtPhone(c.phone);
 
 /** Chama as edge functions do Inbox e devolve a mensagem de erro de verdade */
 export async function inboxCall<T = Record<string, unknown>>(fn: 'whatsapp-instance' | 'whatsapp-send', body: object): Promise<T> {

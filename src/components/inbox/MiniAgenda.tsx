@@ -96,7 +96,7 @@ export default function MiniAgenda({ workshopId, onPropose, onClose }: {
   return (
     <div ref={box} className="absolute right-2 top-full mt-1 w-[380px] max-w-[calc(100vw-24px)] rounded-2xl border border-steel-200 bg-white shadow-2xl z-30 overflow-hidden">
       {/* Cabeçalho: mecânico + dia */}
-      <div className="px-4 pt-3 pb-3 bg-sky-50/70 border-b border-steel-100 space-y-2.5">
+      <div className="px-4 pt-3 pb-3 bg-steel-50 border-b border-steel-100 space-y-2.5">
         <div className="flex items-center justify-between">
           <p className="font-bold text-steel-900">📅 Agenda</p>
           <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-steel-200 text-steel-600">
@@ -112,7 +112,7 @@ export default function MiniAgenda({ workshopId, onPropose, onClose }: {
             <button type="button" onClick={() => setDay(d => addDays(d, -1))} disabled={isToday}
               className="h-8 w-7 grid place-items-center text-steel-500 hover:text-steel-900 disabled:opacity-30">‹</button>
             <button type="button" onClick={() => setDay(today)}
-              className="px-1.5 text-xs font-bold text-sky-700 min-w-[64px] text-center capitalize">{dayTitle(day, today)}</button>
+              className="px-1.5 text-xs font-bold text-brand-700 min-w-[64px] text-center capitalize">{dayTitle(day, today)}</button>
             <button type="button" onClick={() => setDay(d => addDays(d, 1))}
               className="h-8 w-7 grid place-items-center text-steel-500 hover:text-steel-900">›</button>
           </div>
@@ -164,7 +164,7 @@ export default function MiniAgenda({ workshopId, onPropose, onClose }: {
         ))}
       </div>
 
-      <Link to="/oficina/agenda" className="block px-4 py-2.5 border-t border-steel-100 text-sm font-semibold text-sky-700 hover:bg-sky-50">
+      <Link to="/oficina/agenda" className="block px-4 py-2.5 border-t border-steel-100 text-sm font-semibold text-brand-700 hover:bg-steel-50">
         📅 Ver agenda completa
       </Link>
     </div>

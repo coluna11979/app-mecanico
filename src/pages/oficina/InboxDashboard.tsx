@@ -19,7 +19,7 @@ import {
 const SERIES: Record<'cliente' | Author, string> = {
   cliente: 'bg-[#2a78d6] dark:bg-[#3987e5]',
   equipe: 'bg-[#eb6834] dark:bg-[#d95926]',
-  ia: 'bg-[#1baf7a] dark:bg-[#199e70]',
+  ia: 'bg-[#4a3aa7] dark:bg-[#9085e9]',
   celular: 'bg-[#eda100] dark:bg-[#c98500]',
 };
 /** Status (bom → crítico) para a velocidade de resposta — sempre com rótulo */
@@ -48,6 +48,8 @@ export default function InboxDashboard() {
   const [sectorId, setSectorId] = useState<string>('all');
 
   const [msgs, setMsgs] = useState<StatMsg[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [chats, setChats] = useState<StatChat[]>([]);
   const [os, setOs] = useState<StatOs[]>([]);
   const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -57,6 +59,7 @@ export default function InboxDashboard() {
     let alive = true;
     setMsgs(null);
     const prev = prevRange(range);
+    setFailed(false);
     (async () => {
       // Mensagens do período + o anterior (comparação); conversas da oficina
       const [m, c] = await Promise.all([
@@ -69,6 +72,8 @@ export default function InboxDashboard() {
           .select('id, name, phone, customer_id, sector_id, created_at, awaiting_since, status, archived_at, lead_at, lead_value, source, customer:customers(full_name)')
           .eq('workshop_id', wid).order('id').range(a, b)),
       ]);
+      // Falhou: avisa, em vez de mostrar tudo zerado
+      if (m.error || c.error) { if (alive) setFailed(true); return; }
       const chatRows = (c.data ?? []) as unknown as StatChat[];
       const ids = [...new Set(chatRows.map(x => x.customer_id).filter(Boolean))] as string[];
       let osRows: StatOs[] = [];
@@ -87,7 +92,7 @@ export default function InboxDashboard() {
       setChats(chatRows); setOs(osRows); setMsgs((m.data ?? []) as StatMsg[]); setSurveys((sv ?? []) as Survey[]);
     })();
     return () => { alive = false; };
-  }, [wid, range]);
+  }, [wid, range, attempt]);
 
   /** Tudo o que o painel mostra, para um intervalo (atual ou anterior) */
   const build = (from: Date, to: Date) => {
@@ -159,10 +164,10 @@ export default function InboxDashboard() {
         {/* Cabeçalho + filtros numa linha */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">📊 Painel do WhatsApp</h1>
-            <p className="text-xs text-steel-500 dark:text-steel-400 mt-0.5">Como a oficina está atendendo pelo WhatsApp — e quanto isso vira negócio.</p>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Painel do WhatsApp</h1>
+            <p className="text-sm text-steel-600 dark:text-steel-400 mt-0.5">Como a oficina está atendendo pelo WhatsApp e o que virou serviço.</p>
           </div>
-          <Link to="/oficina/inbox" className="btn-secondary text-sm !py-2">💬 Abrir conversas</Link>
+          <Link to="/oficina/inbox" className="btn-secondary text-sm !py-2">Abrir conversas</Link>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select className="input !py-2 text-sm sm:hidden" value={preset} onChange={e => period.setPreset(e.target.value as Preset)}>
@@ -177,7 +182,18 @@ export default function InboxDashboard() {
           )}
         </div>
 
-        {!cur || !prv ? (
+        {failed ? (
+          <div className="card text-center py-10">
+            <p className="font-semibold text-steel-900 dark:text-steel-100">Não consegui carregar o painel</p>
+            <p className="text-sm text-steel-500 mt-1">Confira a internet e tente de novo.</p>
+            <button type="button" className="btn-primary mt-4" onClick={() => setAttempt(n => n + 1)}>Tentar de novo</button>
+          </div>
+        ) : cur && prv && cur.conversas === 0 && prv.conversas === 0 && waitingNow.length === 0 ? (
+          <div className="card text-center py-12">
+            <p className="font-semibold text-steel-900 dark:text-steel-100">Nenhuma conversa neste período</p>
+            <p className="text-sm text-steel-500 mt-1">Escolha outro período acima. Os números aparecem assim que os clientes escreverem.</p>
+          </div>
+        ) : !cur || !prv ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[1, 2, 3, 4].map(i => <div key={i} className="h-28 card animate-pulse" />)}</div>
         ) : (
           <>

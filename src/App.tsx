@@ -73,6 +73,7 @@ import WorkshopInbox from './pages/oficina/Inbox';
 import WorkshopInboxDashboard from './pages/oficina/InboxDashboard';
 import WorkshopInboxSettings from './pages/oficina/InboxSettings';
 import WorkshopInboxStatus from './pages/oficina/InboxStatus';
+import WorkshopInboxApprovals from './pages/oficina/InboxApprovals';
 import WorkshopInboxBots from './pages/oficina/InboxBots';
 import WorkshopInboxBotFlow from './pages/oficina/InboxBotFlow';
 import Agentes from './pages/oficina/Agentes';
@@ -251,6 +252,7 @@ export default function App() {
       <Route path="/oficina/inbox" element={<ProtectedRoute allow={['workshop']}><WorkshopInbox /></ProtectedRoute>} />
       <Route path="/oficina/inbox/painel" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxDashboard /></ProtectedRoute>} />
       <Route path="/oficina/inbox/configuracoes" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxSettings /></ProtectedRoute>} />
+      <Route path="/oficina/inbox/aprovacoes" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxApprovals /></ProtectedRoute>} />
       <Route path="/oficina/inbox/status" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxStatus /></ProtectedRoute>} />
       <Route path="/oficina/inbox/bots" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxBots /></ProtectedRoute>} />
       <Route path="/oficina/inbox/bots/:id" element={<ProtectedRoute allow={['workshop']}><WorkshopInboxBotFlow /></ProtectedRoute>} />
