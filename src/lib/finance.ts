@@ -93,13 +93,13 @@ export function paymentMixOf(entries: FinEntry[], os: FinOs[], r: Range, firstOp
   const laterTotal = round2(sum(later, x => x.open));
 
   const rows: PayMixRow[] = [
-    { key: 'dinheiro', label: '💵 Dinheiro', ...acc.dinheiro },
-    { key: 'pix', label: '⚡ PIX', ...acc.pix },
-    { key: 'debito', label: '💳 Débito', ...acc.debito },
-    { key: 'avista', label: '💳 Crédito à vista', ...acc.avista },
-    { key: 'parcelado', label: '💳 Crédito parcelado', ...acc.parcelado, detail: parcDetail || undefined },
+    { key: 'dinheiro', label: 'Dinheiro', ...acc.dinheiro },
+    { key: 'pix', label: 'PIX', ...acc.pix },
+    { key: 'debito', label: 'Débito', ...acc.debito },
+    { key: 'avista', label: 'Crédito à vista', ...acc.avista },
+    { key: 'parcelado', label: 'Crédito parcelado', ...acc.parcelado, detail: parcDetail || undefined },
     { key: 'outros', label: 'Outros', ...acc.outros },
-    { key: 'depois', label: '🕒 Pagar depois', total: laterTotal, count: later.length },
+    { key: 'depois', label: 'Pagar depois', total: laterTotal, count: later.length },
   ].filter(x => x.total > 0.009).map(x => ({ ...x, total: round2(x.total) }));
   return { rows, total: round2(sum(rows, x => x.total)) };
 }
@@ -290,9 +290,9 @@ export function receivedGroups(entries: FinEntry[], r: Range) {
   const other = m.filter(x => !['pix', 'debito', 'credito', 'dinheiro'].includes(x.method)).reduce((a, x) => a + x.total, 0);
   return {
     rows: [
-      { key: 'pix', label: '⚡ PIX', total: get('pix') },
-      { key: 'cartao', label: '💳 Cartão', total: card },
-      { key: 'dinheiro', label: '💵 Dinheiro', total: get('dinheiro') },
+      { key: 'pix', label: 'PIX', total: get('pix') },
+      { key: 'cartao', label: 'Cartão', total: card },
+      { key: 'dinheiro', label: 'Dinheiro', total: get('dinheiro') },
       { key: 'outros', label: 'Outros', total: other },
     ].filter(x => x.total > 0),
     installments: m.find(x => x.method === 'credito')?.installmentTotal ?? 0,

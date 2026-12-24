@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fmtPhone, waNumber } from '@/components/os/osHelpers';
@@ -48,7 +49,7 @@ export default function SendWhatsAppModal({ phone, messages, onClose, onSent, cu
     setSending(true);
     try {
       const chatId = await inbox.send({ phone: wa, text, customerId, name: customerName, sectorKind });
-      toast.success('Enviado pelo WhatsApp da oficina ✓');
+      toast.success('Enviado pelo WhatsApp da oficina');
       onSent?.(kind);
       onClose();
       return chatId;
@@ -68,8 +69,8 @@ export default function SendWhatsAppModal({ phone, messages, onClose, onSent, cu
     <div className="fixed inset-0 z-50 bg-steel-900/60 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
-          <h2 className="text-lg font-bold">📲 {title ?? 'Enviar pelo WhatsApp'}</h2>
-          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100" aria-label="Fechar">✕</button>
+          <h2 className="text-lg font-bold">{title ?? 'Enviar pelo WhatsApp'}</h2>
+          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100" aria-label="Fechar"><X className="w-4 h-4" aria-hidden /></button>
         </div>
         <div className="px-6 py-4 space-y-4 overflow-y-auto">
           {messages.length > 1 && (

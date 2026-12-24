@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -63,7 +64,7 @@ export default function Carteira() {
   if (cfg && !enabled) {
     return (
       <WorkshopLayout>
-        <h1 className="text-3xl font-bold tracking-tight text-steel-900 mb-4">Carteira</h1>
+        <div className="mb-4"><PageHeader title="Carteira" /></div>
         <div className="card max-w-xl text-steel-600">A carteira ainda não está disponível.</div>
       </WorkshopLayout>
     );
@@ -73,11 +74,8 @@ export default function Carteira() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-2xl space-y-5">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-steel-900">Carteira</h1>
-          <p className="text-sm text-steel-500 mt-1">Deixe saldo aqui e pague as demandas com um toque quando o mecânico chegar.</p>
-        </div>
+      <div className="ofc-narrow max-w-6xl mx-auto space-y-5">
+        <PageHeader title="Carteira" subtitle="Deixe saldo aqui e pague as demandas com um toque quando o mecânico chegar." />
 
         {/* Saldo */}
         <div className="rounded-2xl bg-steel-900 text-white p-5 space-y-3">

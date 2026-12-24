@@ -1,3 +1,4 @@
+import { Plus as PlusIcon, Receipt as ReceiptIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -101,8 +102,8 @@ export default function EstoquePainel() {
       <div className="max-w-6xl mx-auto space-y-5">
         <StockTabs title="Painel do estoque" subtitle="O que precisa de atenção, quanto há na prateleira e o que mais sai."
           actions={<>
-            <Link to="/oficina/pecas?nova=1" className="btn-ghost border border-steel-200 text-sm !py-2">+ Nova peça</Link>
-            {access.compras && <Link to="/oficina/compras/nova" className="btn-primary text-sm !py-2">🧾 Lançar nota</Link>}
+            <Link to="/oficina/pecas?nova=1" className="btn-ghost border border-steel-200 text-sm !py-2"><PlusIcon className="w-4 h-4" aria-hidden />Nova peça</Link>
+            {access.compras && <Link to="/oficina/compras/nova" className="btn-primary text-sm !py-2"><ReceiptIcon className="w-4 h-4" aria-hidden />Lançar nota</Link>}
           </>} />
 
         {!kpi || !data ? (

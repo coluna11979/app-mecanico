@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -173,11 +174,9 @@ export default function ConsultaTecnica() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-3xl mx-auto space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Consulta de óleo e filtros</h1>
-          <p className="text-sm text-steel-500">{canPlate ? 'Digite a placa' : 'Escolha o modelo'} e veja qual óleo, quantos litros e quais filtros o carro usa.</p>
-        </div>
+      <div className="ofc-narrow max-w-6xl mx-auto space-y-4">
+        <PageHeader title="Consulta de óleo e filtros"
+          subtitle={`${canPlate ? 'Digite a placa' : 'Escolha o modelo'} e veja qual óleo, quantos litros e quais filtros o carro usa.`} />
 
         {plateInfo?.name ? (
           <div className="rounded-xl bg-signal-50 border border-signal-200 px-3 py-2 text-sm">

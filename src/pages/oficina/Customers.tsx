@@ -1,3 +1,9 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { CalendarClock, Check, ClipboardList, Ellipsis, MessageCircle, Phone, Plus as PlusIcon, Search, SearchX, SlidersHorizontal, Users, Wrench, X } from 'lucide-react';
+import { Button } from '@/components/oficina-ui/Button';
+import { EmptyState, ListSkeleton } from '@/components/oficina-ui/States';
+import { cx, FOCUS } from '@/components/oficina-ui/cx';
+import { SEGMENT_TONE, TAG } from '@/components/customers/segmentTone';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -9,7 +15,6 @@ import { fmtBRL, fmtPhone, waNumber } from '@/components/os/osHelpers';
 import CustomerForm from '@/components/customers/CustomerForm';
 import CallToday, { callMessage, type CallItem } from '@/components/customers/CallToday';
 import NewOsModal, { type NewOsPreset } from '@/components/os/NewOsModal';
-import { Icon } from '@/components/home/ui';
 import { onlyDigits, plateNorm, timeAgo } from '@/lib/customers';
 import {
   SEGMENTS, baseInsights, callReason, reasonLabel, serviceDueDays, serviceDueSoon, staleQuote, vehicleUsage,
@@ -263,31 +268,21 @@ export default function Customers() {
   return (
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto space-y-4">
-        <header className="flex flex-wrap justify-between items-center gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl lg:text-[28px] font-bold tracking-tight text-steel-900 leading-tight">Clientes</h1>
-            {!loading && (
-              <div className="flex flex-col">
-                <span className="text-sm text-steel-600">{rows.length.toLocaleString('pt-BR')} clientes</span>
-                {noPhone > 0 && (
-                  <button onClick={() => go('nophone')} className="self-start text-xs text-steel-400 hover:text-brand-600 hover:underline transition">
-                    {noPhone.toLocaleString('pt-BR')} precisam de telefone
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-          <button onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 text-white px-3.5 h-10 lg:h-9 text-sm font-semibold hover:bg-brand-600 transition">
-            <Icon name="plus" size={16} />Novo cliente
-          </button>
-        </header>
+        <PageHeader title="Clientes"
+          subtitle={!loading && (
+            <div className="flex flex-col">
+              <span>{rows.length.toLocaleString('pt-BR')} clientes</span>
+              {noPhone > 0 && (
+                <button onClick={() => go('nophone')} className="self-start text-ofc-caption text-ofc-text-3 hover:text-ofc-text underline underline-offset-2">
+                  {noPhone.toLocaleString('pt-BR')} precisam de telefone
+                </button>
+              )}
+            </div>
+          )}
+          actions={<button onClick={() => setCreating(true)} className="btn-primary"><PlusIcon className="w-4 h-4" aria-hidden />Novo cliente</button>} />
 
         {loading ? (
-          <div className="space-y-4">
-            <div className="h-40 rounded-xl bg-white ring-1 ring-steel-200/70 animate-pulse" />
-            <div className="h-72 rounded-xl bg-white ring-1 ring-steel-200/70 animate-pulse" />
-          </div>
+          <ListSkeleton rows={6} />
         ) : (
           <>
             {shop && (
@@ -298,12 +293,13 @@ export default function Customers() {
             {/* Busca + filtros principais */}
             <section className="space-y-3">
               <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-                <div className="relative lg:w-80 shrink-0">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400"><Icon name="search" size={16} /></span>
-                  <input className="input pl-9 text-sm lg:!py-1.5" placeholder="Nome, telefone, placa ou CPF"
+                <label className="relative lg:w-72 shrink-0">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ofc-text-3" aria-hidden />
+                  <input type="search" aria-label="Buscar cliente" placeholder="Nome, telefone, placa ou CPF"
+                    className={cx('w-full h-11 sm:h-9 pl-9 pr-3 rounded-ofc border border-ofc-line-strong bg-ofc-surface text-base sm:text-ofc-body text-ofc-text placeholder:text-ofc-text-3', FOCUS)}
                     value={search} onChange={e => { setSearch(e.target.value); setShown(PAGE); }} />
-                </div>
-                <div className="flex gap-1.5 overflow-x-auto lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0">
+                </label>
+                <div className="flex gap-1.5 overflow-x-auto no-scrollbar lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0">
                   {MAIN_FILTERS.map(f => (
                     <Chip key={f.key} active={filter === f.key} onClick={() => go(f.key)}
                       label={f.label} count={f.key === 'all' ? undefined : counts[f.key]} />
@@ -321,9 +317,9 @@ export default function Customers() {
               {/* Segmento escolhido em "Mais filtros" aparece como etiqueta removível */}
               {MORE_FILTERS.some(f => f.key === filter) && (
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-steel-900 text-white px-3 h-7 font-semibold">
+                  <span className="inline-flex items-center gap-1.5 rounded-ofc bg-ofc-navy text-white px-3 h-8 font-semibold">
                     {MORE_FILTERS.find(f => f.key === filter)!.label}
-                    <button onClick={() => go('all')} aria-label="Tirar filtro" className="text-steel-300 hover:text-white">✕</button>
+                    <button onClick={() => go('all')} aria-label="Tirar filtro" className="text-white/70 hover:text-white"><X className="w-3.5 h-3.5" aria-hidden /></button>
                   </span>
                 </div>
               )}
@@ -340,17 +336,16 @@ export default function Customers() {
 
             {/* Lista */}
             {list.length === 0 ? (
-              <div className="rounded-xl bg-white ring-1 ring-steel-200/70 text-center text-steel-500 py-12 px-4">
-                {rows.length === 0
-                  ? <><p className="font-semibold text-steel-800">Nenhum cliente ainda</p><p className="text-sm mt-1">Cadastre seu primeiro cliente e comece a construir o histórico.</p></>
-                  : <p className="text-sm">Nenhum cliente com esse filtro ou busca.</p>}
-              </div>
+              rows.length === 0
+                ? <EmptyState icon={Users} title="Nenhum cliente ainda" description="Cadastre o primeiro cliente e comece a construir o histórico."
+                    action={<Button variant="primary" icon={PlusIcon} onClick={() => setCreating(true)}>Novo cliente</Button>} />
+                : <EmptyState icon={SearchX} title="Nenhum cliente com esse filtro ou busca" />
             ) : (
-              <div className="md:rounded-xl md:bg-white md:ring-1 md:ring-steel-200/70">
-                <div className="hidden md:grid sticky top-0 z-10 bg-white/95 backdrop-blur rounded-t-xl grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_110px_120px_minmax(0,1.5fr)_72px] gap-3 pl-4 pr-2 py-2.5 border-b border-steel-100 text-[11px] font-semibold uppercase tracking-wide text-steel-400">
+              <div className="md:rounded-ofc-card md:bg-ofc-surface md:border md:border-ofc-line md:shadow-ofc">
+                <div className="hidden md:grid sticky top-0 z-10 bg-ofc-surface rounded-t-ofc-card grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_110px_120px_minmax(0,1.5fr)_72px] gap-3 pl-4 pr-2 py-2.5 border-b border-ofc-line text-ofc-label font-semibold uppercase text-ofc-text-3">
                   <span>Cliente</span><span>Veículo</span><span>Última visita</span><span className="text-right">Total gasto</span><span>Próxima ação</span><span />
                 </div>
-                <ul className="space-y-2 md:space-y-0 md:divide-y md:divide-steel-100">
+                <ul className="space-y-2 md:space-y-0 md:divide-y md:divide-ofc-line">
                   {list.slice(0, shown).map(r => (
                     <CustomerRow key={r.id} r={r} shopId={shop?.id ?? ''} shopName={shop?.business_name ?? ''}
                       onOpen={() => nav(`/oficina/clientes/${r.id}`)}
@@ -360,7 +355,7 @@ export default function Customers() {
                   ))}
                 </ul>
                 {list.length > shown && (
-                  <button onClick={() => setShown(s => s + PAGE)} className="w-full mt-2 md:mt-0 py-3 text-sm font-semibold text-brand-600 hover:bg-steel-50 rounded-xl md:rounded-none md:rounded-b-xl bg-white md:bg-transparent ring-1 ring-steel-200/70 md:ring-0 md:border-t md:border-steel-100">
+                  <button onClick={() => setShown(s => s + PAGE)} className="w-full mt-2 md:mt-0 py-3 text-sm font-semibold text-ofc-text hover:bg-ofc-muted rounded-xl md:rounded-none md:rounded-b-xl bg-white md:bg-transparent ring-1 ring-steel-200/70 md:ring-0 md:border-t md:border-steel-100">
                     Mostrar mais ({(list.length - shown).toLocaleString('pt-BR')} restantes)
                   </button>
                 )}
@@ -386,10 +381,10 @@ export default function Customers() {
             setNewOs(null);
             const n = String(number ?? '').padStart(4, '0');
             if (isCheckup) {
-              toast.success(`OS nº ${n} aberta ✓ — faça o check-up`);
+              toast.success(`OS nº ${n} aberta — faça o check-up`);
               nav(`/oficina/checkup?os=${id}`);
             } else {
-              toast.success(`OS nº ${n} aberta ✓ — lance as peças e serviços`);
+              toast.success(`OS nº ${n} aberta — lance as peças e serviços`);
               nav(`/oficina/os/${id}`);
             }
           }}
@@ -402,8 +397,8 @@ export default function Customers() {
 function Chip({ label, count, active, onClick }: { label: string; count?: number; active: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick}
-      className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-semibold ring-1 transition ${
-        active ? 'bg-steel-900 text-white ring-steel-900' : 'bg-white text-steel-600 ring-steel-200 hover:ring-steel-300'}`}>
+      className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-9 rounded-ofc text-xs font-semibold ring-1 transition ${
+        active ? 'bg-ofc-navy text-white ring-ofc-navy' : 'bg-white text-steel-600 ring-steel-200 hover:ring-steel-300'}`}>
       {label}
       {count != null && <span className={`tabular-nums ${active ? 'text-steel-300' : 'text-steel-400'}`}>{count.toLocaleString('pt-BR')}</span>}
     </button>
@@ -429,6 +424,7 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
     ? (contacted ? `Chamado ${timeAgo(r.last_contacted_at)}` : reasonLabel(r.reason))
     : canOs && r.ins.openOs > 0 ? `${r.ins.openOs} OS em aberto` : null;
   const stop = (e: React.MouseEvent) => e.stopPropagation();
+  const ActionIcon = contacted ? Check : r.reason?.kind === 'quote' ? ClipboardList : r.reason?.kind === 'service' ? CalendarClock : r.reason ? Phone : Wrench;
 
   return (
     <li onClick={onOpen} className="cursor-pointer transition pl-4 pr-2 py-3 md:py-2.5 min-h-[56px]
@@ -436,17 +432,17 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
       grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_110px_120px_minmax(0,1.5fr)_72px] gap-x-3 gap-y-1 items-center">
       {/* Cliente */}
       <div className="min-w-0 flex items-center gap-3">
-        <span className={`h-9 w-9 rounded-full grid place-items-center shrink-0 text-xs font-bold ${r.ins.vip ? 'bg-amber-100 text-amber-800 ring-2 ring-amber-300' : 'bg-steel-100 text-steel-600'}`}>
+        <span className={`h-9 w-9 rounded-full grid place-items-center shrink-0 text-xs font-bold ${r.ins.vip ? 'bg-ofc-navy text-white' : 'bg-ofc-muted text-ofc-text-2'}`}>
           {initials(r.full_name)}
         </span>
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-semibold text-steel-900 truncate">{r.full_name}</span>
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+            <span className="font-semibold text-steel-900 truncate max-w-full">{r.full_name}</span>
             {r.ins.vip && (
-              <span title="VIP: entre os 20% que mais gastam" className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">⭐ VIP</span>
+              <span title="VIP: entre os 20% que mais gastam" className={cx(TAG, 'shrink-0 bg-ofc-navy text-white')}>VIP</span>
             )}
             {r.ins.segment !== 'regular' && (
-              <span title={seg.hint} className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded ${seg.cls}`}>{seg.label}</span>
+              <span title={seg.hint} className={cx(TAG, 'shrink-0', SEGMENT_TONE[r.ins.segment], r.ins.segment === 'lead' && '!hidden md:!inline-flex')}>{seg.label}</span>
             )}
           </div>
           <div className="text-xs text-steel-500 truncate">
@@ -467,10 +463,9 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
       {/* Próxima ação */}
       <div className="hidden md:block min-w-0">
         {action && (
-          <span title={action} className={`inline-flex max-w-full items-center gap-1 truncate rounded-md px-2 py-1 text-xs font-semibold ${
-            contacted ? 'bg-steel-50 text-steel-400' : r.reason?.kind === 'quote' ? 'bg-brand-50 text-brand-700'
-              : r.reason ? 'bg-pending-500/10 text-pending-700' : 'bg-sky-50 text-sky-700'}`}>
-            <span className="shrink-0">{contacted ? '✓' : r.reason?.kind === 'quote' ? '📋' : r.reason?.kind === 'service' ? '📅' : r.reason ? '📞' : '🔧'}</span>
+          <span title={action} className={cx('inline-flex max-w-full items-center gap-1.5 text-ofc-caption font-semibold',
+            contacted ? 'text-ofc-text-3' : r.reason && r.reason.kind !== 'quote' ? 'text-ofc-warning' : 'text-ofc-text')}>
+            <ActionIcon className="w-3.5 h-3.5 shrink-0" aria-hidden />
             <span className="truncate">{action}</span>
           </span>
         )}
@@ -486,7 +481,7 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
           <WhatsAppButton phone={wa} text={callMessage(shopId, shopName, { name: r.full_name, car: r.car, lastService: r.lastService }, r.reason)}
             customerId={r.id} customerName={r.full_name}
             className="h-10 w-10 md:h-9 md:w-9 grid place-items-center rounded-lg text-steel-400 hover:text-emerald-600 hover:bg-emerald-50 transition">
-            <Icon name="chat" size={17} />
+            <MessageCircle className="w-4 h-4" aria-hidden />
           </WhatsAppButton>
         ) : <span className="h-10 w-10 md:h-9 md:w-9" />}
         <RowMenu items={[
@@ -516,7 +511,7 @@ function RowMenu({ items }: { items: { label: string; onClick: () => void; muted
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen(o => !o)} aria-label="Mais ações" aria-expanded={open}
         className="h-10 w-10 md:h-9 md:w-9 grid place-items-center rounded-lg text-steel-400 hover:text-steel-700 hover:bg-steel-100 transition">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+        <Ellipsis className="w-4 h-4" aria-hidden />
       </button>
       {open && (
         <>
@@ -558,9 +553,9 @@ function MoreFilters({ value, counts, active, onApply, onClear }: {
   return (
     <div className="relative shrink-0" ref={ref}>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className={`inline-flex items-center gap-1 px-3 h-8 rounded-full text-xs font-semibold ring-1 transition ${
-          active ? 'bg-steel-900 text-white ring-steel-900' : 'bg-white text-steel-600 ring-steel-200 hover:ring-steel-300'}`}>
-        <Icon name="sliders" size={14} />
+        className={`inline-flex items-center gap-1 px-3 h-9 rounded-ofc text-xs font-semibold ring-1 transition ${
+          active ? 'bg-ofc-navy text-white ring-ofc-navy' : 'bg-white text-steel-600 ring-steel-200 hover:ring-steel-300'}`}>
+        <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden />
         Mais filtros{active ? ' •' : ''}
       </button>
       {open && (
@@ -608,7 +603,7 @@ function MoreFilters({ value, counts, active, onApply, onClear }: {
                 Limpar
               </button>
               <button onClick={() => { onApply(draft); setOpen(false); }}
-                className="flex-[2] inline-flex items-center justify-center rounded-lg bg-brand-500 text-white h-10 lg:h-9 text-sm font-semibold hover:bg-brand-600">
+                className="flex-[2] inline-flex items-center justify-center rounded-lg bg-ofc-primary text-ofc-on-primary h-10 lg:h-9 text-sm font-bold hover:bg-ofc-primary-hover">
                 Aplicar filtros
               </button>
             </div>

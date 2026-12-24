@@ -65,7 +65,7 @@ export default function AddItemModal({ osId, workshopId, position, team, osMecha
     setBusy(false);
     if (error) return toast.error('Não foi possível incluir: ' + error.message);
     await onAdded?.();
-    toast.success('Item incluído ✓ — o total da OS foi atualizado');
+    toast.success('Item incluído — o total da OS foi atualizado');
     onSaved();
     onClose();
   }

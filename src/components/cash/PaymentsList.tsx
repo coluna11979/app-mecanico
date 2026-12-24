@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -28,19 +29,19 @@ export function paidResponsibles(os: PaidOs): { label: string; missing: boolean 
   const labor = (os.items ?? []).filter(i => i.kind === 'labor');
   if (!labor.length) {
     // Só peças (venda de balcão): não tem serviço, não precisa de responsável
-    if ((os.items ?? []).length) return { label: '🛒 Venda de peças', missing: false };
-    if (os.executor === 'platform') return { label: '🌐 Mecânico da plataforma', missing: false };
-    return os.mechanic ? { label: `🔧 ${os.mechanic.name}`, missing: false } : { label: '⚠️ Sem responsável pelo serviço', missing: true };
+    if ((os.items ?? []).length) return { label: 'Venda de peças', missing: false };
+    if (os.executor === 'platform') return { label: 'Mecânico da plataforma', missing: false };
+    return os.mechanic ? { label: `${os.mechanic.name}`, missing: false } : { label: 'Sem responsável pelo serviço', missing: true };
   }
   const names = new Set<string>();
   let missing = false;
   for (const i of labor) {
-    if (i.executor === 'platform') names.add('🌐 Plataforma');
-    else if (i.mechanic?.name ?? os.mechanic?.name) names.add(`🔧 ${i.mechanic?.name ?? os.mechanic!.name}`);
-    else if (os.executor === 'platform') names.add('🌐 Plataforma');
+    if (i.executor === 'platform') names.add('Plataforma');
+    else if (i.mechanic?.name ?? os.mechanic?.name) names.add(`${i.mechanic?.name ?? os.mechanic!.name}`);
+    else if (os.executor === 'platform') names.add('Plataforma');
     else missing = true;
   }
-  if (missing) names.add('⚠️ serviço sem responsável');
+  if (missing) names.add('serviço sem responsável');
   return { label: [...names].join(' · '), missing };
 }
 
@@ -100,13 +101,13 @@ export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum re
     const active = rows.filter(r => !r.cancelled_at);
     if (active.length === 1) setFixing(active[0]);
     else if (active.length === 0) toast.info('Esta OS ainda não tem pagamento lançado — receba pelo Caixa.');
-    else { boxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast.info('Toque em ✏️ Corrigir no pagamento que quer mudar.'); }
+    else { boxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast.info('Toque em Corrigir no pagamento que quer mudar.'); }
   }, [openFix]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (rows === null) return empty === null ? null : <div className="space-y-2">{[1, 2].map(i => <div key={i} className="h-14 bg-white rounded-2xl animate-pulse" />)}</div>;
+  if (rows === null) return empty === null ? null : <div className="space-y-2">{[1, 2].map(i => <div key={i} className="h-14 bg-white rounded-ofc-card animate-pulse" />)}</div>;
   if (rows.length === 0) {
     if (empty === null) return null;
-    return <div>{title && <h2 className="text-sm font-bold text-steel-700 mb-2">{title}</h2>}<div className="card text-center py-8 text-sm text-steel-500">{empty}</div></div>;
+    return <div>{title && <h2 className="text-sm font-bold text-ofc-text mb-2">{title}</h2>}<div className="card text-center py-8 text-sm text-ofc-text-3">{empty}</div></div>;
   }
 
   const valid = rows.filter(r => !r.cancelled_at);
@@ -114,11 +115,11 @@ export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum re
     <div ref={boxRef}>
     {title && (
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <h2 className="text-sm font-bold text-steel-700">{title}</h2>
-        <span className="text-xs text-steel-500">{valid.length} recebimento{valid.length === 1 ? '' : 's'} · <strong className="text-steel-700">{brl(valid.reduce((a, r) => a + Number(r.amount), 0))}</strong></span>
+        <h2 className="text-sm font-bold text-ofc-text">{title}</h2>
+        <span className="text-xs text-ofc-text-3">{valid.length} recebimento{valid.length === 1 ? '' : 's'} · <strong className="text-ofc-text">{brl(valid.reduce((a, r) => a + Number(r.amount), 0))}</strong></span>
       </div>
     )}
-    <div className="card p-0 divide-y divide-steel-100">
+    <div className="card p-0 divide-y divide-ofc-line">
       {rows.map(p => {
         const os = p.service_order;
         const cancelled = !!p.cancelled_at;
@@ -127,7 +128,7 @@ export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum re
           `${METHODS[e.method]?.icon ?? ''} ${METHODS[e.method]?.label ?? e.method}${e.installments > 1 ? ` ${e.installments}x` : ''} ${brl(e.amount)}`);
         const body = (
           <>
-            <div className="text-xs text-steel-400 w-16 shrink-0 leading-tight">
+            <div className="text-xs text-ofc-text-3 w-16 shrink-0 leading-tight">
               {new Date(p.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}<br />
               {new Date(p.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
             </div>
@@ -135,32 +136,32 @@ export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum re
               {showOs && os && (
                 <div className={`text-sm font-semibold truncate ${cancelled ? 'line-through' : ''}`}>
                   OS nº {osNum(os)} · {os.customer?.full_name ?? 'Sem cliente'}
-                  {os.vehicle?.plate ? <span className="font-normal text-steel-500"> · {os.vehicle.plate}</span> : null}
+                  {os.vehicle?.plate ? <span className="font-normal text-ofc-text-3"> · {os.vehicle.plate}</span> : null}
                 </div>
               )}
-              <div className="text-xs text-steel-500 truncate">{forms.join(' + ')}</div>
+              <div className="text-xs text-ofc-text-3 truncate">{forms.join(' + ')}</div>
               {showOs && os && !cancelled && (() => {
                 const r = paidResponsibles(os);
-                return <div className={`text-[11px] truncate ${r.missing ? 'text-pending-800 font-semibold' : 'text-steel-500'}`}>{r.label}</div>;
+                return <div className={`text-[11px] truncate ${r.missing ? 'text-ofc-warning font-semibold' : 'text-ofc-text-3'}`}>{r.label}</div>;
               })()}
-              <div className="text-[11px] text-steel-400 truncate">
+              <div className="text-[11px] text-ofc-text-3 truncate">
                 {[p.operator_id && ops[p.operator_id] ? `recebido por ${ops[p.operator_id]}` : null,
                   p.discount > 0 ? `desconto ${brl(p.discount)}` : null,
                   p.change_given > 0 ? `troco ${brl(p.change_given)}` : null,
                   cancelled ? `ESTORNADO: ${p.cancel_reason}` : null].filter(Boolean).join(' · ')}
               </div>
             </div>
-            <div className={`font-bold shrink-0 ${cancelled ? 'text-steel-400 line-through' : 'text-signal-700'}`}>{brl(p.amount)}</div>
+            <div className={`font-bold shrink-0 ${cancelled ? 'text-ofc-text-3 line-through' : 'text-ofc-success'}`}>{brl(p.amount)}</div>
             {fix && !cancelled && (
               <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); setFixing(p); }}
-                className="btn-secondary text-xs !px-2.5 !py-1.5 shrink-0 whitespace-nowrap" title="Trocar a forma de pagamento sem reabrir a OS">✏️ Corrigir</button>
+                className="btn-secondary text-xs !px-2.5 !py-1.5 shrink-0 whitespace-nowrap" title="Trocar a forma de pagamento sem reabrir a OS">Corrigir</button>
             )}
             {showOs && os && <span className="text-steel-300 shrink-0">›</span>}
           </>
         );
         return showOs && os ? (
           <div key={p.id} className="flex items-center">
-            <Link to={`/oficina/os/${os.id}`} className={`flex-1 min-w-0 flex items-center gap-3 px-4 py-3 hover:bg-steel-50 transition ${cancelled ? 'opacity-60' : ''}`}>
+            <Link to={`/oficina/os/${os.id}`} className={`flex-1 min-w-0 flex items-center gap-3 px-4 py-3 hover:bg-ofc-muted transition ${cancelled ? 'opacity-60' : ''}`}>
               {body}
             </Link>
             {action && !cancelled && <div className="pr-4 shrink-0">{action(os)}</div>}
@@ -222,33 +223,33 @@ function FixPaymentModal({ payment, wid, sid, onClose, onDone }: {
     }
     setBusy(false);
     toast.success(deferring
-      ? `Corrigido ✓ — ${brl(laterAmount)} para pagar até ${new Date(`${dueDate}T12:00:00`).toLocaleDateString('pt-BR')}`
-      : 'Pagamento corrigido ✓');
+      ? `Corrigido — ${brl(laterAmount)} para pagar até ${new Date(`${dueDate}T12:00:00`).toLocaleDateString('pt-BR')}`
+      : 'Pagamento corrigido');
     onDone();
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-ofc-card w-full max-w-md max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold">✏️ Corrigir pagamento</h2>
-            <div className="text-sm text-steel-500">
+            <h2 className="text-xl font-bold">Corrigir pagamento</h2>
+            <div className="text-sm text-ofc-text-3">
               {new Date(payment.created_at).toLocaleDateString('pt-BR')} · {brl(original)}
               {payment.service_order ? ` · OS nº ${osNum(payment.service_order)}` : ''}
             </div>
           </div>
-          <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
+          <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-xl leading-none" aria-label="Fechar">×</button>
         </div>
-        <p className="text-[11px] text-steel-500 mt-2">A OS continua concluída; data, caixa e quem recebeu não mudam.</p>
+        <p className="text-[11px] text-ofc-text-3 mt-2">A OS continua concluída; data, caixa e quem recebeu não mudam.</p>
 
         <div className="label mt-4 mb-2">Formas de pagamento</div>
         <div className="space-y-2">
           {parts.map((p, i) => (
             <div key={i} className="flex gap-2 items-center">
-              <select className={`input flex-1 min-w-0 ${p.method === LATER ? '!border-brand-300 !bg-brand-50' : ''}`} value={p.method} onChange={e => setPart(i, { method: e.target.value as Part['method'], installments: 1 })}>
-                {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].icon} {METHODS[m].label}</option>)}
-                <option value={LATER}>🕒 Pagar depois</option>
+              <select className={`input flex-1 min-w-0 ${p.method === LATER ? '!border-ofc-line-strong !bg-ofc-muted' : ''}`} value={p.method} onChange={e => setPart(i, { method: e.target.value as Part['method'], installments: 1 })}>
+                {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].label}</option>)}
+                <option value={LATER}>Pagar depois</option>
               </select>
               {p.method === 'credito' && (
                 <select className="input !w-16 shrink-0 !px-2" value={p.installments} onChange={e => setPart(i, { installments: Number(e.target.value) })}>
@@ -257,27 +258,27 @@ function FixPaymentModal({ payment, wid, sid, onClose, onDone }: {
               )}
               <input className="input !w-28 shrink-0 text-right" inputMode="decimal" placeholder="0,00" value={p.amount} onChange={e => setPart(i, { amount: e.target.value })} />
               {parts.length > 1 && (
-                <button onClick={() => setParts(ps => ps.filter((_, j) => j !== i))} className="text-steel-400 hover:text-alert-600 px-1" aria-label="Remover">✕</button>
+                <button onClick={() => setParts(ps => ps.filter((_, j) => j !== i))} className="text-ofc-text-3 hover:text-ofc-danger px-1" aria-label="Remover"><X className="w-4 h-4" aria-hidden /></button>
               )}
             </div>
           ))}
         </div>
         <button onClick={() => setParts(ps => [...ps, { method: 'pix', amount: diff < 0 ? moneyStr(-diff) : '', installments: 1 }])}
-          className="text-sm font-semibold text-brand-600 mt-2">+ Dividir em outra forma</button>
+          className="text-sm font-semibold text-ofc-text mt-2">+ Dividir em outra forma</button>
 
-        <div className={`mt-3 text-sm font-semibold ${Math.abs(diff) < 0.005 ? 'text-signal-700' : 'text-pending-800'}`}>
-          {Math.abs(diff) < 0.005 ? `✓ Total ${brl(total)} (igual ao lançado)` : `Total ${brl(total)} — ${diff > 0 ? 'a mais' : 'a menos'} ${brl(Math.abs(diff))} que o lançado`}
+        <div className={`mt-3 text-sm font-semibold ${Math.abs(diff) < 0.005 ? 'text-ofc-success' : 'text-ofc-warning'}`}>
+          {Math.abs(diff) < 0.005 ? `Total ${brl(total)} (igual ao lançado)` : `Total ${brl(total)} — ${diff > 0 ? 'a mais' : 'a menos'} ${brl(Math.abs(diff))} que o lançado`}
         </div>
 
         {deferring && (
-          <div className="mt-3 rounded-2xl border-2 border-brand-300 bg-brand-50/40 p-3">
-            <div className="font-semibold text-sm">🕒 {brl(laterAmount)} para pagar depois</div>
-            <div className="text-[11px] text-steel-500">Sai do recebimento (não foi pago) e a OS fica em "Pagar depois" e no Financeiro → OS a receber.</div>
+          <div className="mt-3 rounded-ofc-card border-2 border-ofc-line-strong bg-ofc-muted/40 p-3">
+            <div className="font-semibold text-sm">{brl(laterAmount)} para pagar depois</div>
+            <div className="text-[11px] text-ofc-text-3">Sai do recebimento (não foi pago) e a OS fica em "Pagar depois" e no Financeiro → OS a receber.</div>
             <div className="grid sm:grid-cols-2 gap-2 mt-3">
-              <label className="text-[11px] text-steel-500">Vai pagar até *
+              <label className="text-[11px] text-ofc-text-3">Vai pagar até *
                 <input type="date" className="input mt-0.5" value={dueDate} onChange={e => setDueDate(e.target.value)} />
               </label>
-              <label className="text-[11px] text-steel-500">Observação (opcional)
+              <label className="text-[11px] text-ofc-text-3">Observação (opcional)
                 <input className="input mt-0.5" placeholder="Ex.: paga no dia 10" value={laterNote} onChange={e => setLaterNote(e.target.value)} />
               </label>
             </div>

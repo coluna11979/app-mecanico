@@ -1,3 +1,4 @@
+import { Settings as SettingsIcon, ArrowLeftRight as ArrowLeftRightIcon, ClipboardList as ClipboardListIcon, Receipt as ReceiptIcon, Plus as PlusIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useItemCommission } from '@/components/comissao/useItemCommission';
 import CategorySelects from '@/components/parts/CategorySelects';
@@ -227,11 +228,11 @@ export default function Pecas() {
       <div className="max-w-6xl mx-auto space-y-4">
         <StockTabs title="Peças" subtitle="Custo, preço e quantidade. O orçamento puxa o preço daqui e a OS concluída dá baixa no estoque."
           actions={<>
-            <button className="btn-ghost border border-steel-200 text-sm !py-2" onClick={() => setPricing(true)} title="Margem padrão da oficina">⚙️ Preços</button>
-            {workshops.length > 1 && <Link to="/oficina/pecas/transferencias" className="btn-ghost border border-steel-200 text-sm !py-2">🔁 Transferências</Link>}
-            <Link to="/oficina/pecas/contagem" className="btn-ghost border border-steel-200 text-sm !py-2">📋 Contagem</Link>
-            {access.compras && <Link to="/oficina/compras/nova" className="btn-ghost border border-steel-200 text-sm !py-2">🧾 Lançar nota</Link>}
-            <button className="btn-primary text-sm !py-2" onClick={() => setEditing('new')}>+ Nova peça</button>
+            <button className="btn-ghost border border-steel-200 text-sm !py-2" onClick={() => setPricing(true)} title="Margem padrão da oficina"><SettingsIcon className="w-4 h-4" aria-hidden />Preços</button>
+            {workshops.length > 1 && <Link to="/oficina/pecas/transferencias" className="btn-ghost border border-steel-200 text-sm !py-2"><ArrowLeftRightIcon className="w-4 h-4" aria-hidden />Transferências</Link>}
+            <Link to="/oficina/pecas/contagem" className="btn-ghost border border-steel-200 text-sm !py-2"><ClipboardListIcon className="w-4 h-4" aria-hidden />Contagem</Link>
+            {access.compras && <Link to="/oficina/compras/nova" className="btn-ghost border border-steel-200 text-sm !py-2"><ReceiptIcon className="w-4 h-4" aria-hidden />Lançar nota</Link>}
+            <button className="btn-primary text-sm !py-2" onClick={() => setEditing('new')}><PlusIcon className="w-4 h-4" aria-hidden />Nova peça</button>
           </>} />
 
         {/* Filtros */}

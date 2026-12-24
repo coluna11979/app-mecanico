@@ -40,15 +40,15 @@ export type StockMovement = {
 export type PayableGroupKey = 'fixas' | 'pessoal' | 'fornecedores' | 'impostos' | 'variaveis';
 
 export const PAYABLE_GROUPS: { key: PayableGroupKey; label: string; icon: string; badge: string; bar: string; categories: string[] }[] = [
-  { key: 'fixas', label: 'Fixas', icon: '🏠', badge: 'bg-brand-50 text-brand-700', bar: 'bg-brand-500',
+  { key: 'fixas', label: 'Fixas', icon: '🏠', badge: 'bg-ofc-muted text-ofc-text-2', bar: 'bg-ofc-navy',
     categories: ['Aluguel', 'Energia', 'Água', 'Internet / telefone', 'Contador', 'Sistemas', 'Seguro'] },
-  { key: 'pessoal', label: 'Pessoal', icon: '👷', badge: 'bg-signal-50 text-signal-700', bar: 'bg-signal-500',
+  { key: 'pessoal', label: 'Pessoal', icon: '👷', badge: 'bg-ofc-muted text-ofc-text-2', bar: 'bg-ofc-info',
     categories: ['Salários', 'Comissões', 'Vales', 'Pró-labore', 'Encargos (INSS/FGTS)', 'Vale-transporte / alimentação'] },
-  { key: 'fornecedores', label: 'Fornecedores e peças', icon: '🔩', badge: 'bg-steel-100 text-steel-700', bar: 'bg-steel-500',
+  { key: 'fornecedores', label: 'Fornecedores e peças', icon: '🔩', badge: 'bg-ofc-muted text-ofc-text-2', bar: 'bg-ofc-text-3',
     categories: ['Fornecedor'] },
-  { key: 'impostos', label: 'Impostos', icon: '🧾', badge: 'bg-alert-50 text-alert-700', bar: 'bg-alert-400',
+  { key: 'impostos', label: 'Impostos', icon: '🧾', badge: 'bg-ofc-muted text-ofc-text-2', bar: 'bg-ofc-line-strong',
     categories: ['Simples / DAS', 'IPTU', 'Impostos'] },
-  { key: 'variaveis', label: 'Variáveis', icon: '🔧', badge: 'bg-pending-50 text-pending-800', bar: 'bg-pending-500',
+  { key: 'variaveis', label: 'Variáveis', icon: '🔧', badge: 'bg-ofc-muted text-ofc-text-2', bar: 'bg-ofc-warning',
     categories: ['Manutenção', 'Ferramentas', 'Marketing', 'Combustível', 'Outros'] },
 ];
 

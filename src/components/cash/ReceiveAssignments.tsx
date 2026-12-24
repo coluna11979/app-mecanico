@@ -104,27 +104,27 @@ function topMechanic(labor: Item[], who: Record<string, string>): string | null 
 }
 
 export function ReceiveAssignments({ a, team }: { a: ReturnType<typeof useReceiveAssignments>; team: Team }) {
-  if (a.items === null) return <div className="h-16 bg-steel-100 rounded-xl animate-pulse mt-4" />;
+  if (a.items === null) return <div className="h-16 bg-ofc-muted rounded-ofc animate-pulse mt-4" />;
   if (a.noItems) return <div className="mt-4"><ResponsiblePicker team={team} value={a.legacy} onChange={a.setLegacy} /></div>;
   const name = new Map(team.map(m => [m.id, m.name]));
-  const whoName = (id: string) => a.who[id] === PLATFORM ? '🌐 plataforma' : name.get(a.who[id]) ?? 'a definir';
+  const whoName = (id: string) => a.who[id] === PLATFORM ? 'plataforma' : name.get(a.who[id]) ?? 'a definir';
 
   return (
     <div className="mt-4">
-      <div className="label">Responsáveis pelos serviços <span className="text-alert-600">*</span></div>
-      <p className="text-[11px] text-steel-500 -mt-1 mb-2">Vêm da OS. Troque só se o mecânico mudou de última hora.</p>
-      {a.assignables.length === 0 && <p className="text-xs text-steel-500">Esta OS só tem peças.</p>}
+      <div className="label">Responsáveis pelos serviços <span className="text-ofc-danger">*</span></div>
+      <p className="text-[11px] text-ofc-text-3 -mt-1 mb-2">Vêm da OS. Troque só se o mecânico mudou de última hora.</p>
+      {a.assignables.length === 0 && <p className="text-xs text-ofc-text-3">Esta OS só tem peças.</p>}
       <div className="space-y-2">
         {a.assignables.map(i => (
           <div key={i.id} className="flex items-center gap-2">
             <div className="flex-1 min-w-0">
               <div className="text-sm truncate">{i.description}</div>
-              <div className="text-[11px] text-steel-400 truncate">
+              <div className="text-[11px] text-ofc-text-3 truncate">
                 {(a.partsOf.get(i.id)?.length ?? 0) > 0 || i.service_type === 'servico' ? 'Serviço + peças' : 'Mão de obra'} · {brl(amount(i))}
                 {(a.partsOf.get(i.id) ?? []).map(p => ` + ${p.description} ${brl(amount(p))}`).join('')}
               </div>
             </div>
-            <select className={`input !py-1.5 text-sm !w-48 shrink-0 ${a.who[i.id] ? '' : '!border-pending-400'}`}
+            <select className={`input !py-1.5 text-sm !w-48 shrink-0 ${a.who[i.id] ? '' : '!border-ofc-warning/30'}`}
               value={a.who[i.id] ?? ''} onChange={e => a.setWho(w => ({ ...w, [i.id]: e.target.value }))}>
               <option value="">Selecione…</option>
               {team.length > 0 && (
@@ -133,7 +133,7 @@ export function ReceiveAssignments({ a, team }: { a: ReturnType<typeof useReceiv
                 </optgroup>
               )}
               <optgroup label="Mecânico de fora">
-                <option value={PLATFORM}>🌐 Mecânico da plataforma</option>
+                <option value={PLATFORM}>Mecânico da plataforma</option>
               </optgroup>
             </select>
           </div>
@@ -141,7 +141,7 @@ export function ReceiveAssignments({ a, team }: { a: ReturnType<typeof useReceiv
       </div>
 
       {a.missing.length > 0 && (
-        <p className="text-xs text-pending-800 mt-2">Falta o responsável de {a.missing.length === 1 ? '1 serviço' : `${a.missing.length} serviços`} — é daqui que sai a comissão.</p>
+        <p className="text-xs text-ofc-warning mt-2">Falta o responsável de {a.missing.length === 1 ? '1 serviço' : `${a.missing.length} serviços`} — é daqui que sai a comissão.</p>
       )}
     </div>
   );
@@ -165,15 +165,15 @@ export function AssignmentsModal({ os, team, title, wid, sid, onClose, onSaved }
       if (cErr) { setBusy(false); return toast.error('Não consegui salvar as comissões: ' + cErr.message); }
     }
     setBusy(false);
-    toast.success('Responsáveis salvos ✓');
+    toast.success('Responsáveis salvos');
     onSaved(a.callPlatform);
   }
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+    <div className="ofc-os fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-ofc-card w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-xl font-bold">Responsáveis · {title}</h2>
-          <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
+          <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-xl leading-none" aria-label="Fechar">×</button>
         </div>
         <ReceiveAssignments a={a} team={team} />
         {wid && <OsCommission c={comm} team={team} />}

@@ -1,3 +1,5 @@
+import { Stethoscope, X as XIcon } from 'lucide-react';
+import { Dot } from '@/components/checkup/Dot';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LicensePlate from '@/components/os/LicensePlate';
@@ -26,15 +28,15 @@ const FILTER_LABEL: Record<Exclude<Filter, 'aprovados'>, string> = {
 const PANEL_LIMIT = 12;
 
 const SITUATION_PILL: Record<Situation, { label: string; cls: string }> = {
-  nao_iniciado:  { label: 'Não iniciado',          cls: 'bg-steel-100 text-steel-600' },
-  inspecionando: { label: 'Em inspeção',           cls: 'bg-brand-50 text-brand-700' },
-  falta_enviar:  { label: 'Pronto · falta enviar', cls: 'bg-pending-500/15 text-pending-700' },
+  nao_iniciado:  { label: 'Não iniciado',          cls: 'bg-ofc-muted text-ofc-text-2' },
+  inspecionando: { label: 'Em inspeção',           cls: 'bg-ofc-muted text-ofc-text' },
+  falta_enviar:  { label: 'Pronto · falta enviar', cls: 'bg-ofc-warning/15 text-ofc-warning' },
   enviado:       { label: 'Enviado ao cliente',    cls: 'bg-sky-50 text-sky-700' },
   cliente_viu:   { label: 'Cliente viu',           cls: 'bg-sky-50 text-sky-700' },
-  aprovado:      { label: 'Aprovado',              cls: 'bg-signal-100 text-signal-800' },
-  os_cancelada:  { label: 'OS cancelada',          cls: 'bg-alert-100 text-alert-700' },
-  respondido:    { label: 'Respondido',            cls: 'bg-steel-100 text-steel-600' },
-  refeito:       { label: 'Refeito',               cls: 'bg-steel-100 text-steel-500' },
+  aprovado:      { label: 'Aprovado',              cls: 'bg-ofc-success-soft text-ofc-success' },
+  os_cancelada:  { label: 'OS cancelada',          cls: 'bg-ofc-danger-soft text-ofc-danger' },
+  respondido:    { label: 'Respondido',            cls: 'bg-ofc-muted text-ofc-text-2' },
+  refeito:       { label: 'Refeito',               cls: 'bg-ofc-muted text-ofc-text-3' },
 };
 
 const carOf = (v: { make: string | null; model: string | null; year: number | null } | null) =>
@@ -106,18 +108,18 @@ export default function ManagerPanel({ tab, onTab, list, scheduled, mechanics, w
   return (
     <div className="space-y-5">
       {/* Abas do módulo */}
-      <div className="flex gap-1 border-b border-steel-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+      <div className="flex gap-1 border-b border-ofc-line overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
         {(Object.keys(TAB_LABEL) as Tab[]).filter(t => routeOk(t === 'painel' ? '/oficina/checkup' : `/oficina/checkup/${t}`)).map(t => (
           <button key={t} onClick={() => onTab(t)}
             className={`px-4 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px transition ${
-              tab === t ? 'border-brand-500 text-steel-900' : 'border-transparent text-steel-500 hover:text-steel-800'}`}>
+              tab === t ? 'border-ofc-line-strong text-ofc-text' : 'border-transparent text-ofc-text-3 hover:text-ofc-text'}`}>
             {TAB_LABEL[t]}
           </button>
         ))}
       </div>
 
       {loading ? (
-        <div className="card text-center text-steel-500 text-sm py-10">Carregando…</div>
+        <div className="card text-center text-ofc-text-3 text-sm py-10">Carregando…</div>
       ) : tab === 'painel' ? (
         <>
           {/* KPIs — clicar filtra a lista */}
@@ -127,10 +129,10 @@ export default function ManagerPanel({ tab, onTab, list, scheduled, mechanics, w
             <Kpi label="Aguardando cliente" value={k.aguardando} active={filter === 'aguardando'} onClick={() => setFilter('aguardando')} />
             <Kpi label={`Aprovados (${period} dias)`} value={k.aprovados} active={filter === 'aprovados'} onClick={() => setFilter('aprovados')}
               extra={
-                <span className="inline-flex rounded-lg bg-steel-100 p-0.5 text-[10px] font-bold" onClick={e => e.stopPropagation()}>
+                <span className="inline-flex rounded-lg bg-ofc-muted p-0.5 text-[10px] font-bold" onClick={e => e.stopPropagation()}>
                   {([7, 30] as const).map(p => (
                     <button key={p} onClick={() => setPeriod(p)}
-                      className={`px-1.5 py-0.5 rounded-md ${period === p ? 'bg-white text-steel-800 shadow-sm' : 'text-steel-500'}`}>{p}d</button>
+                      className={`px-1.5 py-0.5 rounded-md ${period === p ? 'bg-white text-ofc-text shadow-sm' : 'text-ofc-text-3'}`}>{p}d</button>
                   ))}
                 </span>
               } />
@@ -138,23 +140,23 @@ export default function ManagerPanel({ tab, onTab, list, scheduled, mechanics, w
 
           {/* Atenção agora */}
           {attention.length > 0 && (
-            <section className="card !p-0 overflow-hidden border-pending-200">
-              <div className="px-5 py-3 bg-pending-50 border-b border-pending-200 flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-widest text-pending-800">⚠️ Atenção agora</h2>
-                {attention.length > 5 && <span className="text-xs text-pending-800">mostrando 5 de {attention.length}</span>}
+            <section className="card !p-0 overflow-hidden border-ofc-warning/30">
+              <div className="px-5 py-3 bg-ofc-warning-soft border-b border-ofc-warning/30 flex items-center justify-between">
+                <h2 className="text-xs font-bold uppercase tracking-widest text-ofc-warning">Atenção agora</h2>
+                {attention.length > 5 && <span className="text-xs text-ofc-warning">mostrando 5 de {attention.length}</span>}
               </div>
-              <ul className="divide-y divide-steel-100">
+              <ul className="divide-y divide-ofc-line">
                 {attention.slice(0, 5).map(a => <AttentionRow key={a.key} a={a} busy={starting === a.os?.id} onAct={() => act(a.action, a.row, a.os)} />)}
               </ul>
             </section>
           )}
 
           <div className="hidden md:flex justify-end -mb-1">
-            <div className="flex rounded-xl border border-steel-200 bg-white p-0.5">
+            <div className="flex rounded-ofc border border-ofc-line bg-white p-0.5">
               {(['lista', 'colunas'] as const).map(v => (
                 <button key={v} type="button" onClick={() => setView(v)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${view === v ? 'bg-steel-900 text-white' : 'text-steel-600 hover:bg-steel-50'}`}>
-                  {v === 'lista' ? '☰ Lista' : '▥ Colunas'}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${view === v ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:bg-ofc-muted'}`}>
+                  {v === 'lista' ? 'Lista' : 'Colunas'}
                 </button>
               ))}
             </div>
@@ -205,12 +207,12 @@ function Kpi({ label, value, active, onClick, extra }: {
 }) {
   return (
     <div role="button" tabIndex={0} onClick={onClick} onKeyDown={e => e.key === 'Enter' && onClick()}
-      className={`card !p-4 text-left cursor-pointer transition hover:shadow-md ${active ? 'ring-2 ring-brand-500' : ''}`}>
+      className={`card !p-4 text-left cursor-pointer transition hover:shadow-md ${active ? '!border-ofc-navy ring-1 ring-ofc-navy' : ''}`}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-steel-500">{label}</span>
+        <span className="text-xs font-semibold text-ofc-text-3">{label}</span>
         {extra}
       </div>
-      <div className="text-3xl font-bold font-display text-steel-900 mt-1">{value}</div>
+      <div className="text-3xl font-bold text-ofc-text mt-1">{value}</div>
     </div>
   );
 }
@@ -226,12 +228,12 @@ function AttentionRow({ a, busy, onAct }: { a: Attention; busy: boolean; onAct: 
       <div className="min-w-0 space-y-0.5">
         <div className="flex items-center gap-2 min-w-0">
           {plate && <LicensePlate plate={plate} size="sm" />}
-          <span className="text-sm font-semibold text-steel-800 truncate">{car}{who && <span className="font-normal text-steel-500"> · {who}</span>}</span>
+          <span className="text-sm font-semibold text-ofc-text truncate">{car}{who && <span className="font-normal text-ofc-text-3"> · {who}</span>}</span>
         </div>
-        <div className="text-xs text-pending-800">{a.reason}</div>
+        <div className="text-xs text-ofc-warning">{a.reason}</div>
       </div>
       <button onClick={onAct} disabled={busy}
-        className={`text-sm !py-2 sm:min-w-40 ${a.action === 'whatsapp' ? 'btn-primary !bg-[#25D366]' : 'btn-primary'}`}>
+        className={`text-sm !py-2 sm:min-w-40 ${a.action === 'whatsapp' ? 'btn-primary' : 'btn-primary'}`}>
         {busy ? 'Abrindo…' : `${ACTION_LABEL[a.action]} →`}
       </button>
     </li>
@@ -277,13 +279,13 @@ function CheckupList({ rows, scheduled, filter, onFilter, approvedIds, period, l
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
         {(Object.keys(FILTER_LABEL) as Exclude<Filter, 'aprovados'>[]).map(f => (
           <button key={f} onClick={() => onFilter(f)}
-            className={`px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${filter === f ? 'bg-steel-900 text-white' : 'bg-white border border-steel-200 text-steel-600 hover:bg-steel-50'}`}>
+            className={`px-3.5 py-2 rounded-ofc text-sm font-semibold whitespace-nowrap transition ${filter === f ? 'bg-ofc-navy text-white' : 'bg-white border border-ofc-line text-ofc-text-2 hover:bg-ofc-muted'}`}>
             {FILTER_LABEL[f]} <span className="opacity-60">({count(f)})</span>
           </button>
         ))}
         {filter === 'aprovados' && (
-          <button onClick={() => onFilter('todos')} className="px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap bg-signal-600 text-white">
-            Aprovados ({period} dias) ✕
+          <button onClick={() => onFilter('todos')} className="px-3.5 py-2 rounded-ofc text-sm font-semibold whitespace-nowrap bg-ofc-navy text-white">
+            Aprovados ({period} dias) <XIcon className="inline w-3.5 h-3.5" aria-hidden />
           </button>
         )}
       </div>
@@ -292,17 +294,17 @@ function CheckupList({ rows, scheduled, filter, onFilter, approvedIds, period, l
         <div className="card text-center py-10 space-y-3">
           {rows.length + scheduled.length === 0 ? (
             <>
-              <div className="text-4xl">🩺</div>
-              <div className="font-bold text-steel-800">Nenhum check-up ainda</div>
-              <p className="text-sm text-steel-500 max-w-md mx-auto">
+              <Stethoscope className="w-8 h-8 mx-auto text-ofc-text-3" aria-hidden />
+              <div className="font-bold text-ofc-text">Nenhum check-up ainda</div>
+              <p className="text-sm text-ofc-text-3 max-w-md mx-auto">
                 Agende ou crie o primeiro. O mecânico faz a inspeção (aqui ou pelo celular), você coloca os valores e o cliente aprova pelo link.
               </p>
               <div className="flex gap-2 justify-center">
-                <button onClick={onSchedule} className="btn-ghost text-sm border border-steel-200">📅 Agendar</button>
+                <button onClick={onSchedule} className="btn-ghost text-sm border border-ofc-line">Agendar</button>
                 <button onClick={onNew} className="btn-primary text-sm">+ Novo check-up</button>
               </div>
             </>
-          ) : <div className="text-sm text-steel-500">Nada por aqui.</div>}
+          ) : <div className="text-sm text-ofc-text-3">Nada por aqui.</div>}
         </div>
       ) : (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -313,7 +315,7 @@ function CheckupList({ rows, scheduled, filter, onFilter, approvedIds, period, l
 
       {cut && onMore && (
         <div className="text-center">
-          <button onClick={onMore} className="text-sm font-semibold text-brand-600 hover:underline">Ver todos em Inspeções ({total}) →</button>
+          <button onClick={onMore} className="text-sm font-semibold text-ofc-text hover:underline">Ver todos em Inspeções ({total}) →</button>
         </div>
       )}
     </section>
@@ -335,13 +337,13 @@ function CheckupCard({ r, onAct, replacedOn }: {
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 min-w-0">
             {c.plate && <LicensePlate plate={c.plate} size="sm" />}
-            <span className="font-semibold text-steel-800 truncate">{carOf(c)}</span>
+            <span className="font-semibold text-ofc-text truncate">{carOf(c)}</span>
           </div>
-          <div className="text-xs text-steel-500 truncate">
-            {[c.customer_name, c.mechanic?.name ? `🔧 ${c.mechanic.name}` : '🔧 sem responsável'].filter(Boolean).join(' · ')}
+          <div className="text-xs text-ofc-text-3 truncate">
+            {[c.customer_name, c.mechanic?.name ? `${c.mechanic.name}` : 'sem responsável'].filter(Boolean).join(' · ')}
           </div>
           {c.template_key && (
-            <div className="text-[11px] font-semibold text-steel-600 truncate">{modelOf(c.template_key).icon} {modelLabel(c.template_key, systemsOf(c.items))}</div>
+            <div className="text-[11px] font-semibold text-ofc-text-2 truncate">{modelLabel(c.template_key, systemsOf(c.items))}</div>
           )}
         </div>
         <span className={`text-[10px] font-bold uppercase tracking-wide rounded-md px-2 py-1 shrink-0 ${pill.cls}`}>{pill.label}</span>
@@ -350,28 +352,28 @@ function CheckupCard({ r, onAct, replacedOn }: {
       <div className="space-y-1.5">
         {draft && (
           <div className="flex items-center gap-2">
-            <div className="h-1.5 flex-1 rounded-full bg-steel-100 overflow-hidden">
-              <div className="h-full bg-brand-500" style={{ width: `${counts.progress}%` }} />
+            <div className="h-1.5 flex-1 rounded-full bg-ofc-muted overflow-hidden">
+              <div className="h-full bg-ofc-navy" style={{ width: `${counts.progress}%` }} />
             </div>
-            <span className="text-[11px] font-semibold text-steel-600 shrink-0">{counts.answered} de {counts.total} itens</span>
+            <span className="text-[11px] font-semibold text-ofc-text-2 shrink-0">{counts.answered} de {counts.total} itens</span>
           </div>
         )}
-        <div className="text-xs text-steel-600 flex flex-wrap gap-x-3">
-          <span>🟢 {counts.ok} OK</span>
-          <span>🟡 {counts.warn} Atenção</span>
-          <span>🔴 {counts.urgent} Urgente</span>
+        <div className="text-xs text-ofc-text-2 flex flex-wrap gap-x-3">
+          <span className="inline-flex items-center gap-1"><Dot status="ok" />{counts.ok} OK</span>
+          <span className="inline-flex items-center gap-1"><Dot status="warn" />{counts.warn} Atenção</span>
+          <span className="inline-flex items-center gap-1"><Dot status="urgent" />{counts.urgent} Urgente</span>
         </div>
       </div>
 
       <div className="mt-auto space-y-2">
-        <div className={`text-[11px] ${r.situation === 'falta_enviar' && r.noPrice ? 'text-pending-700 font-semibold' : 'text-steel-400'}`}>
+        <div className={`text-[11px] ${r.situation === 'falta_enviar' && r.noPrice ? 'text-ofc-warning font-semibold' : 'text-ofc-text-3'}`}>
           {r.situation === 'refeito'
             ? `Substituído pelo check-up${replacedOn ? ` de ${new Date(replacedOn).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` : ' novo'}`
             : <>{sinceLabel(r)}{r.situation === 'falta_enviar' && r.noPrice > 0 && ` · ${r.noPrice} sem preço`}</>}
         </div>
         <button onClick={() => onAct(r.action)}
-          className={`w-full text-sm !py-2 ${r.action === 'whatsapp' ? 'btn-primary !bg-[#25D366]'
-            : r.action === 'ver' || r.action === 'abrir_os' || r.action === 'abrir_novo' ? 'btn-ghost border border-steel-300 bg-white font-semibold' : 'btn-primary'}`}>
+          className={`w-full text-sm !py-2 ${r.action === 'whatsapp' ? 'btn-primary'
+            : r.action === 'ver' || r.action === 'abrir_os' || r.action === 'abrir_novo' ? 'btn-ghost border border-ofc-line-strong bg-white font-semibold' : 'btn-primary'}`}>
           {ACTION_LABEL[r.action]} →
         </button>
       </div>
@@ -389,18 +391,18 @@ function ScheduledCard({ o, busy, onStart }: { o: ScheduledOs; busy: boolean; on
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 min-w-0">
             {o.vehicle?.plate && <LicensePlate plate={o.vehicle.plate} size="sm" />}
-            <span className="font-semibold text-steel-800 truncate">{carOf(o.vehicle)}</span>
+            <span className="font-semibold text-ofc-text truncate">{carOf(o.vehicle)}</span>
           </div>
-          <div className="text-xs text-steel-500 truncate">
-            {[o.customer?.full_name, o.mechanic?.name ? `🔧 ${o.mechanic.name}` : '🔧 sem responsável'].filter(Boolean).join(' · ')}
+          <div className="text-xs text-ofc-text-3 truncate">
+            {[o.customer?.full_name, o.mechanic?.name ? `${o.mechanic.name}` : 'sem responsável'].filter(Boolean).join(' · ')}
           </div>
         </div>
-        <span className="text-[10px] font-bold uppercase tracking-wide rounded-md px-2 py-1 shrink-0 bg-steel-100 text-steel-600">Agendado</span>
+        <span className="text-[10px] font-bold uppercase tracking-wide rounded-md px-2 py-1 shrink-0 bg-ofc-muted text-ofc-text-2">Agendado</span>
       </div>
-      <div className={`text-xs font-semibold ${late ? 'text-alert-600' : today ? 'text-brand-600' : 'text-steel-600'}`}>
-        📅 {today ? 'Hoje' : when.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })}
+      <div className={`text-xs font-semibold ${late ? 'text-ofc-danger' : today ? 'text-ofc-text' : 'text-ofc-text-2'}`}>
+        {today ? 'Hoje' : when.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })}
         {' às '}{when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}{late && ' · atrasado'}
-        <span className="font-normal text-steel-400"> · OS nº {String(o.number ?? '').padStart(4, '0')}</span>
+        <span className="font-normal text-ofc-text-3"> · OS nº {String(o.number ?? '').padStart(4, '0')}</span>
       </div>
       <button onClick={onStart} disabled={busy} className="btn-primary w-full text-sm !py-2 mt-auto">{busy ? 'Abrindo…' : 'Iniciar →'}</button>
     </div>
@@ -422,17 +424,17 @@ function History({ rows, onAct }: { rows: Row[]; onAct: (a: Action, r?: Row) => 
   return (
     <section className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="text-sm text-steel-600">
+        <div className="text-sm text-ofc-text-2">
           {answered.length === 0 ? 'Nenhum cliente respondeu no período.' : (
-            <><strong className="text-steel-900">{approved} de {answered.length}</strong> clientes aprovaram
+            <><strong className="text-ofc-text">{approved} de {answered.length}</strong> clientes aprovaram
               {remind > 0 && <> · {remind} pediram para lembrar depois</>}
               {declined > 0 && <> · {declined} não aprovaram agora</>}</>
           )}
         </div>
-        <div className="inline-flex rounded-xl bg-steel-100 p-1 text-xs font-semibold self-start">
+        <div className="inline-flex rounded-ofc bg-ofc-muted p-1 text-xs font-semibold self-start">
           {([30, 90, 365] as const).map(d => (
             <button key={d} onClick={() => setDays(d)}
-              className={`px-3 py-1.5 rounded-lg ${days === d ? 'bg-white text-steel-900 shadow-sm' : 'text-steel-500'}`}>
+              className={`px-3 py-1.5 rounded-lg ${days === d ? 'bg-white text-ofc-text shadow-sm' : 'text-ofc-text-3'}`}>
               {d === 365 ? '12 meses' : `${d} dias`}
             </button>
           ))}
@@ -452,7 +454,7 @@ function History({ rows, onAct }: { rows: Row[]; onAct: (a: Action, r?: Row) => 
 function ModelsSoon() {
   return (
     <section className="space-y-3">
-      <p className="text-sm text-steel-500">
+      <p className="text-sm text-ofc-text-3">
         Escolha o tipo na hora de criar o check-up. Check-up de uma OS já sugere o tipo pelo serviço (ex.: freio → Freios e suspensão),
         e dá para trocar antes de começar. O mecânico sempre pode incluir um item fora do modelo.
       </p>
@@ -463,17 +465,17 @@ function ModelsSoon() {
           return (
             <div key={m.key} className="card !p-4 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-steel-800">{m.icon} {m.label}</span>
-                <span className="text-xs font-semibold text-steel-500">{m.key === 'custom' ? 'você escolhe' : `${keys.length} itens`}</span>
+                <span className="font-bold text-ofc-text">{m.label}</span>
+                <span className="text-xs font-semibold text-ofc-text-3">{m.key === 'custom' ? 'você escolhe' : `${keys.length} itens`}</span>
               </div>
-              <div className="text-xs text-steel-500">{m.desc}</div>
-              {systems.length > 0 && <div className="text-[11px] text-steel-400">{systems.join(' · ')}</div>}
-              {m.partial && <div className="text-[11px] text-pending-700">Relatório do cliente: “estado dos itens verificados”</div>}
+              <div className="text-xs text-ofc-text-3">{m.desc}</div>
+              {systems.length > 0 && <div className="text-[11px] text-ofc-text-3">{systems.join(' · ')}</div>}
+              {m.partial && <div className="text-[11px] text-ofc-warning">Relatório do cliente: “estado dos itens verificados”</div>}
             </div>
           );
         })}
       </div>
-      <p className="text-[11px] text-steel-400">Modelos criados pela própria oficina (com itens seus): em breve.</p>
+      <p className="text-[11px] text-ofc-text-3">Modelos criados pela própria oficina (com itens seus): em breve.</p>
     </section>
   );
 }
@@ -481,12 +483,12 @@ function ModelsSoon() {
 /* ─── Quadro em colunas (como o Comercial): do agendamento à resposta do cliente ── */
 
 type ColKey = 'agendados' | 'rampa' | 'enviar' | 'aguardando' | 'finalizados';
-const BOARD_COLS: { key: ColKey; title: string; bar: string; empty: string; situations?: Situation[] }[] = [
-  { key: 'agendados',   title: '📅 Agendados',         bar: 'bg-steel-400',   empty: 'Nenhum check-up agendado' },
-  { key: 'rampa',       title: '🔧 Na rampa',          bar: 'bg-brand-500',   empty: 'Nenhum carro em inspeção', situations: ['nao_iniciado', 'inspecionando'] },
-  { key: 'enviar',      title: '📝 Falta enviar',      bar: 'bg-pending-500', empty: 'Nada esperando envio',     situations: ['falta_enviar'] },
-  { key: 'aguardando',  title: '⏳ Aguardando cliente', bar: 'bg-sky-500',     empty: 'Ninguém aguardando',       situations: ['enviado', 'cliente_viu'] },
-  { key: 'finalizados', title: '✅ Finalizados',       bar: 'bg-signal-500',  empty: 'Nenhum finalizado',        situations: ['aprovado', 'os_cancelada', 'respondido'] },
+const BOARD_COLS: { key: ColKey; title: string; empty: string; situations?: Situation[] }[] = [
+  { key: 'agendados',   title: 'Agendados',         empty: 'Nenhum check-up agendado' },
+  { key: 'rampa',       title: 'Na rampa',          empty: 'Nenhum carro em inspeção', situations: ['nao_iniciado', 'inspecionando'] },
+  { key: 'enviar',      title: 'Falta enviar',      empty: 'Nada esperando envio',     situations: ['falta_enviar'] },
+  { key: 'aguardando',  title: 'Aguardando cliente', empty: 'Ninguém aguardando',       situations: ['enviado', 'cliente_viu'] },
+  { key: 'finalizados', title: 'Finalizados',       empty: 'Nenhum finalizado',        situations: ['aprovado', 'os_cancelada', 'respondido'] },
 ];
 /** Finalizados são muitos: mostra os mais recentes e o resto fica em Inspeções/Histórico */
 const DONE_SHOWN = 15;
@@ -505,12 +507,12 @@ function CheckupBoard({ rows, scheduled, starting, onAct, onMore }: {
   onAct: (a: Action, r?: Row, os?: ScheduledOs) => void; onMore: () => void;
 }) {
   return (
-    <div className="grid grid-flow-col auto-cols-[minmax(196px,1fr)] gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
+    <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
       {BOARD_COLS.map(col => {
         if (col.key === 'agendados') {
           const list = [...scheduled].sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at));
           return (
-            <BoardColumn key={col.key} title={col.title} bar={col.bar} n={list.length} empty={col.empty}>
+            <BoardColumn key={col.key} title={col.title} n={list.length} empty={col.empty}>
               {list.map(o => <BoardScheduled key={o.id} o={o} busy={starting === o.id} onStart={() => onAct('iniciar', undefined, o)} />)}
             </BoardColumn>
           );
@@ -521,11 +523,11 @@ function CheckupBoard({ rows, scheduled, starting, onAct, onMore }: {
         const value = col.key === 'aguardando' ? all.reduce((s, r) => s + quoteOf(r).quoted, 0)
           : col.key === 'finalizados' ? shown.reduce((s, r) => s + quoteOf(r).approved, 0) : null;
         return (
-          <BoardColumn key={col.key} title={col.title} bar={col.bar} n={all.length} empty={col.empty}
+          <BoardColumn key={col.key} title={col.title} n={all.length} empty={col.empty}
             value={value} valueHint={col.key === 'aguardando' ? 'orçado' : col.key === 'finalizados' ? 'aprovado' : undefined}>
             {shown.map(r => <BoardCard key={r.c.id} r={r} onAct={a => onAct(a, r)} />)}
             {all.length > shown.length && (
-              <button type="button" onClick={onMore} className="w-full py-2 text-xs font-semibold text-steel-500 hover:text-steel-800">
+              <button type="button" onClick={onMore} className="w-full py-2 text-xs font-semibold text-ofc-text-3 hover:text-ofc-text">
                 + {all.length - shown.length} — ver em Inspeções
               </button>
             )}
@@ -536,28 +538,27 @@ function CheckupBoard({ rows, scheduled, starting, onAct, onMore }: {
   );
 }
 
-function BoardColumn({ title, bar, n, empty, value, valueHint, children }: {
-  title: string; bar: string; n: number; empty: string; value?: number | null; valueHint?: string; children: React.ReactNode;
+function BoardColumn({ title, n, empty, value, valueHint, children }: {
+  title: string; n: number; empty: string; value?: number | null; valueHint?: string; children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col rounded-2xl bg-steel-100/70 h-[calc(100vh-450px)] min-h-[340px] overflow-hidden">
-      <div className={`h-1 ${bar}`} />
-      <header className="px-3.5 pt-3 pb-2.5">
+    <section className="flex flex-col rounded-ofc-card bg-ofc-muted h-[calc(100vh-450px)] min-h-[340px] overflow-hidden">
+            <header className="px-3.5 pt-3 pb-2.5">
         <div className="flex items-center gap-2">
-          <h3 className="text-[13px] font-bold text-steel-800 truncate">{title}</h3>
-          <span className="ml-auto h-5 min-w-5 px-1.5 rounded-full bg-white text-[11px] font-bold text-steel-600 grid place-items-center shadow-sm">{n}</span>
+          <h3 className="text-[13px] font-bold text-ofc-text truncate">{title}</h3>
+          <span className="ml-auto h-5 min-w-5 px-1.5 rounded-full bg-white text-[11px] font-bold text-ofc-text-2 grid place-items-center shadow-sm">{n}</span>
         </div>
         {value != null && (
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-base font-bold text-steel-900 tabular-nums">{brl(value)}</span>
-            <span className="text-[10px] text-steel-400">{valueHint}</span>
+            <span className="text-base font-bold text-ofc-text tabular-nums">{brl(value)}</span>
+            <span className="text-[10px] text-ofc-text-3">{valueHint}</span>
           </div>
         )}
       </header>
       <div className="flex-1 min-h-0 px-2 pb-2 space-y-2 overflow-y-auto [scrollbar-width:thin]">
         {n === 0 ? (
-          <div className="h-20 rounded-xl border-2 border-dashed border-steel-200 grid place-items-center px-3 text-center">
-            <span className="text-xs text-steel-400">{empty}</span>
+          <div className="h-20 rounded-ofc border-2 border-dashed border-ofc-line grid place-items-center px-3 text-center">
+            <span className="text-xs text-ofc-text-3">{empty}</span>
           </div>
         ) : children}
       </div>
@@ -565,7 +566,7 @@ function BoardColumn({ title, bar, n, empty, value, valueHint, children }: {
   );
 }
 
-const boardCard = 'rounded-xl bg-white border border-steel-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-steel-300 hover:shadow-md transition';
+const boardCard = 'rounded-ofc bg-white border border-ofc-line/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-ofc-line-strong hover:shadow-md transition';
 
 function BoardCard({ r, onAct }: { r: Row; onAct: (a: Action) => void }) {
   const { c, counts } = r;
@@ -576,39 +577,39 @@ function BoardCard({ r, onAct }: { r: Row; onAct: (a: Action) => void }) {
     <div className={boardCard}>
       <button type="button" onClick={() => onAct(r.action === 'whatsapp' ? 'ver' : r.action)} className="block w-full text-left p-3">
         <div className="flex items-start gap-2">
-          <p className="text-sm font-semibold text-steel-900 leading-tight flex-1 min-w-0 truncate">{carOf(c)}</p>
-          {c.plate && <span className="shrink-0 text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-steel-100 text-steel-600">{c.plate}</span>}
+          <p className="text-sm font-semibold text-ofc-text leading-tight flex-1 min-w-0 truncate">{carOf(c)}</p>
+          {c.plate && <span className="shrink-0 text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-ofc-muted text-ofc-text-2">{c.plate}</span>}
         </div>
-        <p className="text-xs text-steel-500 truncate mt-0.5">
-          {[c.customer_name, c.mechanic?.name ? `🔧 ${c.mechanic.name.split(' ')[0]}` : '🔧 sem responsável'].filter(Boolean).join(' · ')}
+        <p className="text-xs text-ofc-text-3 truncate mt-0.5">
+          {[c.customer_name, c.mechanic?.name ? `${c.mechanic.name.split(' ')[0]}` : 'sem responsável'].filter(Boolean).join(' · ')}
         </p>
         {draft ? (
           <div className="flex items-center gap-2 mt-2">
-            <div className="h-1.5 flex-1 rounded-full bg-steel-100 overflow-hidden">
-              <div className="h-full bg-brand-500" style={{ width: `${counts.progress}%` }} />
+            <div className="h-1.5 flex-1 rounded-full bg-ofc-muted overflow-hidden">
+              <div className="h-full bg-ofc-navy" style={{ width: `${counts.progress}%` }} />
             </div>
-            <span className="text-[10px] font-semibold text-steel-500 shrink-0">{counts.answered}/{counts.total}</span>
+            <span className="text-[10px] font-semibold text-ofc-text-3 shrink-0">{counts.answered}/{counts.total}</span>
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2 mt-2">
-            <span className="text-[11px] text-steel-600 flex gap-2">
-              <span title="OK">🟢 {counts.ok}</span><span title="Atenção">🟡 {counts.warn}</span><span title="Urgente">🔴 {counts.urgent}</span>
+            <span className="text-[11px] text-ofc-text-2 flex gap-2">
+              <span title="OK" className="inline-flex items-center gap-1"><Dot status="ok" />{counts.ok}</span><span title="Atenção" className="inline-flex items-center gap-1"><Dot status="warn" />{counts.warn}</span><span title="Urgente" className="inline-flex items-center gap-1"><Dot status="urgent" />{counts.urgent}</span>
             </span>
             {(r.situation === 'aprovado' ? q.approved : q.quoted) > 0 && (
-              <span className="text-sm font-bold text-steel-900 tabular-nums">{brl(r.situation === 'aprovado' ? q.approved : q.quoted)}</span>
+              <span className="text-sm font-bold text-ofc-text tabular-nums">{brl(r.situation === 'aprovado' ? q.approved : q.quoted)}</span>
             )}
           </div>
         )}
-        <p className={`text-[10px] mt-1.5 ${r.situation === 'falta_enviar' && r.noPrice ? 'text-pending-700 font-semibold' : 'text-steel-400'}`}>
+        <p className={`text-[10px] mt-1.5 ${r.situation === 'falta_enviar' && r.noPrice ? 'text-ofc-warning font-semibold' : 'text-ofc-text-3'}`}>
           {sinceLabel(r)}{r.situation === 'falta_enviar' && r.noPrice > 0 ? ` · ${r.noPrice} sem preço` : ''}
         </p>
       </button>
       {strong && (
-        <div className="border-t border-steel-100 px-2 py-1.5 flex justify-end">
+        <div className="border-t border-ofc-line px-2 py-1.5 flex justify-end">
           <button type="button" onClick={() => onAct(r.action)}
             className={`text-[11px] font-bold px-2.5 py-1 rounded-md transition ${r.action === 'whatsapp'
-              ? 'text-emerald-700 hover:bg-emerald-50' : 'text-brand-700 hover:bg-brand-50'}`}>
-            {r.action === 'whatsapp' ? '💬 ' : ''}{ACTION_LABEL[r.action]} →
+              ? 'text-emerald-700 hover:bg-emerald-50' : 'text-ofc-text hover:bg-ofc-muted'}`}>
+            {ACTION_LABEL[r.action]} →
           </button>
         </div>
       )}
@@ -624,20 +625,20 @@ function BoardScheduled({ o, busy, onStart }: { o: ScheduledOs; busy: boolean; o
     <div className={boardCard}>
       <div className="p-3">
         <div className="flex items-start gap-2">
-          <p className="text-sm font-semibold text-steel-900 leading-tight flex-1 min-w-0 truncate">{carOf(o.vehicle)}</p>
-          {o.vehicle?.plate && <span className="shrink-0 text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-steel-100 text-steel-600">{o.vehicle.plate}</span>}
+          <p className="text-sm font-semibold text-ofc-text leading-tight flex-1 min-w-0 truncate">{carOf(o.vehicle)}</p>
+          {o.vehicle?.plate && <span className="shrink-0 text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-ofc-muted text-ofc-text-2">{o.vehicle.plate}</span>}
         </div>
-        <p className="text-xs text-steel-500 truncate mt-0.5">
-          {[o.customer?.full_name, o.mechanic?.name ? `🔧 ${o.mechanic.name.split(' ')[0]}` : '🔧 sem responsável'].filter(Boolean).join(' · ')}
+        <p className="text-xs text-ofc-text-3 truncate mt-0.5">
+          {[o.customer?.full_name, o.mechanic?.name ? `${o.mechanic.name.split(' ')[0]}` : 'sem responsável'].filter(Boolean).join(' · ')}
         </p>
-        <p className={`text-xs font-semibold mt-2 ${late ? 'text-alert-600' : today ? 'text-brand-600' : 'text-steel-600'}`}>
-          📅 {today ? 'Hoje' : when.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}
+        <p className={`text-xs font-semibold mt-2 ${late ? 'text-ofc-danger' : today ? 'text-ofc-text' : 'text-ofc-text-2'}`}>
+          {today ? 'Hoje' : when.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}
           {' às '}{when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}{late && ' · atrasado'}
         </p>
       </div>
-      <div className="border-t border-steel-100 px-2 py-1.5 flex justify-end">
+      <div className="border-t border-ofc-line px-2 py-1.5 flex justify-end">
         <button type="button" onClick={onStart} disabled={busy}
-          className="text-[11px] font-bold px-2.5 py-1 rounded-md text-brand-700 hover:bg-brand-50 disabled:opacity-50">
+          className="text-[11px] font-bold px-2.5 py-1 rounded-md text-ofc-text hover:bg-ofc-muted disabled:opacity-50">
           {busy ? 'Abrindo…' : 'Iniciar →'}
         </button>
       </div>

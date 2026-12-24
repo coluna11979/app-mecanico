@@ -1,12 +1,19 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { ArrowRight, CalendarClock, Check, ChevronLeft, ChevronRight, Clock as ClockIcon, MessageCircle, Plus as PlusIcon, Stethoscope, UserX, X } from 'lucide-react';
+import { Button, buttonClass } from '@/components/oficina-ui/Button';
+import { StatusChip } from '@/components/oficina-ui/StatusChip';
+import { EmptyState, ListSkeleton } from '@/components/oficina-ui/States';
+import { cx, FOCUS } from '@/components/oficina-ui/cx';
+import type { StatusKey } from '@/components/oficina-ui/status';
+import Plate from '@/components/os/Plate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/components/ui/Toast';
-import LicensePlate from '@/components/os/LicensePlate';
 import NewOsModal, { type NewOsPreset } from '@/components/os/NewOsModal';
-import { osLabel, osColor, waNumber } from '@/components/os/osHelpers';
+import { waNumber } from '@/components/os/osHelpers';
 import {
   DEFAULT_SCHEDULE, WEEKDAY_SHORT, addDays, dayKey, daySlots, localInput, startOfWeek, type ScheduleConfig,
 } from '@/lib/agenda';
@@ -22,6 +29,13 @@ type Appt = {
   mechanic: { name: string } | null;
 };
 type Mech = { id: string; name: string };
+
+const CONTROL = cx('shrink-0 h-11 sm:h-9 rounded-ofc border border-ofc-line-strong bg-ofc-surface text-base sm:text-ofc-body font-medium text-ofc-text-2', FOCUS);
+/** Situação do horário: confirmado, não veio ou ainda esperando */
+const confirmKey = (a: { schedule_status: string | null; schedule_reminded_at: string | null }): StatusKey =>
+  a.schedule_status === 'confirmed' ? 'confirmed' : a.schedule_status === 'no_show' ? 'no_show' : a.schedule_reminded_at ? 'awaiting_reply' : 'to_confirm';
+const DOT: Record<string, string> = { confirmed: 'bg-ofc-success', no_show: 'bg-ofc-danger', pending: 'bg-ofc-warning' };
+const dotOf = (a: { schedule_status: string | null }) => DOT[a.schedule_status ?? 'pending'];
 
 const fmtTime = (d: Date | string) => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const isCheckup = (a: Appt) => a.category === 'Check-up' || /check-?up/i.test(a.title);
@@ -93,57 +107,57 @@ export default function Agenda() {
   return (
     <WorkshopLayout>
       <div className="max-w-6xl mx-auto space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">📅 {mech ? 'Minha agenda' : 'Agenda'}</h1>
-            <p className="text-sm text-steel-500 mt-1">{mech
-              ? 'Serviços e check-ups atribuídos a você.'
-              : 'Serviços e check-ups agendados. Confirme com o cliente pelo WhatsApp e marque quem não veio.'}</p>
-          </div>
-          {!mech && <div className="flex gap-2">
-            <button className="btn-ghost border border-steel-200 bg-white" onClick={() => setSettings(true)}>⚙️ Horário de atendimento</button>
-            <button className="btn-primary" onClick={() => schedule()}>+ Agendar</button>
-          </div>}
-        </div>
+        <PageHeader title={mech ? 'Minha agenda' : 'Agenda'}
+          subtitle={mech ? 'Serviços e check-ups atribuídos a você.'
+            : 'Serviços e check-ups agendados. Confirme com o cliente pelo WhatsApp e marque quem não veio.'}
+          actions={!mech && <>
+            <button className="btn-ghost" onClick={() => setSettings(true)}><ClockIcon className="w-4 h-4" aria-hidden />Horário de atendimento</button>
+            <button className="btn-primary" onClick={() => schedule()}><PlusIcon className="w-4 h-4" aria-hidden />Agendar</button>
+          </>} />
 
         {mech && access.ready && !access.mechanicId && (
-          <div className="card !py-3 bg-pending-50 border-pending-200 text-sm text-steel-700">
+          <div className="rounded-ofc-card border border-ofc-line bg-ofc-warning-soft px-4 py-3 text-ofc-body text-ofc-text">
             Seu acesso ainda não está ligado ao seu nome na Equipe. Peça ao gestor para ligar em <strong>Acessos e funções</strong>.
           </div>
         )}
 
-        {/* Navegação */}
-        <div className="card !py-3 flex flex-wrap items-center gap-2">
-          <div className="flex rounded-xl bg-steel-100 p-1">
+        {/* Navegação: uma fileira só */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar p-1 -m-1">
+          <div className="flex shrink-0 rounded-ofc border border-ofc-line-strong bg-ofc-surface p-0.5" role="group" aria-label="Visualização">
             {(['day', 'week'] as const).map(v => (
-              <button key={v} onClick={() => setView(v)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${view === v ? 'bg-white shadow text-steel-900' : 'text-steel-500'}`}>
+              <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+                className={cx('h-10 sm:h-8 px-3 rounded-md text-ofc-body font-semibold', FOCUS, view === v ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:bg-ofc-muted')}>
                 {v === 'day' ? 'Dia' : 'Semana'}
               </button>
             ))}
           </div>
-          <button className="btn-ghost !px-3 border border-steel-200" onClick={() => setAnchor(a => addDays(a, view === 'day' ? -1 : -7))}>‹</button>
-          <button className="btn-ghost border border-steel-200 text-sm" onClick={() => { const d = new Date(); d.setHours(0, 0, 0, 0); setAnchor(d); }}>Hoje</button>
-          <button className="btn-ghost !px-3 border border-steel-200" onClick={() => setAnchor(a => addDays(a, view === 'day' ? 1 : 7))}>›</button>
-          <input type="date" className="input !w-auto !py-1.5 text-sm" value={dayKey(anchor)}
+          <button type="button" aria-label="Anterior" className={cx(CONTROL, 'w-11 sm:w-9 grid place-items-center hover:bg-ofc-muted')} onClick={() => setAnchor(a => addDays(a, view === 'day' ? -1 : -7))}><ChevronLeft className="w-4 h-4" aria-hidden /></button>
+          <button type="button" className={cx(CONTROL, 'px-3 hover:bg-ofc-muted')} onClick={() => { const d = new Date(); d.setHours(0, 0, 0, 0); setAnchor(d); }}>Hoje</button>
+          <button type="button" aria-label="Próximo" className={cx(CONTROL, 'w-11 sm:w-9 grid place-items-center hover:bg-ofc-muted')} onClick={() => setAnchor(a => addDays(a, view === 'day' ? 1 : 7))}><ChevronRight className="w-4 h-4" aria-hidden /></button>
+          <input type="date" aria-label="Ir para a data" className={cx(CONTROL, 'px-2')} value={dayKey(anchor)}
             onChange={e => { if (e.target.value) setAnchor(new Date(`${e.target.value}T00:00:00`)); }} />
-          <div className="font-bold text-steel-800 capitalize ml-1">{title}{view === 'day' && isToday && <span className="ml-2 badge bg-brand-100 text-brand-700">hoje</span>}</div>
-          {!mech && <select className="input !w-auto !py-1.5 text-sm ml-auto" value={mechFilter} onChange={e => setMechFilter(e.target.value)}>
+          {!mech && <select aria-label="Mecânico" className={cx(CONTROL, 'px-2 sm:ml-auto')} value={mechFilter} onChange={e => setMechFilter(e.target.value)}>
             <option value="">Todos os mecânicos</option>
             {mechs.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>}
         </div>
 
-        {/* Números */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Stat label="Agendados" value={stats.total} />
-          <Stat label="Confirmados" value={stats.confirmed} tone="text-signal-700" />
-          <Stat label="A confirmar" value={stats.pending} tone={stats.pending ? 'text-pending-700' : undefined} />
-          <Stat label="Não vieram" value={stats.noShow} tone={stats.noShow ? 'text-alert-600' : undefined} />
+        {/* Data e números do período */}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ofc-line pb-2">
+          <h2 className="text-ofc-section font-semibold text-ofc-text">
+            <span className="inline-block first-letter:uppercase">{title}</span>
+            {view === 'day' && isToday && <span className="ml-2 text-ofc-caption font-semibold text-ofc-text-3">hoje</span>}
+          </h2>
+          <dl className="flex flex-wrap gap-x-5 gap-y-1">
+            <Figure label="agendados" value={stats.total} />
+            <Figure label="confirmados" value={stats.confirmed} tone={stats.confirmed ? 'text-ofc-success' : undefined} />
+            <Figure label="a confirmar" value={stats.pending} tone={stats.pending ? 'text-ofc-warning' : undefined} />
+            <Figure label="não vieram" value={stats.noShow} tone={stats.noShow ? 'text-ofc-danger' : undefined} />
+          </dl>
         </div>
 
         {appts === null ? (
-          <div className="card h-64 animate-pulse" />
+          <ListSkeleton rows={5} />
         ) : view === 'day' ? (
           <DayView day={anchor} cfg={cfg} appts={shown} mechs={mechs} workshopName={currentWorkshop?.business_name}
             onNew={schedule} onPatch={patch} mech={mech} />
@@ -157,7 +171,7 @@ export default function Agenda() {
         <NewOsModal workshopId={wid} preset={newOs} onClose={() => setNewOs(null)}
           onCreated={(_, number) => {
             setNewOs(null);
-            toast.success(`Agendado ✓ OS nº ${String(number ?? '').padStart(4, '0')}`);
+            toast.success(`Agendado — OS nº ${String(number ?? '').padStart(4, '0')}`);
             load();
           }} />
       )}
@@ -168,11 +182,11 @@ export default function Agenda() {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: number; tone?: string }) {
+function Figure({ label, value, tone }: { label: string; value: number; tone?: string }) {
   return (
-    <div className="card !py-3">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">{label}</div>
-      <div className={`text-2xl font-bold font-display ${tone ?? 'text-steel-900'}`}>{value}</div>
+    <div className="flex items-baseline gap-1.5">
+      <dd className={cx('order-first text-ofc-section font-bold tabular-nums', tone ?? 'text-ofc-text')}>{value}</dd>
+      <dt className="text-ofc-caption text-ofc-text-3">{label}</dt>
     </div>
   );
 }
@@ -192,37 +206,40 @@ function DayView({ day, cfg, appts, mechs, workshopName, onNew, onPatch, mech }:
   const outside = appts.filter(a => !slots.some(s => inSlot(a, s)));
   const past = (s: Date) => s.getTime() + cfg.slot_minutes * 60000 < Date.now();
 
+  const PANEL = 'bg-ofc-surface border border-ofc-line rounded-ofc-card shadow-ofc overflow-hidden divide-y divide-ofc-line';
+  const card = (a: Appt) => <ApptCard key={a.id} a={a} mechs={mechs} workshopName={workshopName} onPatch={onPatch} mech={mech} />;
+
   return (
     <div className="space-y-3">
       {slots.length === 0 && (
-        <div className="card text-center py-6 text-sm text-steel-500">🔒 A oficina não atende neste dia (ajuste em Horário de atendimento).</div>
+        <EmptyState icon={CalendarClock} title="A oficina não atende neste dia" description="Para mudar os dias, ajuste em Horário de atendimento." />
       )}
       {outside.length > 0 && (
-        <div className="card space-y-2">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Fora do horário de atendimento</div>
-          {outside.map(a => <ApptCard key={a.id} a={a} mechs={mechs} workshopName={workshopName} onPatch={onPatch} mech={mech} />)}
+        <div className={PANEL}>
+          <div className="px-4 py-2 bg-ofc-muted/60 text-ofc-label font-semibold uppercase text-ofc-text-3">Fora do horário de atendimento</div>
+          {outside.map(card)}
         </div>
       )}
       {slots.length > 0 && (
-        <div className="card !p-0 overflow-hidden divide-y divide-steel-100">
+        <div className={PANEL}>
           {slots.map(s => {
             const list = appts.filter(a => inSlot(a, s));
             const full = list.filter(a => a.schedule_status !== 'no_show').length >= cfg.cars_per_slot;
+            const canAdd = !mech && !full && !past(s);
             return (
-              <div key={s.toISOString()} className={`flex gap-3 px-4 py-3 ${past(s) ? 'bg-steel-50/60' : ''}`}>
-                <div className="w-16 shrink-0">
-                  <div className="font-bold text-steel-800">{fmtTime(s)}</div>
-                  {!mech && <div className={`text-[10px] font-semibold ${full ? 'text-alert-600' : 'text-steel-400'}`}>
-                    {list.length}/{cfg.cars_per_slot} {full ? 'lotado' : 'vagas'}
+              <div key={s.toISOString()} className={cx('flex', past(s) && !list.length && 'bg-ofc-muted/40')}>
+                <div className="w-[72px] shrink-0 px-3 py-2 border-r border-ofc-line">
+                  <div className={cx('text-ofc-body font-semibold tabular-nums', past(s) ? 'text-ofc-text-3' : 'text-ofc-text')}>{fmtTime(s)}</div>
+                  {!mech && list.length > 0 && <div className={cx('text-[11px] tabular-nums', full ? 'font-semibold text-ofc-danger' : 'text-ofc-text-3')}>
+                    {list.length}/{cfg.cars_per_slot}{full ? ' lotado' : ''}
                   </div>}
                 </div>
-                <div className="flex-1 min-w-0 space-y-2">
-                  {list.map(a => <ApptCard key={a.id} a={a} mechs={mechs} workshopName={workshopName} onPatch={onPatch} mech={mech} />)}
-                  {mech && !list.length && <div className="text-xs text-steel-300 py-2">—</div>}
-                  {!mech && !full && !past(s) && (
-                    <button onClick={() => onNew(s)}
-                      className="w-full text-left text-xs font-semibold text-steel-400 hover:text-brand-600 border border-dashed border-steel-200 hover:border-brand-300 rounded-xl px-3 py-2 transition">
-                      + Agendar às {fmtTime(s)}
+                <div className="flex-1 min-w-0 divide-y divide-ofc-line">
+                  {list.map(card)}
+                  {canAdd && (
+                    <button type="button" onClick={() => onNew(s)} aria-label={`Agendar às ${fmtTime(s)}`}
+                      className={cx('w-full h-11 flex items-center gap-1.5 px-3 text-ofc-caption font-semibold text-ofc-text-3 hover:text-ofc-text hover:bg-ofc-muted/60', FOCUS, 'focus-visible:ring-inset focus-visible:ring-offset-0')}>
+                      <PlusIcon className="w-3.5 h-3.5" aria-hidden />Agendar
                     </button>
                   )}
                 </div>
@@ -251,65 +268,57 @@ function ApptCard({ a, mechs, workshopName, onPatch, mech }: {
     `${car ? ` para o ${car}${a.vehicle?.plate ? ` (${a.vehicle.plate})` : ''}` : ''} — ${a.title}. ` +
     `Podemos confirmar? Se precisar mudar, é só responder aqui. 🙂`;
   const done = a.status === 'completed' || !!mech;
-
-  const tone = a.schedule_status === 'no_show' ? 'border-l-alert-500 bg-alert-50/40'
-    : a.schedule_status === 'confirmed' ? 'border-l-signal-500' : 'border-l-pending-500';
+  const past = new Date(a.scheduled_at).getTime() < Date.now();
+  const ACTION = buttonClass('secondary', 'sm');
 
   return (
-    <div className={`rounded-xl border border-steel-200 border-l-4 ${tone} bg-white px-3 py-2.5 space-y-2`}>
-      <div className="flex items-start gap-2">
-        {a.vehicle?.plate && <LicensePlate plate={a.vehicle.plate} size="sm" />}
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold truncate">
-            {isCheckup(a) && <span className="mr-1">🩺</span>}{a.title}
-          </div>
-          <div className="text-xs text-steel-500 truncate">
-            {fmtTime(a.scheduled_at)} · {[a.customer?.full_name, car].filter(Boolean).join(' · ') || 'Sem cliente'}
+    <div className={cx('px-3 py-2.5 space-y-2', a.schedule_status === 'no_show' && 'bg-ofc-danger-soft/50')}>
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
+        <Plate plate={a.vehicle?.plate} />
+        <div className="flex-1 min-w-[160px]">
+          <div className="text-ofc-body font-semibold text-ofc-text truncate">{a.customer?.full_name ?? 'Sem cliente'}</div>
+          <div className="flex items-center gap-1.5 text-ofc-caption text-ofc-text-3 min-w-0">
+            {isCheckup(a) && <Stethoscope className="w-3.5 h-3.5 shrink-0" aria-label="Check-up" />}
+            <span className="truncate">{[fmtTime(a.scheduled_at), car, a.title].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
-        <div className="text-right shrink-0 space-y-1">
-          <span className={`badge ${osColor(a.status)}`}>{osLabel(a.status)}</span>
-          <div className={`text-[11px] font-semibold ${a.schedule_status === 'confirmed' ? 'text-signal-700' : a.schedule_status === 'no_show' ? 'text-alert-600' : 'text-pending-700'}`}>
-            {a.schedule_status === 'confirmed' ? '✅ Confirmado' : a.schedule_status === 'no_show' ? '🚫 Não veio' : done ? '' : a.schedule_reminded_at ? '💬 Aguardando resposta' : '⏳ A confirmar'}
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <StatusChip status={a.status as StatusKey} />
+          {(a.schedule_status || !done) && <StatusChip status={confirmKey(a)} />}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        {!mech && <select className="input !py-1 !px-2 !w-auto text-xs" value={a.workshop_mechanic_id ?? ''}
-          onChange={e => onPatch(a, { workshop_mechanic_id: e.target.value || null }, 'Mecânico definido ✓')}>
-          <option value="">🔧 Sem mecânico</option>
-          {mechs.map(m => <option key={m.id} value={m.id}>🔧 {m.name}</option>)}
+      <div className="flex flex-wrap items-center gap-2">
+        {!mech && <select aria-label="Mecânico deste serviço" className={cx(CONTROL, '!h-11 sm:!h-8 px-2 !text-ofc-caption max-w-[180px]')} value={a.workshop_mechanic_id ?? ''}
+          onChange={e => onPatch(a, { workshop_mechanic_id: e.target.value || null }, 'Mecânico definido')}>
+          <option value="">Sem mecânico</option>
+          {mechs.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>}
         {!done && phone && a.schedule_status !== 'confirmed' && (
           <WhatsAppButton phone={phone} text={msg} customerName={a.customer?.full_name} title="Confirmar agendamento"
             onSent={() => onPatch(a, { schedule_reminded_at: new Date().toISOString() })}
-            className="px-2.5 py-1 rounded-lg bg-[#25D366] text-white font-semibold">💬 Confirmar pelo WhatsApp</WhatsAppButton>
+            className={ACTION}><MessageCircle className="w-4 h-4 text-ofc-success" aria-hidden />Confirmar pelo WhatsApp</WhatsAppButton>
         )}
         {!done && a.schedule_status !== 'confirmed' && (
-          <button onClick={() => onPatch(a, { schedule_status: 'confirmed', schedule_status_at: new Date().toISOString() }, 'Confirmado ✓')}
-            className="px-2.5 py-1 rounded-lg border border-signal-300 text-signal-700 font-semibold hover:bg-signal-50">✅ Confirmou</button>
+          <Button size="sm" icon={Check} onClick={() => onPatch(a, { schedule_status: 'confirmed', schedule_status_at: new Date().toISOString() }, 'Confirmado')}>Confirmou</Button>
         )}
-        {!done && a.schedule_status !== 'no_show' && new Date(a.scheduled_at).getTime() < Date.now() && (
-          <button onClick={() => onPatch(a, { schedule_status: 'no_show', schedule_status_at: new Date().toISOString() }, 'Marcado: não veio')}
-            className="px-2.5 py-1 rounded-lg border border-alert-200 text-alert-600 font-semibold hover:bg-alert-50">🚫 Não veio</button>
+        {!done && a.schedule_status !== 'no_show' && past && (
+          <Button size="sm" variant="danger" icon={UserX} onClick={() => onPatch(a, { schedule_status: 'no_show', schedule_status_at: new Date().toISOString() }, 'Marcado: não veio')}>Não veio</Button>
         )}
-        {!done && (
-          <button onClick={() => setMoving(v => !v)} className="px-2.5 py-1 rounded-lg border border-steel-200 text-steel-600 font-semibold hover:bg-steel-50">🔁 Remarcar</button>
-        )}
-        <Link to={`/oficina/os/${a.id}`} className="ml-auto text-brand-600 font-semibold hover:underline">
-          OS nº {String(a.number ?? '').padStart(4, '0')} →
+        {!done && <Button size="sm" variant="ghost" icon={CalendarClock} onClick={() => setMoving(v => !v)}>Remarcar</Button>}
+        <Link to={`/oficina/os/${a.id}`} className={cx(buttonClass('ghost', 'sm'), 'ml-auto')}>
+          OS nº {String(a.number ?? '').padStart(4, '0')}<ArrowRight className="w-4 h-4" aria-hidden />
         </Link>
       </div>
 
       {moving && (
         <div className="flex flex-wrap items-center gap-2">
-          <input type="datetime-local" className="input !py-1.5 !w-auto text-sm" value={when} onChange={e => setWhen(e.target.value)} />
-          <button className="btn-primary !py-1.5 text-sm" onClick={() => {
+          <input type="datetime-local" className={cx(CONTROL, 'px-2')} value={when} onChange={e => setWhen(e.target.value)} />
+          <Button size="sm" variant="primary" onClick={() => {
             if (!when) return;
             setMoving(false);
-            onPatch(a, { scheduled_at: new Date(when).toISOString(), schedule_status: null, schedule_reminded_at: null, schedule_status_at: null }, 'Remarcado ✓ — confirme o novo horário com o cliente');
-          }}>Salvar novo horário</button>
+            onPatch(a, { scheduled_at: new Date(when).toISOString(), schedule_status: null, schedule_reminded_at: null, schedule_status_at: null }, 'Remarcado — confirme o novo horário com o cliente');
+          }}>Salvar novo horário</Button>
         </div>
       )}
     </div>
@@ -322,31 +331,31 @@ function WeekView({ start, cfg, appts, onOpenDay }: {
 }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   return (
-    <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
+    <div className="grid grid-cols-1 md:grid-cols-7 md:gap-0 bg-ofc-surface border border-ofc-line rounded-ofc-card shadow-ofc overflow-hidden divide-y md:divide-y-0 md:divide-x divide-ofc-line">
       {days.map(d => {
         const list = appts.filter(a => dayKey(new Date(a.scheduled_at)) === dayKey(d));
         const capacity = daySlots(d, cfg).length * cfg.cars_per_slot;
         const today = dayKey(d) === dayKey(new Date());
         return (
-          <div key={dayKey(d)} className={`card !p-2 min-h-[140px] ${today ? 'ring-2 ring-brand-300' : ''}`}>
-            <button onClick={() => onOpenDay(d)} className="w-full text-left px-1 pb-2 border-b border-steel-100">
-              <div className="text-[10px] font-bold uppercase text-steel-500">{WEEKDAY_SHORT[d.getDay()]}</div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-lg font-bold">{d.getDate()}</span>
-                <span className="text-[10px] text-steel-400">{capacity ? `${list.length}/${capacity}` : 'fechado'}</span>
-              </div>
+          <div key={dayKey(d)} className="min-w-0 md:min-h-[240px]">
+            <button type="button" onClick={() => onOpenDay(d)}
+              className={cx('w-full flex md:block items-baseline justify-between gap-2 text-left px-3 md:px-2 py-2 border-b border-ofc-line hover:bg-ofc-muted', today && 'bg-ofc-muted', FOCUS, 'focus-visible:ring-inset focus-visible:ring-offset-0')}>
+              <span className={cx('text-ofc-body font-semibold', today ? 'text-ofc-text' : 'text-ofc-text-2')}>{WEEKDAY_SHORT[d.getDay()]} {d.getDate()}</span>
+              <span className="block text-[11px] text-ofc-text-3 tabular-nums">{capacity ? `${list.length}/${capacity}` : 'fechado'}</span>
             </button>
-            <div className="space-y-1 pt-2">
+            <div className="p-1.5 space-y-1">
               {list.map(a => (
                 <Link key={a.id} to={`/oficina/os/${a.id}`}
-                  className={`block rounded-lg px-2 py-1 text-[11px] leading-tight border-l-4 bg-steel-50 hover:bg-steel-100 ${
-                    a.schedule_status === 'no_show' ? 'border-l-alert-500' : a.schedule_status === 'confirmed' ? 'border-l-signal-500' : 'border-l-pending-500'}`}>
-                  <div className="font-bold">{fmtTime(a.scheduled_at)} {isCheckup(a) ? '🩺' : ''}</div>
-                  <div className="truncate">{a.vehicle?.plate ?? ''} {a.title}</div>
-                  {a.mechanic && <div className="truncate text-steel-500">🔧 {a.mechanic.name}</div>}
+                  className={cx('block rounded-md border border-ofc-line px-2 py-1.5 text-[11px] leading-snug hover:border-ofc-line-strong hover:bg-ofc-muted/60', FOCUS)}>
+                  <div className="flex items-center gap-1.5 font-semibold text-ofc-text tabular-nums">
+                    <span className={cx('w-2 h-2 rounded-full shrink-0', dotOf(a))} aria-hidden />{fmtTime(a.scheduled_at)}
+                    {isCheckup(a) && <Stethoscope className="w-3 h-3 text-ofc-text-3" aria-label="Check-up" />}
+                  </div>
+                  <div className="truncate text-ofc-text-2">{a.vehicle?.plate ?? ''} {a.title}</div>
+                  {a.mechanic && <div className="truncate text-ofc-text-3">{a.mechanic.name}</div>}
                 </Link>
               ))}
-              {!list.length && capacity > 0 && <div className="text-[11px] text-steel-400 px-1">Livre</div>}
+              {!list.length && capacity > 0 && <div className="text-[11px] text-ofc-text-3 px-1 py-1">Livre</div>}
             </div>
           </div>
         );
@@ -377,7 +386,7 @@ function ScheduleSettings({ wid, cfg, onClose, onSaved }: {
     const { error } = await supabase.from('workshop_schedule').upsert(row);
     setSaving(false);
     if (error) return toast.error('Não foi possível salvar: ' + error.message);
-    toast.success('Horário de atendimento salvo ✓');
+    toast.success('Horário de atendimento salvo');
     onSaved(row as ScheduleConfig);
   }
 
@@ -385,8 +394,8 @@ function ScheduleSettings({ wid, cfg, onClose, onSaved }: {
     <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl">
         <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
-          <h2 className="text-lg font-bold">⚙️ Horário de atendimento</h2>
-          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100">✕</button>
+          <h2 className="text-lg font-bold">Horário de atendimento</h2>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="h-11 w-11 sm:h-8 sm:w-8 rounded-ofc grid place-items-center text-ofc-text-3 hover:bg-ofc-muted"><X className="w-4 h-4" aria-hidden /></button>
         </div>
         <div className="px-6 py-4 space-y-4">
           <div>

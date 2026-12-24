@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -53,7 +54,7 @@ export default function NfeCard({ osId, workshopId, customerId }: { osId: string
           {!active && (
             <>
               <button className="btn-primary w-full text-sm !py-2" onClick={() => setOpen('nfce')}>
-                🧾 Emitir cupom das peças (sem CPF){ambiente === 'homologacao' ? ' · teste' : ''}
+                Emitir cupom das peças (sem CPF){ambiente === 'homologacao' ? ' · teste' : ''}
               </button>
               <button className="btn-ghost border border-steel-200 w-full text-sm !py-2" onClick={() => setOpen('nfe')} disabled={!customerId}>
                 Emitir NF-e com CPF (DANFE)
@@ -181,7 +182,7 @@ export function EmitModal({ osId, customerId, ambiente, modelo = 'nfe', onClose,
     try {
       const r = await callFiscal<{ emission: NfeEmission }>({ action: 'emit', service_order_id: osId, prices, ...(cupom ? { modelo: 'nfce', forma_pagamento: pg } : {}) });
       const st = r.emission?.status;
-      if (st === 'autorizado') toast.success(`${nome} autorizado ✓`);
+      if (st === 'autorizado') toast.success(`${nome} autorizado`);
       else if (st === 'processando_autorizacao') toast.info(`${nome} enviado. Ainda processando, acompanhe em Notas emitidas.`);
       else toast.error(r.emission?.mensagem ?? 'A nota foi recusada');
       onDone();
@@ -194,7 +195,7 @@ export function EmitModal({ osId, customerId, ambiente, modelo = 'nfe', onClose,
       <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl">
         <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
           <h2 className="text-lg font-bold">{cupom ? 'Emitir cupom das peças (sem CPF)' : 'Emitir NF-e das peças'}</h2>
-          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100">✕</button>
+          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100"><X className="w-4 h-4" aria-hidden /></button>
         </div>
         {!cupom && !c ? <div className="p-6"><div className="h-24 bg-steel-50 rounded-xl animate-pulse" /></div> : (
           <div className="px-6 py-4 space-y-3 overflow-y-auto">

@@ -43,7 +43,7 @@ export default function SaveKitsModal({ proposals, workshopId, car, onClose }: {
               <div key={p.key} className={`rounded-xl border p-3 ${st ? 'border-steel-100 bg-steel-50' : 'border-steel-200'}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-semibold text-steel-900 min-w-0">{p.name}</div>
-                  {st && <span className={`shrink-0 text-xs font-bold ${st === 'saved' ? 'text-signal-700' : 'text-steel-400'}`}>{st === 'saved' ? '✓ salvo' : 'ficou de fora'}</span>}
+                  {st && <span className={`shrink-0 text-xs font-bold ${st === 'saved' ? 'text-signal-700' : 'text-steel-400'}`}>{st === 'saved' ? 'salvo' : 'ficou de fora'}</span>}
                 </div>
                 <ul className="mt-1.5 text-sm text-steel-700 space-y-0.5">
                   {p.parts.map(x => <li key={x.part_id ?? x.description}>{x.quantity !== 1 ? `${String(x.quantity).replace('.', ',')}× ` : ''}{x.description}</li>)}

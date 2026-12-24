@@ -12,7 +12,7 @@ const STATUS_BADGE: Record<string, string> = {
   open: 'bg-steel-100 text-steel-700',
   awaiting_approval: 'bg-pending-100 text-pending-800',
   approved: 'bg-blue-100 text-blue-700',
-  in_progress: 'bg-brand-100 text-brand-700',
+  in_progress: 'bg-steel-900 text-white',
   completed: 'bg-signal-100 text-signal-700',
   cancelled: 'bg-steel-100 text-steel-500',
 };
@@ -20,7 +20,7 @@ const STATUS_BORDER: Record<string, string> = {
   open: 'border-l-steel-400',
   awaiting_approval: 'border-l-pending-500',
   approved: 'border-l-blue-500',
-  in_progress: 'border-l-brand-500',
+  in_progress: 'border-l-steel-900',
   completed: 'border-l-signal-500',
   cancelled: 'border-l-steel-300',
 };
@@ -40,13 +40,13 @@ export function statusChange(
   const now = new Date().toISOString();
   switch (to) {
     case 'awaiting_approval':
-      return { patch: { status: to, approval_requested_at: now }, message: 'Orçamento enviado para aprovação 📤' };
+      return { patch: { status: to, approval_requested_at: now }, message: 'Orçamento enviado para aprovação' };
     case 'approved':
-      return { patch: { status: to, approved_at: now, approval_channel: opts.channel ?? null, quote_status: null }, message: 'Orçamento aprovado ✅' };
+      return { patch: { status: to, approved_at: now, approval_channel: opts.channel ?? null, quote_status: null }, message: 'Orçamento aprovado' };
     case 'in_progress':
-      return { patch: { status: to, ...(os.started_at ? {} : { started_at: now }) }, message: 'Serviço iniciado ▶' };
+      return { patch: { status: to, ...(os.started_at ? {} : { started_at: now }) }, message: 'Serviço iniciado' };
     case 'completed':
-      return { patch: { status: to, completed_at: now }, message: 'OS concluída ✓' };
+      return { patch: { status: to, completed_at: now }, message: 'OS concluída' };
     case 'open':
       return { patch: { status: to, completed_at: null, quote_status: null }, message: 'OS reaberta para correção' };
     case 'cancelled':
@@ -58,9 +58,9 @@ export function statusChange(
 
 /** Como o cliente aprovou o orçamento */
 export const APPROVAL_CHANNELS: { value: string; label: string }[] = [
-  { value: 'whatsapp',   label: '💬 WhatsApp' },
-  { value: 'telefone',   label: '📞 Telefone' },
-  { value: 'presencial', label: '🤝 Pessoalmente' },
+  { value: 'whatsapp',   label: 'WhatsApp' },
+  { value: 'telefone',   label: 'Telefone' },
+  { value: 'presencial', label: 'Pessoalmente' },
 ];
 
 export function osLabel(s: string) {
@@ -92,13 +92,13 @@ type PauseLike = { started_at: string; ended_at: string | null };
 /** Motivos de pausa mais comuns na oficina */
 /** Causas de retorno/garantia — `counts` = entra na taxa de retorno do mecânico */
 export const REWORK_CAUSES: { value: ReworkCause; label: string; counts: boolean }[] = [
-  { value: 'execution', label: '🔧 Falha na execução',     counts: true },
-  { value: 'diagnosis', label: '🔍 Diagnóstico errado',     counts: true },
-  { value: 'part',      label: '📦 Peça com defeito',       counts: false },
-  { value: 'customer',  label: '🚗 Mau uso / problema novo', counts: false },
-  { value: 'other',     label: '❔ Outro motivo',           counts: false },
+  { value: 'execution', label: 'Falha na execução',     counts: true },
+  { value: 'diagnosis', label: 'Diagnóstico errado',     counts: true },
+  { value: 'part',      label: 'Peça com defeito',       counts: false },
+  { value: 'customer',  label: 'Mau uso / problema novo', counts: false },
+  { value: 'other',     label: 'Outro motivo',           counts: false },
 ];
-export const reworkCauseLabel = (c?: string | null) => REWORK_CAUSES.find(x => x.value === c)?.label ?? '⏳ Causa a definir';
+export const reworkCauseLabel = (c?: string | null) => REWORK_CAUSES.find(x => x.value === c)?.label ?? 'Causa a definir';
 export const reworkCounts = (c?: string | null) => !!REWORK_CAUSES.find(x => x.value === c)?.counts;
 
 export const PAUSE_REASONS =['Aguardando peça', 'Aguardando aprovação do cliente', 'Fim do expediente', 'Outro serviço prioritário', 'Outro'];

@@ -82,110 +82,110 @@ export default function TeamCostDay({ team, os, items }: { team: TeamCostState; 
       <summary className="cursor-pointer list-none">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-1">👷 Custo da equipe {single ? 'no dia' : 'no período'} × faturamento</div>
-            <p className="text-[11px] text-steel-400">Mecânicos e quem ganha só a % do faturamento (ex.: gerente que atua na operação), pelas horas trabalhadas · segue o período escolhido no topo · informativo (não entra no Resultado)</p>
+            <div className="text-ofc-body font-semibold text-ofc-text mb-1">Custo da equipe {single ? 'no dia' : 'no período'} × faturamento</div>
+            <p className="text-[11px] text-ofc-text-3">Mecânicos e quem ganha só a % do faturamento (ex.: gerente que atua na operação), pelas horas trabalhadas · segue o período escolhido no topo · informativo (não entra no Resultado)</p>
           </div>
-          <span className="text-steel-400 group-open:rotate-90 transition shrink-0">›</span>
+          <span className="text-ofc-text-3 group-open:rotate-90 transition shrink-0">›</span>
         </div>
         {/* Resumo sempre à vista, mesmo com o card fechado */}
         {first && !tooLong && (cost ? (
           <div className="mt-3">
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <div className="text-[11px] text-steel-500">Faturado</div>
-                <div className="text-base sm:text-lg font-bold font-display tabular-nums">{brl(cost.revenue)}</div>
+                <div className="text-[11px] text-ofc-text-3">Faturado</div>
+                <div className="text-base sm:text-lg font-bold tabular-nums">{brl(cost.revenue)}</div>
               </div>
               <div>
-                <div className="text-[11px] text-steel-500">Custo da equipe</div>
-                <div className="text-base sm:text-lg font-bold font-display tabular-nums">{brl(cost.total)}</div>
+                <div className="text-[11px] text-ofc-text-3">Custo da equipe</div>
+                <div className="text-base sm:text-lg font-bold tabular-nums">{brl(cost.total)}</div>
               </div>
               <div>
-                <div className="text-[11px] text-steel-500">% do faturado</div>
-                <div className="text-base sm:text-lg font-bold font-display tabular-nums">{pctOfRevenue != null ? `${pctOfRevenue.toFixed(0)}%` : '—'}</div>
+                <div className="text-[11px] text-ofc-text-3">% do faturado</div>
+                <div className="text-base sm:text-lg font-bold tabular-nums">{pctOfRevenue != null ? `${pctOfRevenue.toFixed(0)}%` : '—'}</div>
               </div>
             </div>
-            <div className="h-2 rounded-full bg-steel-100 mt-2.5 overflow-hidden">
-              <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.min(100, pctOfRevenue ?? 0)}%` }} />
+            <div className="h-2 rounded-full bg-ofc-muted mt-2.5 overflow-hidden">
+              <div className="h-full rounded-full bg-ofc-navy" style={{ width: `${Math.min(100, pctOfRevenue ?? 0)}%` }} />
             </div>
           </div>
-        ) : <div className="h-16 bg-steel-50 rounded-xl animate-pulse mt-3" />)}
+        ) : <div className="h-16 bg-ofc-muted rounded-ofc animate-pulse mt-3" />)}
       </summary>
       <div className="mt-3">
       {title && <div className="text-sm font-semibold capitalize mb-3">{title}</div>}
 
       {tooLong ? (
-        <p className="text-sm text-steel-500 py-6 text-center">Escolha um período de até {MAX_DAYS} dias para ver o custo da equipe.</p>
+        <p className="text-sm text-ofc-text-3 py-6 text-center">Escolha um período de até {MAX_DAYS} dias para ver o custo da equipe.</p>
       ) : !first ? (
-        <p className="text-sm text-steel-500 py-6 text-center">O período escolhido ainda não começou.</p>
+        <p className="text-sm text-ofc-text-3 py-6 text-center">O período escolhido ainda não começou.</p>
       ) : !cost ? (
-        <div className="h-32 bg-steel-50 rounded-xl animate-pulse" />
+        <div className="h-32 bg-ofc-muted rounded-ofc animate-pulse" />
       ) : cost.people.length === 0 ? (
-        <p className="text-sm text-steel-400 py-6 text-center">Nenhum mecânico cadastrado. Na ficha da Equipe, coloque a função “Mecânico”.</p>
+        <p className="text-sm text-ofc-text-3 py-6 text-center">Nenhum mecânico cadastrado. Na ficha da Equipe, coloque a função “Mecânico”.</p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-steel-900 text-white p-4 col-span-2 sm:col-span-1">
-              <div className="text-[11px] text-steel-400">Custo da equipe {single ? 'no dia' : 'no período'}</div>
-              <div className="text-2xl font-bold font-display mt-0.5">{brl(cost.total)}</div>
-              <div className="text-[11px] text-steel-300 mt-0.5">custo real da equipe própria: salários, encargos, benefícios e comissões</div>
+            <div className="rounded-ofc-card border border-ofc-navy p-4 col-span-2 sm:col-span-1">
+              <div className="text-[11px] text-ofc-text-3">Custo da equipe {single ? 'no dia' : 'no período'}</div>
+              <div className="text-2xl font-bold mt-0.5">{brl(cost.total)}</div>
+              <div className="text-[11px] text-ofc-text-3 mt-0.5">custo real da equipe própria: salários, encargos, benefícios e comissões</div>
             </div>
-            <div className="rounded-2xl border border-steel-200 p-4 col-span-2 sm:col-span-1">
-              <div className="text-[11px] text-steel-500">Horas trabalhadas · soma da equipe</div>
-              <div className="text-2xl font-bold font-display mt-0.5">{fmtHours(cost.workedMin)}</div>
-              <div className="text-[11px] text-steel-500 mt-0.5">
+            <div className="rounded-ofc-card border border-ofc-line p-4 col-span-2 sm:col-span-1">
+              <div className="text-[11px] text-ofc-text-3">Horas trabalhadas · soma da equipe</div>
+              <div className="text-2xl font-bold mt-0.5">{fmtHours(cost.workedMin)}</div>
+              <div className="text-[11px] text-ofc-text-3 mt-0.5">
                 {cost.productiveMin != null
                   ? <>produtivas em OS: <strong>{fmtHours(cost.productiveMin)}</strong>{use != null && <> · aproveitamento <strong>{Math.round(use)}%</strong></>}</>
                   : est && est.counted > 0
                     ? <>serviços feitos ≈ <strong>{fmtHours(est.min)}</strong> pela tabela de referência
                       {cost.workedMin > 0 && <> · ocupação estimada <strong>{Math.round((est.min / cost.workedMin) * 100)}%</strong></>}
-                      <span className="text-steel-400"> (estimativa; motor e não identificados ficam de fora)</span></>
+                      <span className="text-ofc-text-3"> (estimativa; motor e não identificados ficam de fora)</span></>
                     : 'sem relógio de OS no período'}
               </div>
             </div>
-            <div className="rounded-2xl border border-steel-200 p-4">
-              <div className="text-[11px] text-steel-500">Custo por hora trabalhada</div>
+            <div className="rounded-ofc-card border border-ofc-line p-4">
+              <div className="text-[11px] text-ofc-text-3">Custo por hora trabalhada</div>
               <div className="text-xl font-bold mt-0.5">{perHour != null ? brl(perHour) : '—'}</div>
             </div>
-            <div className="rounded-2xl border border-steel-200 p-4">
-              <div className="text-[11px] text-steel-500">% do faturado</div>
+            <div className="rounded-ofc-card border border-ofc-line p-4">
+              <div className="text-[11px] text-ofc-text-3">% do faturado</div>
               <div className="text-xl font-bold mt-0.5">{pctOfRevenue != null ? `${pctOfRevenue.toFixed(0)}%` : '—'}</div>
-              <div className="text-[11px] text-steel-400">faturado {brl(cost.revenue)}</div>
+              <div className="text-[11px] text-ofc-text-3">faturado {brl(cost.revenue)}</div>
             </div>
           </div>
 
           <div className="mt-4">
-            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">De onde vem o custo</div>
+            <div className="text-ofc-body font-semibold text-ofc-text mb-2">De onde vem o custo</div>
             <CostBreakdown c={cost} />
             {cfg.encargosPct > 0 && (
-              <p className="text-[11px] text-steel-400 mt-2">Encargos = {cfg.encargosPct.toLocaleString('pt-BR')}% do salário ({REGIMES[settings?.regime ?? 'simples'].label}): {REGIMES[settings?.regime ?? 'simples'].items.map(([n, v]) => `${n} ${v.toLocaleString('pt-BR')}%`).join(' · ')}.</p>
+              <p className="text-[11px] text-ofc-text-3 mt-2">Encargos = {cfg.encargosPct.toLocaleString('pt-BR')}% do salário ({REGIMES[settings?.regime ?? 'simples'].label}): {REGIMES[settings?.regime ?? 'simples'].items.map(([n, v]) => `${n} ${v.toLocaleString('pt-BR')}%`).join(' · ')}.</p>
             )}
           </div>
 
           {cost.commission === 0 && (
-            <p className="text-xs bg-steel-50 border border-steel-200 text-steel-600 rounded-xl px-3 py-2 mt-3">
+            <p className="text-xs bg-ofc-muted border border-ofc-line text-ofc-text-2 rounded-ofc px-3 py-2 mt-3">
               Nenhum serviço finalizado {single ? 'neste dia' : 'neste período'}, então a comissão é R$ 0,00 (ela conta no dia em que o serviço termina).
             </p>
           )}
 
-          <ul className="mt-4 divide-y divide-steel-100">
+          <ul className="mt-4 divide-y divide-ofc-line">
             {cost.people.map(p => (
               <li key={p.id} className="py-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-semibold text-sm">{p.name}
-                      {p.absent && <span className="badge bg-pending-100 text-pending-800 ml-2">afastado</span>}
+                      {p.absent && <span className="badge bg-ofc-warning-soft text-ofc-warning ml-2">afastado</span>}
                     </div>
-                    <div className="text-xs text-steel-500 mt-0.5">
+                    <div className="text-xs text-ofc-text-3 mt-0.5">
                       {p.hasSchedule
                         ? <>{fmtHours(p.workedMin)} trabalhadas{single && p.scheduledMin > 0 && p.workedMin !== p.scheduledMin && !p.absent ? ` de ${fmtHours(p.scheduledMin)}` : ''}
                           {p.productiveMin != null && <> · {fmtHours(p.productiveMin)} em OS</>}</>
-                        : <span className="text-pending-800">sem jornada cadastrada</span>}
+                        : <span className="text-ofc-warning">sem jornada cadastrada</span>}
                     </div>
-                    <div className="text-[11px] text-steel-400 mt-0.5">
-                      {p.hasSalary && p.hasSchedule ? `salário ${brl(p.salaryCost)}` : p.hasSalary ? 'salário não entrou na conta' : <span className="text-pending-800">sem salário cadastrado</span>}
+                    <div className="text-[11px] text-ofc-text-3 mt-0.5">
+                      {p.hasSalary && p.hasSchedule ? `salário ${brl(p.salaryCost)}` : p.hasSalary ? 'salário não entrou na conta' : <span className="text-ofc-warning">sem salário cadastrado</span>}
                       {p.hasSalary && p.hasSchedule && p.encargosCost > 0 && ` · encargos ${brl(p.encargosCost)}`}
                       {p.benefitsCost > 0 && ` · benefícios ${brl(p.benefitsCost)}`}
-                      {' · '}comissão <strong className={p.commission > 0 ? 'text-signal-700' : ''}>{brl(p.commission)}</strong>
+                      {' · '}comissão <strong className={p.commission > 0 ? 'text-ofc-success' : ''}>{brl(p.commission)}</strong>
                       {p.hourly != null && <> · {brl(p.hourly)}/h</>}
                     </div>
                   </div>
@@ -193,42 +193,42 @@ export default function TeamCostDay({ team, os, items }: { team: TeamCostState; 
                 </div>
               </li>
             ))}
-            <li className="py-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm bg-steel-50 -mx-2 px-2 rounded-lg">
+            <li className="py-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm bg-ofc-muted -mx-2 px-2 rounded-lg">
               <span className="font-semibold">Total {single ? 'do dia' : 'do período'}</span>
-              <span className="text-xs text-steel-500">salários {brl(cost.salaryCost)}{cost.encargosCost > 0 && <> · encargos {brl(cost.encargosCost)}</>}{cost.benefitsCost > 0 && <> · benefícios {brl(cost.benefitsCost)}</>} · comissões <strong className="text-signal-700">{brl(cost.commission)}</strong></span>
+              <span className="text-xs text-ofc-text-3">salários {brl(cost.salaryCost)}{cost.encargosCost > 0 && <> · encargos {brl(cost.encargosCost)}</>}{cost.benefitsCost > 0 && <> · benefícios {brl(cost.benefitsCost)}</>} · comissões <strong className="text-ofc-success">{brl(cost.commission)}</strong></span>
               <strong className="tabular-nums">{brl(cost.total)}</strong>
             </li>
           </ul>
 
           {cost.missing.length > 0 && (
-            <p className="text-xs bg-pending-50 border border-pending-200 text-pending-900 rounded-xl px-3 py-2 mt-3">
-              ⚠️ Custo incompleto: {cost.missing.map(m => `${m.name} (${m.why})`).join(', ')}. Complete na ficha da Equipe.
+            <p className="text-xs bg-ofc-warning-soft border border-ofc-warning/30 text-ofc-warning rounded-ofc px-3 py-2 mt-3">
+              Custo incompleto: {cost.missing.map(m => `${m.name} (${m.why})`).join(', ')}. Complete na ficha da Equipe.
             </p>
           )}
-          <details className="mt-3 rounded-xl border border-steel-200 px-3 py-2 group">
-            <summary className="cursor-pointer list-none text-xs font-semibold text-steel-600 flex items-center justify-between">
-              <span>⚙️ Parâmetros do custo (regime e benefícios)</span><span className="text-steel-400 group-open:rotate-90 transition">›</span>
+          <details className="mt-3 rounded-ofc border border-ofc-line px-3 py-2 group">
+            <summary className="cursor-pointer list-none text-xs font-semibold text-ofc-text-2 flex items-center justify-between">
+              <span>Parâmetros do custo (regime e benefícios)</span><span className="text-ofc-text-3 group-open:rotate-90 transition">›</span>
             </summary>
             <div className="mt-3 grid sm:grid-cols-2 gap-3">
-              <label className="text-xs text-steel-500">Regime da oficina
+              <label className="text-xs text-ofc-text-3">Regime da oficina
                 <select className="input mt-1" value={settings?.regime ?? 'simples'} onChange={e => save({ regime: e.target.value as Regime })}>
                   {(Object.keys(REGIMES) as Regime[]).map(r => <option key={r} value={r}>{REGIMES[r].label} · encargos {encargosPctOf(r).toLocaleString('pt-BR')}%</option>)}
                 </select>
               </label>
-              <label className="text-xs text-steel-500">Benefícios por mecânico (R$ por mês)
+              <label className="text-xs text-ofc-text-3">Benefícios por mecânico (R$ por mês)
                 <input className="input mt-1" inputMode="decimal" placeholder="0,00" defaultValue={settings?.benefits_monthly ? String(settings.benefits_monthly).replace('.', ',') : ''}
                   key={settings ? 'ok' : 'wait'} onBlur={e => save({ benefits_monthly: Math.max(0, Number(e.target.value.replace(',', '.')) || 0) })} />
-                <span className="text-[11px] text-steel-400">vale-transporte, refeição, uniforme, EPI, exames…</span>
+                <span className="text-[11px] text-ofc-text-3">vale-transporte, refeição, uniforme, EPI, exames…</span>
               </label>
             </div>
-            <p className="text-[11px] text-steel-400 mt-2">Percentuais padrão da legislação trabalhista: confirme com o contador antes de tratar como definitivo.</p>
+            <p className="text-[11px] text-ofc-text-3 mt-2">Percentuais padrão da legislação trabalhista: confirme com o contador antes de tratar como definitivo.</p>
           </details>
 
           {est && est.counted > 0 && cost.workedMin > 0 && (
             <TeamCostCompare cost={cost} estMin={est.min} services={est.rows} hourly={hourlyNow} onHourly={v => setHourly(v)} />
           )}
 
-          <p className="text-[11px] text-steel-400 leading-relaxed mt-3">
+          <p className="text-[11px] text-ofc-text-3 leading-relaxed mt-3">
             Custo por hora = salário ÷ horas contratadas do mês. Horas trabalhadas = jornada de cada dia (hoje, só o que já passou), sem folga nem afastamento;
             afastado não trabalha, mas o salário é pago. Comissão = a da aba “Por dia” das Comissões (conta no dia em que o serviço termina). Encargos e benefícios seguem os parâmetros acima.
           </p>

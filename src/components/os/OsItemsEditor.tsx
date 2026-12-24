@@ -1,3 +1,4 @@
+import { ReceiptText, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { engineHint } from '@/lib/plateToCar';
 import { supabase } from '@/lib/supabase';
@@ -241,7 +242,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
     onSaved();
   }
 
-  const whoLabel = (r: Row) => r.mechanic_id === PLATFORM_ITEM ? '🌐 plataforma'
+  const whoLabel = (r: Row) => r.mechanic_id === PLATFORM_ITEM ? 'plataforma'
     : (r.mechanic_id && teamName.get(r.mechanic_id)) || (osMechanicId && teamName.get(osMechanicId)) || 'responsável da OS';
   const groups = useMemo(() => groupOf(rows), [rows]);
   const blocks = useMemo(() => buildBlocks(rows, groups), [rows, groups]);
@@ -252,7 +253,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
     setRows(rs => rs.map(x => x.key === r.key ? { ...x, mechanic_id: mechanicId } : x));
     const { error } = await supabase.from('service_order_items').update(whoPatch(mechanicId)).eq('id', r.id);
     if (error) { toast.error('Não foi possível trocar: ' + error.message); setRows(initRows(items)); return; }
-    toast.success(mechanicId === PLATFORM_ITEM ? 'Item marcado para o mecânico da plataforma ✓' : 'Comissão deste item atualizada ✓');
+    toast.success(mechanicId === PLATFORM_ITEM ? 'Item marcado para o mecânico da plataforma' : 'Comissão deste item atualizada');
     onSaved();
   }
 
@@ -290,7 +291,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
     const { error } = await supabase.from('service_order_items')
       .update({ commission_amount: value.trim() ? Math.max(0, parseMoney(value)) : null }).eq('id', r.id);
     if (error) { toast.error('Não foi possível salvar a comissão: ' + error.message); setRows(initRows(items)); return; }
-    toast.success(value.trim() ? 'Comissão do serviço salva ✓' : 'Comissão volta para a regra ✓');
+    toast.success(value.trim() ? 'Comissão do serviço salva' : 'Comissão volta para a regra');
     onSaved();
   }
 
@@ -623,7 +624,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
         })));
         if (error) throw error;
       }
-      toast.success('Kit salvo na Tabela de serviços ✓');
+      toast.success('Kit salvo na Tabela de serviços');
       setKitOffer(null);
     } catch (e: any) {
       toast.error('Não foi possível salvar o kit: ' + (e?.message ?? 'erro'));
@@ -770,7 +771,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
         }
       } catch (e) { console.warn('[OsItemsEditor] categoria não atualizada:', e); }
 
-      toast.success('Itens salvos ✓');
+      toast.success('Itens salvos');
       onSaved();
       // Pergunta se quer guardar como kit os serviços que levaram peças (e ainda não têm kit para este carro)
       try {
@@ -795,7 +796,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
             {/* Tipo (cada lançamento = 1 item, como num cupom) */}
             <div className="col-span-6 md:col-span-2">
               {!nested && <div className="text-[10px] font-bold text-steel-400 uppercase tracking-wider mb-0.5">Item {num}</div>}
-              {r.kind === 'part' && <span className="badge bg-steel-100 text-steel-700">{nested ? '↳ Peça' : 'Peça'}</span>}
+              {r.kind === 'part' && <span className="badge bg-steel-100 text-steel-700">{nested ? 'Peça' : 'Peça'}</span>}
             </div>
             {/* Ações (mobile: ao lado do tipo) */}
             {!readOnly && (
@@ -815,7 +816,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                 if (!vp || Math.abs(parseMoney(r.unit_price || '0') - vp.last) <= 0.001) return null;
                 return (
                   <div className="text-[11px] text-steel-500 mt-1 truncate" title={`${vp.count}× neste ${vehModel} · de ${fmtBRL(vp.min)} a ${fmtBRL(vp.max)}`}>
-                    🚗 {vehModel}: {fmtBRL(vp.last)}{' '}
+                    {vehModel}: {fmtBRL(vp.last)}{' '}
                     <button type="button" className="font-semibold text-brand-700 hover:underline"
                       onClick={() => update(r.key, { unit_price: moneyInput(vp.last) })}>usar</button>
                   </div>
@@ -826,7 +827,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                   <span>Digite para buscar no cadastro</span>
                   <button type="button" className="font-semibold text-brand-700 hover:underline"
                     onClick={() => setQuick({ key: r.key, name: '', qty: parseMoney(r.quantity) || 1 })}>
-                    ➕ Cadastrar peça nova
+                    Cadastrar peça nova
                   </button>
                 </div>
               )}
@@ -847,7 +848,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                     <span>Peça não cadastrada</span>
                     <button type="button" className="font-semibold text-brand-700 hover:underline"
                       onClick={() => setQuick({ key: r.key, name: r.description.trim(), qty: parseMoney(r.quantity) || 1 })}>
-                      ➕ Cadastrar esta peça
+                      Cadastrar esta peça
                     </button>
                     {!saleMode && <span className="text-alert-600">obrigatório para salvar (com categoria e custo)</span>}
                   </div>
@@ -903,7 +904,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
             {/* Quem fez (comissão) — só em serviço; peça conta para o responsável da OS */}
             {showWho && !planning && r.kind === 'labor' && (
               <div className="col-span-12 -mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                <span className="text-steel-500 shrink-0">🔧 Quem fez:</span>
+                <span className="text-steel-500 shrink-0">Quem fez:</span>
                 {canAssign && (!readOnly || r.id) ? (
                   <select className="input !py-1 !px-2 !w-auto text-xs" value={r.mechanic_id}
                     onChange={e => readOnly ? assign(r, e.target.value) : update(r.key, { mechanic_id: e.target.value })}>
@@ -911,11 +912,11 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                     {team.filter(m => (m.active || m.id === r.mechanic_id) && m.id !== osMechanicId).map(m => (
                       <option key={m.id} value={m.id}>{m.name}{m.active ? '' : ' (inativo)'}</option>
                     ))}
-                    <option value={PLATFORM_ITEM}>🌐 Mecânico da plataforma</option>
+                    <option value={PLATFORM_ITEM}>Mecânico da plataforma</option>
                   </select>
                 ) : (
                   <span className="font-semibold text-steel-700">
-                    {r.mechanic_id === PLATFORM_ITEM ? '🌐 Mecânico da plataforma'
+                    {r.mechanic_id === PLATFORM_ITEM ? 'Mecânico da plataforma'
                       : (r.mechanic_id && teamName.get(r.mechanic_id)) || (osMechanicId && teamName.get(osMechanicId)) || 'Responsável da OS'}
                   </span>
                 )}
@@ -927,7 +928,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                   if (commEdit === r.key) {
                     return (
                       <span className="flex items-center gap-1">
-                        <span className="text-steel-500">💰 R$</span>
+                        <span className="text-steel-500">R$</span>
                         <input autoFocus className="input !py-1 !px-2 !w-20 text-xs" inputMode="decimal"
                           defaultValue={r.comm || moneyInput(c.value)}
                           onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setCommEdit(null); }}
@@ -941,14 +942,14 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                   }
                   return (
                     <span className="flex items-center gap-1.5">
-                      <span className={`font-semibold ${c.typed ? 'text-brand-700' : 'text-signal-700'}`}>💰 {fmtBRL(c.value)}</span>
+                      <span className={`font-semibold ${c.typed ? 'text-brand-700' : 'text-signal-700'}`}>{fmtBRL(c.value)}</span>
                       <span className="text-steel-400 hidden sm:inline">({c.base})</span>
                       {canEdit && (
-                        <button type="button" onClick={() => setCommEdit(r.key)} className="text-brand-600 hover:underline">✏️ alterar</button>
+                        <button type="button" onClick={() => setCommEdit(r.key)} className="text-brand-600 hover:underline">alterar</button>
                       )}
                       {canEdit && c.typed && (
                         <button type="button" onClick={() => (readOnly ? saveComm(r, '') : update(r.key, { comm: '' }))}
-                          className="text-steel-500 hover:underline">↩ regra</button>
+                          className="text-steel-500 hover:underline">voltar à regra</button>
                       )}
                     </span>
                   );
@@ -978,7 +979,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
             {showCost && (
               <button type="button" onClick={() => setQuick({ key: null, name: '', qty: 1 })}
                 className="min-h-[44px] text-sm font-semibold px-3 rounded-xl bg-white hover:bg-steel-50 text-steel-600 border border-steel-200 transition">
-                🔩 Cadastrar peça nova
+                Cadastrar peça nova
               </button>
             )}
           </div>
@@ -989,7 +990,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
         <label className={`mx-5 mb-3 flex items-center gap-2 text-sm ${!readOnly || canAssign ? 'cursor-pointer' : ''}`}>
           <input type="checkbox" checked={ownParts} disabled={readOnly && !canAssign}
             onChange={e => toggleOwnParts(e.target.checked)} />
-          <span>📦 <strong>Cliente trouxe a peça</strong></span>
+          <span><strong>Cliente trouxe a peça</strong></span>
           <span className="text-xs text-steel-500">— a comissão da mão de obra usa a % de “só serviço”</span>
         </label>
       )}
@@ -998,14 +999,14 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
       {ownParts && !readOnly && rows.some(r => r.kind === 'part') && (
         <div className="mx-5 mb-3 rounded-xl bg-pending-50 border border-pending-200 px-3 py-2.5 text-sm text-pending-900">
           <div>
-            ⚠️ O cliente trouxe a peça, mas esta OS ainda cobra{' '}
+            O cliente trouxe a peça, mas esta OS ainda cobra{' '}
             <strong>{rows.filter(r => r.kind === 'part').map(r => r.description.trim() || 'peça').join(', ')}</strong>{' '}
             ({fmtBRL(rows.filter(r => r.kind === 'part').reduce((a, r) => a + rowTotal(r), 0))}).
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-2">
             <button type="button" onClick={() => setRows(rs => rs.filter(r => r.kind !== 'part'))}
               className="btn-primary text-xs !py-1.5">Tirar as peças da OS</button>
-            <span className="text-xs text-pending-800">Se alguma peça foi da loja, mantenha só ela e tire as outras no ✕.</span>
+            <span className="text-xs text-pending-800">Se alguma peça foi da loja, mantenha só ela e tire as outras no X.</span>
           </div>
         </div>
       )}
@@ -1055,7 +1056,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
       {kitOffer && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-3" role="dialog" aria-modal="true">
           <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-5 max-h-[90vh] overflow-y-auto">
-            <h3 className="font-display font-bold text-steel-900 text-lg">📦 Criar kit {kitOffer.length > 1 ? 'dos itens' : 'do item'}?</h3>
+            <h3 className="font-display font-bold text-steel-900 text-lg">Criar kit {kitOffer.length > 1 ? 'dos itens' : 'do item'}?</h3>
             <p className="text-sm text-steel-600 mt-1">
               As peças lançadas ficam salvas como kit{vehModel ? <> do modelo <b>{vehModel}</b></> : ' geral'}, valendo para qualquer {vehModel ? 'carro desse modelo, de qualquer cliente' : 'carro'}. Na próxima OS, ao escolher o serviço, elas entram sozinhas.
             </p>
@@ -1160,7 +1161,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
 
       {rows.length === 0 && !hasLegacyValues && (
         <div className="px-5 pb-6 pt-2 text-center">
-          <div className="text-3xl mb-1">🧾</div>
+          <ReceiptText className="w-8 h-8 mx-auto mb-1 text-steel-400" aria-hidden />
           <p className="text-sm text-steel-500">
             {readOnly ? 'Nenhum item nesta OS.' : 'Toque em “＋ Adicionar” e escolha o serviço, o kit ou a peça.'}
           </p>
@@ -1218,7 +1219,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
               Descartar
             </button>
             <button type="button" id="os-save-items" onClick={save} className="btn-primary text-sm !py-2" disabled={saving}>
-              {saving ? 'Salvando…' : '💾 Salvar itens'}
+              {saving ? 'Salvando…' : 'Salvar itens'}
             </button>
           </div>
         </div>
@@ -1235,7 +1236,7 @@ function RowActions({ idx, count, nested, onUp, onDown, onRemove }: {
     <>
       {!nested && <button type="button" onClick={onUp} disabled={idx === 0} className={`${btn} bg-steel-100 hover:bg-steel-200 text-steel-600`} title="Subir">↑</button>}
       {!nested && <button type="button" onClick={onDown} disabled={idx === count - 1} className={`${btn} bg-steel-100 hover:bg-steel-200 text-steel-600`} title="Descer">↓</button>}
-      <button type="button" onClick={onRemove} className={`${btn} bg-steel-100 hover:bg-alert-100 text-steel-500 hover:text-alert-600`} title="Remover">✕</button>
+      <button type="button" onClick={onRemove} className={`${btn} bg-steel-100 hover:bg-alert-100 text-steel-500 hover:text-alert-600`} title="Remover"><X className="w-4 h-4" aria-hidden /></button>
     </>
   );
 }
@@ -1268,13 +1269,13 @@ function CostLine({ row, readOnly, onCost, onPrice }: {
     const { error } = await supabase.from('workshop_parts').update({ margin_percent: m, sale_price: null }).eq('id', row.part_id);
     setSaving(false);
     if (error) return toast.error('Não foi possível salvar a margem da peça: ' + error.message);
-    toast.success(`Margem de ${Math.round(m)}% salva na peça ✓ (próximas OS)`);
+    toast.success(`Margem de ${Math.round(m)}% salva na peça (próximas OS)`);
     setChanged(false);
   }
 
   return (
     <div className="col-span-12 md:col-start-3 md:col-span-9 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-steel-500 -mt-1">
-      {row.part_id && <span className="badge bg-steel-100 text-steel-600">🔩 do cadastro</span>}
+      {row.part_id && <span className="badge bg-steel-100 text-steel-600">do cadastro</span>}
       <span className="flex items-center gap-1.5">
         Custo unit.
         {readOnly ? <strong className="text-steel-700">{row.unit_cost ? `R$ ${row.unit_cost}` : '—'}</strong> : (
@@ -1308,7 +1309,7 @@ function CostLine({ row, readOnly, onCost, onPrice }: {
       {!readOnly && row.part_id && changed && (
         <button type="button" onClick={saveForPart} disabled={saving}
           className="font-semibold text-brand-700 hover:underline" title="Grava esta margem na peça do cadastro">
-          {saving ? 'Salvando…' : '💾 usar sempre nesta peça'}
+          {saving ? 'Salvando…' : 'usar sempre nesta peça'}
         </button>
       )}
     </div>

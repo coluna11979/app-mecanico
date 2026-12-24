@@ -5,11 +5,20 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/components/ui/Toast';
 import { fetchAll } from '@/lib/fetchAll';
-import LicensePlate from '@/components/os/LicensePlate';
+import {
+  ArrowLeft, CalendarClock, CircleDollarSign, Lock, Mail, MapPin, MessageCircle, Pencil, Phone, Plus as PlusIcon, Repeat, SearchX, Wrench,
+} from 'lucide-react';
+import { buttonClass } from '@/components/oficina-ui/Button';
+import { StatusChip } from '@/components/oficina-ui/StatusChip';
+import { EmptyState, ListSkeleton } from '@/components/oficina-ui/States';
+import { cx, FOCUS } from '@/components/oficina-ui/cx';
+import Plate from '@/components/os/Plate';
+import { osStatusKey } from '@/components/os/osStatus';
+import { SEGMENT_TONE, TAG } from '@/components/customers/segmentTone';
 import Recommendations from '@/components/os/Recommendations';
 import CustomerForm from '@/components/customers/CustomerForm';
 import VehicleForm from '@/components/customers/VehicleForm';
-import { APPROVAL_CHANNELS, fmtBRL, fmtPhone, osNumber, osStatusColor, osStatusLabel } from '@/components/os/osHelpers';
+import { APPROVAL_CHANNELS, fmtBRL, fmtPhone, osNumber } from '@/components/os/osHelpers';
 import { onlyDigits, timeAgo } from '@/lib/customers';
 import { useInboxAccess } from '@/lib/inbox';
 import { useModuleAllows } from '@/lib/modules';
@@ -106,15 +115,12 @@ export default function ClienteFicha() {
   const hab = useMemo(() => habits(os), [os]);
   const shownOs = carFilter === 'all' ? os : os.filter(o => o.vehicle_id === carFilter);
 
-  if (loading) return <WorkshopLayout><div className="max-w-6xl mx-auto card h-60 animate-pulse" /></WorkshopLayout>;
+  if (loading) return <WorkshopLayout><div className="max-w-6xl mx-auto"><ListSkeleton rows={5} /></div></WorkshopLayout>;
   if (!customer) {
     return (
       <WorkshopLayout>
-        <div className="card max-w-md mx-auto text-center py-10">
-          <div className="text-4xl">🔎</div>
-          <h1 className="text-xl font-bold mt-2">Cliente não encontrado</h1>
-          <Link to="/oficina/clientes" className="btn-primary mt-5 inline-block">Ver clientes</Link>
-        </div>
+        <EmptyState icon={SearchX} title="Cliente não encontrado"
+          action={<Link to="/oficina/clientes" className={buttonClass('primary')}>Ver clientes</Link>} />
       </WorkshopLayout>
     );
   }
@@ -123,7 +129,7 @@ export default function ClienteFicha() {
   const wa = phone.length >= 10 ? `https://wa.me/${phone.startsWith('55') ? phone : `55${phone}`}` : null;
   const seg = ins ? SEGMENTS[ins.segment] : null;
   const bday = birthdaySoon(customer.birth_date);
-  const channelLabel = appr.channel ? APPROVAL_CHANNELS.find(c => c.value === appr.channel)?.label.replace(/^\S+\s/, '').toLowerCase() : null;
+  const channelLabel = appr.channel ? APPROVAL_CHANNELS.find(c => c.value === appr.channel)?.label.toLowerCase() : null;
   const newOsUrl = (vehicleId?: string | null) =>
     `/oficina/os?nova=1&cliente=${customer.id}${vehicleId ? `&veiculo=${vehicleId}` : vehicles.length === 1 ? `&veiculo=${vehicles[0].id}` : ''}`;
   const catMax = Math.max(1, ...cats.map(c => c.value));
@@ -153,51 +159,51 @@ export default function ClienteFicha() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-5">
-        <Link to="/oficina/clientes" className="text-sm text-steel-500 hover:text-steel-800">← Clientes</Link>
+      <div className="ofc-os max-w-6xl mx-auto space-y-5">
+        <Link to="/oficina/clientes" className={cx('inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-ofc-body text-ofc-text-3 hover:text-ofc-text rounded', FOCUS)}><ArrowLeft className="w-4 h-4" aria-hidden />Clientes</Link>
 
         {/* Cabeçalho */}
         <div className="card">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <div className="flex items-start gap-4 min-w-0">
-              <div className={`h-16 w-16 rounded-full grid place-items-center font-bold text-2xl shrink-0 ${ins?.vip ? 'bg-brand-500 text-white' : 'bg-brand-500/10 text-brand-600'}`}>
+              <div className={`h-16 w-16 rounded-full grid place-items-center font-bold text-2xl shrink-0 ${ins?.vip ? 'bg-ofc-navy text-white' : 'bg-ofc-muted text-ofc-text-2'}`}>
                 {customer.full_name.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
                 <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">{customer.full_name}</h1>
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                  {seg && <span title={seg.hint} className={`badge ${seg.cls}`}>{seg.icon} {seg.label}</span>}
-                  {ins?.vip && <span className="badge bg-brand-100 text-brand-800">⭐ VIP{rank ? ` · top ${rank}% em gasto` : ''}</span>}
-                  {ins?.avgIntervalDays && <span className="badge bg-steel-100 text-steel-700">🔁 vem a cada ~{Math.max(1, Math.round(ins.avgIntervalDays / 30))} {Math.round(ins.avgIntervalDays / 30) <= 1 ? 'mês' : 'meses'}</span>}
-                  {bday != null && <span className="badge bg-pending-100 text-pending-800">🎂 {bday === 0 ? 'aniversário hoje' : `aniversário em ${bday} dia${bday === 1 ? '' : 's'}`}</span>}
-                  {customer.contact_opt_out && <span className="badge bg-alert-50 text-alert-700">🚫 Não quer receber mensagens</span>}
-                  {customer.source === 'paper_import' && <span className="badge bg-steel-100 text-steel-600">📷 Importado do papel</span>}
+                  {seg && ins && <span title={seg.hint} className={cx(TAG, SEGMENT_TONE[ins.segment])}>{seg.label}</span>}
+                  {ins?.vip && <span className={cx(TAG, 'bg-ofc-navy text-white')}>VIP{rank ? ` · top ${rank}% em gasto` : ''}</span>}
+                  {ins?.avgIntervalDays && <span className={cx(TAG, 'bg-ofc-muted text-ofc-text-2')}><Repeat className="w-3 h-3" aria-hidden />vem a cada ~{Math.max(1, Math.round(ins.avgIntervalDays / 30))} {Math.round(ins.avgIntervalDays / 30) <= 1 ? 'mês' : 'meses'}</span>}
+                  {bday != null && <span className={cx(TAG, 'bg-ofc-warning-soft text-ofc-warning')}>{bday === 0 ? 'Aniversário hoje' : `Aniversário em ${bday} dia${bday === 1 ? '' : 's'}`}</span>}
+                  {customer.contact_opt_out && <span className={cx(TAG, 'bg-ofc-danger-soft text-ofc-danger')}>Não quer receber mensagens</span>}
+                  {customer.source === 'paper_import' && <span className={cx(TAG, 'bg-ofc-muted text-ofc-text-2')}>Importado do papel</span>}
                 </div>
                 <div className="text-sm text-steel-600 mt-2 flex flex-wrap gap-x-4 gap-y-0.5">
-                  {customer.phone && <span>📞 {fmtPhone(customer.phone)}</span>}
-                  {customer.email && <span className="truncate">✉️ {customer.email}</span>}
-                  {customer.cpf && <span>🪪 {customer.cpf}</span>}
-                  {(customer.address || customer.city) && <span>📍 {[customer.address, customer.city].filter(Boolean).join(' · ')}</span>}
+                  {customer.phone && <span className="inline-flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" aria-hidden />{fmtPhone(customer.phone)}</span>}
+                  {customer.email && <span className="inline-flex items-center gap-1.5 min-w-0"><Mail className="w-3.5 h-3.5 shrink-0" aria-hidden /><span className="truncate">{customer.email}</span></span>}
+                  {customer.cpf && <span>CPF {customer.cpf}</span>}
+                  {(customer.address || customer.city) && <span className="inline-flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden />{[customer.address, customer.city].filter(Boolean).join(' · ')}</span>}
                 </div>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 lg:justify-end shrink-0">
-              {hasOs && <Link to={newOsUrl()} className="btn-primary text-sm !py-2">＋ Nova OS</Link>}
+              {hasOs && <Link to={newOsUrl()} className={buttonClass('primary')}><PlusIcon className="w-4 h-4" aria-hidden />Nova OS</Link>}
               {wa && (inboxOn ? (
                 <Link to={`/oficina/inbox?tel=${phone}&cliente=${customer.id}&nome=${encodeURIComponent(customer.full_name)}`}
-                  className="btn-ghost text-sm !py-2 border border-signal-500/40 text-signal-700">💬 Conversar no WhatsApp</Link>
+                  className={buttonClass()}><MessageCircle className="w-4 h-4 text-ofc-success" aria-hidden />Conversar no WhatsApp</Link>
               ) : (
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm !py-2 border border-signal-500/40 text-signal-700">💬 WhatsApp</a>
+                <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass()}><MessageCircle className="w-4 h-4 text-ofc-success" aria-hidden />WhatsApp</a>
               ))}
-              {phone.length >= 10 && <a href={`tel:${phone}`} className="btn-ghost text-sm !py-2 border border-steel-200">📞 Ligar</a>}
-              <button onClick={() => setEditing(true)} className="btn-ghost text-sm !py-2 border border-steel-200">✏️ Editar</button>
-              <button onClick={removeCustomer} className="btn-ghost text-sm !py-2 text-steel-400 hover:text-alert-600">Excluir</button>
+              {phone.length >= 10 && <a href={`tel:${phone}`} className={buttonClass()}><Phone className="w-4 h-4" aria-hidden />Ligar</a>}
+              <button onClick={() => setEditing(true)} className={buttonClass()}><Pencil className="w-4 h-4" aria-hidden />Editar</button>
+              <button onClick={removeCustomer} className={cx(buttonClass('ghost'), 'hover:!text-ofc-danger hover:!bg-ofc-danger-soft')}>Excluir</button>
             </div>
           </div>
 
           {/* Números que valem dinheiro */}
           {hasOs && ins && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-px mt-5 rounded-ofc-card overflow-hidden border border-ofc-line bg-ofc-line">
               <Mini label="Valor do cliente" value={fmtBRL(ins.spent)}
                 sub={ins.visits ? `${ins.visits} visita${ins.visits === 1 ? '' : 's'} desde ${fmtMonthYear(ins.firstVisit)}` : 'ainda sem serviço'} />
               <Mini label="Gasta por ano" value={ins.visits ? fmtBRL(ins.perYear) : '—'} sub={ins.visits ? `ticket médio ${fmtBRL(ins.avgTicket)}` : undefined} />
@@ -213,27 +219,27 @@ export default function ClienteFicha() {
 
           {/* Dinheiro na mesa deste cliente */}
           {hasOs && ins && ins.opportunity.total > 0 && (
-            <div className="mt-4 rounded-xl bg-signal-50 border border-signal-200 px-4 py-3">
+            <div className="mt-4 rounded-ofc-card border border-ofc-line px-4 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="font-bold text-signal-900">💰 Dinheiro na mesa: {fmtBRL(ins.opportunity.total)}</div>
-                <span className="text-[11px] text-signal-700">estimativa pelo ticket médio</span>
+                <div className="inline-flex items-center gap-2 font-semibold text-ofc-text"><CircleDollarSign className="w-4 h-4 text-ofc-success" aria-hidden />Dinheiro na mesa: <span className="tabular-nums">{fmtBRL(ins.opportunity.total)}</span></div>
+                <span className="text-ofc-caption text-ofc-text-3">estimativa pelo ticket médio</span>
               </div>
-              <ul className="mt-1.5 space-y-0.5 text-sm text-signal-900">
+              <ul className="mt-1.5 divide-y divide-ofc-line text-ofc-body text-ofc-text-2">
                 {ins.opportunity.parts.map(p => (
-                  <li key={p.key} className="flex justify-between gap-2"><span>• {p.label}</span><span className="font-semibold">{fmtBRL(p.value)}</span></li>
+                  <li key={p.key} className="flex justify-between gap-2 py-1"><span>{p.label}</span><span className="font-semibold tabular-nums text-ofc-text">{fmtBRL(p.value)}</span></li>
                 ))}
               </ul>
             </div>
           )}
 
           {customer.notes && (
-            <div className="mt-3 bg-pending-50 border border-pending-200 rounded-xl px-4 py-3 text-sm text-pending-900 whitespace-pre-line">
-              🔒 <strong>Observações:</strong> {customer.notes}
+            <div className="mt-3 flex items-start gap-2 bg-ofc-warning-soft rounded-ofc px-4 py-3 text-ofc-body text-ofc-text whitespace-pre-line">
+              <Lock className="w-4 h-4 mt-0.5 shrink-0 text-ofc-warning" aria-hidden /><span><strong>Observações:</strong> {customer.notes}</span>
             </div>
           )}
           {hasOs && ins && ins.openOs > 0 && (
-            <div className="mt-3 text-sm text-brand-800 bg-brand-50 border border-brand-200 rounded-xl px-4 py-2">
-              🔧 {ins.openOs} OS em aberto agora{ins.openValue > 0 ? ` · ${fmtBRL(ins.openValue)} a entrar quando concluir` : ''} — veja na linha do tempo abaixo.
+            <div className="mt-3 flex items-start gap-2 text-ofc-body text-ofc-text bg-ofc-muted rounded-ofc px-4 py-2.5">
+              <Wrench className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />{ins.openOs} OS em aberto agora{ins.openValue > 0 ? ` · ${fmtBRL(ins.openValue)} a entrar quando concluir` : ''} — veja na linha do tempo abaixo.
             </div>
           )}
         </div>
@@ -242,7 +248,7 @@ export default function ClienteFicha() {
           {/* Histórico (linha do tempo) */}
           {hasOs && <div className="lg:col-span-2 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold text-lg">🕒 Linha do tempo ({os.length})</h2>
+              <h2 className="text-ofc-section font-semibold text-ofc-text">Linha do tempo <span className="text-ofc-text-3 font-medium">({os.length})</span></h2>
               {vehicles.length > 1 && (
                 <div className="flex flex-wrap gap-1.5">
                   <Chip on={carFilter === 'all'} onClick={() => setCarFilter('all')}>Todos os carros</Chip>
@@ -252,7 +258,7 @@ export default function ClienteFicha() {
             </div>
             {shownOs.length === 0 ? (
               <div className="card text-center py-10 text-sm text-steel-500">
-                Nenhuma OS ainda. <Link to={newOsUrl(carFilter === 'all' ? null : carFilter)} className="text-brand-600 font-semibold hover:underline">＋ Abrir a primeira</Link>
+                Nenhuma OS ainda. <Link to={newOsUrl(carFilter === 'all' ? null : carFilter)} className="text-ofc-text font-semibold underline">Abrir a primeira</Link>
               </div>
             ) : (
               <div className="card !p-0 divide-y divide-steel-100">
@@ -264,7 +270,7 @@ export default function ClienteFicha() {
                       <div className="min-w-0">
                         <div className="text-sm font-semibold truncate">
                           <span className="font-mono text-steel-500 mr-1.5">nº {osNumber(o)}</span>{o.title}
-                          {o.rework_of_id && <span className="ml-1.5 badge bg-alert-50 text-alert-700 text-[10px]">🔁 retorno</span>}
+                          {o.rework_of_id && <span className="ml-1.5 badge bg-alert-50 text-alert-700 text-[10px]">retorno</span>}
                         </div>
                         <div className="text-xs text-steel-500 truncate">
                           {new Date(o.completed_at ?? o.created_at).toLocaleDateString('pt-BR')}
@@ -275,7 +281,7 @@ export default function ClienteFicha() {
                       </div>
                       <div className="text-right shrink-0">
                         <div className={`text-sm font-bold ${declined ? 'text-pending-700 line-through decoration-1' : ''}`}>{fmtBRL(o.price)}</div>
-                        <span className={`badge text-[10px] ${osStatusColor(o)}`}>{osStatusLabel(o)}</span>
+                        <StatusChip status={osStatusKey(o)} />
                       </div>
                     </Link>
                   );
@@ -289,13 +295,13 @@ export default function ClienteFicha() {
             {/* Onde gasta */}
             {hasOs && cats.length > 0 && (
               <div className="card">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">🧾 Onde ele gasta</div>
+                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">Onde ele gasta</div>
                 <div className="space-y-2">
                   {cats.slice(0, 6).map(c => (
                     <div key={c.category}>
                       <div className="flex justify-between text-sm"><span>{c.category}</span><strong>{fmtBRL(c.value)}</strong></div>
                       <div className="h-1.5 rounded-full bg-steel-100 mt-1 overflow-hidden">
-                        <div className="h-full bg-brand-500 rounded-full" style={{ width: `${(c.value / catMax) * 100}%` }} />
+                        <div className="h-full bg-ofc-navy rounded-full" style={{ width: `${(c.value / catMax) * 100}%` }} />
                       </div>
                     </div>
                   ))}
@@ -312,8 +318,8 @@ export default function ClienteFicha() {
             {/* Carros */}
             <div className="card">
               <div className="flex items-center justify-between mb-3">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">🚗 Carros ({vehicles.length})</div>
-                <button onClick={() => setVehForm({ vehicle: null })} className="text-xs font-semibold text-brand-600 hover:underline">+ Carro</button>
+                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Carros ({vehicles.length})</div>
+                <button onClick={() => setVehForm({ vehicle: null })} className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 text-xs font-semibold text-ofc-text hover:underline"><PlusIcon className="w-3.5 h-3.5" aria-hidden />Carro</button>
               </div>
               {vehicles.length === 0 ? <p className="text-sm text-steel-400">Nenhum carro cadastrado.</p> : (
                 <div className="space-y-3">
@@ -324,7 +330,7 @@ export default function ClienteFicha() {
                     return (
                       <div key={v.id} className="rounded-xl border border-steel-100 p-3">
                         <div className="flex items-center gap-3">
-                          <LicensePlate plate={v.plate} size="sm" />
+                          <Plate plate={v.plate} />
                           <div className="min-w-0 text-sm">
                             <div className="font-semibold truncate">{v.make} {v.model}</div>
                             <div className="text-xs text-steel-500">{[v.year && `${v.year}${age != null ? ` (${age} anos)` : ''}`, v.color].filter(Boolean).join(' · ') || '—'}</div>
@@ -340,7 +346,7 @@ export default function ClienteFicha() {
                         {v.notes && <p className="text-xs text-steel-500 italic mt-2">{v.notes}</p>}
                         <div className="flex flex-wrap items-center gap-3 mt-2 text-xs">
                           {hasOs && <span className="text-steel-400">{count} OS</span>}
-                          {hasOs && <Link to={newOsUrl(v.id)} className="font-semibold text-brand-600 hover:underline">＋ Nova OS</Link>}
+                          {hasOs && <Link to={newOsUrl(v.id)} className="font-semibold text-ofc-text hover:underline">Nova OS</Link>}
                           <button onClick={() => setVehForm({ vehicle: v })} className="text-steel-600 hover:underline">Editar</button>
                           <button onClick={() => removeVehicle(v)} className="text-steel-400 hover:text-alert-600">Excluir</button>
                         </div>
@@ -377,7 +383,7 @@ export default function ClienteFicha() {
 
 function Mini({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'good' | 'warn' }) {
   return (
-    <div className="bg-steel-50 rounded-xl px-3 py-3">
+    <div className="bg-ofc-surface px-3 py-3">
       <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">{label}</div>
       <div className="text-lg font-bold font-display mt-0.5">{value}</div>
       {sub && <div className={`text-[11px] ${tone === 'warn' ? 'text-pending-700 font-semibold' : tone === 'good' ? 'text-signal-700' : 'text-steel-500'}`}>{sub}</div>}

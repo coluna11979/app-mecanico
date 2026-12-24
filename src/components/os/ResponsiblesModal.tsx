@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -62,7 +63,7 @@ export default function ResponsiblesModal({ osId, osNumber, items, team, osMecha
         const { error } = await supabase.from('service_order_items').update(whoPatch(who === main ? '' : who)).eq('id', i.id);
         if (error) throw error;
       }
-      toast.success(chosen.length > 1 ? 'Serviços divididos ✓' : 'Responsável salvo ✓');
+      toast.success(chosen.length > 1 ? 'Serviços divididos' : 'Responsável salvo');
       onSaved();
       onClose();
     } catch (e: any) {
@@ -89,7 +90,7 @@ export default function ResponsiblesModal({ osId, osNumber, items, team, osMecha
             return (
               <button key={m.id} type="button" onClick={() => toggle(m.id)} aria-pressed={on}
                 className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold border transition ${on ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-700 border-steel-200 hover:bg-steel-50'}`}>
-                {on ? '✓ ' : ''}{m.name}
+                {on && <Check className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{m.name}
               </button>
             );
           })}
@@ -140,7 +141,7 @@ export default function ResponsiblesModal({ osId, osNumber, items, team, osMecha
           {busy ? 'Salvando…' : chosen.length > 1 ? 'Salvar divisão' : 'Salvar'}
         </button>
         <button type="button" onClick={() => { onClose(); onPlatform(); }} className="w-full mt-3 text-sm text-steel-500 hover:text-brand-700 hover:underline">
-          🌐 Prefere um mecânico da plataforma?
+          Prefere um mecânico da plataforma?
         </button>
       </div>
     </div>

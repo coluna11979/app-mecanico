@@ -36,7 +36,7 @@ export default function Recommendations({ workshopId, customerId, vehicleId, osI
     const { error } = await supabase.from('service_recommendations').update({ status }).eq('id', r.id);
     if (error) { toast.error('Erro: ' + error.message); return; }
     setList(l => l.filter(x => x.id !== r.id));
-    toast.success(status === 'done' ? 'Marcada como feita ✓' : 'Recomendação descartada');
+    toast.success(status === 'done' ? 'Marcada como feita' : 'Recomendação descartada');
   }
 
   async function add(e: FormEvent) {
@@ -57,7 +57,7 @@ export default function Recommendations({ workshopId, customerId, vehicleId, osI
   return (
     <div className="card">
       <div className="flex items-center justify-between mb-2">
-        <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">🔧 Recomendado para o futuro</div>
+        <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Recomendado para o futuro</div>
         {!adding && (
           <button onClick={() => setAdding(true)} className="text-xs text-brand-600 font-semibold hover:underline">+ Adicionar</button>
         )}
@@ -78,9 +78,9 @@ export default function Recommendations({ workshopId, customerId, vehicleId, osI
               </span>
               <span className="flex flex-wrap justify-end gap-x-3 gap-y-1">
                 {onAddToOs && (
-                  <button onClick={() => onAddToOs(r)} className="text-[11px] font-bold text-brand-700 hover:underline min-h-[28px]">➕ Incluir na OS</button>
+                  <button onClick={() => onAddToOs(r)} className="text-[11px] font-bold text-brand-700 hover:underline min-h-[28px]">Incluir na OS</button>
                 )}
-                <button onClick={() => setStatus(r, 'done')} className="text-[11px] font-semibold text-signal-700 hover:underline">✓ Feito</button>
+                <button onClick={() => setStatus(r, 'done')} className="text-[11px] font-semibold text-signal-700 hover:underline">Feito</button>
                 <button onClick={() => setStatus(r, 'dismissed')} className="text-[11px] text-steel-400 hover:text-alert-600">Descartar</button>
               </span>
             </div>

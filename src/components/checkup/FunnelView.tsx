@@ -82,61 +82,61 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
   return (
     <section className="space-y-5">
       {example && (
-        <div className="rounded-xl border-2 border-dashed border-brand-300 bg-brand-50 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="text-sm text-steel-700">
-            <span className="mr-2 rounded-md bg-brand-500 px-2 py-0.5 text-[11px] font-bold text-white">EXEMPLO</span>
+        <div className="rounded-ofc border-2 border-dashed border-ofc-line-strong bg-ofc-muted px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="text-sm text-ofc-text">
+            <span className="mr-2 rounded-md bg-ofc-navy px-2 py-0.5 text-[11px] font-bold text-white">EXEMPLO</span>
             Dados fictícios de uma oficina com 3 meses de check-up. Nada aqui é real.
           </div>
-          {!demo && <button onClick={() => { setExample(false); setStage(null); }} className="text-sm font-semibold text-brand-700 hover:underline shrink-0">Voltar aos meus dados</button>}
+          {!demo && <button onClick={() => { setExample(false); setStage(null); }} className="text-sm font-semibold text-ofc-text hover:underline shrink-0">Voltar aos meus dados</button>}
         </div>
       )}
 
       {/* Central de comando: filtros, números e ritmo por semana */}
-      <div className="rounded-2xl bg-steel-900 text-white overflow-hidden shadow-lg">
-        <div className="px-5 pt-4 pb-3 flex flex-col xl:flex-row xl:items-center gap-3 justify-between border-b border-white/10">
+      <div className="rounded-ofc-card bg-ofc-surface border border-ofc-line shadow-ofc">
+        <div className="px-5 pt-4 pb-3 flex flex-col xl:flex-row xl:items-center gap-3 justify-between border-b border-ofc-line">
           <div className="flex items-center gap-2.5">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full rounded-full bg-signal-400 opacity-60 animate-ping" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-signal-500" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-ofc-success" />
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-steel-300">Central de vendas do check-up</span>
+            <span className="text-ofc-section font-semibold text-ofc-text">Central de vendas do check-up</span>
           </div>
           <div className="flex flex-col md:flex-row md:items-center gap-2">
             <select value={type} onChange={e => { setType(e.target.value as CheckupModelKey | 'todos'); setStage(null); }}
-              className="rounded-xl bg-white/10 border border-white/15 text-sm font-semibold text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 [&>option]:text-steel-900">
+              className="rounded-ofc bg-white border border-ofc-line-strong text-sm font-semibold text-ofc-text px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
               <option value="todos">Todos os tipos de check-up ({allPeriod.length})</option>
               {CHECKUP_MODELS.map(m => {
                 const n = types.find(t => t.key === m.key)?.funnel.total ?? 0;
-                return <option key={m.key} value={m.key}>{m.icon} {m.label} ({n})</option>;
+                return <option key={m.key} value={m.key}>{m.label} ({n})</option>;
               })}
             </select>
-            <div className="inline-flex flex-wrap rounded-xl bg-white/10 p-1 text-xs font-semibold self-start">
+            <div className="inline-flex flex-wrap rounded-ofc bg-ofc-muted p-1 text-xs font-semibold self-start">
               {PERIODS.map(d => (
                 <button key={d} onClick={() => { setDays(d); setStage(null); }}
-                  className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${days === d ? 'bg-white text-steel-900' : 'text-steel-300 hover:text-white'}`}>
+                  className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${days === d ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:text-ofc-text'}`}>
                   {d === 365 ? '12 meses' : `${d} dias`}
                 </button>
               ))}
               <button onClick={() => { setDays('custom'); setStage(null); }}
-                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${custom ? 'bg-white text-steel-900' : 'text-steel-300 hover:text-white'}`}>
-                📅 Personalizado
+                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${custom ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:text-ofc-text'}`}>
+                Personalizado
               </button>
             </div>
           </div>
         </div>
         {custom && (
-          <div className="px-5 py-3 flex flex-wrap items-center gap-2 border-b border-white/10 bg-white/5 text-sm">
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-steel-400 mr-1">Período</span>
+          <div className="px-5 py-3 flex flex-wrap items-center gap-2 border-b border-ofc-line bg-ofc-muted text-sm">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-ofc-text-3 mr-1">Período</span>
             <input type="date" value={cFrom} max={cTo} onChange={e => { if (e.target.value) { setCFrom(e.target.value); setStage(null); } }}
-              className="rounded-lg bg-white/10 border border-white/15 text-white px-2.5 py-1.5 [color-scheme:dark]" />
-            <span className="text-steel-400">até</span>
+              className="rounded-lg bg-white border border-ofc-line-strong text-ofc-text px-2.5 py-1.5" />
+            <span className="text-ofc-text-3">até</span>
             <input type="date" value={cTo} min={cFrom} onChange={e => { if (e.target.value) { setCTo(e.target.value); setStage(null); } }}
-              className="rounded-lg bg-white/10 border border-white/15 text-white px-2.5 py-1.5 [color-scheme:dark]" />
-            <span className="text-xs text-steel-400">{Math.round(spanMs / DAY)} dias · comparado com os {Math.round(spanMs / DAY)} dias antes</span>
+              className="rounded-lg bg-white border border-ofc-line-strong text-ofc-text px-2.5 py-1.5" />
+            <span className="text-xs text-ofc-text-3">{Math.round(spanMs / DAY)} dias · comparado com os {Math.round(spanMs / DAY)} dias antes</span>
           </div>
         )}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-white/10 border-b border-white/10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-ofc-line border-b border-ofc-line">
           <HeroStat label="Viraram serviço" value={pct(f.conversao)} sub={`${f.counts.aprovou} de ${f.total} check-ups`}
             delta={hasPrev && f.conversao != null && prev.conversao != null ? { v: f.conversao - prev.conversao, unit: 'pts' } : null} accent />
           <HeroStat label="Aprovado" value={fmtBRL(f.aprovado)} sub={f.orcado ? `${pct((f.aprovado / f.orcado) * 100)} do orçado (${fmtBRL(f.orcado)})` : 'nada orçado ainda'}
@@ -152,9 +152,9 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
 
       {f.total === 0 ? (
         <div className="card text-center py-10 space-y-3">
-          <div className="text-sm text-steel-500">Nenhum check-up {type === 'todos' ? '' : 'desse tipo '}no período.</div>
+          <div className="text-sm text-ofc-text-3">Nenhum check-up {type === 'todos' ? '' : 'desse tipo '}no período.</div>
           {!example && realList.length < 5 && (
-            <button onClick={() => { setExample(true); setStage(null); }} className="btn-primary text-sm">👀 Ver um exemplo do funil cheio</button>
+            <button onClick={() => { setExample(true); setStage(null); }} className="btn-primary text-sm">Ver um exemplo do funil cheio</button>
           )}
         </div>
       ) : (
@@ -163,11 +163,11 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
           <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-5 items-start">
             <div className="card space-y-2">
               <div className="flex items-baseline justify-between gap-2">
-                <div className="font-bold text-steel-800">Funil de vendas</div>
-                <span className="text-xs text-steel-500">toque numa etapa para ver os carros</span>
+                <div className="font-bold text-ofc-text">Funil de vendas</div>
+                <span className="text-xs text-ofc-text-3">toque numa etapa para ver os carros</span>
               </div>
               <FunnelSvg f={f} selected={stage} onSelect={k => setStage(s => s === k ? null : k)} />
-              <p className="text-[11px] text-steel-400">
+              <p className="text-[11px] text-ofc-text-3">
                 % à direita = quantos passaram da etapa anterior (vermelho = abaixo da meta).
                 “Encontrou o que fazer” não é perda: os outros carros estavam em bom estado.
                 {hasPrev && ` Período anterior: ${prev.total} check-ups, ${pct(prev.conversao)} viraram serviço.`}
@@ -177,29 +177,29 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
             <div className="space-y-5">
               <div className="card space-y-3">
                 <div>
-                  <div className="font-bold text-steel-800">💰 Dinheiro na mesa</div>
-                  <p className="text-xs text-steel-500">Orçamentos esperando o cliente. É o que dá para vender agora.</p>
+                  <div className="font-bold text-ofc-text">Dinheiro na mesa</div>
+                  <p className="text-xs text-ofc-text-3">Orçamentos esperando o cliente. É o que dá para vender agora.</p>
                 </div>
-                <div className="text-3xl font-bold font-display text-steel-900">{fmtBRL(money.total)}</div>
+                <div className="text-3xl font-bold text-ofc-text">{fmtBRL(money.total)}</div>
                 <MoneyRow label="Enviado e o cliente não abriu" value={money.naoAbriu} total={money.total} tone="bg-brand-300"
                   onClick={money.naoAbriu ? () => setStage('enviados') : undefined} />
-                <MoneyRow label="Cliente viu e não respondeu" value={money.viuSemResposta} total={money.total} tone="bg-brand-500"
+                <MoneyRow label="Cliente viu e não respondeu" value={money.viuSemResposta} total={money.total} tone="bg-ofc-navy"
                   onClick={money.viuSemResposta ? () => setStage('abriu') : undefined} />
-                <MoneyRow label="Pediu para lembrar depois" value={money.lembrar} total={money.total} tone="bg-steel-400" />
+                <MoneyRow label="Pediu para lembrar depois" value={money.lembrar} total={money.total} tone="bg-ofc-line-strong" />
               </div>
 
               <div className="card space-y-2.5">
                 <div>
-                  <div className="font-bold text-steel-800">⏱️ Velocidade</div>
-                  <p className="text-xs text-steel-500">Tempo típico de cada passo. Quanto mais rápido, mais o cliente aprova.</p>
+                  <div className="font-bold text-ofc-text">Velocidade</div>
+                  <p className="text-xs text-ofc-text-3">Tempo típico de cada passo. Quanto mais rápido, mais o cliente aprova.</p>
                 </div>
                 {speed.map(s => (
                   <div key={s.label} className="flex items-center justify-between gap-3 text-sm">
                     <div className="min-w-0">
-                      <div className="text-steel-800">{s.label}</div>
-                      <div className="text-[11px] text-steel-400">{s.hint}</div>
+                      <div className="text-ofc-text">{s.label}</div>
+                      <div className="text-[11px] text-ofc-text-3">{s.hint}</div>
                     </div>
-                    <span className={`font-bold shrink-0 ${s.h != null && s.h > 48 ? 'text-alert-700' : 'text-steel-900'}`}>{fmtHours(s.h)}</span>
+                    <span className={`font-bold shrink-0 ${s.h != null && s.h > 48 ? 'text-ofc-danger' : 'text-ofc-text'}`}>{fmtHours(s.h)}</span>
                   </div>
                 ))}
               </div>
@@ -209,17 +209,17 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
           {/* Carros parados na etapa escolhida */}
           {stage && (
             <div className="card !p-0 overflow-hidden ring-2 ring-brand-500">
-              <div className="px-5 py-3 flex items-center justify-between gap-2 bg-brand-50 border-b border-brand-100">
+              <div className="px-5 py-3 flex items-center justify-between gap-2 bg-ofc-muted border-b border-ofc-line-strong">
                 <div>
-                  <div className="font-bold text-steel-800">{STUCK[stage]?.title ?? `Pararam em: ${STAGE_LABEL[stage]}`} · {stuck.length}</div>
-                  <div className="text-xs text-steel-500">Mais antigo primeiro.</div>
+                  <div className="font-bold text-ofc-text">{STUCK[stage]?.title ?? `Pararam em: ${STAGE_LABEL[stage]}`} · {stuck.length}</div>
+                  <div className="text-xs text-ofc-text-3">Mais antigo primeiro.</div>
                 </div>
-                <button onClick={() => setStage(null)} className="text-xs font-semibold text-steel-500 hover:text-steel-800">Fechar ✕</button>
+                <button onClick={() => setStage(null)} className="text-xs font-semibold text-ofc-text-3 hover:text-ofc-text">Fechar </button>
               </div>
               {stuck.length === 0 ? (
-                <div className="px-5 py-6 text-sm text-steel-500 text-center">Nenhum carro parado nesta etapa. 👏</div>
+                <div className="px-5 py-6 text-sm text-ofc-text-3 text-center">Nenhum carro parado nesta etapa. </div>
               ) : (
-                <ul className="divide-y divide-steel-100">
+                <ul className="divide-y divide-ofc-line">
                   {stuck.map(c => {
                     const d = daysAgo(sinceOf(c, stage));
                     const act = STUCK[stage];
@@ -229,20 +229,20 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
                         <div className="flex items-center gap-2 min-w-0 flex-1">
                           {c.plate && <LicensePlate plate={c.plate} size="sm" />}
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold text-steel-800 truncate">{carOf(c)}{c.customer_name && <span className="font-normal text-steel-500"> · {c.customer_name}</span>}</div>
-                            <div className="text-xs text-steel-500">
+                            <div className="text-sm font-semibold text-ofc-text truncate">{carOf(c)}{c.customer_name && <span className="font-normal text-ofc-text-3"> · {c.customer_name}</span>}</div>
+                            <div className="text-xs text-ofc-text-3">
                               {modelOf(c.template_key).label}{value > 0 && ` · ${fmtBRL(value)}`}
-                              {d != null && <span className={d >= 2 ? 'text-alert-700 font-semibold' : ''}> · {d === 0 ? 'hoje' : `há ${d} ${d === 1 ? 'dia' : 'dias'}`}</span>}
+                              {d != null && <span className={d >= 2 ? 'text-ofc-danger font-semibold' : ''}> · {d === 0 ? 'hoje' : `há ${d} ${d === 1 ? 'dia' : 'dias'}`}</span>}
                             </div>
                           </div>
                         </div>
                         {act ? (
                           <button onClick={() => act.action === 'wa' ? onWhatsapp(c) : onOpen(c)}
-                            className={`text-sm !py-2 shrink-0 ${act.action === 'wa' ? 'btn-primary !bg-[#25D366]' : 'btn-primary'}`}>
+                            className={`text-sm !py-2 shrink-0 ${act.action === 'wa' ? 'btn-primary' : 'btn-primary'}`}>
                             {act.cta} →
                           </button>
                         ) : (
-                          <button onClick={() => onOpen(c)} className="btn-ghost text-sm !py-2 border border-steel-200 shrink-0">Ver →</button>
+                          <button onClick={() => onOpen(c)} className="btn-ghost text-sm !py-2 border border-ofc-line shrink-0">Ver →</button>
                         )}
                       </li>
                     );
@@ -255,40 +255,40 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
           {/* Onde está perdendo */}
           <div className="card space-y-3">
             <div>
-              <div className="font-bold text-steel-800">🎯 Onde você está perdendo</div>
-              <p className="text-xs text-steel-500">Comparado com a meta de cada etapa. Comece pelo primeiro.</p>
+              <div className="font-bold text-ofc-text">Onde você está perdendo</div>
+              <p className="text-xs text-ofc-text-3">Comparado com a meta de cada etapa. Comece pelo primeiro.</p>
             </div>
             {leaks.length === 0 ? (
-              <div className="rounded-xl bg-signal-50 text-signal-800 text-sm px-3 py-2.5">✅ Todas as etapas estão na meta neste período.</div>
+              <div className="rounded-ofc bg-ofc-success-soft text-ofc-success text-sm px-3 py-2.5">Todas as etapas estão na meta neste período.</div>
             ) : (
               <div className="grid md:grid-cols-3 gap-3">
                 {leaks.slice(0, 3).map((l, i) => (
-                  <div key={l.from} className={`rounded-xl border px-3 py-3 space-y-1.5 ${i === 0 ? 'border-alert-200 bg-alert-50' : 'border-steel-200'}`}>
-                    <div className="text-sm font-semibold text-steel-800">{i === 0 && '1º · '}{l.title}</div>
+                  <div key={l.from} className={`rounded-ofc border px-3 py-3 space-y-1.5 ${i === 0 ? 'border-ofc-danger/30 bg-ofc-danger-soft' : 'border-ofc-line'}`}>
+                    <div className="text-sm font-semibold text-ofc-text">{i === 0 && '1º · '}{l.title}</div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-2xl font-bold font-display text-alert-700">{pct(l.taxa)}</span>
-                      <span className="text-xs text-steel-500">meta {l.meta}%</span>
+                      <span className="text-2xl font-bold text-ofc-danger">{pct(l.taxa)}</span>
+                      <span className="text-xs text-ofc-text-3">meta {l.meta}%</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-steel-100 relative">
-                      <div className="h-full rounded-full bg-alert-500" style={{ width: `${Math.min(100, l.taxa)}%` }} />
+                    <div className="h-1.5 rounded-full bg-ofc-muted relative">
+                      <div className="h-full rounded-full bg-ofc-danger" style={{ width: `${Math.min(100, l.taxa)}%` }} />
                       <div className="absolute -top-[3px] h-3 w-0.5 bg-steel-800" style={{ left: `${l.meta}%` }} title={`meta ${l.meta}%`} />
                     </div>
-                    <div className="text-xs text-steel-600">{l.passou} de {l.entrou} passaram · batendo a meta seriam <strong>+{l.perdidos}</strong></div>
-                    <div className="text-xs text-steel-700">👉 {l.action}</div>
-                    <button onClick={() => setStage(l.from === 'feitos' ? 'feitos' : l.from)} className="text-xs font-semibold text-brand-600 hover:underline">Ver os carros →</button>
+                    <div className="text-xs text-ofc-text-2">{l.passou} de {l.entrou} passaram · batendo a meta seriam <strong>+{l.perdidos}</strong></div>
+                    <div className="text-xs text-ofc-text">{l.action}</div>
+                    <button onClick={() => setStage(l.from === 'feitos' ? 'feitos' : l.from)} className="text-xs font-semibold text-ofc-text hover:underline">Ver os carros →</button>
                   </div>
                 ))}
               </div>
             )}
-            <details className="text-xs text-steel-500">
+            <details className="text-xs text-ofc-text-3">
               <summary className="cursor-pointer font-semibold">Todas as etapas e metas</summary>
               <table className="w-full mt-2">
-                <tbody className="divide-y divide-steel-100">
+                <tbody className="divide-y divide-ofc-line">
                   {leaksOf(f).map(l => (
                     <tr key={l.from}>
                       <td className="py-1.5 pr-2">{STAGE_LABEL[l.from]} → {STAGE_LABEL[l.to]}</td>
-                      <td className={`py-1.5 text-right font-semibold ${l.ok ? 'text-signal-700' : 'text-alert-700'}`}>{l.entrou ? pct(l.taxa) : '—'}</td>
-                      <td className="py-1.5 pl-2 text-right text-steel-400">meta {l.meta}%</td>
+                      <td className={`py-1.5 text-right font-semibold ${l.ok ? 'text-ofc-success' : 'text-ofc-danger'}`}>{l.entrou ? pct(l.taxa) : '—'}</td>
+                      <td className="py-1.5 pl-2 text-right text-ofc-text-3">meta {l.meta}%</td>
                     </tr>
                   ))}
                 </tbody>
@@ -300,12 +300,12 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
           {type === 'todos' && (
             <div className="card !p-0 overflow-hidden">
               <div className="px-5 pt-4 pb-2">
-                <div className="font-bold text-steel-800">Qual tipo de check-up vende mais</div>
-                <p className="text-xs text-steel-500">Toque num tipo para ver o funil dele. Tipo sem check-up no período aparece em cinza.</p>
+                <div className="font-bold text-ofc-text">Qual tipo de check-up vende mais</div>
+                <p className="text-xs text-ofc-text-3">Toque num tipo para ver o funil dele. Tipo sem check-up no período aparece em cinza.</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[600px]">
-                  <thead className="text-[11px] uppercase tracking-wider text-steel-500 bg-steel-50">
+                  <thead className="text-[11px] uppercase tracking-wider text-ofc-text-3 bg-ofc-muted">
                     <tr>
                       <th className="text-left px-5 py-2 font-semibold">Tipo</th>
                       <th className="text-right px-3 py-2 font-semibold">Feitos</th>
@@ -314,18 +314,18 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
                       <th className="text-right px-5 py-2 font-semibold">Ticket</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-steel-100">
+                  <tbody className="divide-y divide-ofc-line">
                     {CHECKUP_MODELS.map(m => types.find(t => t.key === m.key) ?? { key: m.key, funnel: funnelOf([]) }).map(t => {
                       const best = types.every(o => (o.funnel.conversao ?? 0) <= (t.funnel.conversao ?? 0)) && (t.funnel.conversao ?? 0) > 0;
                       return (
                         <tr key={t.key} onClick={() => { setType(t.key); setStage(null); }}
-                          className={`cursor-pointer hover:bg-brand-50 ${t.funnel.total === 0 ? 'text-steel-400' : ''}`}>
-                          <td className="px-5 py-2.5 font-semibold text-steel-800">{modelOf(t.key).icon} {modelOf(t.key).label}{best && <span className="ml-1.5 text-[10px] font-bold text-signal-700">MELHOR</span>}</td>
+                          className={`cursor-pointer hover:bg-ofc-muted ${t.funnel.total === 0 ? 'text-ofc-text-3' : ''}`}>
+                          <td className="px-5 py-2.5 font-semibold text-ofc-text">{modelOf(t.key).label}{best && <span className="ml-1.5 text-[10px] font-bold text-ofc-success">MELHOR</span>}</td>
                           <td className="px-3 py-2.5 text-right">{t.funnel.total}</td>
                           <td className="px-3 py-2.5">
                             <div className="flex items-center gap-2">
-                              <div className="h-1.5 flex-1 rounded-full bg-steel-100 overflow-hidden">
-                                <div className="h-full rounded-full bg-brand-500" style={{ width: `${t.funnel.conversao ?? 0}%` }} />
+                              <div className="h-1.5 flex-1 rounded-full bg-ofc-muted overflow-hidden">
+                                <div className="h-full rounded-full bg-ofc-navy" style={{ width: `${t.funnel.conversao ?? 0}%` }} />
                               </div>
                               <span className="font-semibold w-10 text-right">{pct(t.funnel.conversao)}</span>
                             </div>
@@ -344,9 +344,9 @@ export default function FunnelView({ list: realList, onOpen, onWhatsapp, demo = 
           {/* Itens */}
           {items.length > 0 && (
             <div className="grid md:grid-cols-2 gap-5">
-              <ItemList title="✅ Itens que mais vendem" empty="Nenhum item aprovado ainda."
+              <ItemList title="Itens que mais vendem" empty="Nenhum item aprovado ainda."
                 rows={sells.map(i => ({ key: i.key, label: i.label, right: `${i.aprovado} de ${i.ofertado} · ${fmtBRL(i.valor)}`, pct: i.taxa, tone: 'good' as const }))} />
-              <ItemList title="✋ Itens que o cliente mais deixa para depois" empty="Nenhuma recusa no período."
+              <ItemList title="Itens que o cliente mais deixa para depois" empty="Nenhuma recusa no período."
                 note="Pediu para lembrar não é perda: vira retorno no CRM. Item muito recusado pode estar caro ou mal explicado — mande foto."
                 rows={refused.map(i => ({ key: i.key, label: i.label, right: `${i.recusado + i.lembrar} de ${i.ofertado}${i.lembrar ? ` · ${i.lembrar} lembrar` : ''}`, pct: ((i.recusado + i.lembrar) / i.ofertado) * 100, tone: 'bad' as const }))} />
             </div>
@@ -430,10 +430,10 @@ function MoneyRow({ label, value, total, tone, onClick }: { label: string; value
   return (
     <button type="button" disabled={!onClick} onClick={onClick} className="w-full text-left space-y-1 disabled:cursor-default group">
       <div className="flex justify-between gap-2 text-sm">
-        <span className="text-steel-700">{label}</span>
-        <span className="font-semibold text-steel-900 shrink-0">{fmtBRL(value)}{onClick && <span className="ml-1 text-brand-600 group-hover:underline text-xs">ver →</span>}</span>
+        <span className="text-ofc-text">{label}</span>
+        <span className="font-semibold text-ofc-text shrink-0">{fmtBRL(value)}{onClick && <span className="ml-1 text-ofc-text group-hover:underline text-xs">ver →</span>}</span>
       </div>
-      <div className="h-1.5 rounded-full bg-steel-100 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-ofc-muted overflow-hidden">
         <div className={`h-full rounded-full ${tone}`} style={{ width: `${total ? Math.max(value ? 3 : 0, (value / total) * 100) : 0}%` }} />
       </div>
     </button>
@@ -443,7 +443,7 @@ function MoneyRow({ label, value, total, tone, onClick }: { label: string; value
 function Chip({ on, onClick, children, dim }: { on: boolean; onClick: () => void; children: React.ReactNode; dim?: boolean }) {
   return (
     <button onClick={onClick}
-      className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${on ? 'bg-steel-900 text-white' : `bg-white border border-steel-200 hover:bg-steel-50 ${dim ? 'text-steel-400' : 'text-steel-600'}`}`}>
+      className={`px-3 py-2 rounded-ofc text-xs font-semibold whitespace-nowrap transition ${on ? 'bg-ofc-navy text-white' : `bg-white border border-ofc-line hover:bg-ofc-muted ${dim ? 'text-ofc-text-3' : 'text-ofc-text-2'}`}`}>
       {children}
     </button>
   );
@@ -456,18 +456,18 @@ function Stat({ label, value, sub, dark, delta }: {
 }) {
   const up = !!delta && delta.v > 0.5, down = !!delta && delta.v < -0.5;
   return (
-    <div className={`card !p-4 ${dark ? '!bg-steel-900 text-white' : ''}`}>
+    <div className={`card !p-4 ${dark ? '!bg-ofc-navy text-white' : ''}`}>
       <div className="flex items-center justify-between gap-2">
-        <span className={`text-xs font-semibold ${dark ? 'text-steel-300' : 'text-steel-500'}`}>{label}</span>
+        <span className={`text-xs font-semibold ${dark ? 'text-steel-300' : 'text-ofc-text-3'}`}>{label}</span>
         {delta && (up || down) && (
-          <span className={`text-[11px] font-bold rounded-md px-1.5 py-0.5 ${up ? 'bg-signal-100 text-signal-800' : 'bg-alert-100 text-alert-800'}`}
+          <span className={`text-[11px] font-bold rounded-md px-1.5 py-0.5 ${up ? 'bg-ofc-success-soft text-ofc-success' : 'bg-ofc-danger-soft text-ofc-danger'}`}
             title="Comparado com o período anterior">
             {up ? '↑' : '↓'} {Math.abs(Math.round(delta.v))}{delta.unit === '%' ? '%' : ' pts'}
           </span>
         )}
       </div>
-      <div className="text-2xl font-bold font-display mt-1">{value}</div>
-      <div className={`text-[11px] mt-0.5 ${dark ? 'text-steel-300' : 'text-steel-500'}`}>{sub}</div>
+      <div className="text-2xl font-bold mt-1">{value}</div>
+      <div className={`text-[11px] mt-0.5 ${dark ? 'text-steel-300' : 'text-ofc-text-3'}`}>{sub}</div>
     </div>
   );
 }
@@ -478,19 +478,19 @@ function ItemList({ title, rows, empty, note }: {
 }) {
   return (
     <div className="card space-y-2.5">
-      <div className="font-bold text-steel-800">{title}</div>
-      {rows.length === 0 ? <div className="text-sm text-steel-500">{empty}</div> : rows.map(r => (
+      <div className="font-bold text-ofc-text">{title}</div>
+      {rows.length === 0 ? <div className="text-sm text-ofc-text-3">{empty}</div> : rows.map(r => (
         <div key={r.key} className="space-y-1">
           <div className="flex justify-between gap-2 text-sm">
-            <span className="text-steel-800 truncate">{r.label}</span>
-            <span className="text-xs text-steel-500 shrink-0">{r.right}</span>
+            <span className="text-ofc-text truncate">{r.label}</span>
+            <span className="text-xs text-ofc-text-3 shrink-0">{r.right}</span>
           </div>
-          <div className="h-1.5 rounded-full bg-steel-100 overflow-hidden">
-            <div className={`h-full rounded-full ${r.tone === 'good' ? 'bg-signal-500' : 'bg-pending-500'}`} style={{ width: `${Math.max(4, r.pct)}%` }} />
+          <div className="h-1.5 rounded-full bg-ofc-muted overflow-hidden">
+            <div className={`h-full rounded-full ${r.tone === 'good' ? 'bg-ofc-success' : 'bg-ofc-warning'}`} style={{ width: `${Math.max(4, r.pct)}%` }} />
           </div>
         </div>
       ))}
-      {note && <p className="text-[11px] text-steel-400">{note}</p>}
+      {note && <p className="text-[11px] text-ofc-text-3">{note}</p>}
     </div>
   );
 }
@@ -502,17 +502,17 @@ function HeroStat({ label, value, sub, delta, accent }: {
 }) {
   const up = !!delta && delta.v > 0.5, down = !!delta && delta.v < -0.5;
   return (
-    <div className="px-5 py-4 [&:nth-child(3)]:border-t [&:nth-child(4)]:border-t lg:[&:nth-child(3)]:border-t-0 lg:[&:nth-child(4)]:border-t-0 border-white/10">
+    <div className="px-5 py-4 [&:nth-child(3)]:border-t [&:nth-child(4)]:border-t lg:[&:nth-child(3)]:border-t-0 lg:[&:nth-child(4)]:border-t-0 border-ofc-line">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-steel-400 leading-tight">{label}</span>
+        <span className="text-ofc-caption font-medium text-ofc-text-2 leading-tight">{label}</span>
         {delta && (up || down) && (
-          <span className={`text-[11px] font-bold tabular-nums ${up ? 'text-signal-400' : 'text-alert-400'}`} title="Comparado com o período anterior">
-            {up ? '▲' : '▼'} {Math.abs(Math.round(delta.v))}{delta.unit === '%' ? '%' : ' pts'}
+          <span className={`text-[11px] font-bold tabular-nums ${up ? 'text-ofc-success' : 'text-ofc-danger'}`} title="Comparado com o período anterior">
+            {up ? '+' : '−'} {Math.abs(Math.round(delta.v))}{delta.unit === '%' ? '%' : ' pts'}
           </span>
         )}
       </div>
-      <div className={`text-xl sm:text-2xl xl:text-3xl font-bold font-display tabular-nums whitespace-nowrap mt-1.5 ${accent ? 'text-brand-400' : 'text-white'}`}>{value}</div>
-      <div className="text-[11px] text-steel-400 mt-0.5 truncate">{sub}</div>
+      <div className={`text-xl sm:text-2xl xl:text-3xl font-bold tabular-nums whitespace-nowrap mt-1.5 ${'text-ofc-text'}`}>{value}</div>
+      <div className="text-[11px] text-ofc-text-3 mt-0.5 truncate">{sub}</div>
     </div>
   );
 }
@@ -537,30 +537,30 @@ function WeeklyBars({ list, from, to }: { list: PanelCheckup[]; from: number; to
   return (
     <div className="px-5 pt-3 pb-4">
       <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-steel-400">Ritmo por semana</span>
-        <span className="flex items-center gap-3 text-[11px] text-steel-400">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-steel-600" />check-ups</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-brand-500" />viraram serviço</span>
+        <span className="text-ofc-caption font-semibold text-ofc-text-2">Ritmo por semana</span>
+        <span className="flex items-center gap-3 text-[11px] text-ofc-text-3">
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-ofc-line-strong" />check-ups</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-ofc-navy" />viraram serviço</span>
         </span>
       </div>
       <div className="relative h-16 flex items-end gap-[3px]">
         {buckets.map((b, i) => (
           <div key={i} className="flex-1 h-full flex items-end cursor-default" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
-            <div className={`w-full rounded-t-[3px] bg-steel-700 relative overflow-hidden transition ${hover === i ? 'bg-steel-500' : ''}`}
+            <div className={`w-full rounded-t-[3px] bg-ofc-line relative overflow-hidden transition ${hover === i ? 'bg-ofc-line-strong' : ''}`}
               style={{ height: `${b.feitos ? Math.max(8, (b.feitos / max) * 100) : 3}%` }}>
-              {b.aprovou > 0 && <div className="absolute bottom-0 inset-x-0 bg-brand-500" style={{ height: `${(b.aprovou / b.feitos) * 100}%` }} />}
+              {b.aprovou > 0 && <div className="absolute bottom-0 inset-x-0 bg-ofc-navy" style={{ height: `${(b.aprovou / b.feitos) * 100}%` }} />}
             </div>
           </div>
         ))}
         {hover != null && (
-          <div className="absolute -top-2 -translate-y-full rounded-lg bg-white text-steel-900 text-xs px-2.5 py-1.5 shadow-lg whitespace-nowrap pointer-events-none"
+          <div className="absolute -top-2 -translate-y-full rounded-lg bg-ofc-navy text-white text-xs px-2.5 py-1.5 shadow-lg whitespace-nowrap pointer-events-none"
             style={{ left: `${((hover + 0.5) / weeks) * 100}%`, transform: 'translate(-50%, -100%)' }}>
             <div className="font-semibold">Semana de {fmt(buckets[hover].from)}</div>
             <div>{buckets[hover].feitos} check-ups · {buckets[hover].aprovou} viraram serviço</div>
           </div>
         )}
       </div>
-      <div className="flex justify-between text-[10px] text-steel-500 mt-1 tabular-nums">
+      <div className="flex justify-between text-[10px] text-ofc-text-3 mt-1 tabular-nums">
         <span>{fmt(start)}</span><span>{new Date(end).toDateString() === new Date().toDateString() ? 'hoje' : fmt(end)}</span>
       </div>
     </div>

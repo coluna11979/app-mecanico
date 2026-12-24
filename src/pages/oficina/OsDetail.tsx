@@ -10,7 +10,17 @@ import { canDo, sessionAllows, useOperator } from '@/lib/operators';
 import { useCheckupAccess } from '@/lib/checkupAccess';
 import { halfOf, useMyCommission } from '@/components/os/MyCommission';
 import { useFeature, useModuleAllows } from '@/lib/modules';
-import LicensePlate from '@/components/os/LicensePlate';
+import {
+  ArrowLeft, ArrowRight, Ban, CalendarClock, CalendarDays, Camera, Check, ChevronDown, CreditCard, Info, Lock, Mail, MessageCircle,
+  Package, Pause, Pencil, Phone, Play, Printer, RotateCcw, Save, ScanSearch, Send, ThumbsUp, TriangleAlert, Undo2, Wallet, X,
+  type LucideIcon,
+} from 'lucide-react';
+import { buttonClass } from '@/components/oficina-ui/Button';
+import { StatusChip } from '@/components/oficina-ui/StatusChip';
+import { EmptyState, ListSkeleton } from '@/components/oficina-ui/States';
+import { cx, FOCUS } from '@/components/oficina-ui/cx';
+import Plate from '@/components/os/Plate';
+import { osStatusKey } from '@/components/os/osStatus';
 import OsItemsEditor from '@/components/os/OsItemsEditor';
 import OsEditModal from '@/components/os/OsEditModal';
 import ScheduleOsModal from '@/components/os/ScheduleOsModal';
@@ -30,7 +40,7 @@ import CallMechanicModal from '@/components/cash/CallMechanicModal';
 import ResponsibleCard from '@/components/os/ResponsibleCard';
 import NfeCard from '@/components/os/NfeCard';
 import {
-  durationMin, fmtBRL, fmtDateTime, fmtDur, osNumber, osStatusColor, osStatusLabel, waNumber, fmtPhone,
+  durationMin, fmtBRL, fmtDateTime, fmtDur, osNumber, osStatusLabel, waNumber, fmtPhone,
   statusChange, APPROVAL_CHANNELS, PAUSE_REASONS, openPause, workedMinutes,
   REWORK_CAUSES, reworkCauseLabel, reworkCounts,
 } from '@/components/os/osHelpers';
@@ -38,8 +48,9 @@ import type { OsRow } from '@/components/os/OsCard';
 import type { OsStatus, ReworkCause, ServiceOrderItem } from '@/types/database';
 
 /** Botão principal e secundário das ações da OS */
-const BTN = 'btn-primary text-sm !py-2';
-const SEC = 'btn-ghost text-sm !py-2 border border-steel-200';
+const BTN = buttonClass('primary');
+const SEC = buttonClass('secondary');
+const DANGER = buttonClass('danger');
 
 type OsLink = { id: string; number: number | null; title: string; created_at: string; completed_at: string | null; rework_cause?: ReworkCause | null; status?: OsStatus };
 
@@ -171,7 +182,7 @@ export default function OsDetail() {
     }).select('id').single();
     setBusy(false);
     if (error || !data) { toast.error('Não foi possível abrir o retorno: ' + (error?.message ?? '')); return; }
-    toast.success('Retorno registrado — OS aberta 🔁');
+    toast.success('Retorno registrado — OS aberta');
     setReworkForm(false);
     nav(`/oficina/os/${data.id}`);
   }
@@ -206,7 +217,7 @@ export default function OsDetail() {
     if (!os) return;
     const confirms: Partial<Record<OsStatus, string>> = {
       cancelled: opts.declined ? 'O cliente não aprovou o orçamento?' : 'Cancelar esta OS?',
-      open: 'Reabrir esta OS para corrigir peças e serviços? Ela volta para "Aberta".\n\nPara mudar só a forma de pagamento, cancele e use "✏️ Corrigir" em Pagamentos desta OS.',
+      open: 'Reabrir esta OS para corrigir peças e serviços? Ela volta para "Aberta".\n\nPara mudar só a forma de pagamento, cancele e use "Corrigir" em Pagamentos desta OS.',
     };
     // Cancelar OS que já foi recebida no caixa: estorna o recebimento junto (senão o valor continua no caixa).
     // O estorno fica registrado em Caixa → Cancelamentos, fora das contas do caixa.
@@ -286,7 +297,7 @@ export default function OsDetail() {
     setBusy(false);
     setPausing(false);
     if (error) { toast.error('Não foi possível pausar: ' + error.message); return; }
-    toast.success(`Serviço pausado — ${reason.toLowerCase()} ⏸`);
+    toast.success(`Serviço pausado — ${reason.toLowerCase()}`);
     load();
   }
 
@@ -298,7 +309,7 @@ export default function OsDetail() {
       .eq('service_order_id', os.id).is('ended_at', null);
     setBusy(false);
     if (error) { toast.error('Não foi possível retomar: ' + error.message); return; }
-    toast.success('Serviço retomado ▶');
+    toast.success('Serviço retomado');
     load();
   }
 
@@ -366,11 +377,7 @@ export default function OsDetail() {
   if (loading) {
     return (
       <WorkshopLayout>
-        <div className="space-y-4 animate-pulse">
-          <div className="h-8 w-48 bg-steel-200 rounded-lg" />
-          <div className="h-40 bg-white rounded-2xl" />
-          <div className="h-64 bg-white rounded-2xl" />
-        </div>
+        <ListSkeleton rows={6} />
       </WorkshopLayout>
     );
   }
@@ -378,12 +385,8 @@ export default function OsDetail() {
   if (notFound || !os) {
     return (
       <WorkshopLayout>
-        <div className="card max-w-md text-center py-10 mx-auto">
-          <div className="text-4xl mb-2">🔎</div>
-          <h1 className="text-xl font-bold">OS não encontrada</h1>
-          <p className="text-sm text-steel-500 mt-1">Ela pode ter sido removida ou pertence a outra oficina.</p>
-          <Link to="/oficina/os" className="btn-primary mt-5 inline-block">Ver ordens de serviço</Link>
-        </div>
+        <EmptyState icon={ScanSearch} title="OS não encontrada" description="Ela pode ter sido removida ou pertence a outra oficina."
+          action={<Link to="/oficina/os" className={BTN}>Ver ordens de serviço</Link>} />
       </WorkshopLayout>
     );
   }
@@ -392,12 +395,8 @@ export default function OsDetail() {
       && (os.workshop_mechanic_id === access.mechanicId || items.some(i => i.workshop_mechanic_id === access.mechanicId)))) {
     return (
       <WorkshopLayout>
-        <div className="card max-w-md text-center py-10 mx-auto">
-          <div className="text-4xl mb-2">🔒</div>
-          <h1 className="text-xl font-bold">Esta OS não é sua</h1>
-          <p className="text-sm text-steel-500 mt-1">Você vê as OS em que é o responsável ou fez algum serviço.</p>
-          <Link to="/oficina/os" className="btn-primary mt-5 inline-block">Ver minhas OS</Link>
-        </div>
+        <EmptyState icon={Lock} title="Esta OS não é sua" description="Você vê as OS em que é o responsável ou fez algum serviço."
+          action={<Link to="/oficina/os" className={BTN}>Ver minhas OS</Link>} />
       </WorkshopLayout>
     );
   }
@@ -422,32 +421,32 @@ export default function OsDetail() {
   const perService = items.some(i => i.kind === 'labor' && (i.executor === 'platform' || i.workshop_mechanic_id));
   const noResponsible = responsibleOf(os) === '' && !perService;
   const moreActions: MoreItem[] = mech ? [
-    ...(canOpen('/oficina/checkup') ? [{ label: '🔍 Check-up do veículo', onClick: () => nav(`/oficina/checkup?os=${os.id}`) }] : []),
+    ...(canOpen('/oficina/checkup') ? [{ icon: ScanSearch, label: 'Check-up do veículo', onClick: () => nav(`/oficina/checkup?os=${os.id}`) }] : []),
   ] : [
     ...(['open', 'awaiting_approval', 'approved'].includes(os.status)
-      ? [{ label: '✓ Já foi concluída (escolher a data)', onClick: () => setConcluding(true) }] : []),
-    ...(!closed && !os.scheduled_at && feature('os.agendar') ? [{ label: '📅 Agendar serviço', onClick: () => setScheduling(true) }] : []),
-    ...(canOpen('/oficina/checkup') ? [{ label: '🔍 Check-up do veículo', onClick: () => nav(`/oficina/checkup?os=${os.id}`) }] : []),
-    ...(feature('os.imprimir') ? [{ label: '🖨️ Imprimir / PDF', onClick: () => nav(`/oficina/os/${os.id}/imprimir`), mobileOnly: true }] : []),
-    ...(!closed ? [{ label: '✏️ Editar dados', onClick: () => setEditing(true) }] : []),
+      ? [{ icon: Check, label: 'Já foi concluída (escolher a data)', onClick: () => setConcluding(true) }] : []),
+    ...(!closed && !os.scheduled_at && feature('os.agendar') ? [{ icon: CalendarDays, label: 'Agendar serviço', onClick: () => setScheduling(true) }] : []),
+    ...(canOpen('/oficina/checkup') ? [{ icon: ScanSearch, label: 'Check-up do veículo', onClick: () => nav(`/oficina/checkup?os=${os.id}`) }] : []),
+    ...(feature('os.imprimir') ? [{ icon: Printer, label: 'Imprimir / PDF', onClick: () => nav(`/oficina/os/${os.id}/imprimir`), mobileOnly: true }] : []),
+    ...(!closed ? [{ icon: Pencil, label: 'Editar dados', onClick: () => setEditing(true) }] : []),
     ...(os.status === 'completed' && !isSale && canDo(session, balcao, 'pecas_estoque')
-      ? [{ label: '📦 Salvar kits desta OS', onClick: () => offerKits(true) }] : []),
+      ? [{ icon: Package, label: 'Salvar kits desta OS', onClick: () => offerKits(true) }] : []),
     ...(os.status === 'completed' && Number(os.paid_amount ?? 0) > 0 && canDo(session, balcao, 'cancelar_recebimento')
-      ? [{ label: '💳 Corrigir pagamento', onClick: () => setFixPay(n => n + 1) }] : []),
-    ...(closed && os.quote_status !== 'declined' ? [{ label: '✏️ Corrigir OS (reabrir)', onClick: () => changeStatus('open') }] : []),
-    ...(!closed ? [{ label: '✕ Cancelar OS', onClick: () => changeStatus('cancelled'), danger: true }] : []),
+      ? [{ icon: CreditCard, label: 'Corrigir pagamento', onClick: () => setFixPay(n => n + 1) }] : []),
+    ...(closed && os.quote_status !== 'declined' ? [{ icon: Undo2, label: 'Corrigir OS (reabrir)', onClick: () => changeStatus('open') }] : []),
+    ...(!closed ? [{ icon: X, label: 'Cancelar OS', onClick: () => changeStatus('cancelled'), danger: true }] : []),
   ];
   /** Iniciar: sem responsável, avisa antes (dá para seguir mesmo assim) */
   const startService = () => (noResponsible ? setStartWarn(true) : changeStatus('in_progress'));
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto">
+      <div className="ofc-os max-w-6xl mx-auto">
         {/* Veio de outra tela do sistema: volta para ela (ex.: Visão financeira → OS a receber); aberta direto: lista de OS */}
         {backInApp ? (
-          <button onClick={() => nav(-1)} className="text-sm text-steel-500 hover:text-steel-800">← {backLabel ?? 'Voltar'}</button>
+          <button onClick={() => nav(-1)} className={cx('inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-ofc-body text-ofc-text-3 hover:text-ofc-text rounded', FOCUS)}><ArrowLeft className="w-4 h-4" aria-hidden />{backLabel ?? 'Voltar'}</button>
         ) : (
-          <Link to="/oficina/os" className="text-sm text-steel-500 hover:text-steel-800">← {mech ? 'Minhas OS' : 'Ordens de Serviço'}</Link>
+          <Link to="/oficina/os" className={cx('inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-ofc-body text-ofc-text-3 hover:text-ofc-text rounded', FOCUS)}><ArrowLeft className="w-4 h-4" aria-hidden />{mech ? 'Minhas OS' : 'Ordens de serviço'}</Link>
         )}
 
         {/* ── Cabeçalho ── */}
@@ -457,11 +456,11 @@ export default function OsDetail() {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono text-sm font-bold text-steel-500">{isSale ? 'Venda' : 'OS'} nº {osNumber(os)}</span>
                 {isSale
-                  ? <span className={`badge ${os.status === 'cancelled' ? 'bg-steel-100 text-steel-600' : 'bg-signal-100 text-signal-700'}`}>🛒 {os.status === 'cancelled' ? 'Venda cancelada' : 'Venda de balcão'}</span>
-                  : <span className={`badge ${osStatusColor(os)}`}>{osStatusLabel(os)}</span>}
+                  ? <StatusChip status={os.status === 'cancelled' ? 'cancelled' : 'completed'} label={os.status === 'cancelled' ? 'Venda cancelada' : 'Venda de balcão'} />
+                  : <StatusChip status={osStatusKey(os)} />}
                 {os.category && !isSale && <span className="badge bg-steel-100 text-steel-600">{os.category}</span>}
-                {os.source === 'whatsapp_agent' && <span className="badge bg-amber-100 text-amber-800">🤖 Aberta pela Recepção</span>}
-                {os.source === 'agent_orcamento' && <span className="badge bg-amber-100 text-amber-800">🧾 Aberta pelo Orçamentista</span>}
+                {os.source === 'whatsapp_agent' && <span className="badge bg-amber-100 text-amber-800">Aberta pela Recepção</span>}
+                {os.source === 'agent_orcamento' && <span className="badge bg-amber-100 text-amber-800">Aberta pelo Orçamentista</span>}
               </div>
               <h1 className="text-2xl lg:text-3xl font-bold tracking-tight mt-1.5">{os.title}</h1>
               {(os.customer || os.vehicle) && (
@@ -472,7 +471,7 @@ export default function OsDetail() {
               <div className="text-xs text-steel-500 mt-0.5">{isSale ? 'Vendida em' : 'Aberta em'} {fmtDateTime(os.created_at)}</div>
               {os.source === 'whatsapp_agent' && (
                 <div className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 mt-2">
-                  🤖 Pré-registro feito pela Recepção no WhatsApp, sem valor e sem horário. Confira o carro e o problema e confirme com o cliente.
+                  Pré-registro feito pela Recepção no WhatsApp, sem valor e sem horário. Confira o carro e o problema e confirme com o cliente.
                 </div>
               )}
             </div>
@@ -481,7 +480,7 @@ export default function OsDetail() {
               <div className="text-3xl font-bold font-display text-steel-900">{fmtBRL(os.price)}</div>
               {Number(os.paid_amount ?? 0) > 0 && (
                 <div className={`text-xs font-semibold mt-0.5 ${os.paid_at ? 'text-signal-700' : 'text-pending-800'}`}>
-                  {os.paid_at ? '✓ Paga' : `Pago ${fmtBRL(Number(os.paid_amount))} · falta ${fmtBRL(osOpenAmount)}`}
+                  {os.paid_at ? 'Paga' : `Pago ${fmtBRL(Number(os.paid_amount))} · falta ${fmtBRL(osOpenAmount)}`}
                 </div>
               )}
             </div>}
@@ -494,64 +493,64 @@ export default function OsDetail() {
           <div className="mt-4 pt-4 border-t border-steel-100 flex flex-wrap items-center gap-2">
             {os.status === 'open' && !mech && (
               <>
-                <button onClick={sendForApproval} disabled={busy} className={BTN}>📤 Enviar orçamento para aprovação</button>
-                <button onClick={() => setApproving(true)} disabled={busy} className={SEC}>✅ Cliente já aprovou</button>
+                <button onClick={sendForApproval} disabled={busy} className={BTN}><Send className="w-4 h-4" aria-hidden />Enviar orçamento para aprovação</button>
+                <button onClick={() => setApproving(true)} disabled={busy} className={SEC}><ThumbsUp className="w-4 h-4" aria-hidden />Cliente já aprovou</button>
               </>
             )}
             {os.status === 'awaiting_approval' && !mech && (
               <>
-                <button onClick={() => setApproving(true)} disabled={busy} className={`${BTN} !bg-signal-500`}>✅ Cliente aprovou</button>
-                <button onClick={() => changeStatus('cancelled', { declined: true })} disabled={busy} className={`${SEC} text-alert-600`}>✕ Não aprovou</button>
+                <button onClick={() => setApproving(true)} disabled={busy} className={BTN}><ThumbsUp className="w-4 h-4" aria-hidden />Cliente aprovou</button>
+                <button onClick={() => changeStatus('cancelled', { declined: true })} disabled={busy} className={DANGER}><X className="w-4 h-4" aria-hidden />Não aprovou</button>
                 {wa && (inbox.ready ? (
-                  <button onClick={() => setApprovalOpen(true)} disabled={busy} className={SEC}>↻ Reenviar orçamento</button>
+                  <button onClick={() => setApprovalOpen(true)} disabled={busy} className={SEC}><RotateCcw className="w-4 h-4" aria-hidden />Reenviar orçamento</button>
                 ) : (
                   <a href={`https://wa.me/${wa}?text=${encodeURIComponent(whatsappText('approval'))}`} target="_blank" rel="noopener noreferrer"
-                    className={SEC}>↻ Reenviar orçamento</a>
+                    className={SEC}><RotateCcw className="w-4 h-4" aria-hidden />Reenviar orçamento</a>
                 ))}
               </>
             )}
             {os.status === 'approved' && (
-              <button onClick={startService} disabled={busy} className={BTN}>▶ Iniciar serviço</button>
+              <button onClick={startService} disabled={busy} className={BTN}><Play className="w-4 h-4" aria-hidden />Iniciar serviço</button>
             )}
             {os.status === 'in_progress' && (
               openPause(os.pauses) ? (
-                <button onClick={resumeService} disabled={busy} className={BTN}>▶ Retomar serviço</button>
+                <button onClick={resumeService} disabled={busy} className={BTN}><Play className="w-4 h-4" aria-hidden />Retomar serviço</button>
               ) : (
                 <>
-                  <button onClick={askConclude} disabled={busy} className={`${BTN} !bg-signal-500`}>✓ Concluir</button>
-                  <button onClick={() => setPausing(true)} disabled={busy} className={`${SEC} !border-pending-300 text-pending-800`}>⏸ Pausar</button>
+                  <button onClick={askConclude} disabled={busy} className={BTN}><Check className="w-4 h-4" aria-hidden />Concluir</button>
+                  <button onClick={() => setPausing(true)} disabled={busy} className={SEC}><Pause className="w-4 h-4" aria-hidden />Pausar</button>
                 </>
               )
             )}
             {os.status === 'cancelled' && os.quote_status === 'declined' && !mech && (
-              <button onClick={() => setApproving(true)} disabled={busy} className={`${BTN} !bg-signal-500`}>✅ Cliente aprovou agora</button>
+              <button onClick={() => setApproving(true)} disabled={busy} className={BTN}><ThumbsUp className="w-4 h-4" aria-hidden />Cliente aprovou agora</button>
             )}
 
             {/* Receber: principal na OS concluída; antes disso (adiantamento) fica como secundária */}
             {canReceive && canOpen('/oficina/caixa') && !mech && (
               <button onClick={() => nav(`/oficina/caixa?os=${os.id}`)}
-                className={os.status === 'completed' ? `${BTN} !bg-signal-500` : `${SEC} !border-signal-500/40 text-signal-700`}>
-                💰 Receber no caixa · {fmtBRL(osOpenAmount)}
+                className={os.status === 'completed' ? BTN : SEC}>
+                <Wallet className="w-4 h-4" aria-hidden />Receber no caixa · {fmtBRL(osOpenAmount)}
               </button>
             )}
             {os.status === 'completed' && !os.quote_status && !isSale && !mech && (
-              <button onClick={() => setReworkForm(v => !v)} disabled={busy} className={`${SEC} !border-alert-200 text-alert-700 hover:bg-alert-50`}>
-                🔁 Cliente voltou
+              <button onClick={() => setReworkForm(v => !v)} disabled={busy} className={SEC}>
+                <Undo2 className="w-4 h-4" aria-hidden />Cliente voltou
               </button>
             )}
             {os.scheduled_at && !closed && (
               <button onClick={() => !mech && feature('os.agendar') && setScheduling(true)} className={`${SEC} ${mech || !feature('os.agendar') ? 'pointer-events-none' : ''}`}>
-                📅 Agendado · {new Date(os.scheduled_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às {new Date(os.scheduled_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                <CalendarClock className="w-4 h-4" aria-hidden />Agendado · {new Date(os.scheduled_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às {new Date(os.scheduled_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
               </button>
             )}
             {/* Imprimir fica à vista no computador; no celular está em "Mais ações" */}
-            {!mech && feature('os.whatsapp') && <button onClick={() => setWaOpen(true)} className={`${SEC} !border-signal-500/40 text-signal-700`}>📲 WhatsApp</button>}
-            {!mech && feature('os.imprimir') && <Link to={`/oficina/os/${os.id}/imprimir`} className={`${SEC} hidden lg:inline-flex`}>🖨️ Imprimir / PDF</Link>}
+            {!mech && feature('os.whatsapp') && <button onClick={() => setWaOpen(true)} className={SEC}><MessageCircle className="w-4 h-4" aria-hidden />WhatsApp</button>}
+            {!mech && feature('os.imprimir') && <Link to={`/oficina/os/${os.id}/imprimir`} className={cx(SEC, '!hidden lg:!inline-flex')}><Printer className="w-4 h-4" aria-hidden />Imprimir / PDF</Link>}
 
             {moreActions.length > 0 && <MoreActions items={moreActions} />}
 
             {os.status === 'completed' && !isSale && !mech && (
-              <span className="text-xs text-steel-400">🔒 OS concluída — reabra para editar</span>
+              <span className="inline-flex items-center gap-1.5 text-ofc-caption text-ofc-text-3"><Lock className="w-3.5 h-3.5" aria-hidden />OS concluída — reabra para editar</span>
             )}
           </div>
 
@@ -603,7 +602,7 @@ export default function OsDetail() {
           {os.rework_of_id && (
             <div className="mt-3 bg-alert-50 border border-alert-200 rounded-xl p-3 space-y-2.5">
               <div className="text-sm text-alert-800">
-                <strong>🔁 Retorno / garantia</strong> da{' '}
+                <strong>Retorno / garantia</strong> da{' '}
                 {original ? (
                   <Link to={`/oficina/os/${original.id}`} className="font-semibold underline">OS nº {osNumber(original)}</Link>
                 ) : 'OS original'}
@@ -630,9 +629,9 @@ export default function OsDetail() {
                   {team.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
                 <span className="text-steel-500">
-                  {!os.rework_cause ? '⏳ Defina a causa depois de avaliar o carro.'
-                    : reworkCounts(os.rework_cause) ? '⚠️ Conta na taxa de retorno do mecânico.'
-                    : '✓ Não conta contra o mecânico.'}
+                  {!os.rework_cause ? 'Defina a causa depois de avaliar o carro.'
+                    : reworkCounts(os.rework_cause) ? 'Conta na taxa de retorno do mecânico.'
+                    : 'Não conta contra o mecânico.'}
                 </span>
               </div>
             </div>
@@ -641,7 +640,7 @@ export default function OsDetail() {
           {/* Esta OS voltou */}
           {returns.length > 0 && (
             <div className="mt-3 bg-alert-50 border border-alert-200 rounded-xl p-3 text-sm text-alert-800">
-              <strong>🔁 Este serviço voltou {returns.length}×</strong>
+              <strong>Este serviço voltou {returns.length}×</strong>
               <ul className="mt-1 space-y-0.5 text-xs">
                 {returns.map(r => (
                   <li key={r.id}>
@@ -676,7 +675,7 @@ export default function OsDetail() {
               os={{ id: os.id, status: os.status, executor: os.executor ?? null, workshop_mechanic_id: os.workshop_mechanic_id,
                     mechanic: os.mechanic ?? null, estimated_hours: os.estimated_hours }}
               split={perService ? <ServiceSplit items={items} team={team} osMechanic={os.mechanic?.name ?? null} /> : undefined}
-              people={perService ? [...new Set(items.filter(i => i.kind === 'labor').map(i => i.executor === 'platform' ? '🌐 Plataforma'
+              people={perService ? [...new Set(items.filter(i => i.kind === 'labor').map(i => i.executor === 'platform' ? 'Plataforma'
                 : (i.workshop_mechanic_id && team.find(t => t.id === i.workshop_mechanic_id)?.name) || os.mechanic?.name || '').filter(Boolean))] : undefined}
               canTrack={canOpen('/oficina/job')}
               canPublish={canOpen('/oficina/dashboard')}
@@ -713,7 +712,7 @@ export default function OsDetail() {
               const mine = myComm.byOs.get(os.id);
               return (
                 <div className="card !py-3 space-y-1">
-                  <div className="text-xs font-bold uppercase tracking-widest text-steel-500">💰 Sua comissão nesta OS</div>
+                  <div className="text-xs font-bold uppercase tracking-widest text-steel-500">Sua comissão nesta OS</div>
                   {myComm.mech.no_commission ? (
                     <div className="text-sm text-steel-600">Salário fixo — sem comissão por OS.</div>
                   ) : myComm.mech.commission_revenue_only ? (
@@ -754,32 +753,32 @@ export default function OsDetail() {
             {!mech && Number(os.paid_amount ?? 0) > Number(os.price) - Number(os.counter_discount ?? 0) + 0.004 && (
               <div className="rounded-2xl border-2 border-alert-200 bg-alert-50 px-4 py-3 flex flex-wrap items-center gap-3">
                 <div className="flex-1 min-w-[220px] text-sm text-alert-700">
-                  ⚠️ O pagamento ({fmtBRL(Number(os.paid_amount))}) está <strong>maior que o total da OS</strong> ({fmtBRL(Number(os.price) - Number(os.counter_discount ?? 0))}).
+                  O pagamento ({fmtBRL(Number(os.paid_amount))}) está <strong>maior que o total da OS</strong> ({fmtBRL(Number(os.price) - Number(os.counter_discount ?? 0))}).
                   Corrija o pagamento para bater com o total.
                 </div>
                 {canDo(session, balcao, 'cancelar_recebimento') && (
-                  <button onClick={() => setFixPay(n => n + 1)} className="btn-primary text-sm">💳 Corrigir pagamento</button>
+                  <button onClick={() => setFixPay(n => n + 1)} className={BTN}><CreditCard className="w-4 h-4" aria-hidden />Corrigir pagamento</button>
                 )}
               </div>
             )}
 
             {/* Pagamentos recebidos no caixa: quando, como e quem recebeu */}
             {!mech && <PaymentsList filter={{ serviceOrderId: os.id }} showOs={false} empty={null} reloadKey={os.paid_amount}
-              title="💰 Pagamentos desta OS" openFix={fixPay}
+              title="Pagamentos desta OS" openFix={fixPay}
               fix={canDo(session, balcao, 'cancelar_recebimento') ? { wid: os.workshop_id, sid: balcao ? session?.session_id ?? null : null } : undefined} />}
 
             {/* Comissões desta OS: pela regra, com opção de alterar/incluir pessoas */}
             {isSale && os.status !== 'cancelled' && (
               <p className="text-xs text-steel-400 px-1">
-                💡 Venda de peças: não gera comissão por item. Só quem ganha % sobre o faturamento da loja (ex.: gerente) recebe, no fechamento.
+                Venda de peças: não gera comissão por item. Só quem ganha % sobre o faturamento da loja (ex.: gerente) recebe, no fechamento.
               </p>
             )}
             {!isSale && os.status !== 'cancelled' && canDo(session, balcao, 'caixa') && itemsDirty && (
               <p className="rounded-xl border border-pending-300 bg-pending-50 px-4 py-2.5 text-sm text-pending-800">
-                ⚠️ Os itens que você lançou ainda não foram salvos, por isso o quadro abaixo mostra os itens antigos. Salve para cada serviço aparecer aqui e você escolher quem fez.
+                Os itens que você lançou ainda não foram salvos, por isso o quadro abaixo mostra os itens antigos. Salve para cada serviço aparecer aqui e você escolher quem fez.
                 <button type="button" onClick={() => document.getElementById('os-save-items')?.click()}
-                  className="mt-2 flex w-full sm:w-auto items-center justify-center min-h-[44px] px-4 rounded-xl bg-brand-500 text-white text-sm font-bold">
-                  💾 Salvar itens agora
+                  className={cx(BTN, 'mt-2 flex w-full sm:w-auto')}>
+                  <Save className="w-4 h-4" aria-hidden />Salvar itens agora
                 </button>
               </p>
             )}
@@ -808,7 +807,7 @@ export default function OsDetail() {
                 )}
                 {os.notes && (
                   <div className="card !bg-pending-50 border border-pending-200">
-                    <div className="text-[10px] font-bold text-pending-700 uppercase tracking-widest mb-1.5">🔒 Notas internas</div>
+                    <div className="text-[10px] font-bold text-pending-700 uppercase tracking-widest mb-1.5">Notas internas</div>
                     <p className="text-sm text-pending-900 whitespace-pre-line">{os.notes}</p>
                   </div>
                 )}
@@ -825,15 +824,15 @@ export default function OsDetail() {
                 <>
                   <div className="font-bold text-steel-900">{os.customer.full_name}</div>
                   <div className="mt-2 space-y-1 text-sm">
-                    {tel && <a href={`tel:${tel}`} className="block text-steel-600 hover:text-brand-600">📞 {fmtPhone(os.customer.phone)}</a>}
+                    {tel && <a href={`tel:${tel}`} className={'flex items-center gap-2 min-h-[44px] sm:min-h-[28px] text-ofc-text-2 hover:text-ofc-text'}><Phone className="w-4 h-4 shrink-0" aria-hidden />{fmtPhone(os.customer.phone)}</a>}
                     {wa && (canOpenInbox ? (
                       <Link to={`/oficina/inbox?tel=${wa}&cliente=${os.customer_id ?? ''}&nome=${encodeURIComponent(os.customer.full_name)}`}
-                        className="block text-signal-700 hover:underline">💬 Conversar no WhatsApp</Link>
+                        className={'flex items-center gap-2 min-h-[44px] sm:min-h-[28px] text-ofc-success hover:underline'}><MessageCircle className="w-4 h-4 shrink-0" aria-hidden />Conversar no WhatsApp</Link>
                     ) : (
-                      <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="block text-signal-700 hover:underline">💬 WhatsApp</a>
+                      <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className={'flex items-center gap-2 min-h-[44px] sm:min-h-[28px] text-ofc-success hover:underline'}><MessageCircle className="w-4 h-4 shrink-0" aria-hidden />WhatsApp</a>
                     ))}
-                    {!mech && os.customer.email && <div className="text-steel-600 truncate">✉️ {os.customer.email}</div>}
-                    {!mech && os.customer.cpf && <div className="text-steel-500">🪪 {os.customer.cpf}</div>}
+                    {!mech && os.customer.email && <div className="flex items-center gap-2 text-ofc-text-2"><Mail className="w-4 h-4 shrink-0" aria-hidden /><span className="truncate">{os.customer.email}</span></div>}
+                    {!mech && os.customer.cpf && <div className="text-ofc-text-3">CPF {os.customer.cpf}</div>}
                   </div>
                 </>
               ) : (
@@ -851,7 +850,7 @@ export default function OsDetail() {
               <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">Veículo</div>
               {os.vehicle ? (
                 <div className="flex items-center gap-3">
-                  <LicensePlate plate={os.vehicle.plate} size="sm" />
+                  <Plate plate={os.vehicle.plate} />
                   <div className="min-w-0 text-sm">
                     <div className="font-semibold text-steel-900 truncate">{os.vehicle.make} {os.vehicle.model}</div>
                     {(os.vehicle.year || os.vehicle.color) && (
@@ -876,7 +875,7 @@ export default function OsDetail() {
                   <div className="flex justify-between">
                     <span className="text-steel-500">Pagamento</span>
                     <span className={os.paid_at ? 'text-signal-700 font-semibold' : 'text-pending-800 font-semibold'}>
-                      {os.status === 'cancelled' ? '—' : os.paid_at ? `✓ Pago ${fmtDateTime(os.paid_at)}` : `falta ${fmtBRL(osOpenAmount)}`}
+                      {os.status === 'cancelled' ? '—' : os.paid_at ? `Pago ${fmtDateTime(os.paid_at)}` : `falta ${fmtBRL(osOpenAmount)}`}
                     </span>
                   </div>
                 </div>
@@ -898,9 +897,9 @@ export default function OsDetail() {
             {/* Orçamento original (importado do papel) */}
             {paperUrl && !mech && (
               <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="card block hover:shadow-md transition">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">📷 Orçamento original</div>
+                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">Orçamento original</div>
                 <img src={paperUrl} alt="Orçamento em papel" className="w-full max-h-48 object-cover rounded-lg" />
-                <div className="text-xs text-brand-600 font-semibold mt-2">Abrir foto →</div>
+                <div className="inline-flex items-center gap-1 text-ofc-caption text-ofc-text font-semibold mt-2">Abrir foto<ArrowRight className="w-3.5 h-3.5" aria-hidden /></div>
               </a>
             )}
 
@@ -915,7 +914,7 @@ export default function OsDetail() {
                   value={os.approval_requested_at ? fmtDateTime(os.approval_requested_at) : os.approved_at ? 'aprovado direto' : '—'}
                   done={!!os.approval_requested_at || !!os.approved_at || os.status === 'awaiting_approval'}
                   current={os.status === 'awaiting_approval'} />
-                <Step label={`Aprovado${os.approval_channel ? ` (${APPROVAL_CHANNELS.find(c => c.value === os.approval_channel)?.label.replace(/^\S+\s/, '').toLowerCase() ?? os.approval_channel})` : ''}`}
+                <Step label={`Aprovado${os.approval_channel ? ` (${APPROVAL_CHANNELS.find(c => c.value === os.approval_channel)?.label.toLowerCase() ?? os.approval_channel})` : ''}`}
                   value={os.approved_at ? fmtDateTime(os.approved_at) : '—'}
                   done={!!os.approved_at} current={os.status === 'approved'} />
                 <Step label="Iniciado" value={os.started_at ? fmtDateTime(os.started_at) : '—'}
@@ -924,15 +923,15 @@ export default function OsDetail() {
                 {[...(os.pauses ?? [])].sort((a, b) => a.started_at.localeCompare(b.started_at)).map(p => (
                   <li key={p.id} className="flex items-start gap-3 pl-5 text-xs">
                     <span className={p.ended_at ? 'text-steel-500' : 'text-pending-800 font-semibold'}>
-                      ⏸ {p.reason} · {fmtDateTime(p.started_at)}
+                      {p.reason} · {fmtDateTime(p.started_at)}
                       {p.ended_at
-                        ? ` → ${fmtDateTime(p.ended_at)} (${fmtDur(Math.round((new Date(p.ended_at).getTime() - new Date(p.started_at).getTime()) / 60000))})`
+                        ? ` até ${fmtDateTime(p.ended_at)} (${fmtDur(Math.round((new Date(p.ended_at).getTime() - new Date(p.started_at).getTime()) / 60000))})`
                         : ' · parado agora'}
                     </span>
                   </li>
                 ))}
                 {os.status === 'cancelled' ? (
-                  <Step label={os.quote_status === 'declined' ? 'Não aprovado' : 'Cancelada'} value="✕" done />
+                  <Step label={os.quote_status === 'declined' ? 'Não aprovado' : 'Cancelada'} value="—" done />
                 ) : (
                   <Step label="Concluído" value={os.completed_at ? fmtDateTime(os.completed_at) : '—'}
                     done={!!os.completed_at} />
@@ -940,7 +939,7 @@ export default function OsDetail() {
               </ol>
               {dur !== null && os.status === 'completed' && (
                 <div className="mt-3 pt-3 border-t border-steel-100 text-xs text-steel-500">
-                  Tempo trabalhado (sem pausas): <strong className="text-brand-600">{fmtDur(dur)}</strong>
+                  Tempo trabalhado (sem pausas): <strong className="text-ofc-text">{fmtDur(dur)}</strong>
                 </div>
               )}
             </div>}
@@ -1034,11 +1033,11 @@ function MechanicItems({ items }: { items: ServiceOrderItem[] }) {
       ) : (
         <>
           {labor.length > 0 && <>
-            <div className="px-5 pt-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">🔧 Serviços</div>
+            <div className="px-5 pt-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">Serviços</div>
             <ul className="divide-y divide-steel-100">{labor.map(row)}</ul>
           </>}
           {parts.length > 0 && <>
-            <div className="px-5 pt-3 text-[10px] font-bold uppercase tracking-widest text-steel-500">🔩 Peças</div>
+            <div className="px-5 pt-3 text-[10px] font-bold uppercase tracking-widest text-steel-500">Peças</div>
             <ul className="divide-y divide-steel-100 pb-2">{parts.map(row)}</ul>
           </>}
         </>
@@ -1055,7 +1054,7 @@ function ReworkForm({ busy, mechanicName, onCancel, onSubmit }: {
   const [notes, setNotes] = useState('');
   return (
     <div className="mt-3 bg-alert-50 border border-alert-200 rounded-xl p-3 space-y-2.5">
-      <div className="text-sm font-semibold text-alert-800">🔁 O cliente voltou com problema neste serviço?</div>
+      <div className="text-sm font-semibold text-alert-800">O cliente voltou com problema neste serviço?</div>
       <p className="text-xs text-steel-600">
         Abrimos uma OS de retorno ligada a esta{mechanicName ? `, atribuída a ${mechanicName}` : ''}. É isso que mede a qualidade de cada mecânico no relatório de desempenho.
       </p>
@@ -1072,7 +1071,7 @@ function ReworkForm({ busy, mechanicName, onCancel, onSubmit }: {
       <textarea className="input text-sm" rows={2} placeholder="O que o cliente relatou? (ex.: barulho voltou na roda dianteira)"
         value={notes} onChange={e => setNotes(e.target.value)} />
       <div className="flex gap-2">
-        <button onClick={() => onSubmit(cause, notes)} disabled={busy} className="btn-primary text-sm !py-2 !bg-alert-600">Abrir OS de retorno</button>
+        <button onClick={() => onSubmit(cause, notes)} disabled={busy} className={BTN}>Abrir OS de retorno</button>
         <button onClick={onCancel} className="btn-ghost text-sm !py-2">Cancelar</button>
       </div>
     </div>
@@ -1091,8 +1090,8 @@ const FLOW: { key: OsStatus; label: string }[] = [
 function FlowSteps({ os }: { os: { status: OsStatus; quote_status?: string | null } }) {
   if (os.status === 'cancelled') {
     return (
-      <div className={`mt-4 text-sm font-semibold rounded-xl px-3 py-2 ${os.quote_status === 'declined' ? 'bg-pending-50 text-pending-800' : 'bg-steel-100 text-steel-600'}`}>
-        {os.quote_status === 'declined' ? '📝 Orçamento não aprovado pelo cliente' : '✕ OS cancelada'}
+      <div className={cx('mt-4 flex items-center gap-2 text-ofc-body font-semibold rounded-ofc px-3 py-2', os.quote_status === 'declined' ? 'bg-ofc-warning-soft text-ofc-warning' : 'bg-ofc-muted text-ofc-text-2')}>
+        <Ban className="w-4 h-4 shrink-0" aria-hidden />{os.quote_status === 'declined' ? 'Orçamento não aprovado pelo cliente' : 'OS cancelada'}
       </div>
     );
   }
@@ -1104,8 +1103,8 @@ function FlowSteps({ os }: { os: { status: OsStatus; quote_status?: string | nul
         return (
           <li key={s.key} className="flex items-center gap-1 shrink-0">
             <span className={`flex items-center gap-1.5 text-xs font-semibold rounded-full px-2.5 py-1 ${
-              active ? 'bg-brand-500 text-white' : done ? 'bg-signal-100 text-signal-700' : 'bg-steel-100 text-steel-400'}`}>
-              <span>{done ? '✓' : i + 1}</span>{s.label}
+              active ? 'bg-ofc-navy text-white' : done ? 'bg-ofc-success-soft text-ofc-success' : 'bg-ofc-muted text-ofc-text-3'}`}>
+              {done ? <Check className="w-3.5 h-3.5" aria-hidden /> : <span className="tabular-nums">{i + 1}</span>}{s.label}
             </span>
             {i < FLOW.length - 1 && <span className={`w-4 h-px ${done ? 'bg-signal-500' : 'bg-steel-200'}`} />}
           </li>
@@ -1115,10 +1114,10 @@ function FlowSteps({ os }: { os: { status: OsStatus; quote_status?: string | nul
   );
 }
 
-/** Etapa da linha do tempo: feita (verde), atual (laranja pulsando) ou próxima (cinza) */
+/** Etapa da linha do tempo: feita (verde), atual (marinho) ou próxima (cinza) */
 function Step({ label, value, done, current = false }: { label: string; value: string; done: boolean; current?: boolean }) {
-  const dot = current ? 'bg-brand-500 ring-4 ring-brand-500/20 animate-pulse' : done ? 'bg-signal-500' : 'bg-steel-200';
-  const text = current ? 'text-brand-700 font-semibold' : done ? 'text-steel-700 font-medium' : 'text-steel-400';
+  const dot = current ? 'bg-ofc-navy ring-4 ring-ofc-navy/15' : done ? 'bg-signal-500' : 'bg-steel-200';
+  const text = current ? 'text-ofc-text font-semibold' : done ? 'text-steel-700 font-medium' : 'text-steel-400';
   return (
     <li className="flex items-start gap-3">
       <span className={`mt-1 h-2.5 w-2.5 rounded-full shrink-0 ${dot}`} />
@@ -1156,7 +1155,7 @@ function ServiceSplit({ items, team, osMechanic }: {
             {linked(i.id).length > 0 && <span className="text-steel-400"> + {linked(i.id).map(p => p.description).join(', ')}</span>}
           </span>
           <span className="font-semibold text-steel-900 shrink-0">
-            {i.executor === 'platform' ? '🌐 Plataforma'
+            {i.executor === 'platform' ? 'Plataforma'
               : (i.workshop_mechanic_id && name.get(i.workshop_mechanic_id)) || osMechanic || <span className="text-pending-700">a definir</span>}
           </span>
         </div>
@@ -1181,7 +1180,7 @@ function ConcludeAt({ createdAt, busy, onCancel, onConfirm }: {
   const iso = () => (day === today ? new Date() : new Date(`${day}T12:00:00`)).toISOString();
   return (
     <div className="mt-4 rounded-2xl border-2 border-signal-500/40 bg-signal-50/50 p-4">
-      <div className="font-semibold text-sm">✓ Concluir OS — quando o serviço foi concluído?</div>
+      <div className="font-semibold text-sm">Concluir OS — quando o serviço foi concluído?</div>
       <p className="text-[11px] text-steel-500 mt-0.5">Faturamento, comissão e relatórios contam nessa data.</p>
       <div className="flex flex-wrap items-center gap-2 mt-3">
         {original < today && (
@@ -1197,16 +1196,16 @@ function ConcludeAt({ createdAt, busy, onCancel, onConfirm }: {
         <input type="date" className="input !py-1.5 !text-xs !w-auto" max={today} value={day} onChange={e => e.target.value && setDay(e.target.value)} />
       </div>
       <div className="flex gap-2 mt-4">
-        <button onClick={onCancel} className="btn-ghost text-sm">Cancelar</button>
-        <button onClick={() => onConfirm(iso())} disabled={busy || day > today} className="btn-primary text-sm !bg-signal-500">
-          ✓ Concluir em {day === today ? 'hoje' : br(day)}
+        <button onClick={onCancel} className={SEC}>Cancelar</button>
+        <button onClick={() => onConfirm(iso())} disabled={busy || day > today} className={BTN}>
+          <Check className="w-4 h-4" aria-hidden />Concluir em {day === today ? 'hoje' : br(day)}
         </button>
       </div>
     </div>
   );
 }
 
-type MoreItem = { label: string; onClick: () => void; danger?: boolean; mobileOnly?: boolean };
+type MoreItem = { icon: LucideIcon; label: string; onClick: () => void; danger?: boolean; mobileOnly?: boolean };
 
 /** "Mais ações": no computador abre embaixo do botão; no celular sobe como painel por cima da barra inferior */
 function MoreActions({ items }: { items: MoreItem[] }) {
@@ -1221,16 +1220,16 @@ function MoreActions({ items }: { items: MoreItem[] }) {
   if (!items.length) return null;
   return (
     <div className="relative" ref={ref}>
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className={SEC}>Mais ações ▾</button>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className={SEC}>Mais ações<ChevronDown className="w-4 h-4" aria-hidden /></button>
       {open && (
         <>
           <div className="fixed inset-0 z-40 bg-steel-900/40 lg:hidden" onClick={() => setOpen(false)} />
           <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl pb-[env(safe-area-inset-bottom)] lg:absolute lg:inset-x-auto lg:bottom-auto lg:left-0 lg:top-full lg:mt-1 lg:w-72 lg:rounded-xl bg-white shadow-2xl border border-steel-200 py-1">
             {items.map(i => (
               <button key={i.label} type="button" onClick={() => { setOpen(false); i.onClick(); }}
-                className={`${i.mobileOnly ? 'lg:hidden' : ''} w-full text-left px-4 py-3 lg:py-2.5 text-sm hover:bg-steel-50 ${
+                className={`${i.mobileOnly ? 'lg:!hidden' : ''} w-full flex items-center gap-2.5 text-left px-4 py-3 lg:py-2.5 text-sm hover:bg-steel-50 ${
                   i.danger ? 'text-alert-600 border-t border-steel-100' : 'text-steel-700'}`}>
-                {i.label}
+                <i.icon className="w-4 h-4 shrink-0" aria-hidden />{i.label}
               </button>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { CircleCheck, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { codeHit, matchesAll, searchHay, searchWords } from '@/lib/partSearch';
 import { supabase } from '@/lib/supabase';
@@ -108,7 +109,7 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
     setCatalog(c => [...(c ?? []), part].sort((a, b) => a.name.localeCompare(b.name)));
     addPart(part);
     setNewPart(null);
-    toast.success('Peça cadastrada ✓ — já está na venda');
+    toast.success('Peça cadastrada — já está na venda');
   }
 
   function addFree() {
@@ -165,7 +166,7 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success(change > 0 ? `Venda registrada! Troco: ${brl(change)}` : 'Venda registrada ✓');
+    toast.success(change > 0 ? `Venda registrada! Troco: ${brl(change)}` : 'Venda registrada');
     if (variant === 'page') {
       const id = newId as string;
       const { data: os } = await supabase.from('service_orders').select('number').eq('id', id).maybeSingle();
@@ -197,28 +198,28 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
   const searchBlock = (
     <div className="relative">
       <input className={`input ${variant === 'page' ? '!py-4 !text-lg' : ''}`}
-        placeholder={catalog === null ? 'Carregando peças…' : variant === 'page' ? '🔎 Digite ou leia o código da peça e tecle Enter…' : 'Buscar peça (nome, código, marca)…'} value={q}
+        placeholder={catalog === null ? 'Carregando peças…' : variant === 'page' ? 'Digite ou leia o código da peça e tecle Enter…' : 'Buscar peça (nome, código, marca)…'} value={q}
         onChange={e => setQ(e.target.value)} autoFocus
         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (found[0]) addPart(found[0]); else if (q.trim()) openNewPart(); } }} />
       {q.trim() && (
-        <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-steel-200 rounded-xl shadow-lg overflow-hidden">
+        <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-ofc-line rounded-ofc shadow-lg overflow-hidden">
           <div className="max-h-[50vh] overflow-y-auto">
-          {found.length === 0 && catalog !== null && <div className="px-3 py-2 text-sm text-steel-500">Nenhuma peça com “{q.trim()}”.</div>}
+          {found.length === 0 && catalog !== null && <div className="px-3 py-2 text-sm text-ofc-text-3">Nenhuma peça com “{q.trim()}”.</div>}
           {found.map(p => (
             <button key={p.id} type="button" onClick={() => addPart(p)}
-              className="w-full text-left px-3 py-2 hover:bg-steel-50 flex justify-between gap-3 text-sm">
-              <span className="min-w-0 truncate">{p.name}{p.code ? <span className="text-steel-400"> · {p.code}</span> : null}</span>
+              className="w-full text-left px-3 py-2 hover:bg-ofc-muted flex justify-between gap-3 text-sm">
+              <span className="min-w-0 truncate">{p.name}{p.code ? <span className="text-ofc-text-3"> · {p.code}</span> : null}</span>
               <span className="shrink-0 text-right">
                 <strong>{brl(salePriceOf(p, margin))}</strong>
-                <span className={`block text-[11px] ${Number(p.stock_qty) > 0 ? 'text-steel-400' : 'text-alert-600'}`}>estoque {fmtQty(p.stock_qty)} {p.unit}</span>
+                <span className={`block text-[11px] ${Number(p.stock_qty) > 0 ? 'text-ofc-text-3' : 'text-ofc-danger'}`}>estoque {fmtQty(p.stock_qty)} {p.unit}</span>
               </span>
             </button>
           ))}
           </div>
-          <button type="button" onClick={openNewPart} className="w-full text-left px-3 py-2 hover:bg-steel-50 text-sm text-brand-700 font-semibold border-t border-steel-100">
+          <button type="button" onClick={openNewPart} className="w-full text-left px-3 py-2 hover:bg-ofc-muted text-sm text-ofc-text font-semibold border-t border-ofc-line">
             + Cadastrar “{q.trim()}” (custo e preço)
           </button>
-          <button type="button" onClick={addFree} className="w-full text-left px-3 py-2 hover:bg-steel-50 text-xs text-steel-500 border-t border-steel-100">
+          <button type="button" onClick={addFree} className="w-full text-left px-3 py-2 hover:bg-ofc-muted text-xs text-ofc-text-3 border-t border-ofc-line">
             Vender “{q.trim()}” sem cadastrar
           </button>
         </div>
@@ -227,31 +228,31 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
   );
 
   const newPartBlock = newPart ? (
-    <div className="mt-3 rounded-2xl border-2 border-brand-200 bg-brand-50/40 p-3 space-y-2">
+    <div className="mt-3 rounded-ofc-card border-2 border-ofc-line-strong bg-ofc-muted/40 p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <div className="font-semibold text-sm">🔩 Cadastrar peça</div>
-        <button onClick={() => setNewPart(null)} className="text-steel-400 hover:text-steel-700 text-sm" aria-label="Fechar">✕</button>
+        <div className="font-semibold text-sm">Cadastrar peça</div>
+        <button onClick={() => setNewPart(null)} className="text-ofc-text-3 hover:text-ofc-text text-sm" aria-label="Fechar"><X className="w-4 h-4" aria-hidden /></button>
       </div>
       <input className="input" placeholder="Nome da peça * (ex.: Óleo 5W30 1L)" value={newPart.name} autoFocus
         onChange={e => setNewPart(n => n && { ...n, name: e.target.value })} />
       <input className="input" placeholder="Código / referência (opcional)" value={newPart.code}
         onChange={e => setNewPart(n => n && { ...n, code: e.target.value })} />
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-[11px] text-steel-500">Preço de custo
+        <label className="text-[11px] text-ofc-text-3">Preço de custo
           <input className="input mt-0.5" inputMode="decimal" placeholder="0,00" value={newPart.cost}
             onChange={e => setNewPart(n => n && { ...n, cost: e.target.value })} />
         </label>
-        <label className="text-[11px] text-steel-500">Preço de venda *
+        <label className="text-[11px] text-ofc-text-3">Preço de venda *
           <input className="input mt-0.5" inputMode="decimal" placeholder="0,00" value={newPart.price}
             onChange={e => setNewPart(n => n && { ...n, price: e.target.value })} />
         </label>
       </div>
-      <label className="block text-[11px] text-steel-500">Quantas tem no estoque hoje? (opcional)
+      <label className="block text-[11px] text-ofc-text-3">Quantas tem no estoque hoje? (opcional)
         <input className="input mt-0.5" inputMode="decimal" placeholder="0" value={newPart.stock}
           onChange={e => setNewPart(n => n && { ...n, stock: e.target.value })} />
       </label>
       {parseMoney(newPart.cost) > 0 && parseMoney(newPart.price) > 0 && (
-        <div className="text-[11px] text-steel-500">
+        <div className="text-[11px] text-ofc-text-3">
           Lucro por unidade: <strong>{brl(parseMoney(newPart.price) - parseMoney(newPart.cost))}</strong>
           {' '}({Math.round(((parseMoney(newPart.price) - parseMoney(newPart.cost)) / parseMoney(newPart.cost)) * 100)}% sobre o custo)
         </div>
@@ -261,7 +262,7 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
       </button>
     </div>
   ) : (
-    <button type="button" onClick={openNewPart} className="mt-2 text-sm font-semibold text-brand-600">+ Cadastrar peça nova</button>
+    <button type="button" onClick={openNewPart} className="mt-2 text-sm font-semibold text-ofc-text">+ Cadastrar peça nova</button>
   );
 
   const step = (l: Line, d: number) => setLine(l.key, { quantity: fmtQty(Math.max(1, parseMoney(l.quantity) + d)) });
@@ -269,53 +270,53 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
   const itemsBlock = (
     <div className="mt-3 space-y-2">
       {lines.length === 0 && !newPart && (
-        <p className={`text-sm text-steel-400 text-center ${variant === 'page' ? 'py-16' : 'py-4'}`}>
+        <p className={`text-sm text-ofc-text-3 text-center ${variant === 'page' ? 'py-16' : 'py-4'}`}>
           {catalog !== null && catalog.length === 0
             ? 'Nenhuma peça cadastrada ainda. Toque em “+ Cadastrar peça nova”.'
-            : variant === 'page' ? '🛒 Carrinho vazio — busque a peça acima.' : 'Busque e toque na peça para adicionar.'}
+            : variant === 'page' ? 'Carrinho vazio — busque a peça acima.' : 'Busque e toque na peça para adicionar.'}
         </p>
       )}
       {lines.map((l, idx) => variant === 'page' ? (
-        <div key={l.key} className="rounded-xl border border-steel-200 bg-white px-3 py-2.5 flex flex-wrap items-center gap-3">
-          <span className="text-xs font-bold text-steel-400 w-6">{idx + 1}</span>
+        <div key={l.key} className="rounded-ofc border border-ofc-line bg-white px-3 py-2.5 flex flex-wrap items-center gap-3">
+          <span className="text-xs font-bold text-ofc-text-3 w-6">{idx + 1}</span>
           <input className="input !py-1.5 text-sm flex-1 min-w-[180px]" value={l.description} disabled={!!l.part_id}
             onChange={e => setLine(l.key, { description: e.target.value })} placeholder="Descrição" />
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => step(l, -1)} className="h-8 w-8 rounded-lg bg-steel-100 hover:bg-steel-200 font-bold" aria-label="Menos">−</button>
+            <button type="button" onClick={() => step(l, -1)} className="h-8 w-8 rounded-lg bg-ofc-muted hover:bg-ofc-line font-bold" aria-label="Menos">−</button>
             <input className="input !py-1.5 !w-14 text-sm text-center" inputMode="decimal" value={l.quantity} onChange={e => setLine(l.key, { quantity: e.target.value })} />
-            <button type="button" onClick={() => step(l, 1)} className="h-8 w-8 rounded-lg bg-steel-100 hover:bg-steel-200 font-bold" aria-label="Mais">+</button>
+            <button type="button" onClick={() => step(l, 1)} className="h-8 w-8 rounded-lg bg-ofc-muted hover:bg-ofc-line font-bold" aria-label="Mais">+</button>
           </div>
           <div className="relative w-28">
-            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-steel-400 text-xs">R$</span>
+            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs">R$</span>
             <input className="input !py-1.5 !pl-7 text-sm text-right" inputMode="decimal" placeholder="0,00" value={l.price} onChange={e => setLine(l.key, { price: e.target.value })} />
           </div>
           <div className="w-24 text-right font-bold">{brl(lineTotal(l))}</div>
-          <button onClick={() => setLines(ls => ls.filter(x => x.key !== l.key))} className="text-steel-400 hover:text-alert-600 px-1" aria-label="Remover">✕</button>
+          <button onClick={() => setLines(ls => ls.filter(x => x.key !== l.key))} className="text-ofc-text-3 hover:text-ofc-danger px-1" aria-label="Remover"><X className="w-4 h-4" aria-hidden /></button>
           {l.stock != null && parseMoney(l.quantity) > l.stock && (
-            <div className="basis-full text-[11px] text-pending-800 pl-9">⚠️ Estoque marca {fmtQty(l.stock)}</div>
+            <div className="basis-full text-[11px] text-ofc-warning pl-9">Estoque marca {fmtQty(l.stock)}</div>
           )}
         </div>
       ) : (
-        <div key={l.key} className="rounded-xl border border-steel-200 p-2.5">
+        <div key={l.key} className="rounded-ofc border border-ofc-line p-2.5">
           <div className="flex gap-2 items-center">
             <input className="input !py-1.5 text-sm flex-1" value={l.description} disabled={!!l.part_id}
               onChange={e => setLine(l.key, { description: e.target.value })} placeholder="Descrição" />
-            <button onClick={() => setLines(ls => ls.filter(x => x.key !== l.key))} className="text-steel-400 hover:text-alert-600 px-1" aria-label="Remover">✕</button>
+            <button onClick={() => setLines(ls => ls.filter(x => x.key !== l.key))} className="text-ofc-text-3 hover:text-ofc-danger px-1" aria-label="Remover"><X className="w-4 h-4" aria-hidden /></button>
           </div>
           <div className="flex gap-2 items-end mt-2">
-            <label className="text-[10px] text-steel-400 uppercase w-20">Qtd
+            <label className="text-[10px] text-ofc-text-3 uppercase w-20">Qtd
               <input className="input !py-1.5 text-sm text-right mt-0.5" inputMode="decimal" value={l.quantity} onChange={e => setLine(l.key, { quantity: e.target.value })} />
             </label>
-            <label className="text-[10px] text-steel-400 uppercase flex-1">Preço unit.
+            <label className="text-[10px] text-ofc-text-3 uppercase flex-1">Preço unit.
               <input className="input !py-1.5 text-sm text-right mt-0.5" inputMode="decimal" placeholder="0,00" value={l.price} onChange={e => setLine(l.key, { price: e.target.value })} />
             </label>
             <div className="text-right flex-1 pb-1.5">
-              <div className="text-[10px] text-steel-400 uppercase">Total</div>
+              <div className="text-[10px] text-ofc-text-3 uppercase">Total</div>
               <div className="font-bold">{brl(lineTotal(l))}</div>
             </div>
           </div>
           {l.stock != null && parseMoney(l.quantity) > l.stock && (
-            <div className="text-[11px] text-pending-800 mt-1">⚠️ Estoque marca {fmtQty(l.stock)}</div>
+            <div className="text-[11px] text-ofc-warning mt-1">Estoque marca {fmtQty(l.stock)}</div>
           )}
         </div>
       ))}
@@ -336,8 +337,8 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
         <div className="grid grid-cols-2 gap-2 mb-2">
           {RECEIVE_METHODS.map(m => (
             <button key={m} type="button" onClick={() => setPay(0, { method: m, installments: 1 })}
-              className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${pays[0].method === m ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-700 hover:border-steel-300'}`}>
-              {METHODS[m].icon} {METHODS[m].label}
+              className={`rounded-ofc border px-3 py-3 text-sm font-semibold transition ${pays[0].method === m ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white border-ofc-line text-ofc-text hover:border-ofc-line-strong'}`}>
+              {METHODS[m].label}
             </button>
           ))}
         </div>
@@ -352,7 +353,7 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
         ) : (
           <div key={i} className="flex gap-2 items-center">
             <select className="input flex-[1.2]" value={p.method} onChange={e => setPay(i, { method: e.target.value as PayMethod, installments: 1 })}>
-              {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].icon} {METHODS[m].label}</option>)}
+              {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].label}</option>)}
             </select>
             {p.method === 'credito' && (
               <select className="input w-20" value={p.installments} onChange={e => setPay(i, { installments: Number(e.target.value) })}>
@@ -361,15 +362,15 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
             )}
             <input className="input flex-1" inputMode="decimal" placeholder="0,00" value={p.amount} onChange={e => setPay(i, { amount: e.target.value })} />
             {pays.length > 1 && (
-              <button onClick={() => setPays(ps => ps.filter((_, j) => j !== i))} className="text-steel-400 hover:text-alert-600 px-1" aria-label="Remover">✕</button>
+              <button onClick={() => setPays(ps => ps.filter((_, j) => j !== i))} className="text-ofc-text-3 hover:text-ofc-danger px-1" aria-label="Remover"><X className="w-4 h-4" aria-hidden /></button>
             )}
           </div>
         ))}
       </div>
-      <button onClick={addPay} className="text-sm font-semibold text-brand-600 mt-2">{variant === 'page' ? '+ Dividir em mais de uma forma' : '+ Adicionar outra forma'}</button>
+      <button onClick={addPay} className="text-sm font-semibold text-ofc-text mt-2">{variant === 'page' ? '+ Dividir em mais de uma forma' : '+ Adicionar outra forma'}</button>
       {(variant !== 'page' || pays.length > 1) && (
-        <div className={`mt-2 text-sm font-semibold ${Math.abs(missing) < 0.005 ? 'text-signal-700' : missing > 0 ? 'text-pending-800' : 'text-alert-600'}`}>
-          {Math.abs(missing) < 0.005 ? '✓ Valor fechado' : missing > 0 ? `Falta ${brl(missing)}` : `Passou ${brl(-missing)} do total`}
+        <div className={`mt-2 text-sm font-semibold ${Math.abs(missing) < 0.005 ? 'text-ofc-success' : missing > 0 ? 'text-ofc-warning' : 'text-ofc-danger'}`}>
+          {Math.abs(missing) < 0.005 ? 'Valor fechado' : missing > 0 ? `Falta ${brl(missing)}` : `Passou ${brl(-missing)} do total`}
         </div>
       )}
 
@@ -379,9 +380,9 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
             <div className="label mb-1">Cliente entregou (R$)</div>
             <input className="input" inputMode="decimal" placeholder={moneyStr(cashPart)} value={given} onChange={e => setGiven(e.target.value)} />
           </div>
-          <div className="rounded-xl bg-steel-50 px-3 py-2.5">
-            <div className="text-[11px] text-steel-500">Troco</div>
-            <div className={`text-lg font-bold ${change < 0 ? 'text-alert-600' : ''}`}>{brl(Math.max(0, change))}</div>
+          <div className="rounded-ofc bg-ofc-muted px-3 py-2.5">
+            <div className="text-[11px] text-ofc-text-3">Troco</div>
+            <div className={`text-lg font-bold ${change < 0 ? 'text-ofc-danger' : ''}`}>{brl(Math.max(0, change))}</div>
           </div>
         </div>
       )}
@@ -395,15 +396,15 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
     if (done) {
       return (
         <div className="card text-center py-10 space-y-4">
-          <div className="text-5xl">✅</div>
+          <CircleCheck className="w-10 h-10 mx-auto text-ofc-success" aria-hidden />
           <div>
             <div className="text-2xl font-bold">Venda registrada{done.number != null ? ` · nº ${String(done.number).padStart(4, '0')}` : ''}</div>
-            <div className="text-steel-500 mt-1">Total {brl(done.due)}{done.change > 0 && <> · <strong className="text-steel-900">Troco {brl(done.change)}</strong></>}</div>
+            <div className="text-ofc-text-3 mt-1">Total {brl(done.due)}{done.change > 0 && <> · <strong className="text-ofc-text">Troco {brl(done.change)}</strong></>}</div>
           </div>
           <div className="flex flex-wrap justify-center gap-2">
-            <button className="btn-primary btn-lg" onClick={reset} autoFocus>🛒 Nova venda</button>
-            <Link to={`/oficina/os/${done.id}/imprimir`} className="btn-secondary">🖨️ Imprimir comprovante</Link>
-            <button className="btn-secondary" onClick={() => setSending(true)}>📲 Enviar comprovante no WhatsApp</button>
+            <button className="btn-primary btn-lg" onClick={reset} autoFocus>Nova venda</button>
+            <Link to={`/oficina/os/${done.id}/imprimir`} className="btn-secondary">Imprimir comprovante</Link>
+            <button className="btn-secondary" onClick={() => setSending(true)}>Enviar comprovante no WhatsApp</button>
             <Link to={`/oficina/os/${done.id}`} className="btn-secondary">Ver venda</Link>
           </div>
           {sending && (
@@ -420,14 +421,14 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
           {itemsBlock}
         </div>
         <div className="card lg:sticky lg:top-4">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Total a pagar</div>
-          <div className="text-5xl font-bold font-display mt-1">{brl(due)}</div>
-          <div className="text-sm text-steel-500 mt-1">
+          <div className="text-ofc-body font-semibold text-ofc-text">Total a pagar</div>
+          <div className="text-5xl font-bold mt-1">{brl(due)}</div>
+          <div className="text-sm text-ofc-text-3 mt-1">
             {lines.length} item{lines.length === 1 ? '' : 's'}{disc > 0 && <> · peças {brl(subtotal)} − desconto {brl(disc)}</>}
           </div>
           {lines.length > 0 && payBlock}
           <button onClick={confirm} disabled={!canSell} className="btn-primary btn-lg w-full mt-5 !py-4 !text-lg">
-            {busy ? 'Registrando…' : `✓ Finalizar venda ${due > 0 ? brl(due) : ''}`}
+            {busy ? 'Registrando…' : `Finalizar venda ${due > 0 ? brl(due) : ''}`}
           </button>
           {lines.length > 0 && (
             <button onClick={() => { if (window.confirm('Limpar o carrinho?')) reset(); }} className="btn-ghost w-full mt-2 text-sm">Limpar carrinho</button>
@@ -439,24 +440,24 @@ export default function CounterSaleModal({ wid, sid, canDiscount, onClose, onDon
 
   /* ── Janela (modal) ── */
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+    <div className="ofc-os fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-ofc-card w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold">🛒 Venda de peças</h2>
-            <div className="text-sm text-steel-500">Venda no balcão, sem serviço. Entra no faturamento e baixa o estoque.</div>
+            <h2 className="text-xl font-bold">Venda de peças</h2>
+            <div className="text-sm text-ofc-text-3">Venda no balcão, sem serviço. Entra no faturamento e baixa o estoque.</div>
           </div>
-          <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
+          <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-xl leading-none" aria-label="Fechar">×</button>
         </div>
         <div className="mt-4">{searchBlock}</div>
         {newPartBlock}
         {itemsBlock}
         {lines.length > 0 && (
           <>
-            <div className="rounded-2xl bg-steel-50 px-4 py-3 mt-4 space-y-1 text-sm">
-              <div className="flex justify-between"><span className="text-steel-500">Peças</span><span className="font-semibold">{brl(subtotal)}</span></div>
-              {disc > 0 && <div className="flex justify-between"><span className="text-steel-500">Desconto</span><span className="font-semibold">− {brl(disc)}</span></div>}
-              <div className="flex justify-between pt-1 border-t border-steel-200 text-base">
+            <div className="rounded-ofc-card bg-ofc-muted px-4 py-3 mt-4 space-y-1 text-sm">
+              <div className="flex justify-between"><span className="text-ofc-text-3">Peças</span><span className="font-semibold">{brl(subtotal)}</span></div>
+              {disc > 0 && <div className="flex justify-between"><span className="text-ofc-text-3">Desconto</span><span className="font-semibold">− {brl(disc)}</span></div>}
+              <div className="flex justify-between pt-1 border-t border-ofc-line text-base">
                 <span className="font-semibold">A receber</span><span className="font-bold">{brl(due)}</span>
               </div>
             </div>

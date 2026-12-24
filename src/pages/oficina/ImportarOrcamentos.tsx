@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -319,13 +320,11 @@ export default function ImportarOrcamentos() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto">
-        <h1 className="text-3xl font-bold tracking-tight">📷 Importar notas e orçamentos</h1>
-        <p className="text-steel-500 mt-1 max-w-2xl">
-          Envie as notas antigas — foto do bloquinho ou PDF — do mês ou do ano inteiro. A inteligência artificial lê cliente,
-          carro, serviços e valores; você confere e informa quem fez e como foi pago. Tudo entra nos relatórios,
-          no Financeiro e na comissão <strong>com a data da nota</strong>.
-        </p>
+      <div className="max-w-6xl mx-auto">
+        <PageHeader title="Importar notas e orçamentos"
+          subtitle={<>Envie as notas antigas (foto do bloquinho ou PDF), do mês ou do ano inteiro. A inteligência artificial lê cliente,
+            carro, serviços e valores; você confere e informa quem fez e como foi pago. Tudo entra nos relatórios,
+            no Financeiro e na comissão <strong>com a data da nota</strong>.</>} />
 
         {/* Envio */}
         <div className="card mt-5 border-2 border-dashed border-brand-200 !bg-brand-50/40 text-center py-8">

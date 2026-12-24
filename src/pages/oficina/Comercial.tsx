@@ -1,10 +1,18 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { Bell, CircleCheck, CircleX, Clock, FileText, Globe, MessageCircle, PhoneCall, Plus, Wrench, X, type LucideIcon } from 'lucide-react';
+import { Button, buttonClass } from '@/components/oficina-ui/Button';
+import { StatusChip } from '@/components/oficina-ui/StatusChip';
+import { Card, Stat } from '@/components/oficina-ui/Card';
+import { EmptyState, ListSkeleton, Skeleton } from '@/components/oficina-ui/States';
+import { cx, FOCUS } from '@/components/oficina-ui/cx';
+import type { StatusKey } from '@/components/oficina-ui/status';
+import Plate from '@/components/os/Plate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { canDo, sessionAllows, useOperator } from '@/lib/operators';
-import LicensePlate from '@/components/os/LicensePlate';
 import SendWhatsAppModal from '@/components/os/SendWhatsAppModal';
 import { fmtBRL } from '@/components/os/osHelpers';
 import { publicReportUrl } from '@/lib/checkup';
@@ -21,19 +29,22 @@ import {
   buildOpps, daysSince, followUps, funnelOf, type CkRow, type FollowUp, type Opp, type OsQuote, type Stage,
 } from '@/lib/commercialFunnel';
 
-const STAGES: { key: Stage; title: string; icon: string; hint: string }[] = [
-  { key: 'montando',   title: 'Montando orçamento', icon: '🛠', hint: 'agora' },
-  { key: 'aguardando', title: 'Aguardando cliente', icon: '⏳', hint: 'agora' },
-  { key: 'aprovado',   title: 'Aprovado',           icon: '✅', hint: 'no período' },
-  { key: 'recusado',   title: 'Perdido',            icon: '✕',  hint: 'recusados no período' },
+const STAGES: { key: Stage; title: string; icon: LucideIcon; hint: string }[] = [
+  { key: 'montando',   title: 'Montando orçamento', icon: Wrench,      hint: 'agora' },
+  { key: 'aguardando', title: 'Aguardando cliente', icon: Clock,       hint: 'agora' },
+  { key: 'aprovado',   title: 'Aprovado',           icon: CircleCheck, hint: 'no período' },
+  { key: 'recusado',   title: 'Perdido',            icon: CircleX,     hint: 'recusados no período' },
 ];
 const STAGE_LABEL: Record<Stage, string> = {
   montando: 'Montando', aguardando: 'Aguardando', aprovado: 'Aprovado', recusado: 'Recusado', lembrar: 'Lembrar depois',
 };
-const STAGE_BADGE: Record<Stage, string> = {
-  montando: 'bg-steel-100 text-steel-700', aguardando: 'bg-pending-100 text-pending-800', aprovado: 'bg-signal-100 text-signal-700',
-  recusado: 'bg-alert-100 text-alert-700', lembrar: 'bg-brand-50 text-brand-700',
+/** Mesma cor de status do resto do CRM */
+const STAGE_STATUS: Record<Stage, StatusKey> = {
+  montando: 'open', aguardando: 'awaiting_approval', aprovado: 'approved', recusado: 'cancelled', lembrar: 'open',
 };
+const osNo = (n: number) => String(n).padStart(4, '0');
+const SELECT = cx('h-11 sm:h-10 rounded-ofc border border-ofc-line-strong bg-ofc-surface px-3 text-ofc-body text-ofc-text', FOCUS);
+const LINK = cx('text-ofc-caption font-semibold text-ofc-text-2 hover:text-ofc-text rounded-ofc', FOCUS);
 
 const MONTHS_BACK = 12;
 
@@ -141,7 +152,7 @@ export default function Comercial() {
     const { error } = await supabase.from('service_recommendations').update({ status }).eq('id', r.id);
     if (error) { toast.error('Não salvou: ' + error.message); return; }
     setRecs(l => (l ?? []).filter(x => x.id !== r.id));
-    toast.success(status === 'done' ? 'Marcada como feita ✓' : 'Recomendação descartada');
+    toast.success(status === 'done' ? 'Marcada como feita' : 'Recomendação descartada');
   }
   const recHandlers = {
     canOpenOs: canOpen('/oficina/os') && modAllows('/oficina/os'),
@@ -202,58 +213,67 @@ export default function Comercial() {
   }
   const openLink = (o: Opp) => (o.origin === 'checkup' ? `/oficina/checkup/${o.id}` : `/oficina/os/${o.id}`);
 
+  const stageCount = stage === 'interessado' ? leads.length : stage === 'lembrar' && recClients ? recClients.length : list.length;
+  /** Etapas do funil numa fileira só (rola para o lado no celular) */
+  const tabs: { key: Stage | 'interessado'; title: string; icon: LucideIcon; n: number; value: number; hint: string }[] = [
+    ...(inboxOn ? [{ key: 'interessado' as const, title: 'Interessados', icon: MessageCircle, n: leads.length, value: leadsValue, hint: 'sem orçamento ainda' }] : []),
+    ...STAGES.map(t => ({
+      ...t, n: fn[t.key].length, value: fn.values[t.key],
+      hint: t.key === 'aprovado' && fn.conversion != null ? `${Math.round(fn.conversion)}% dos respondidos` : t.hint,
+    })),
+    { key: 'lembrar', title: 'Lembrar depois', icon: Bell, n: recClients ? recClients.length : fn.lembrar.length, value: recClients ? recsValue : fn.values.lembrar, hint: 'retorno futuro, não é perda' },
+  ];
+
   return (
     <WorkshopLayout>
-      <div className={`${view === 'colunas' ? 'max-w-6xl md:max-w-[1680px]' : 'max-w-6xl'} mx-auto space-y-5`}>
+      <div className={`${view === 'colunas' ? 'max-w-6xl md:max-w-[1680px]' : 'max-w-6xl'} mx-auto space-y-4`}>
         {/* Topo */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Comercial</h1>
-            <p className="text-xs text-steel-500 mt-0.5">
-              {leadsOnly ? 'Interessados que chegaram pelo WhatsApp e pelo site: quem pediu preço e ainda não virou serviço.'
-                : 'Orçamentos de check-up e de OS: do envio até a aprovação.'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <select className="input !py-2 text-sm flex-1 sm:hidden" value={preset} onChange={e => period.setPreset(e.target.value as Preset)}>
+        <PageHeader title="Comercial"
+          subtitle={leadsOnly ? 'Interessados que chegaram pelo WhatsApp e pelo site: quem pediu preço e ainda não virou serviço.'
+            : 'Orçamentos de check-up e de OS: do envio até a aprovação.'}
+          actions={<>
+            <select aria-label="Período" className={cx(SELECT, 'flex-1 sm:hidden')} value={preset} onChange={e => period.setPreset(e.target.value as Preset)}>
               {PRESETS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
             </select>
             <div className="hidden sm:block"><PeriodPicker period={period} /></div>
-            <div className={`${leadsOnly ? 'hidden' : 'hidden md:flex'} rounded-xl border border-steel-200 bg-white p-0.5 shrink-0`}>
+            <div className={`${leadsOnly ? 'hidden' : 'hidden md:flex'} rounded-ofc border border-ofc-line-strong bg-ofc-surface p-0.5 shrink-0`}>
               {(['lista', 'colunas'] as View[]).map(v => (
-                <button key={v} type="button" onClick={() => setView(v)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${view === v ? 'bg-steel-900 text-white' : 'text-steel-600 hover:bg-steel-50'}`}>
-                  {v === 'lista' ? '☰ Lista' : '▥ Colunas'}
+                <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+                  className={cx('px-3 h-8 rounded-[6px] text-ofc-body font-semibold', FOCUS, view === v ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:bg-ofc-muted')}>
+                  {v === 'lista' ? 'Lista' : 'Colunas'}
                 </button>
               ))}
             </div>
-            {canOpen('/oficina/checkup') && <Link to="/oficina/checkup" className="btn-primary text-sm !py-2 shrink-0">+ Novo check-up</Link>}
-          </div>
-        </div>
+            {canOpen('/oficina/checkup') && <Link to="/oficina/checkup" className={buttonClass('primary', 'md', 'shrink-0')}><Plus className="w-4 h-4" aria-hidden />Novo check-up</Link>}
+          </>} />
         {preset === 'custom' && (
           <div className="sm:hidden flex items-center gap-1.5">
-            <input type="date" className="input !py-1.5 text-sm" value={period.custom.from} onChange={e => period.setCustom(c => ({ ...c, from: e.target.value }))} />
-            <span className="text-steel-400 text-sm">a</span>
-            <input type="date" className="input !py-1.5 text-sm" value={period.custom.to} onChange={e => period.setCustom(c => ({ ...c, to: e.target.value }))} />
+            <input type="date" className={cx(SELECT, 'flex-1 min-w-0')} value={period.custom.from} onChange={e => period.setCustom(c => ({ ...c, from: e.target.value }))} />
+            <span className="text-ofc-text-3 text-ofc-body">a</span>
+            <input type="date" className={cx(SELECT, 'flex-1 min-w-0')} value={period.custom.to} onChange={e => period.setCustom(c => ({ ...c, to: e.target.value }))} />
           </div>
         )}
 
         {loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}</div>
+            <ListSkeleton rows={5} />
+          </div>
         ) : (
           <>
             {!leadsOnly && wid && canDo(session, balcao, 'ver_financeiro') && <ShopGoalCard wid={wid} canEdit={canDo(session, balcao, 'ver_financeiro')} />}
 
-            {/* KPIs */}
+            {/* Indicadores */}
             {!leadsOnly && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <Kpi label="Em aberto" value={String(fn.open.length)} sub="montando + aguardando cliente" />
-              <Kpi label="Valor em aberto" value={fmtBRL(fn.openValue)} sub={fn.viewedWaiting ? `${fn.viewedWaiting} já viram o orçamento` : 'aguardando decisão'} />
-              <Kpi label="Conversão" value={fn.conversion == null ? '—' : `${Math.round(fn.conversion)}%`}
-                sub={fn.conversion == null ? 'nenhuma resposta no período' : convDelta != null ? `${convDelta >= 0 ? '▲' : '▼'} ${Math.abs(convDelta)} pts vs. período anterior` : 'dos respondidos no período'}
-                tip="Dos orçamentos respondidos no período, quantos foram aprovados (lembrar depois conta como não aprovado)." />
-              <Kpi label="Aprovados no período" value={`${fn.aprovado.length}`} dark
-                sub={fn.aprovado.length ? `${fmtBRL(fn.approvedValue)} · ticket ${fmtBRL(fn.ticket)}` : 'nenhum no período'} />
+              <Stat label="Em aberto" value={String(fn.open.length)} hint="montando + aguardando cliente" />
+              <Stat label="Valor em aberto" value={fmtBRL(fn.openValue)} hint={fn.viewedWaiting ? `${fn.viewedWaiting} já viram o orçamento` : 'aguardando decisão'} />
+              <div title="Dos orçamentos respondidos no período, quantos foram aprovados (lembrar depois conta como não aprovado)." className="grid">
+                <Stat label="Conversão" value={fn.conversion == null ? '—' : `${Math.round(fn.conversion)}%`}
+                  hint={fn.conversion == null ? 'nenhuma resposta no período' : convDelta != null ? `${convDelta >= 0 ? '+' : '−'}${Math.abs(convDelta)} pts vs. período anterior` : 'dos respondidos no período'} />
+              </div>
+              <Stat label="Aprovados no período" value={`${fn.aprovado.length}`}
+                hint={fn.aprovado.length ? `${fmtBRL(fn.approvedValue)} · ticket ${fmtBRL(fn.ticket)}` : 'nenhum no período'} />
             </div>
             )}
 
@@ -268,90 +288,78 @@ export default function Comercial() {
                 />
               </div>
             ) : null}
-            <div className={view === 'colunas' && !leadsOnly ? 'md:hidden space-y-5' : 'space-y-5'}>
-            {/* Funil */}
+            <div className={view === 'colunas' && !leadsOnly ? 'md:hidden space-y-4' : 'space-y-4'}>
             {!leadsOnly && <>
+            {/* Funil: também é o filtro da lista */}
             <div>
-              <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 snap-x">
-                {STAGES.map((s, i) => {
-                  const n = fn[s.key].length;
-                  const v = fn.values[s.key];
-                  const active = stage === s.key;
+              <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 py-0.5 sm:mx-0 sm:px-0 snap-x">
+                {tabs.map(t => {
+                  const active = stage === t.key;
+                  const Icon = t.icon;
                   return (
-                    <button key={s.key} onClick={() => setStage(s.key)}
-                      className={`snap-start shrink-0 w-44 sm:w-auto text-left rounded-2xl border p-3 transition relative ${active ? 'border-steel-900 bg-white shadow-sm ring-1 ring-steel-900' : 'border-steel-200 bg-white hover:border-steel-300'}`}>
-                      <div className="text-xs font-semibold text-steel-600">{s.icon} {s.title}</div>
-                      <div className="flex items-baseline gap-2 mt-1">
-                        <span className="text-2xl font-bold font-display">{n}</span>
-                        <span className="text-sm text-steel-500">{fmtBRL(v)}</span>
-                      </div>
-                      <div className="text-[10px] text-steel-400 mt-0.5">
-                        {s.key === 'aprovado' && fn.conversion != null ? `${Math.round(fn.conversion)}% dos respondidos · ` : ''}{s.hint}
-                      </div>
-                      {i < 2 && <span className="hidden sm:block absolute -right-2.5 top-1/2 -translate-y-1/2 text-steel-300 text-lg z-10">›</span>}
+                    <button key={t.key} type="button" onClick={() => setStage(t.key)} aria-pressed={active}
+                      className={cx('snap-start shrink-0 w-44 lg:w-auto lg:flex-1 text-left rounded-ofc-card border bg-ofc-surface p-3 transition-colors', FOCUS,
+                        active ? 'border-ofc-navy ring-1 ring-ofc-navy' : 'border-ofc-line hover:border-ofc-line-strong')}>
+                      <span className="flex items-center gap-1.5 text-ofc-caption font-semibold text-ofc-text-2">
+                        <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden /><span className="truncate">{t.title}</span>
+                      </span>
+                      <span className="flex items-baseline justify-between gap-2 mt-1">
+                        <span className="text-ofc-title font-bold text-ofc-text tabular-nums">{t.n}</span>
+                        <span className="text-ofc-caption text-ofc-text-2 tabular-nums truncate">{t.key === 'interessado' && t.value > 0 ? '~' : ''}{fmtBRL(t.value)}</span>
+                      </span>
+                      <span className="block text-ofc-label text-ofc-text-3 truncate">{t.hint}</span>
                     </button>
                   );
                 })}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs">
-                <span className="text-steel-500">
-                  {fn.leaks[0] ? <>Maior gargalo: <strong className="text-steel-700">{fn.leaks[0].n} {fn.leaks[0].label}</strong></> : 'Sem gargalos no momento.'}
-                </span>
-                <div className="flex flex-wrap gap-2">
-                {inboxOn && (
-                  <button onClick={() => setStage('interessado')}
-                    className={`rounded-full px-3 py-1 border transition ${stage === 'interessado' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
-                    💬 Interessados · {leads.length}{leadsValue > 0 && <span className="opacity-70"> · ~{fmtBRL(leadsValue)}</span>}
-                  </button>
-                )}
-                <button onClick={() => setStage('lembrar')}
-                  className={`rounded-full px-3 py-1 border transition ${stage === 'lembrar' ? 'bg-brand-600 text-white border-brand-600' : 'bg-brand-50 text-brand-700 border-brand-200'}`}>
-                  🔔 Lembrar depois · {recClients ? recClients.length : fn.lembrar.length} <span className="opacity-70">(retorno futuro, não é perda)</span>
-                </button>
-                </div>
-              </div>
+              <p className="mt-1.5 text-ofc-caption text-ofc-text-3">
+                {fn.leaks[0] ? <>Maior gargalo: <strong className="text-ofc-text">{fn.leaks[0].n} {fn.leaks[0].label}</strong></> : 'Sem gargalos no momento.'}
+              </p>
             </div>
 
             {/* Quem precisa de retorno hoje */}
-            <div className="card !p-0 overflow-hidden">
-              <div className="px-5 py-3 flex items-center justify-between border-b border-steel-100">
-                <div className="font-bold text-sm">📞 Quem precisa de retorno hoje {fu.length > 0 && <span className="text-steel-400 font-medium">({fu.length})</span>}</div>
+            <Card className="!p-0 overflow-hidden">
+              <div className="px-4 py-3 flex items-center gap-2 border-b border-ofc-line">
+                <PhoneCall className="w-4 h-4 text-ofc-text-3" aria-hidden />
+                <h2 className="text-ofc-section font-semibold text-ofc-text">Quem precisa de retorno hoje</h2>
+                {fu.length > 0 && <span className="text-ofc-body text-ofc-text-3 tabular-nums">{fu.length}</span>}
               </div>
               {fu.length === 0 ? (
-                <p className="px-5 py-6 text-sm text-steel-500 text-center">Ninguém para cobrar agora. Os orçamentos estão em dia. 👏</p>
+                <p className="px-4 py-6 text-ofc-body text-ofc-text-3 text-center">Ninguém para cobrar agora. Os orçamentos estão em dia.</p>
               ) : (
-                <ul className="divide-y divide-steel-100">
+                <ul className="divide-y divide-ofc-line">
                   {shownFu.map(f => <FollowUpRow key={f.opp.key} f={f} canOpen={canOpen} openLink={openLink(f.opp)} onWa={() => setWa(f.opp)} />)}
                 </ul>
               )}
               {fu.length > 5 && (
-                <button onClick={() => setShowAllFu(v => !v)} className="w-full py-2.5 text-sm font-semibold text-brand-700 border-t border-steel-100 hover:bg-steel-50">
+                <button type="button" onClick={() => setShowAllFu(v => !v)} className={cx('w-full py-3 text-ofc-body font-semibold text-ofc-text border-t border-ofc-line hover:bg-ofc-muted', FOCUS)}>
                   {showAllFu ? 'Mostrar menos' : `Ver todos (${fu.length})`}
                 </button>
               )}
-            </div>
-
+            </Card>
             </>}
 
             {/* Lista da etapa */}
-            <div className="card !p-0 overflow-hidden">
-              <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-steel-100">
-                <div className="font-bold text-sm">{stage === 'interessado' ? '💬 Interessados' : STAGE_LABEL[stage]} <span className="text-steel-400 font-medium">({stage === 'interessado' ? leads.length : stage === 'lembrar' && recClients ? recClients.length : list.length})</span>
-                  <span className="text-xs font-normal text-steel-400 ml-2">{stage === 'interessado' ? 'pediram preço no WhatsApp, ainda sem orçamento' : stage === 'lembrar' && recClients ? 'por cliente, pela data de lembrar mais próxima' : stage === 'montando' || stage === 'aguardando' ? 'situação de agora' : 'no período'}</span>
+            <Card className="!p-0 overflow-hidden">
+              <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-ofc-line">
+                <div className="flex items-baseline flex-wrap gap-x-2">
+                  <h2 className="text-ofc-section font-semibold text-ofc-text">{stage === 'interessado' ? 'Interessados' : STAGE_LABEL[stage]}</h2>
+                  <span className="text-ofc-body text-ofc-text-3 tabular-nums">{stageCount}</span>
+                  <span className="text-ofc-caption text-ofc-text-3">{stage === 'interessado' ? 'pediram preço no WhatsApp, ainda sem orçamento' : stage === 'lembrar' && recClients ? 'por cliente, pela data de lembrar mais próxima' : stage === 'montando' || stage === 'aguardando' ? 'situação de agora' : 'no período'}</span>
                 </div>
-                <button onClick={() => setMoreFilters(v => !v)} className={`text-xs font-semibold text-steel-600 hover:text-steel-900 ${leadsOnly ? 'hidden' : ''}`}>
+                <button type="button" onClick={() => setMoreFilters(v => !v)} className={cx(LINK, leadsOnly && 'hidden')}>
                   {moreFilters ? 'Menos filtros' : 'Mais filtros'}{(origin !== 'all' || mechanic !== 'all') && ' •'}
                 </button>
               </div>
               {moreFilters && (
-                <div className="px-5 py-3 flex flex-wrap gap-2 bg-steel-50 border-b border-steel-100">
-                  <select className="input !py-1.5 !w-auto text-sm" value={origin} onChange={e => setOrigin(e.target.value as typeof origin)}>
+                <div className="px-4 py-3 flex flex-wrap gap-2 bg-ofc-muted border-b border-ofc-line">
+                  <select aria-label="Origem" className={cx(SELECT, 'max-w-full')} value={origin} onChange={e => setOrigin(e.target.value as typeof origin)}>
                     <option value="all">Origem: todas</option>
                     <option value="checkup">Veio do check-up (inclui os que viraram OS)</option>
                     <option value="os">Orçamento direto na OS</option>
                   </select>
                   {mechanics.length > 0 && (
-                    <select className="input !py-1.5 !w-auto text-sm" value={mechanic} onChange={e => setMechanic(e.target.value)}>
+                    <select aria-label="Mecânico" className={cx(SELECT, 'max-w-full')} value={mechanic} onChange={e => setMechanic(e.target.value)}>
                       <option value="all">Mecânico do check-up: todos</option>
                       {mechanics.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                     </select>
@@ -360,32 +368,28 @@ export default function Comercial() {
               )}
               {stage === 'interessado' ? (
                 leads.length === 0 ? (
-                  <p className="px-5 py-8 text-sm text-steel-500 text-center">
-                    Nenhum interessado. No WhatsApp, abra a conversa e toque em “💰 Marcar como interessado”.
-                  </p>
+                  <Empty text="Nenhum interessado. No WhatsApp, abra a conversa e toque em “Marcar como interessado”." />
                 ) : (
-                  <ul className="divide-y divide-steel-100">
+                  <ul className="divide-y divide-ofc-line">
                     {leads.map(l => <LeadRow key={l.id} l={l} canOpen={canOpen} onDiscard={() => discardLead(l)} />)}
                   </ul>
                 )
               ) : stage === 'lembrar' && recClients ? (
                 recClients.length === 0 ? (
-                  <p className="px-5 py-8 text-sm text-steel-500 text-center">Nenhuma recomendação pendente. Quando um cliente pedir para lembrar depois, aparece aqui.</p>
+                  <Empty text="Nenhuma recomendação pendente. Quando um cliente pedir para lembrar depois, aparece aqui." />
                 ) : (
-                  <ul className="divide-y divide-steel-100">{recClients.map(g => <ClientRow key={g.key} g={g} h={recHandlers} />)}</ul>
+                  <ul className="divide-y divide-ofc-line">{recClients.map(g => <ClientRow key={g.key} g={g} h={recHandlers} />)}</ul>
                 )
               ) : list.length === 0 ? (
-                <p className="px-5 py-8 text-sm text-steel-500 text-center">
-                  {opps.length === 0
-                    ? 'Ainda não há orçamentos. Faça um check-up ou envie um orçamento pela OS para começar.'
-                    : 'Nada nesta etapa com os filtros escolhidos.'}
-                </p>
+                <Empty text={opps.length === 0
+                  ? 'Ainda não há orçamentos. Faça um check-up ou envie um orçamento pela OS para começar.'
+                  : 'Nada nesta etapa com os filtros escolhidos.'} />
               ) : (
-                <ul className="divide-y divide-steel-100">
+                <ul className="divide-y divide-ofc-line">
                   {list.map(o => <OppRow key={o.key} o={o} canOpen={canOpen} openLink={openLink(o)} onWa={() => setWa(o)} />)}
                 </ul>
               )}
-            </div>
+            </Card>
             </div>
 
             <ComercialInsights opps={opps} answered={[...fn.aprovado, ...fn.recusado, ...fn.lembrar]} range={range} />
@@ -410,27 +414,35 @@ export default function Comercial() {
   );
 }
 
-function Kpi({ label, value, sub, tip, dark }: { label: string; value: string; sub?: string; tip?: string; dark?: boolean }) {
+function Empty({ text }: { text: string }) {
   return (
-    <div className={`card !p-4 ${dark ? '!bg-steel-900 text-white' : ''}`} title={tip}>
-      <div className={`text-[10px] font-bold uppercase tracking-widest ${dark ? 'text-steel-400' : 'text-steel-500'}`}>{label}{tip && <span className="opacity-60 ml-1">ⓘ</span>}</div>
-      <div className="text-xl lg:text-2xl font-bold font-display mt-1">{value}</div>
-      {sub && <div className={`text-[11px] mt-0.5 ${dark ? 'text-steel-300' : 'text-steel-500'}`}>{sub}</div>}
+    <div className="px-6 py-10 flex flex-col items-center gap-2 text-center">
+      <FileText className="w-5 h-5 text-ofc-text-3" aria-hidden />
+      <p className="max-w-sm text-ofc-body text-ofc-text-3">{text}</p>
     </div>
   );
 }
 
 function Who({ o }: { o: Opp }) {
   return (
-    <div className="min-w-0 flex items-center gap-2">
-      {o.plate && <LicensePlate plate={o.plate} size="sm" />}
+    <div className="min-w-0 flex items-center gap-3">
+      {o.plate && <Plate plate={o.plate} />}
       <div className="min-w-0">
-        <div className="text-sm font-semibold truncate">{o.customerName ?? 'Cliente avulso'} <span className="font-normal text-steel-500">· {o.car}</span></div>
-        <div className="text-[11px] text-steel-400 truncate">
-          {o.origin === 'checkup' ? `Check-up${o.saleOsNumber != null ? ` · virou OS nº ${String(o.saleOsNumber).padStart(4, '0')}` : ''}` : `Orçamento da OS${o.saleOsNumber != null ? ` nº ${String(o.saleOsNumber).padStart(4, '0')}` : ''}`}
-          {o.mechanicName && ` · 🔧 ${o.mechanicName}`}
+        <div className="text-ofc-body font-semibold text-ofc-text truncate">{o.customerName ?? 'Cliente avulso'} <span className="font-normal text-ofc-text-2">· {o.car}</span></div>
+        <div className="text-ofc-caption text-ofc-text-3 truncate">
+          {o.origin === 'checkup' ? `Check-up${o.saleOsNumber != null ? ` · virou OS nº ${osNo(o.saleOsNumber)}` : ''}` : `Orçamento da OS${o.saleOsNumber != null ? ` nº ${osNo(o.saleOsNumber)}` : ''}`}
+          {o.mechanicName && ` · ${o.mechanicName}`}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Valor alinhado à direita, em coluna fixa no computador */
+function Value({ value, prefix = '' }: { value: number; prefix?: string }) {
+  return (
+    <div className="sm:w-28 shrink-0 sm:text-right text-ofc-body font-bold text-ofc-text tabular-nums">
+      {value > 0 ? `${prefix}${fmtBRL(value)}` : <span className="text-ofc-caption font-semibold text-ofc-text-3">sem valor</span>}
     </div>
   );
 }
@@ -438,22 +450,22 @@ function Who({ o }: { o: Opp }) {
 function FollowUpRow({ f, canOpen, openLink, onWa }: { f: FollowUp; canOpen: (p: string) => boolean; openLink: string; onWa: () => void }) {
   const o = f.opp;
   return (
-    <li className="px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+    <li className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
       <div className="flex-1 min-w-0 space-y-1">
         <Who o={o} />
-        <div className={`text-xs ${f.days >= 5 ? 'text-alert-600 font-semibold' : 'text-pending-800'}`}>{f.reason}</div>
+        <div className={cx('text-ofc-caption', f.days >= 5 ? 'text-ofc-danger font-semibold' : 'text-ofc-warning')}>{f.reason}</div>
       </div>
-      <div className="text-sm font-bold shrink-0">{o.value > 0 ? fmtBRL(o.value) : <span className="text-xs text-pending-700">sem valor</span>}</div>
+      <Value value={o.value} />
       <div className="flex flex-wrap gap-2 shrink-0">
         {f.action === 'enviar' ? (
-          canOpen(openLink) && <Link to={openLink} className="btn-primary text-sm !py-2">Enviar orçamento</Link>
+          canOpen(openLink) && <Link to={openLink} className={buttonClass('primary', 'sm')}>Enviar orçamento</Link>
         ) : (
           <>
-            {o.phone && <button onClick={onWa} className="text-sm font-semibold px-3 py-2 rounded-xl bg-[#25D366] text-white">WhatsApp</button>}
-            {canOpen(openLink) && <Link to={openLink} className="btn-secondary text-sm !py-2">{o.origin === 'checkup' ? 'Ver orçamento' : 'Ver OS'}</Link>}
+            {o.phone && <Button size="sm" icon={MessageCircle} onClick={onWa}>WhatsApp</Button>}
+            {canOpen(openLink) && <Link to={openLink} className={buttonClass('secondary', 'sm')}>{o.origin === 'checkup' ? 'Ver orçamento' : 'Ver OS'}</Link>}
           </>
         )}
-        {o.customerId && canOpen('/oficina/clientes') && <Link to={`/oficina/clientes/${o.customerId}`} className="btn-secondary text-sm !py-2">Cliente</Link>}
+        {o.customerId && canOpen('/oficina/clientes') && <Link to={`/oficina/clientes/${o.customerId}`} className={buttonClass('ghost', 'sm')}>Cliente</Link>}
       </div>
     </li>
   );
@@ -463,22 +475,22 @@ function OppRow({ o, canOpen, openLink, onWa }: { o: Opp; canOpen: (p: string) =
   const d = daysSince(o.since);
   const open = o.stage === 'montando' || o.stage === 'aguardando';
   return (
-    <li className="px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-      <div className="flex-1 min-w-0 space-y-1">
+    <li className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+      <div className="flex-1 min-w-0 space-y-1.5">
         <Who o={o} />
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span className={`badge ${STAGE_BADGE[o.stage]}`}>{STAGE_LABEL[o.stage]}</span>
-          {o.stage === 'aguardando' && o.viewed && <span className="badge bg-steel-100 text-steel-600">👀 viu</span>}
-          {o.stage === 'aprovado' && o.saleOsId && <span className="badge bg-steel-100 text-steel-600">Virou OS{o.saleOsNumber != null ? ` nº ${String(o.saleOsNumber).padStart(4, '0')}` : ''}</span>}
-          {d != null && <span className="text-steel-400">{open ? `parado ${d === 0 ? 'hoje' : `há ${d}d`}` : new Date(o.since!).toLocaleDateString('pt-BR')}</span>}
+        <div className="flex flex-wrap items-center gap-2 text-ofc-caption text-ofc-text-3">
+          <StatusChip status={STAGE_STATUS[o.stage]} label={STAGE_LABEL[o.stage]} />
+          {o.stage === 'aguardando' && o.viewed && <span className="font-semibold text-ofc-info">Cliente já viu</span>}
+          {o.stage === 'aprovado' && o.saleOsId && <span>Virou OS{o.saleOsNumber != null ? ` nº ${osNo(o.saleOsNumber)}` : ''}</span>}
+          {d != null && <span>{open ? `parado ${d === 0 ? 'hoje' : `há ${d}d`}` : new Date(o.since!).toLocaleDateString('pt-BR')}</span>}
         </div>
       </div>
-      <div className="text-sm font-bold shrink-0">{o.value > 0 ? fmtBRL(o.value) : <span className="text-xs text-pending-700">sem valor</span>}</div>
+      <Value value={o.value} />
       <div className="flex flex-wrap gap-2 shrink-0">
-        {o.stage === 'aguardando' && o.phone && <button onClick={onWa} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#25D366] text-white">WhatsApp</button>}
-        {o.stage === 'aprovado' && o.saleOsId && canOpen('/oficina/os') && <Link to={`/oficina/os/${o.saleOsId}`} className="btn-secondary text-xs !py-1.5">Ver OS</Link>}
+        {o.stage === 'aguardando' && o.phone && <Button size="sm" icon={MessageCircle} onClick={onWa}>WhatsApp</Button>}
+        {o.stage === 'aprovado' && o.saleOsId && canOpen('/oficina/os') && <Link to={`/oficina/os/${o.saleOsId}`} className={buttonClass('secondary', 'sm')}>Ver OS</Link>}
         {canOpen(openLink) && (
-          <Link to={openLink} className={o.stage === 'montando' ? 'btn-primary text-xs !py-1.5' : 'btn-secondary text-xs !py-1.5'}>
+          <Link to={openLink} className={buttonClass(o.stage === 'montando' ? 'primary' : 'secondary', 'sm')}>
             {o.stage === 'montando' ? 'Montar e enviar' : o.origin === 'checkup' ? 'Ver orçamento' : 'Ver OS'}
           </Link>
         )}
@@ -499,19 +511,21 @@ const newOsFor = (l: Lead) => (l.customer_id ? `/oficina/os?nova=1&cliente=${l.c
 
 function LeadRow({ l, canOpen, onDiscard }: { l: Lead; canOpen: (p: string) => boolean; onDiscard: () => void }) {
   const d = daysSince(l.lead_at);
+  const Source = l.source === 'site' ? Globe : MessageCircle;
   return (
-    <li className="px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+    <li className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
       <div className="flex-1 min-w-0 space-y-1">
-        <div className="text-sm font-semibold truncate">{leadName(l)} <span className="font-normal text-steel-500">· {l.lead_note ?? 'sem descrição'}</span></div>
-        <div className="text-[11px] text-steel-400">
-          {l.source === 'site' ? '🌐 pelo site' : '💬 pelo WhatsApp'} · {d === 0 ? 'hoje' : `há ${d}d`}{l.lead_by ? ` · marcado por ${l.lead_by}` : ''}{!l.customer_id ? ' · sem cadastro' : ''}
+        <div className="text-ofc-body font-semibold text-ofc-text truncate">{leadName(l)} <span className="font-normal text-ofc-text-2">· {l.lead_note ?? 'sem descrição'}</span></div>
+        <div className="flex items-center gap-1.5 text-ofc-caption text-ofc-text-3">
+          <Source className="w-3.5 h-3.5 shrink-0" aria-hidden />
+          <span>{l.source === 'site' ? 'pelo site' : 'pelo WhatsApp'} · {d === 0 ? 'hoje' : `há ${d}d`}{l.lead_by ? ` · marcado por ${l.lead_by}` : ''}{!l.customer_id ? ' · sem cadastro' : ''}</span>
         </div>
       </div>
-      <div className="text-sm font-bold shrink-0">{l.lead_value ? `~${fmtBRL(Number(l.lead_value))}` : <span className="text-xs text-steel-400">sem valor</span>}</div>
+      <Value value={Number(l.lead_value ?? 0)} prefix="~" />
       <div className="flex flex-wrap gap-2 shrink-0">
-        {canOpen('/oficina/inbox') && <Link to={`/oficina/inbox?conversa=${l.id}`} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#25D366] text-white">Conversa</Link>}
-        {canOpen('/oficina/os') && <Link to={newOsFor(l)} className="btn-primary text-xs !py-1.5">Montar orçamento</Link>}
-        <button onClick={onDiscard} className="btn-ghost text-xs !py-1.5">Descartar</button>
+        {canOpen('/oficina/inbox') && <Link to={`/oficina/inbox?conversa=${l.id}`} className={buttonClass('secondary', 'sm')}><MessageCircle className="w-4 h-4" aria-hidden />Conversa</Link>}
+        {canOpen('/oficina/os') && <Link to={newOsFor(l)} className={buttonClass('primary', 'sm')}>Montar orçamento</Link>}
+        <Button variant="ghost" size="sm" onClick={onDiscard}>Descartar</Button>
       </div>
     </li>
   );
@@ -520,12 +534,12 @@ function LeadRow({ l, canOpen, onDiscard }: { l: Lead; canOpen: (p: string) => b
 /* ── Quadro em colunas (como o pipeline do Cockpit) ─────────────────────────── */
 
 type Fn = ReturnType<typeof funnelOf>;
-const COLUMNS: { key: Stage; title: string; bar: string; hint: string; empty: string }[] = [
-  { key: 'montando',   title: 'Montando orçamento', bar: 'bg-steel-400',   hint: 'agora',      empty: 'Nenhum orçamento sendo montado' },
-  { key: 'aguardando', title: 'Aguardando cliente', bar: 'bg-pending-500', hint: 'agora',      empty: 'Ninguém aguardando resposta' },
-  { key: 'aprovado',   title: 'Aprovado',           bar: 'bg-signal-500',  hint: 'no período', empty: 'Nenhum aprovado no período' },
-  { key: 'recusado',   title: 'Perdido',            bar: 'bg-alert-500',   hint: 'no período', empty: 'Nenhum perdido no período' },
-  { key: 'lembrar',    title: 'Lembrar depois',     bar: 'bg-brand-500',   hint: 'no período', empty: 'Nada para lembrar' },
+const COLUMNS: { key: Stage; title: string; icon: LucideIcon; hint: string; empty: string }[] = [
+  { key: 'montando',   title: 'Montando orçamento', icon: Wrench,      hint: 'agora',      empty: 'Nenhum orçamento sendo montado' },
+  { key: 'aguardando', title: 'Aguardando cliente', icon: Clock,       hint: 'agora',      empty: 'Ninguém aguardando resposta' },
+  { key: 'aprovado',   title: 'Aprovado',           icon: CircleCheck, hint: 'no período', empty: 'Nenhum aprovado no período' },
+  { key: 'recusado',   title: 'Perdido',            icon: CircleX,     hint: 'no período', empty: 'Nenhum perdido no período' },
+  { key: 'lembrar',    title: 'Lembrar depois',     icon: Bell,        hint: 'no período', empty: 'Nada para lembrar' },
 ];
 
 function Board({ leads, leadsValue, fn, canOpen, openLink, onWa, onDiscardLead, recClients, recsValue, recHandlers }: {
@@ -535,19 +549,19 @@ function Board({ leads, leadsValue, fn, canOpen, openLink, onWa, onDiscardLead, 
   onWa: (o: Opp) => void; onDiscardLead: (l: Lead) => void;
 }) {
   return (
-    <div className="grid grid-flow-col auto-cols-[minmax(196px,1fr)] gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
+    <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
       {leads && (
-        <Column title="Interessados" icon="💬" bar="bg-emerald-500" n={leads.length} value={leadsValue} approx
-          hint="sem orçamento ainda" empty="Marque no WhatsApp: “💰 Marcar como interessado”">
+        <Column title="Interessados" icon={MessageCircle} n={leads.length} value={leadsValue} approx
+          hint="sem orçamento ainda" empty="Marque no WhatsApp: “Marcar como interessado”">
           {leads.map(l => <LeadCard key={l.id} l={l} canOpen={canOpen} onDiscard={() => onDiscardLead(l)} />)}
         </Column>
       )}
       {COLUMNS.map(c => c.key === 'lembrar' && recClients ? (
-        <Column key={c.key} title={c.title} bar={c.bar} n={recClients.length} value={recsValue} hint="um card por cliente" empty={c.empty}>
+        <Column key={c.key} title={c.title} icon={c.icon} n={recClients.length} value={recsValue} hint="um card por cliente" empty={c.empty}>
           {recClients.map(g => <ClientCard key={g.key} g={g} h={recHandlers} />)}
         </Column>
       ) : (
-        <Column key={c.key} title={c.title} bar={c.bar} n={fn[c.key].length} value={fn.values[c.key]} hint={c.hint} empty={c.empty}>
+        <Column key={c.key} title={c.title} icon={c.icon} n={fn[c.key].length} value={fn.values[c.key]} hint={c.hint} empty={c.empty}>
           {[...fn[c.key]]
             .sort((a, b) => (c.key === 'montando' || c.key === 'aguardando')
               ? (daysSince(b.since) ?? 0) - (daysSince(a.since) ?? 0)
@@ -559,80 +573,76 @@ function Board({ leads, leadsValue, fn, canOpen, openLink, onWa, onDiscardLead, 
   );
 }
 
-function Column({ title, icon, bar, n, value, hint, empty, approx, children }: {
-  title: string; icon?: string; bar: string; n: number; value: number; hint: string; empty: string; approx?: boolean;
+function Column({ title, icon: Icon, n, value, hint, empty, approx, children }: {
+  title: string; icon: LucideIcon; n: number; value: number; hint: string; empty: string; approx?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col rounded-2xl bg-steel-100/70 h-[calc(100vh-360px)] min-h-[340px] overflow-hidden">
-      <div className={`h-1 ${bar}`} />
-      <header className="px-3.5 pt-3 pb-2.5">
+    <section className="flex flex-col rounded-ofc-card border border-ofc-line bg-ofc-muted h-[calc(100vh-360px)] min-h-[340px] overflow-hidden">
+      <header className="px-3 py-2.5 border-b border-ofc-line bg-ofc-surface">
         <div className="flex items-center gap-2">
-          <h3 className="text-[13px] font-bold text-steel-800 truncate">{icon && <span className="mr-1">{icon}</span>}{title}</h3>
-          <span className="ml-auto h-5 min-w-5 px-1.5 rounded-full bg-white text-[11px] font-bold text-steel-600 grid place-items-center shadow-sm">{n}</span>
+          <Icon className="w-4 h-4 shrink-0 text-ofc-text-3" aria-hidden />
+          <h3 className="text-ofc-body font-semibold text-ofc-text truncate">{title}</h3>
+          <span className="ml-auto text-ofc-body font-semibold text-ofc-text-2 tabular-nums">{n}</span>
         </div>
-        <div className="flex items-baseline justify-between gap-2 mt-1">
-          <span className="text-base font-bold text-steel-900 tabular-nums">{approx && value > 0 ? '~' : ''}{fmtBRL(value)}</span>
-          <span className="text-[10px] text-steel-400 truncate">{hint}</span>
+        <div className="flex items-baseline justify-between gap-2 mt-0.5">
+          <span className="text-ofc-body font-bold text-ofc-text tabular-nums">{approx && value > 0 ? '~' : ''}{fmtBRL(value)}</span>
+          <span className="text-ofc-label text-ofc-text-3 truncate">{hint}</span>
         </div>
       </header>
-      <div className="flex-1 min-h-0 px-2 pb-2 space-y-2 overflow-y-auto [scrollbar-width:thin]">
-        {n === 0 ? (
-          <div className="h-20 rounded-xl border-2 border-dashed border-steel-200 grid place-items-center px-3 text-center">
-            <span className="text-xs text-steel-400">{empty}</span>
-          </div>
-        ) : children}
+      <div className="flex-1 min-h-0 p-2 space-y-2 overflow-y-auto [scrollbar-width:thin]">
+        {n === 0
+          ? <p className="px-3 py-6 text-center text-ofc-caption text-ofc-text-3">{empty}</p>
+          : children}
       </div>
     </section>
   );
 }
 
-/** Selo de tempo: "hoje" / "12d" — vermelho a partir de 5 dias parado */
+/** Tempo parado: "hoje" / "12d" — vermelho a partir de 5 dias */
 function Age({ days, open }: { days: number | null; open: boolean }) {
   if (days == null) return null;
   const late = open && days >= 5;
   return (
-    <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${late ? 'bg-alert-500/10 text-alert-600' : 'bg-steel-100 text-steel-500'}`}
+    <span className={cx('shrink-0 text-ofc-label font-semibold px-1.5 rounded-md', late ? 'bg-ofc-danger-soft text-ofc-danger' : 'bg-ofc-muted text-ofc-text-2')}
       title={open ? 'Parado nesta etapa' : undefined}>
       {days === 0 ? 'hoje' : `${days}d`}
     </span>
   );
 }
 
-const cardCls = 'group block rounded-xl bg-white border border-steel-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-steel-300 hover:shadow-md transition';
-const actionCls = 'text-[11px] font-semibold px-2 py-1 rounded-md transition';
+const cardCls = 'block rounded-ofc bg-ofc-surface border border-ofc-line shadow-ofc hover:border-ofc-line-strong transition-colors';
+const actionCls = cx('inline-flex items-center gap-1 text-ofc-caption font-semibold px-2 py-1.5 rounded-md', FOCUS);
 
 function OppCard({ o, canOpen, openLink, onWa }: { o: Opp; canOpen: (p: string) => boolean; openLink: string; onWa: () => void }) {
   const open = o.stage === 'montando' || o.stage === 'aguardando';
   const days = open ? daysSince(o.since) : null;
-  const osLabel = o.origin === 'checkup' ? 'Check-up' : `OS ${o.saleOsNumber != null ? String(o.saleOsNumber).padStart(4, '0') : ''}`;
+  const osLabel = o.origin === 'checkup' ? 'Check-up' : `OS ${o.saleOsNumber != null ? osNo(o.saleOsNumber) : ''}`;
   const body = (
     <div className="p-3">
       <div className="flex items-start gap-2">
-        <p className="text-sm font-semibold text-steel-900 leading-tight flex-1 min-w-0 truncate">{o.customerName ?? 'Cliente avulso'}</p>
+        <p className="text-ofc-body font-semibold text-ofc-text leading-tight flex-1 min-w-0 truncate">{o.customerName ?? 'Cliente avulso'}</p>
         <Age days={days} open={open} />
       </div>
-      <p className="text-xs text-steel-500 truncate mt-0.5">{o.car}</p>
-      <div className="flex items-center justify-between gap-2 mt-2.5">
-        <span className="text-[15px] font-bold text-steel-900 tabular-nums">
-          {o.value > 0 ? fmtBRL(o.value) : <span className="text-xs font-semibold text-pending-700">sem valor</span>}
-        </span>
-        <span className="text-[10px] font-medium text-steel-400 truncate">
+      <p className="text-ofc-caption text-ofc-text-2 truncate mt-0.5">{o.car}</p>
+      <div className="flex items-center justify-between gap-2 mt-2">
+        <span className="text-ofc-label text-ofc-text-3 truncate">
           {osLabel}{o.plate ? ` · ${o.plate}` : ''}
+          {!open && o.since ? ` · ${new Date(o.since).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` : ''}
+        </span>
+        <span className="text-ofc-body font-bold text-ofc-text tabular-nums shrink-0">
+          {o.value > 0 ? fmtBRL(o.value) : <span className="text-ofc-caption font-semibold text-ofc-text-3">sem valor</span>}
         </span>
       </div>
-      {!open && o.since && (
-        <p className="text-[10px] text-steel-400 mt-1">{new Date(o.since).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</p>
-      )}
-      {o.stage === 'aguardando' && o.viewed && <p className="text-[10px] font-semibold text-sky-600 mt-1">👀 Cliente já viu o orçamento</p>}
+      {o.stage === 'aguardando' && o.viewed && <p className="text-ofc-label font-semibold text-ofc-info mt-1">Cliente já viu o orçamento</p>}
     </div>
   );
   return (
     <div className={cardCls}>
       {canOpen(openLink) ? <Link to={openLink}>{body}</Link> : body}
       {o.stage === 'aguardando' && o.phone && (
-        <div className="flex justify-end border-t border-steel-100 px-2 py-1.5">
-          <button onClick={onWa} className={`${actionCls} text-emerald-700 hover:bg-emerald-50`}>💬 Cobrar</button>
+        <div className="flex justify-end border-t border-ofc-line px-2 py-1">
+          <button type="button" onClick={onWa} className={cx(actionCls, 'text-ofc-text hover:bg-ofc-muted')}><MessageCircle className="w-3.5 h-3.5" aria-hidden />Cobrar</button>
         </div>
       )}
     </div>
@@ -644,26 +654,26 @@ function LeadCard({ l, canOpen, onDiscard }: { l: Lead; canOpen: (p: string) => 
   const body = (
     <div className="p-3">
       <div className="flex items-start gap-2">
-        <p className="text-sm font-semibold text-steel-900 leading-tight flex-1 min-w-0 truncate">{leadName(l)}</p>
+        <p className="text-ofc-body font-semibold text-ofc-text leading-tight flex-1 min-w-0 truncate">{leadName(l)}</p>
         <Age days={days} open={days != null && days >= 3 ? true : false} />
       </div>
-      <p className="text-xs text-steel-600 line-clamp-2 mt-0.5">{l.source === 'site' && <span className="font-bold text-brand-700">🌐 Site · </span>}{l.lead_note ?? 'sem descrição'}</p>
-      <div className="flex items-center justify-between gap-2 mt-2.5">
-        <span className="text-[15px] font-bold text-steel-900 tabular-nums">
-          {l.lead_value ? `~${fmtBRL(Number(l.lead_value))}` : <span className="text-xs font-semibold text-steel-400">sem valor</span>}
+      <p className="text-ofc-caption text-ofc-text-2 line-clamp-2 mt-0.5">{l.lead_note ?? 'sem descrição'}</p>
+      <div className="flex items-center justify-between gap-2 mt-2">
+        <span className="text-ofc-label text-ofc-text-3">{l.source === 'site' ? 'Site' : 'WhatsApp'}</span>
+        <span className="text-ofc-body font-bold text-ofc-text tabular-nums">
+          {l.lead_value ? `~${fmtBRL(Number(l.lead_value))}` : <span className="text-ofc-caption font-semibold text-ofc-text-3">sem valor</span>}
         </span>
-        <span className="text-[10px] font-medium text-emerald-600">WhatsApp</span>
       </div>
     </div>
   );
   return (
     <div className={cardCls}>
       {canOpen('/oficina/inbox') ? <Link to={`/oficina/inbox?conversa=${l.id}`} title="Abrir a conversa">{body}</Link> : body}
-      <div className="flex items-center gap-1 border-t border-steel-100 px-2 py-1.5">
+      <div className="flex items-center gap-1 border-t border-ofc-line px-2 py-1">
         {canOpen('/oficina/os') && (
-          <Link to={newOsFor(l)} className={`${actionCls} text-brand-700 hover:bg-brand-50`}>＋ Orçamento</Link>
+          <Link to={newOsFor(l)} className={cx(actionCls, 'text-ofc-text hover:bg-ofc-muted')}><Plus className="w-3.5 h-3.5" aria-hidden />Orçamento</Link>
         )}
-        <button onClick={onDiscard} className={`${actionCls} ml-auto text-steel-400 hover:text-alert-600 hover:bg-alert-500/5`}>Descartar</button>
+        <button type="button" onClick={onDiscard} className={cx(actionCls, 'ml-auto text-ofc-text-3 hover:text-ofc-danger hover:bg-ofc-danger-soft')}><X className="w-3.5 h-3.5" aria-hidden />Descartar</button>
       </div>
     </div>
   );

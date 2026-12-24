@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Globe } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { fmtBRL } from '@/components/os/osHelpers';
 
@@ -42,16 +43,16 @@ export default function SiteStats({ workshopId, from, to }: { workshopId: string
 
   if (!s) return null;
   return (
-    <div className="card !py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-      <div className="text-sm font-bold text-steel-800">🌐 Do site <span className="text-xs font-normal text-steel-400">no período</span></div>
+    <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card shadow-ofc px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className="flex items-center gap-1.5 text-ofc-body font-semibold text-ofc-text"><Globe className="w-4 h-4 text-ofc-text-3" aria-hidden />Do site <span className="text-ofc-caption font-normal text-ofc-text-3">no período</span></div>
       <Stat n={s.contacts} label={s.contacts === 1 ? 'contato' : 'contatos'} />
       <Stat n={s.registered} label="cadastrados" />
       <Stat n={s.converted} label="viraram OS" />
       <div className="flex items-baseline gap-1.5">
-        <span className="text-lg font-bold font-display tabular-nums">{fmtBRL(s.revenue)}</span>
-        <span className="text-xs text-steel-500">em OS</span>
+        <span className="text-lg font-bold tabular-nums">{fmtBRL(s.revenue)}</span>
+        <span className="text-xs text-ofc-text-3">em OS</span>
       </div>
-      {s.contacts === 0 && <span className="text-xs text-steel-400">Quem mandar mensagem pelo site da oficina aparece aqui.</span>}
+      {s.contacts === 0 && <span className="text-xs text-ofc-text-3">Quem mandar mensagem pelo site da oficina aparece aqui.</span>}
     </div>
   );
 }
@@ -59,8 +60,8 @@ export default function SiteStats({ workshopId, from, to }: { workshopId: string
 function Stat({ n, label }: { n: number; label: string }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <span className="text-lg font-bold font-display tabular-nums">{n}</span>
-      <span className="text-xs text-steel-500">{label}</span>
+      <span className="text-lg font-bold tabular-nums">{n}</span>
+      <span className="text-xs text-ofc-text-3">{label}</span>
     </div>
   );
 }

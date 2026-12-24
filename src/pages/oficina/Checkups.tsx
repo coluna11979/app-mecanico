@@ -1,3 +1,6 @@
+import { X as XIcon } from 'lucide-react';
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { CalendarDays as CalendarDaysIcon, Plus as PlusIcon } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -197,7 +200,7 @@ export default function WorkshopCheckups() {
         <label className="block sm:col-span-1">
           <span className="label">Mecânico que vai inspecionar</span>
           {access.isMechanic && !demo ? (
-            <div className="input mt-1 bg-steel-50 text-steel-700">{access.mechanicName ?? 'Você'}</div>
+            <div className="input mt-1 bg-ofc-muted text-ofc-text">{access.mechanicName ?? 'Você'}</div>
           ) : (
             <select className="input mt-1" value={form.workshop_mechanic_id}
               onChange={e => setForm(f => ({ ...f, workshop_mechanic_id: e.target.value }))}>
@@ -218,9 +221,9 @@ export default function WorkshopCheckups() {
             const on = modelKey === m.key;
             return (
               <button key={m.key} type="button" onClick={() => setModelKey(m.key)}
-                className={`text-left rounded-xl border px-3 py-2 transition ${on ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-steel-200 bg-white hover:bg-steel-50'}`}>
-                <div className="text-sm font-semibold text-steel-800">{m.icon} {m.label}</div>
-                <div className="text-[11px] text-steel-500 leading-tight mt-0.5">{n != null ? `${n} itens · ` : ''}{m.desc}</div>
+                className={`text-left rounded-ofc border px-3 py-2 transition ${on ? 'border-ofc-line-strong bg-ofc-muted ring-1 ring-brand-500' : 'border-ofc-line bg-white hover:bg-ofc-muted'}`}>
+                <div className="text-sm font-semibold text-ofc-text">{m.label}</div>
+                <div className="text-[11px] text-ofc-text-3 leading-tight mt-0.5">{n != null ? `${n} itens · ` : ''}{m.desc}</div>
               </button>
             );
           })}
@@ -232,8 +235,8 @@ export default function WorkshopCheckups() {
               return (
                 <button key={s.system} type="button"
                   onClick={() => setSystems(v => on ? v.filter(x => x !== s.system) : [...v, s.system])}
-                  className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
-                  {s.icon} {s.system} <span className="opacity-60">({s.items.length})</span>
+                  className={`text-xs font-semibold px-3 py-1.5 rounded-ofc border transition ${on ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
+                  {s.system} <span className="opacity-60">({s.items.length})</span>
                 </button>
               );
             })}
@@ -242,29 +245,29 @@ export default function WorkshopCheckups() {
       </div>
 
       {dups.length > 0 && (
-        <div className="rounded-xl bg-pending-50 border border-pending-200 px-3 py-2.5 text-sm space-y-1.5">
-          <div className="font-semibold text-steel-800">Parece que esse cliente já tem cadastro:</div>
-          {dups.map(d => <div key={d.id} className="text-xs text-steel-600">• {d.full_name} — {d.reason}</div>)}
+        <div className="rounded-ofc bg-ofc-warning-soft border border-ofc-warning/30 px-3 py-2.5 text-sm space-y-1.5">
+          <div className="font-semibold text-ofc-text">Parece que esse cliente já tem cadastro:</div>
+          {dups.map(d => <div key={d.id} className="text-xs text-ofc-text-2">• {d.full_name} — {d.reason}</div>)}
           <div className="flex gap-2 pt-1">
-            <button type="button" onClick={() => { setDups([]); setCarPick(EMPTY_PICK); }} className="btn-ghost text-xs !py-1.5 border border-steel-200 bg-white">Buscar o cadastro</button>
+            <button type="button" onClick={() => { setDups([]); setCarPick(EMPTY_PICK); }} className="btn-ghost text-xs !py-1.5 border border-ofc-line bg-white">Buscar o cadastro</button>
             <button type="button" onClick={e => create(e as unknown as FormEvent, true)} className="btn-primary text-xs !py-1.5">Criar mesmo assim</button>
           </div>
         </div>
       )}
 
       <div className="flex gap-2 justify-end">
-        <button type="button" onClick={closeNew} className="btn-ghost text-sm border border-steel-200">Cancelar</button>
+        <button type="button" onClick={closeNew} className="btn-ghost text-sm border border-ofc-line">Cancelar</button>
         <button type="submit" disabled={saving} className="btn-primary text-sm">{saving ? 'Criando…' : dispatchOnly ? 'Criar e enviar ao mecânico →' : access.isMechanic ? 'Começar →' : 'Criar check-up →'}</button>
       </div>
     </form>
   );
 
   const newModal = showNew && (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 flex items-end sm:items-center justify-center sm:p-4" onClick={closeNew}>
-      <div className="bg-white w-full sm:max-w-3xl rounded-t-3xl sm:rounded-2xl max-h-[94vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
+    <div className="ofc-os fixed inset-0 z-50 bg-ofc-navy/60 flex items-end sm:items-center justify-center sm:p-4" onClick={closeNew}>
+      <div className="bg-white w-full sm:max-w-3xl rounded-t-3xl sm:rounded-ofc-card max-h-[94vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between">
           <h2 className="text-lg font-bold">Novo check-up</h2>
-          <button onClick={closeNew} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100" aria-label="Fechar">✕</button>
+          <button onClick={closeNew} className="h-8 w-8 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-muted" aria-label="Fechar"><XIcon className="w-4 h-4" aria-hidden /></button>
         </div>
         <div className="px-6 py-5">{newForm}</div>
       </div>
@@ -277,7 +280,7 @@ export default function WorkshopCheckups() {
         {wid && access.ready
           ? <MechanicQueue workshopId={wid} mechanicId={access.mechanicId} mechanicName={access.mechanicName}
               onNew={access.mechanicId ? () => setShowNew(true) : undefined} />
-          : <div className="card max-w-md mx-auto text-center text-steel-500 text-sm py-10">Carregando…</div>}
+          : <div className="card max-w-md mx-auto text-center text-ofc-text-3 text-sm py-10">Carregando…</div>}
         {newModal}
       </WorkshopLayout>
     );
@@ -285,19 +288,14 @@ export default function WorkshopCheckups() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">🩺 Check-up</h1>
-            <p className="text-sm text-steel-500 mt-0.5">Inspeções da oficina: do carro na rampa à aprovação do cliente.</p>
-          </div>
-          <div className="flex gap-2 shrink-0">
+      <div className="ofc-os max-w-6xl mx-auto space-y-5">
+        <PageHeader title="Check-up" subtitle="Inspeções da oficina: do carro na rampa à aprovação do cliente."
+          actions={<>
             {!demo && (
-              <button onClick={() => setScheduling(true)} className="btn-ghost text-sm !py-2.5 border border-steel-200 bg-white">📅 Agendar</button>
+              <button onClick={() => setScheduling(true)} className="btn-ghost"><CalendarDaysIcon className="w-4 h-4" aria-hidden />Agendar</button>
             )}
-            <button onClick={() => setShowNew(true)} className="btn-primary text-sm !py-2.5">+ Novo check-up</button>
-          </div>
-        </div>
+            <button onClick={() => setShowNew(true)} className="btn-primary"><PlusIcon className="w-4 h-4" aria-hidden />Novo check-up</button>
+          </>} />
 
         <ManagerPanel tab={tab} onTab={setTab} list={list} scheduled={scheduled} mechanics={mechs}
           workshopName={currentWorkshop?.business_name}
@@ -312,7 +310,7 @@ export default function WorkshopCheckups() {
           onCreated={(id, number, now) => {
             setScheduling(false);
             if (now) { startFromOs(id); return; }  // desmarcou o agendamento → inspeção já
-            toast.success(`Check-up agendado ✓ (OS nº ${String(number ?? '').padStart(4, '0')})`);
+            toast.success(`Check-up agendado (OS nº ${String(number ?? '').padStart(4, '0')})`);
             load();
           }} />
       )}

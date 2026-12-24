@@ -1,4 +1,8 @@
-import { CSSProperties, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { ChartColumn, ChevronRight, RotateCw, Users, Zap } from 'lucide-react';
+import { buttonClass } from '@/components/oficina-ui/Button';
+import { Skeleton } from '@/components/oficina-ui/States';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
@@ -6,16 +10,16 @@ import { useAuth } from '@/contexts/AuthContext';
 import { fetchAll } from '@/lib/fetchAll';
 import { useModuleAllows } from '@/lib/modules';
 import { fmtBRL } from '@/components/os/osHelpers';
-import { Icon, type IconName } from '@/components/home/ui';
+import { Icon } from '@/components/home/ui';
 import { change, revenueSeries, salesOf, type PanelOs } from '@/lib/workshopMetrics';
 import { cashFlowOf, receivables, type FinEntry, type FinOs } from '@/lib/finance';
 import { platformJobStatus, type JobTone, type PlatformJob } from '@/lib/platformJob';
 import { addDays, startOfDay } from '@/components/PeriodPicker';
-import { TODAY_OS_COLS, attentionSummary, greeting, osAttention, type AttentionTone, type TodayOs } from '@/lib/today';
+import { TODAY_OS_COLS, attentionSummary, osAttention, type AttentionTone, type TodayOs } from '@/lib/today';
 import { timeAgo } from '@/lib/relativeTime';
 
 /**
- * Resultado: a tela do gestor no celular. Só leitura — como a loja está indo (hoje e no mês),
+ * Resultado: o relatório do gestor. Só leitura — como a loja está indo (mês e hoje),
  * dinheiro a entrar e a sair, quem está vendendo e a plataforma para emergências.
  * A operação (abrir OS, lançar conta, caixa…) continua nas telas de sempre, pelo "Mais".
  */
@@ -42,12 +46,8 @@ const JOB_COLS = 'id, title, status, mechanic_id, scheduled_at, created_at, acce
 const LS_SCOPE = 'resultado_escopo';
 const isoDate = (d: Date) => d.toLocaleDateString('en-CA');
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const firstName = (s: string) => s.split(' ')[0];
-const initialsOf = (s: string) => s.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 /** R$ sem centavos, para números grandes de destaque */
 const brlShort = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-/** Entrada em cascata dos blocos */
-const rise = (i: number): CSSProperties => ({ animationDelay: `${i * 60}ms` });
 
 /** Faturamento a receber de uma loja (mesma regra do Financeiro: depois do 1º caixa ou "pagar depois") */
 async function receivablesOf(wid: string) {
@@ -65,7 +65,7 @@ async function receivablesOf(wid: string) {
 }
 
 export default function Resultado() {
-  const { profile, currentWorkshop, workshops } = useAuth();
+  const { currentWorkshop, workshops } = useAuth();
   const wid = currentWorkshop?.id ?? null;
   const modAllows = useModuleAllows();
   const showPlatform = modAllows('/oficina/dashboard');
@@ -223,286 +223,190 @@ export default function Resultado() {
     };
   }, [data, modAllows]);
 
-  const name = firstName(profile?.full_name ?? '');
   const now = new Date();
-  const dateRaw = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const dateLabel = dateRaw.charAt(0).toUpperCase() + dateRaw.slice(1);
   const monthName = now.toLocaleDateString('pt-BR', { month: 'long' });
-  const weekday = now.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0];
-  const maxBar = v ? Math.max(1, ...v.series.map(s => s.value)) : 1;
+  const prevName = prevMonthName(now);
   // No escopo "todas", os números vêm somados; os links de detalhe abrem a loja atual, então somem
   const allStores = multi && scope === 'todas';
-  const needsAction = v ? v.platformJobs.filter(j => platformJobStatus(j).tone === 'action').length : 0;
+  const to = (path: string) => (allStores ? undefined : path);
 
   return (
     <WorkshopLayout>
-      <div className="max-w-xl mx-auto -mt-1 space-y-6">
-        {/* ── Cabeçalho ── */}
-        <header className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-steel-500">{dateLabel}</div>
-            <h1 className="font-display text-[26px] font-bold tracking-tight text-steel-900 leading-tight mt-0.5 truncate">
-              {greeting()}{name ? `, ${name}` : ''}
-            </h1>
-          </div>
-          <button onClick={() => setReload(n => n + 1)} disabled={refreshing || !data}
-            aria-label="Atualizar números"
-            className="shrink-0 flex items-center gap-1.5 h-9 pl-2.5 pr-3 rounded-full bg-white ring-1 ring-steel-200 text-[11px] font-semibold text-steel-500 active:bg-steel-100 disabled:opacity-70">
-            <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
-              <path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v4.5h-4.5" />
-            </svg>
-            {refreshing ? 'Atualizando' : data ? timeAgo(data.at) : '…'}
-          </button>
-        </header>
+      <div className="max-w-6xl mx-auto space-y-5">
+        <PageHeader title="Resultado"
+          subtitle={<>{capitalize(monthName)} de {now.getFullYear()}, do dia 1 ao dia {now.getDate()}{data ? ` · atualizado ${timeAgo(data.at)}` : ''}</>}
+          actions={<>
+            <button onClick={() => setReload(n => n + 1)} disabled={refreshing || !data} className={buttonClass('secondary', 'md', 'flex-1 sm:flex-none disabled:opacity-50')}>
+              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+              {refreshing ? 'Atualizando' : 'Atualizar'}
+            </button>
+            {showPlatform && (
+              <Link to="/oficina/dashboard?nova=1" className={buttonClass('secondary', 'md', 'flex-1 sm:flex-none')}>
+                <Zap className="w-4 h-4" aria-hidden />Chamar mecânico
+              </Link>
+            )}
+          </>} />
 
         {multi && (
-          <div className="grid grid-cols-2 rounded-xl bg-steel-200/60 p-1 text-[13px] font-semibold" role="tablist" aria-label="Lojas">
+          <div className="inline-flex w-full sm:w-auto rounded-ofc border border-ofc-line bg-ofc-surface p-1 gap-1" role="tablist" aria-label="Lojas">
             {([['loja', currentWorkshop?.business_name ?? 'Esta loja'], ['todas', `Todas as ${workshops.length} lojas`]] as const).map(([k, label]) => (
               <button key={k} role="tab" aria-selected={scope === k} onClick={() => pickScope(k)}
-                className={`h-9 px-2 rounded-lg truncate transition-all ${scope === k ? 'bg-white text-steel-900 shadow-sm' : 'text-steel-500 active:text-steel-700'}`}>
+                className={`flex-1 sm:flex-none h-10 sm:h-8 px-4 rounded-md text-ofc-caption font-semibold truncate ${scope === k ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:bg-ofc-muted'}`}>
                 {label}
               </button>
             ))}
           </div>
         )}
 
-        {!v ? <Skeleton /> : (
-          <>
-            {/* ── Painel do dia (o número que o dono quer ver primeiro) ── */}
-            <section className="animate-rise" style={rise(0)}>
-              <div className="relative overflow-hidden rounded-[20px] bg-steel-900 text-white px-5 pt-5 pb-4 shadow-lg shadow-steel-900/10">
-                {/* brilho e trama sutis, como um painel de instrumentos */}
-                <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-56 w-56 rounded-full bg-brand-500/25 blur-3xl" />
-                <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07]"
-                  style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '14px 14px' }} />
+        {!v ? (
+          <div role="status" aria-label="Carregando" className="space-y-5">
+            <Skeleton className="h-32 rounded-ofc-card" />
+            <Skeleton className="h-72 rounded-ofc-card" />
+            <Skeleton className="h-48 rounded-ofc-card" />
+          </div>
+        ) : (
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+            <div className="space-y-5 min-w-0">
+              {/* ── Comparativo do mês ── */}
+              <Panel title="Resumo do mês" link={to('/oficina/painel')} linkLabel="Painel de vendas">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-ofc-body">
+                    <thead className="bg-ofc-muted/60 border-b border-ofc-line">
+                      <tr>
+                        <th scope="col" className={`${TH} text-left`}>Indicador</th>
+                        <th scope="col" className={`${TH} text-right`}>{monthName.slice(0, 3)}</th>
+                        <th scope="col" className={`${TH} text-right`}>{prevName.slice(0, 3)}<span className="hidden sm:inline">, mesmo período</span></th>
+                        <th scope="col" className={`${TH} text-right`}><span className="sm:hidden">Var.</span><span className="hidden sm:inline">Variação</span></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-ofc-line">
+                      <Compare label="Faturamento" now={fmtBRL(v.month.revenue)} before={fmtBRL(v.before.revenue)}
+                        delta={v.month.revenue || v.before.revenue ? v.monthChange : null} />
+                      <Compare label="OS concluídas" now={String(v.month.count)} before={String(v.before.count)}
+                        delta={v.before.count ? ((v.month.count - v.before.count) / v.before.count) * 100 : null} />
+                      <Compare label="Ticket médio" now={fmtBRL(v.month.ticket)} before={fmtBRL(v.before.ticket)}
+                        delta={v.month.ticket || v.before.ticket ? v.ticketChange : null} />
+                    </tbody>
+                  </table>
+                </div>
+              </Panel>
 
-                <div className="relative flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel-400">Faturado hoje</span>
-                  <DeltaPill value={v.dayChange} dark />
-                </div>
-                <div className="relative font-display text-[40px] leading-none font-bold tracking-tight tabular-nums mt-2">
-                  {fmtBRL(v.day.revenue)}
-                </div>
-                <div className="relative text-xs text-steel-400 mt-1.5">
-                  {v.dayChange == null ? `nada na ${weekday} passada para comparar` : `comparado com a ${weekday} passada`}
-                </div>
-
-                <dl className="relative grid grid-cols-3 mt-5 pt-4 border-t border-white/10">
-                  <HeroStat label="Recebido" value={brlShort(v.received)} />
-                  <HeroStat label="Concluídas" value={String(v.day.count)} divider />
-                  <HeroStat label="Na oficina" value={String(v.inProgress)} divider />
+              {/* ── Faturamento por dia ── */}
+              <Panel title="Faturamento por dia">
+                <RevenueChart values={v.series.map(x => x.value)} elapsed={v.elapsed} monthName={monthName} />
+                <dl className="grid grid-cols-2 border-t border-ofc-line divide-x divide-ofc-line">
+                  <Foot label="Previsão para o mês" value={v.projection != null ? brlShort(v.projection) : 'sem base ainda'} />
+                  <Foot label={`${capitalize(prevName)} inteiro`} value={brlShort(v.prevFull.revenue)} />
                 </dl>
-              </div>
-            </section>
+              </Panel>
 
-            {/* ── O que precisa de atenção (as 3 mais urgentes; o resto fica em Pendências do dia) ── */}
-            <section className="animate-rise" style={rise(1)} aria-label="O que precisa de atenção">
-              <SectionTitle title="O que precisa de atenção"
-                to={allStores || v.attention.total <= v.attention.shown.length ? undefined : '/oficina/inicio'}
-                link={`Ver todas (${v.attention.total})`} />
-              {v.attention.shown.length === 0 ? (
-                <Card pad="px-4 py-3.5">
-                  <p className="text-sm text-steel-600">Nada vencido, parado ou sem responsável agora.</p>
-                </Card>
-              ) : (
-                <ul className="rounded-2xl bg-white ring-1 ring-steel-200/70 divide-y divide-steel-100 overflow-hidden">
-                  {v.attention.shown.map(it => {
-                    const body = (
-                      <>
-                        <span className={`grid place-items-center h-9 w-9 rounded-xl shrink-0 ${ATTN_TONE[it.tone]}`}><Icon name={it.icon} size={17} /></span>
-                        <span className="flex-1 min-w-0">
-                          <span className="block text-sm font-semibold text-steel-900 truncate">{it.title}</span>
-                          {it.meta && <span className="block text-xs text-steel-500 truncate">{it.meta}</span>}
-                        </span>
-                        {!allStores && <Chevron />}
-                      </>
-                    );
-                    return (
-                      <li key={it.key}>
-                        {allStores
-                          ? <div className="flex items-center gap-3 px-4 min-h-[56px] py-2.5">{body}</div>
-                          : <Link to={it.to} className="flex items-center gap-3 px-4 min-h-[56px] py-2.5 active:bg-steel-50">{body}</Link>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
+              {/* ── Vendas por responsável ── */}
+              <Panel title="Vendas por responsável" link={to('/oficina/desempenho')} linkLabel="Desempenho">
+                {v.ranking.length === 0 ? (
+                  <Empty icon={<Users className="w-5 h-5" aria-hidden />} title="Ainda sem vendas com responsável"
+                    text="Aparece aqui quando uma OS com responsável for concluída neste mês." />
+                ) : (
+                  <table className="w-full text-ofc-body">
+                    <thead className="bg-ofc-muted/60 border-b border-ofc-line">
+                      <tr>
+                        <th scope="col" className={`${TH} text-left`}>Colaborador</th>
+                        <th scope="col" className={`${TH} text-right`}>OS</th>
+                        <th scope="col" className={`${TH} text-right`}>Faturamento</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-ofc-line">
+                      {v.ranking.map(r => (
+                        <tr key={r.id}>
+                          <td className="px-4 py-3">
+                            <div className="font-medium text-ofc-text">{r.name}</div>
+                            <div className="mt-1.5 h-1 max-w-[220px] rounded-full bg-ofc-muted overflow-hidden" aria-hidden>
+                              <div className="h-full rounded-full bg-ofc-navy" style={{ width: `${(r.revenue / v.ranking[0].revenue) * 100}%` }} />
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums">{r.count}</td>
+                          <td className="px-4 py-3 text-right tabular-nums font-semibold">{fmtBRL(r.revenue)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </Panel>
+            </div>
 
-            {/* ── Plataforma: botão de emergência + o que está rolando ── */}
-            {showPlatform && (
-              <section className="animate-rise space-y-2" style={rise(1)}>
-                <Link to="/oficina/dashboard?nova=1"
-                  className="group flex items-center gap-3 rounded-2xl bg-white ring-1 ring-brand-200 px-4 py-3.5 shadow-sm active:scale-[0.99] active:bg-brand-50 transition">
-                  <span className="relative grid place-items-center h-11 w-11 rounded-xl bg-brand-500 text-white text-xl shrink-0 shadow-brand">
-                    ⚡
-                    {needsAction > 0 && <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-alert-500 ring-2 ring-white animate-pulse-soft" />}
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-bold text-steel-900">Chamar mecânico agora</span>
-                    <span className="block text-xs text-steel-500">Faltou alguém ou o pátio encheu? Peça reforço.</span>
-                  </span>
-                  <Chevron className="text-brand-500" />
-                </Link>
+            <div className="space-y-5 min-w-0">
+              <Panel title="Hoje">
+                <dl className="divide-y divide-ofc-line">
+                  <Item label="Faturado" value={fmtBRL(v.day.revenue)} />
+                  <Item label="Recebido" value={fmtBRL(v.received)} />
+                  <Item label="OS concluídas" value={String(v.day.count)} />
+                  <Item label="Serviços em andamento" value={String(v.inProgress)} />
+                </dl>
+              </Panel>
 
-                {v.platformJobs.length > 0 && (
-                  <ul className="rounded-2xl bg-white ring-1 ring-steel-200/70 divide-y divide-steel-100 overflow-hidden">
+              <Panel title="Contas em aberto" link={to('/oficina/financeiro')} linkLabel="Financeiro">
+                <dl className="divide-y divide-ofc-line">
+                  <Item label="A receber" note={plural(v.toReceive.count, 'OS', 'OS')} value={fmtBRL(v.toReceive.total)} />
+                  <Item label="A receber vencido" value={fmtBRL(v.toReceive.overdueTotal)} danger={v.toReceive.overdueTotal > 0} />
+                  <Item label="A pagar em 7 dias" note={plural(v.weekCount, 'conta', 'contas')} value={fmtBRL(v.weekTotal)} />
+                  <Item label="A pagar vencido" note={plural(v.lateCount, 'conta', 'contas')} value={fmtBRL(v.lateTotal)} danger={v.lateCount > 0} />
+                  <Item label="Orçamentos sem resposta" note={plural(v.awaiting.count, 'orçamento', 'orçamentos')} value={fmtBRL(v.awaiting.value)} />
+                </dl>
+              </Panel>
+
+              <Panel title="Pendências" link={to('/oficina/inicio')} linkLabel={v.attention.total > v.attention.shown.length ? `Ver todas (${v.attention.total})` : 'Ver o dia'}>
+                {v.attention.shown.length === 0 ? (
+                  <p className="px-4 py-4 text-ofc-body text-ofc-text-2">Nada vencido, parado ou sem responsável agora.</p>
+                ) : (
+                  <ul className="divide-y divide-ofc-line">
+                    {v.attention.shown.map(it => {
+                      const body = (
+                        <>
+                          <span className={`shrink-0 ${it.tone === 'urgent' ? 'text-ofc-danger' : 'text-ofc-warning'}`}><Icon name={it.icon} size={16} /></span>
+                          <span className="flex-1 min-w-0 text-ofc-body text-ofc-text">{it.title}</span>
+                          {!allStores && <ChevronRight className="w-4 h-4 shrink-0 text-ofc-text-3" aria-hidden />}
+                        </>
+                      );
+                      return (
+                        <li key={it.key}>
+                          {allStores
+                            ? <div className={ROW}>{body}</div>
+                            : <Link to={it.to} className={`${ROW} hover:bg-ofc-muted/60`}>{body}</Link>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Panel>
+
+              {showPlatform && v.platformJobs.length > 0 && (
+                <Panel title="Demandas na plataforma" link="/oficina/dashboard" linkLabel={`Ver todas (${v.platformJobs.length})`}>
+                  <ul className="divide-y divide-ofc-line">
                     {v.platformJobs.slice(0, 3).map(j => {
                       const st = platformJobStatus(j);
                       return (
                         <li key={j.id}>
-                          <Link to={j.status === 'open' ? '/oficina/dashboard' : `/oficina/job/${j.id}/tracking`}
-                            className="flex items-center gap-3 px-4 min-h-[56px] py-2.5 active:bg-steel-50">
-                            <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
-                              {st.tone !== 'wait' && <span className={`absolute inset-0 rounded-full opacity-60 animate-ping ${TONE_DOT[st.tone]}`} />}
-                              <span className={`relative h-2.5 w-2.5 rounded-full ${TONE_DOT[st.tone]}`} />
+                          <Link to={j.status === 'open' ? '/oficina/dashboard' : `/oficina/job/${j.id}/tracking`} className={`${ROW} hover:bg-ofc-muted/60`}>
+                            <span className={`h-2 w-2 rounded-full shrink-0 ${TONE_DOT[st.tone]}`} aria-hidden />
+                            <span className="flex-1 min-w-0">
+                              <span className="block text-ofc-body text-ofc-text truncate">{j.title}</span>
+                              <span className={`block text-ofc-caption truncate ${st.tone === 'action' ? 'text-ofc-danger font-semibold' : 'text-ofc-text-3'}`}>{st.label}</span>
                             </span>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-semibold text-steel-900 truncate">{j.title}</div>
-                              <div className={`text-xs truncate ${st.tone === 'action' ? 'text-alert-600 font-semibold' : 'text-steel-500'}`}>{st.label}</div>
-                            </div>
-                            <Chevron />
+                            <ChevronRight className="w-4 h-4 shrink-0 text-ofc-text-3" aria-hidden />
                           </Link>
                         </li>
                       );
                     })}
-                    {v.platformJobs.length > 3 && (
-                      <li><Link to="/oficina/dashboard" className="block px-4 py-2.5 text-xs font-semibold text-brand-600">
-                        Ver as {v.platformJobs.length} demandas
-                      </Link></li>
-                    )}
                   </ul>
-                )}
-              </section>
-            )}
-
-            {/* ── Mês ── */}
-            <section className="animate-rise" style={rise(2)}>
-              <SectionTitle title={`Mês de ${monthName}`} to={allStores ? undefined : '/oficina/painel'} link="Vendas" />
-              <Card>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-xs text-steel-500">Faturado até hoje</div>
-                    <div className="font-display text-[28px] leading-tight font-bold tracking-tight tabular-nums text-steel-900">{fmtBRL(v.month.revenue)}</div>
-                  </div>
-                  <DeltaPill value={v.monthChange} />
-                </div>
-                <div className="text-xs text-steel-500 mt-0.5">
-                  {v.monthChange == null ? 'Sem vendas no mês passado para comparar' : <>vs. {fmtBRL(v.before.revenue)} no mesmo período de {prevMonthName(now)}</>}
-                </div>
-
-                {/* Faturamento dia a dia; dias que ainda vão chegar ficam tracejados */}
-                <div className="mt-4" aria-hidden>
-                  <div className="flex items-end gap-[2px] h-[72px]">
-                    {v.series.map((s, i) => {
-                      const future = i >= v.elapsed;
-                      const isToday = i === v.elapsed - 1;
-                      return (
-                        <div key={i} className={`flex-1 rounded-[3px] ${
-                          future ? 'border border-dashed border-steel-200 h-[3px]'
-                          : isToday ? 'bg-brand-500' : s.value ? 'bg-brand-300' : 'bg-steel-100'}`}
-                          style={future ? undefined : { height: `${Math.max(s.value ? 8 : 4, (s.value / maxBar) * 100)}%` }} />
-                      );
-                    })}
-                  </div>
-                  <div className="flex justify-between text-[10px] text-steel-400 mt-1 tabular-nums">
-                    <span>1</span><span>hoje</span><span>{v.series.length}</span>
-                  </div>
-                </div>
-
-                {v.projection != null && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl bg-steel-50 px-3 py-2.5 text-[13px] text-steel-700">
-                    <Icon name="trend" size={16} className="text-brand-500 shrink-0" />
-                    <span>No ritmo atual, o mês fecha em <strong className="text-steel-900 tabular-nums">~{brlShort(v.projection)}</strong>
-                      {v.prevFull.revenue > 0 && <span className="text-steel-500"> (mês passado: {brlShort(v.prevFull.revenue)})</span>}
-                    </span>
-                  </div>
-                )}
-
-                <dl className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-steel-100">
-                  <MiniStat label="Ticket médio" value={fmtBRL(v.month.ticket)} delta={v.ticketChange} />
-                  <MiniStat label="OS concluídas" value={String(v.month.count)} note={`${v.before.count} no mesmo período`} />
-                </dl>
-              </Card>
-            </section>
-
-            {/* ── Dinheiro ── */}
-            <section className="animate-rise" style={rise(3)}>
-              <SectionTitle title="Dinheiro" to={allStores ? undefined : '/oficina/financeiro'} link="Financeiro" />
-              <div className="grid grid-cols-2 gap-3">
-                <MoneyTile tone="in" label="Vai entrar" value={v.toReceive.total}
-                  note={v.toReceive.count === 0 ? 'nada em aberto' : `a receber · ${plural(v.toReceive.count, 'OS', 'OS')}`} />
-                <MoneyTile tone="out" label="Vai sair" value={v.weekTotal}
-                  note={v.weekCount === 0 ? 'nada em 7 dias' : `em 7 dias · ${plural(v.weekCount, 'conta', 'contas')}`} />
-              </div>
-              {(v.toReceive.overdueTotal > 0 || v.lateCount > 0) && (
-                <div className="mt-2 rounded-xl bg-alert-50 ring-1 ring-alert-100 px-3.5 py-2.5 space-y-1 text-[13px]">
-                  {v.toReceive.overdueTotal > 0 && (
-                    <div className="flex justify-between gap-3"><span className="text-alert-700">Recebimentos atrasados</span><strong className="text-alert-700 tabular-nums">{fmtBRL(v.toReceive.overdueTotal)}</strong></div>
-                  )}
-                  {v.lateCount > 0 && (
-                    <div className="flex justify-between gap-3"><span className="text-alert-700">{plural(v.lateCount, 'conta vencida', 'contas vencidas')}</span><strong className="text-alert-700 tabular-nums">{fmtBRL(v.lateTotal)}</strong></div>
-                  )}
-                </div>
+                </Panel>
               )}
-              {v.awaiting.count > 0 && (
-                <div className="mt-2 flex items-center gap-2 rounded-xl bg-pending-50 ring-1 ring-pending-100 px-3.5 py-2.5 text-[13px] text-pending-800">
-                  <Icon name="clipboard" size={15} className="shrink-0" />
-                  <span><strong className="tabular-nums">{fmtBRL(v.awaiting.value)}</strong> em {plural(v.awaiting.count, 'orçamento esperando', 'orçamentos esperando')} o cliente aprovar</span>
-                </div>
-              )}
-            </section>
+            </div>
+          </div>
+        )}
 
-            {/* ── Equipe ── */}
-            <section className="animate-rise" style={rise(4)}>
-              <SectionTitle title="Quem mais vendeu no mês" to={allStores ? undefined : '/oficina/desempenho'} link="Equipe" />
-              <Card pad="px-4 py-2">
-                {v.ranking.length === 0 ? (
-                  <p className="text-sm text-steel-500 py-2">Nenhuma OS concluída com responsável neste mês.</p>
-                ) : (
-                  <ol className="divide-y divide-steel-100">
-                    {v.ranking.map((r, i) => (
-                      <li key={r.id} className="flex items-center gap-3 py-2.5">
-                        <span className={`relative grid place-items-center h-9 w-9 rounded-full text-xs font-bold shrink-0 ${MEDAL[i] ?? 'bg-steel-100 text-steel-500'}`}>
-                          {initialsOf(r.name)}
-                          {i < 3 && <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-white ring-1 ring-steel-200 text-[9px] font-bold text-steel-700 grid place-items-center">{i + 1}</span>}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-sm font-semibold text-steel-900 truncate">{r.name}</span>
-                            <span className="text-sm font-bold tabular-nums shrink-0">{fmtBRL(r.revenue)}</span>
-                          </div>
-                          <div className="flex items-center gap-2 mt-1">
-                            <div className="flex-1 h-1 rounded-full bg-steel-100 overflow-hidden">
-                              <div className="h-full rounded-full bg-brand-500" style={{ width: `${(r.revenue / v.ranking[0].revenue) * 100}%` }} />
-                            </div>
-                            <span className="text-[11px] text-steel-400 tabular-nums shrink-0">{plural(r.count, 'OS', 'OS')}</span>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </Card>
-            </section>
-
-            {/* ── Pendências da operação ── */}
-            <Link to="/oficina/inicio" style={rise(5)}
-              className="animate-rise flex items-center gap-3 rounded-2xl bg-white ring-1 ring-steel-200/70 px-4 py-3.5 active:bg-steel-50">
-              <span className="h-10 w-10 rounded-xl bg-steel-100 text-steel-600 grid place-items-center shrink-0"><Icon name="clipboard" size={18} /></span>
-              <span className="flex-1 min-w-0">
-                <span className="block text-sm font-semibold text-steel-900">Pendências do dia</span>
-                <span className="block text-xs text-steel-500">OS paradas, agenda e o que precisa de você</span>
-              </span>
-              <Chevron />
-            </Link>
-
-            {allStores && (
-              <p className="text-[11px] text-steel-400 text-center">
-                Números somados das {workshops.length} lojas. Para ver os detalhes, escolha uma loja.
-              </p>
-            )}
-          </>
+        {allStores && (
+          <p className="text-ofc-caption text-ofc-text-3">
+            Números somados das {workshops.length} lojas. Para ver os detalhes, escolha uma loja.
+          </p>
         )}
       </div>
     </WorkshopLayout>
@@ -512,100 +416,106 @@ export default function Resultado() {
 /* ── Peças da tela ── */
 
 const TONE_DOT: Record<JobTone, string> = {
-  wait: 'bg-pending-400', move: 'bg-signal-500', action: 'bg-alert-500', done: 'bg-steel-300', off: 'bg-steel-200',
+  wait: 'bg-ofc-warning', move: 'bg-ofc-navy', action: 'bg-ofc-danger', done: 'bg-ofc-success', off: 'bg-ofc-line-strong',
 };
-const ATTN_TONE: Record<AttentionTone, string> = { urgent: 'bg-alert-50 text-alert-600', important: 'bg-pending-50 text-pending-700' };
-/** Ouro, prata e bronze nas iniciais do top 3 */
-const MEDAL = ['bg-pending-100 text-pending-800', 'bg-steel-200 text-steel-700', 'bg-brand-100 text-brand-700'];
+const TH = 'px-2 first:pl-4 last:pr-4 sm:px-4 py-2.5 text-ofc-label font-semibold uppercase text-ofc-text-3 whitespace-nowrap';
+const ROW = 'flex items-center gap-3 px-4 min-h-[48px] py-2.5';
 
 function prevMonthName(d: Date) {
   return new Date(d.getFullYear(), d.getMonth() - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
 }
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function Card({ children, pad = 'px-4 py-4' }: { children: ReactNode; pad?: string }) {
-  return <div className={`rounded-2xl bg-white ring-1 ring-steel-200/70 ${pad}`}>{children}</div>;
-}
-
-function Chevron({ className = 'text-steel-300' }: { className?: string }) {
-  return <Icon name="chevron" size={16} className={`-rotate-90 shrink-0 ${className}`} />;
-}
-
-function SectionTitle({ title, to, link }: { title: string; to?: string; link?: string }) {
+function Panel({ title, link, linkLabel, children }: { title: string; link?: string; linkLabel?: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between h-7 mb-2 px-0.5">
-      <h2 className="text-[15px] font-bold text-steel-900 first-letter:uppercase">{title}</h2>
-      {to && link && (
-        <Link to={to} className="inline-flex items-center gap-0.5 h-8 -mr-1 px-1 text-xs font-semibold text-brand-600 active:text-brand-700">
-          {link}<Chevron className="text-brand-500" />
-        </Link>
-      )}
-    </div>
+    <section className="bg-ofc-surface border border-ofc-line rounded-ofc-card shadow-ofc overflow-hidden">
+      <header className="flex items-center justify-between gap-3 px-4 min-h-[48px] border-b border-ofc-line">
+        <h2 className="text-ofc-section font-semibold text-ofc-text">{title}</h2>
+        {link && linkLabel && (
+          <Link to={link} className="text-ofc-caption font-semibold text-ofc-text-2 underline underline-offset-2 hover:text-ofc-text py-2">{linkLabel}</Link>
+        )}
+      </header>
+      {children}
+    </section>
   );
 }
 
-function DeltaPill({ value, dark = false }: { value: number | null; dark?: boolean }) {
-  if (value == null) return null;
-  const up = value >= 0;
-  const cls = dark
-    ? (up ? 'bg-signal-500/15 text-signal-300' : 'bg-alert-500/15 text-alert-300')
-    : (up ? 'bg-signal-50 text-signal-700' : 'bg-alert-50 text-alert-700');
+function Compare({ label, now, before, delta }: { label: string; now: string; before: string; delta: number | null }) {
+  const pct = delta == null ? null : Math.round(delta);
   return (
-    <span className={`inline-flex items-center gap-0.5 h-6 px-2 rounded-full text-xs font-bold tabular-nums shrink-0 ${cls}`}>
-      {up ? '↑' : '↓'} {Math.abs(Math.round(value))}%
-    </span>
+    <tr>
+      <th scope="row" className="pl-4 pr-2 sm:px-4 py-3 text-left font-medium text-ofc-text">{label}</th>
+      <td className="px-2 sm:px-4 py-3 text-right tabular-nums font-bold text-ofc-text whitespace-nowrap">{now}</td>
+      <td className="px-2 sm:px-4 py-3 text-right tabular-nums text-ofc-text-3 whitespace-nowrap">{before}</td>
+      <td className={`pl-2 pr-4 sm:px-4 py-3 text-right tabular-nums font-semibold whitespace-nowrap ${!pct ? 'text-ofc-text-3' : pct > 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
+        {pct == null ? '—' : `${pct > 0 ? '+' : ''}${pct}%`}
+      </td>
+    </tr>
   );
 }
 
-function HeroStat({ label, value, divider = false }: { label: string; value: string; divider?: boolean }) {
+/** Barras do mês, com escala à esquerda. Dias que ainda não chegaram ficam vazios. */
+function RevenueChart({ values, elapsed, monthName }: { values: number[]; elapsed: number; monthName: string }) {
+  const max = Math.max(0, ...values);
+  if (max === 0) {
+    return <Empty icon={<ChartColumn className="w-5 h-5" aria-hidden />} title="Sem faturamento neste mês"
+      text="O gráfico aparece quando a primeira OS do mês for concluída." />;
+  }
+  // topo da escala num número redondo: 1, 2 ou 5 × potência de 10
+  const step = 10 ** Math.floor(Math.log10(max));
+  const top = [1, 2, 5, 10].map(m => m * step).find(n => n >= max)!;
   return (
-    <div className={`min-w-0 ${divider ? 'pl-3 border-l border-white/10' : ''}`}>
-      <dt className="text-[10px] font-semibold uppercase tracking-wider text-steel-400 truncate">{label}</dt>
-      <dd className="text-lg font-bold tabular-nums truncate mt-0.5">{value}</dd>
-    </div>
-  );
-}
-
-function MiniStat({ label, value, delta, note }: { label: string; value: string; delta?: number | null; note?: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs text-steel-500">{label}</dt>
-      <dd className="flex items-center gap-1.5 mt-0.5">
-        <span className="font-bold text-steel-900 tabular-nums truncate">{value}</span>
-        {delta !== undefined && <DeltaPill value={delta} />}
-      </dd>
-      {note && <div className="text-[11px] text-steel-400 mt-0.5">{note}</div>}
-    </div>
-  );
-}
-
-function MoneyTile({ tone, label, value, note }: { tone: 'in' | 'out'; label: string; value: number; note: string }) {
-  const icon: IconName = tone === 'in' ? 'wallet' : 'receipt';
-  return (
-    <div className="rounded-2xl bg-white ring-1 ring-steel-200/70 px-4 py-3.5 min-w-0">
-      <div className="flex items-center gap-1.5">
-        <span className={`grid place-items-center h-6 w-6 rounded-md ${tone === 'in' ? 'bg-signal-50 text-signal-600' : 'bg-steel-100 text-steel-500'}`}>
-          <Icon name={icon} size={13} />
-        </span>
-        <span className="text-xs font-semibold text-steel-600">{label}</span>
+    <div className="px-4 pt-4 pb-3">
+      <div className="flex gap-2">
+        <div className="flex flex-col justify-between h-44 text-ofc-caption text-ofc-text-3 tabular-nums text-right shrink-0" aria-hidden>
+          <span>{brlShort(top)}</span><span>{brlShort(top / 2)}</span><span>0</span>
+        </div>
+        <div className="relative flex-1 h-44">
+          <div className="absolute inset-0 flex flex-col justify-between" aria-hidden>
+            <span className="border-t border-ofc-line" /><span className="border-t border-ofc-line" /><span className="border-t border-ofc-line-strong" />
+          </div>
+          <div className="relative flex items-end gap-[2px] h-full" role="img" aria-label={`Faturamento por dia em ${monthName}`}>
+            {values.map((value, i) => (
+              <div key={i} title={i < elapsed ? `Dia ${i + 1}: ${fmtBRL(value)}` : `Dia ${i + 1}`}
+                className="flex-1 h-full flex items-end">
+                <div className={`w-full rounded-t-[2px] ${i === elapsed - 1 ? 'bg-ofc-navy' : 'bg-ofc-navy/60'}`}
+                  style={{ height: value ? `${Math.max(2, (value / top) * 100)}%` : 0 }} />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className={`font-display text-xl font-bold tracking-tight tabular-nums mt-2 truncate ${value === 0 ? 'text-steel-300' : 'text-steel-900'}`}>
-        {brlShort(value)}
+      <div className="flex justify-between pl-14 mt-1 text-ofc-caption text-ofc-text-3 tabular-nums" aria-hidden>
+        <span>1</span><span>{Math.ceil(values.length / 2)}</span><span>{values.length}</span>
       </div>
-      <div className="text-[11px] text-steel-500 truncate mt-0.5">{note}</div>
     </div>
   );
 }
 
-function Skeleton() {
+function Foot({ label, value }: { label: string; value: string }) {
   return (
-    <div className="space-y-6">
-      <div className="h-[196px] rounded-[20px] bg-steel-200/70 animate-pulse" />
-      <div className="h-[70px] rounded-2xl bg-white ring-1 ring-steel-200/70 animate-pulse" />
-      <div className="h-[260px] rounded-2xl bg-white ring-1 ring-steel-200/70 animate-pulse" />
-      <div className="grid grid-cols-2 gap-3">
-        <div className="h-[104px] rounded-2xl bg-white ring-1 ring-steel-200/70 animate-pulse" />
-        <div className="h-[104px] rounded-2xl bg-white ring-1 ring-steel-200/70 animate-pulse" />
-      </div>
+    <div className="px-4 py-3 min-w-0">
+      <dt className="text-ofc-caption text-ofc-text-3">{label}</dt>
+      <dd className="text-ofc-body font-bold text-ofc-text tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function Item({ label, note, value, danger = false }: { label: string; note?: string; value: string; danger?: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-4 min-h-[48px] py-2.5">
+      <dt className="min-w-0 text-ofc-body text-ofc-text-2">{label}{note && <span className="block text-ofc-caption text-ofc-text-3">{note}</span>}</dt>
+      <dd className={`text-ofc-body font-bold tabular-nums shrink-0 ${danger ? 'text-ofc-danger' : 'text-ofc-text'}`}>{value}</dd>
+    </div>
+  );
+}
+
+function Empty({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+  return (
+    <div className="px-6 py-8 flex flex-col items-center text-center">
+      <span className="grid place-items-center h-11 w-11 rounded-full bg-ofc-muted text-ofc-text-2">{icon}</span>
+      <p className="mt-3 text-ofc-body font-semibold text-ofc-text">{title}</p>
+      <p className="mt-1 max-w-sm text-ofc-caption text-ofc-text-3">{text}</p>
     </div>
   );
 }

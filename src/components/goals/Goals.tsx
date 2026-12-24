@@ -5,12 +5,12 @@ import {
   SHOP, goalProgress, mechanicAchieved, monthLabel, saveGoal, shopAchieved, useMonthGoals, type Goal,
 } from '@/lib/goals';
 
-const BAR: Record<string, string> = { done: 'bg-signal-500', ontrack: 'bg-signal-500', close: 'bg-pending-500', behind: 'bg-alert-500' };
+const BAR: Record<string, string> = { done: 'bg-ofc-success', ontrack: 'bg-ofc-success', close: 'bg-ofc-warning', behind: 'bg-ofc-danger' };
 const BADGE: Record<string, string> = {
-  done: 'bg-signal-100 text-signal-700', ontrack: 'bg-signal-100 text-signal-700',
-  close: 'bg-pending-100 text-pending-800', behind: 'bg-alert-100 text-alert-700',
+  done: 'bg-ofc-success-soft text-ofc-success', ontrack: 'bg-ofc-success-soft text-ofc-success',
+  close: 'bg-ofc-warning-soft text-ofc-warning', behind: 'bg-ofc-danger-soft text-ofc-danger',
 };
-const BADGE_TEXT: Record<string, string> = { done: '🎉 Meta batida', ontrack: 'No ritmo', close: 'Atenção', behind: 'Abaixo do ritmo' };
+const BADGE_TEXT: Record<string, string> = { done: 'Meta batida', ontrack: 'No ritmo', close: 'Atenção', behind: 'Abaixo do ritmo' };
 
 /** Barra de progresso da meta com projeção pelo ritmo do mês */
 export function GoalBar({ achieved, target, compact }: { achieved: number; target: number; compact?: boolean }) {
@@ -18,14 +18,14 @@ export function GoalBar({ achieved, target, compact }: { achieved: number; targe
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <div className="text-sm"><strong className="font-display text-lg">{brl(achieved)}</strong> <span className="text-steel-500">de {brl(target)} · {Math.round(p.rawPct)}%</span></div>
+        <div className="text-sm"><strong className="font-display text-lg">{brl(achieved)}</strong> <span className="text-ofc-text-3">de {brl(target)} · {Math.round(p.rawPct)}%</span></div>
         <span className={`badge ${BADGE[p.status]}`}>{BADGE_TEXT[p.status]}</span>
       </div>
-      <div className="h-2.5 rounded-full bg-steel-100 mt-2 overflow-hidden">
+      <div className="h-2.5 rounded-full bg-ofc-muted mt-2 overflow-hidden">
         <div className={`h-full rounded-full transition-all ${BAR[p.status]}`} style={{ width: `${p.pct}%` }} />
       </div>
       {!compact && (
-        <p className="text-xs text-steel-500 mt-1.5">
+        <p className="text-xs text-ofc-text-3 mt-1.5">
           {p.status === 'done'
             ? `Passou ${brl(achieved - target)} da meta.`
             : p.status === 'ontrack'
@@ -42,7 +42,7 @@ function GoalEditor({ current, onSave, onCancel, busy }: { current: Goal | undef
   const [v, setV] = useState(current ? moneyStr(current.target) : '');
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-steel-500">R$</span>
+      <span className="text-sm text-ofc-text-3">R$</span>
       <input className="input !py-1.5 !w-40 text-right" inputMode="decimal" placeholder="0,00" autoFocus value={v}
         onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') onSave(parseMoney(v)); }} />
       <button className="btn-primary text-sm !py-1.5" disabled={busy} onClick={() => onSave(parseMoney(v))}>{busy ? 'Salvando…' : 'Salvar'}</button>
@@ -56,7 +56,7 @@ export function ShopGoalCard({ wid, canEdit }: { wid: string; canEdit: boolean }
   const { key, goals, sales, reload } = useMonthGoals(wid);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!goals) return <div className="h-24 bg-white rounded-2xl animate-pulse" />;
+  if (!goals) return <div className="h-24 bg-white rounded-ofc-card animate-pulse" />;
   const goal = goals.get(SHOP);
   if (!goal && !canEdit) return null;
 
@@ -72,9 +72,9 @@ export function ShopGoalCard({ wid, canEdit }: { wid: string; canEdit: boolean }
   return (
     <div className="card">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <div className="font-bold text-sm">🎯 Meta de faturamento · <span className="capitalize">{monthLabel(key)}</span></div>
+        <div className="font-bold text-sm">Meta de faturamento · <span className="inline-block first-letter:uppercase">{monthLabel(key)}</span></div>
         {canEdit && !editing && (
-          <button onClick={() => setEditing(true)} className="text-xs font-semibold text-brand-700 hover:underline">{goal ? 'Alterar meta' : '+ Definir meta'}</button>
+          <button onClick={() => setEditing(true)} className="text-xs font-semibold text-ofc-text hover:underline">{goal ? 'Alterar meta' : '+ Definir meta'}</button>
         )}
       </div>
       {editing ? (
@@ -82,10 +82,10 @@ export function ShopGoalCard({ wid, canEdit }: { wid: string; canEdit: boolean }
       ) : goal ? (
         <>
           <GoalBar achieved={shopAchieved(sales)} target={goal.target} />
-          {goal.inherited && <p className="text-[11px] text-steel-400 mt-1">Meta repetida do mês anterior. Altere se quiser outro valor para este mês.</p>}
+          {goal.inherited && <p className="text-[11px] text-ofc-text-3 mt-1">Meta repetida do mês anterior. Altere se quiser outro valor para este mês.</p>}
         </>
       ) : (
-        <p className="text-sm text-steel-500">Defina quanto a loja quer faturar no mês para acompanhar o ritmo e a projeção aqui.</p>
+        <p className="text-sm text-ofc-text-3">Defina quanto a loja quer faturar no mês para acompanhar o ritmo e a projeção aqui.</p>
       )}
     </div>
   );
@@ -96,7 +96,7 @@ export function TeamGoals({ wid, team, canEdit }: { wid: string; team: { id: str
   const { key, goals, sales, reload } = useMonthGoals(wid);
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (!goals) return <div className="h-24 bg-white rounded-2xl animate-pulse" />;
+  if (!goals) return <div className="h-24 bg-white rounded-ofc-card animate-pulse" />;
   if (team.length === 0) return null;
 
   async function save(id: string, v: number) {
@@ -113,15 +113,15 @@ export function TeamGoals({ wid, team, canEdit }: { wid: string; team: { id: str
 
   return (
     <div className="card">
-      <div className="font-bold text-sm">🎯 Metas do mês · <span className="capitalize">{monthLabel(key)}</span></div>
-      <p className="text-[11px] text-steel-500 mb-3">Valor das OS concluídas em que a pessoa é a responsável (retornos por garantia não contam).</p>
-      <ul className="divide-y divide-steel-100">
+      <div className="font-bold text-sm">Metas do mês · <span className="inline-block first-letter:uppercase">{monthLabel(key)}</span></div>
+      <p className="text-[11px] text-ofc-text-3 mb-3">Valor das OS concluídas em que a pessoa é a responsável (retornos por garantia não contam).</p>
+      <ul className="divide-y divide-ofc-line">
         {rows.map(r => (
           <li key={r.id} className="py-3">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <span className="font-semibold text-sm">{r.name}</span>
               {canEdit && editing !== r.id && (
-                <button onClick={() => setEditing(r.id)} className="text-xs font-semibold text-brand-700 hover:underline">{r.goal ? 'Alterar meta' : '+ Definir meta'}</button>
+                <button onClick={() => setEditing(r.id)} className="text-xs font-semibold text-ofc-text hover:underline">{r.goal ? 'Alterar meta' : '+ Definir meta'}</button>
               )}
             </div>
             {editing === r.id ? (
@@ -129,7 +129,7 @@ export function TeamGoals({ wid, team, canEdit }: { wid: string; team: { id: str
             ) : r.goal ? (
               <GoalBar achieved={r.achieved} target={r.goal.target} />
             ) : (
-              <p className="text-xs text-steel-400">Sem meta definida · fez {brl(r.achieved)} no mês</p>
+              <p className="text-xs text-ofc-text-3">Sem meta definida · fez {brl(r.achieved)} no mês</p>
             )}
           </li>
         ))}
@@ -145,7 +145,7 @@ export function MyGoalCard({ wid, mechanicId }: { wid: string; mechanicId: strin
   if (!goal) return null;
   return (
     <div className="card mb-4">
-      <div className="font-bold text-sm mb-2">🎯 Sua meta · <span className="capitalize">{monthLabel(key)}</span></div>
+      <div className="font-bold text-sm mb-2">Sua meta · <span className="inline-block first-letter:uppercase">{monthLabel(key)}</span></div>
       <GoalBar achieved={mechanicAchieved(sales, mechanicId)} target={goal.target} />
     </div>
   );

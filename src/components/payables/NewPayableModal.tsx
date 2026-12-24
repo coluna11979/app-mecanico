@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -135,7 +136,7 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
           if (e2) throw e2;
         }
       }
-      toast.success(applyNext && next.length ? `Conta e ${next.length} próxima${next.length === 1 ? '' : 's'} atualizada${next.length === 1 ? '' : 's'} ✓` : 'Conta atualizada ✓');
+      toast.success(applyNext && next.length ? `Conta e ${next.length} próxima${next.length === 1 ? '' : 's'} atualizada${next.length === 1 ? '' : 's'}` : 'Conta atualizada');
       onDone();
     } catch (err: unknown) {
       toast.error('Não foi possível salvar: ' + ((err as { message?: string })?.message ?? 'erro'));
@@ -165,23 +166,23 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
     const { error } = await supabase.from('payables').insert(rows);
     setBusy(false);
     if (error) return toast.error('Não foi possível lançar: ' + error.message);
-    toast.success(months > 1 ? `${months} lançamentos criados ✓` : 'Conta lançada ✓');
+    toast.success(months > 1 ? `${months} lançamentos criados` : 'Conta lançada');
     onDone();
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+    <div className="ofc-os fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <form onSubmit={save} onClick={e => e.stopPropagation()}
-        className="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl">
+        className="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-ofc-card max-h-[94vh] flex flex-col shadow-2xl">
         {/* Cabeçalho */}
-        <div className="px-6 pt-5 pb-4 border-b border-steel-100 flex items-start justify-between gap-3">
+        <div className="px-6 pt-5 pb-4 border-b border-ofc-line flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">{e0 ? 'Editar conta' : 'Nova conta a pagar'}</h2>
-            <p className="text-sm text-steel-500">
+            <p className="text-sm text-ofc-text-3">
               {e0 ? <>{e0.installment ? `Parcela ${e0.installment} · ` : ''}altere o que precisar e salve.</> : 'Escolha o tipo de despesa: os campos se ajustam à categoria.'}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="h-9 w-9 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100 shrink-0">✕</button>
+          <button type="button" onClick={onClose} className="h-9 w-9 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-muted shrink-0"><X className="w-4 h-4" aria-hidden /></button>
         </div>
 
         <div className="px-6 py-5 space-y-6 overflow-y-auto">
@@ -191,9 +192,9 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {PAYABLE_GROUPS.map(g => (
                 <button key={g.key} type="button" onClick={() => pickGroup(g.key)}
-                  className={`rounded-xl border px-2 py-3 text-center transition ${group === g.key
-                    ? 'border-steel-900 bg-steel-900 text-white shadow-sm' : 'border-steel-200 bg-white hover:border-steel-300 text-steel-700'}`}>
-                  <div className="text-xl leading-none">{g.icon}</div>
+                  className={`rounded-ofc border px-2 py-3 text-center transition ${group === g.key
+                    ? 'border-steel-900 bg-ofc-navy text-white shadow-sm' : 'border-ofc-line bg-white hover:border-ofc-line-strong text-ofc-text'}`}>
+                  
                   <div className="text-[11px] font-semibold mt-1.5 leading-tight">{g.label}</div>
                 </button>
               ))}
@@ -201,8 +202,8 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
             <div className="flex flex-wrap gap-2 mt-3">
               {[...groupInfo.categories, '__outra'].map(c => (
                 <button key={c} type="button" onClick={() => setCategory(c)}
-                  className={`text-sm px-3 py-1.5 rounded-full border transition ${category === c
-                    ? `${groupInfo.badge} border-transparent font-semibold ring-2 ring-offset-1 ring-steel-300` : 'bg-white border-steel-200 text-steel-600 hover:border-steel-300'}`}>
+                  className={`text-sm px-3 py-1.5 rounded-ofc border transition ${category === c
+                    ? `${groupInfo.badge} border-transparent font-semibold ring-2 ring-offset-1 ring-steel-300` : 'bg-white border-ofc-line text-ofc-text-2 hover:border-ofc-line-strong'}`}>
                   {c === '__outra' ? 'Outra…' : c}
                 </button>
               ))}
@@ -211,9 +212,9 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
               <input className="input mt-3" placeholder="Nome da categoria (ex.: Uniformes)" value={custom} onChange={e => setCustom(e.target.value)} autoFocus />
             )}
             {form.hint && (
-              <p className="text-xs text-steel-500 bg-steel-50 rounded-lg px-3 py-2 mt-3">
-                💡 {form.hint}
-                {category === 'Fornecedor' && <> <Link to="/oficina/compras/nova" className="font-semibold text-brand-700" onClick={onClose}>Lançar nota →</Link></>}
+              <p className="text-xs text-ofc-text-3 bg-ofc-muted rounded-lg px-3 py-2 mt-3">
+                {form.hint}
+                {category === 'Fornecedor' && <> <Link to="/oficina/compras/nova" className="font-semibold text-ofc-text" onClick={onClose}>Lançar nota →</Link></>}
               </p>
             )}
           </section>
@@ -233,8 +234,8 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
                         {employees.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                       </select>
                     ) : (
-                      <div className="text-sm text-steel-500 input !bg-steel-50">
-                        Nenhum colaborador cadastrado. <Link to="/oficina/equipe" className="font-semibold text-brand-700" onClick={onClose}>Cadastrar equipe →</Link>
+                      <div className="text-sm text-ofc-text-3 input !bg-ofc-muted">
+                        Nenhum colaborador cadastrado. <Link to="/oficina/equipe" className="font-semibold text-ofc-text" onClick={onClose}>Cadastrar equipe →</Link>
                       </div>
                     )
                   )}
@@ -263,9 +264,9 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
               <div className="sm:col-span-2">
                 <label className="label">Descrição *</label>
                 <input className="input" value={description} onChange={e => { setDescription(e.target.value); setDescTouched(true); }} />
-                <p className="text-[11px] text-steel-400 mt-1">
+                <p className="text-[11px] text-ofc-text-3 mt-1">
                   {descTouched
-                    ? <button type="button" className="font-semibold text-brand-700" onClick={() => setDescTouched(false)}>Voltar à descrição automática</button>
+                    ? <button type="button" className="font-semibold text-ofc-text" onClick={() => setDescTouched(false)}>Voltar à descrição automática</button>
                     : 'Montada automaticamente — pode editar.'}
                 </p>
               </div>
@@ -276,16 +277,16 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
           <section>
             <SectionTitle n={3} title="Valor e vencimento" />
             {payrollHint && (
-              <div className="mb-4 rounded-xl bg-signal-50 border border-signal-200 px-3 py-2 text-xs text-signal-900">
-                💼 <strong>Cálculo do mês:</strong> {payrollHint}
-                <span className="block text-signal-700 mt-0.5">Faltas e outros descontos entram pelo <Link to="/oficina/folha" className="font-semibold underline" onClick={onClose}>Fechar folha</Link>.</span>
+              <div className="mb-4 rounded-ofc bg-ofc-success-soft border border-ofc-success/30 px-3 py-2 text-xs text-ofc-success">
+                <strong>Cálculo do mês:</strong> {payrollHint}
+                <span className="block text-ofc-success mt-0.5">Faltas e outros descontos entram pelo <Link to="/oficina/folha" className="font-semibold underline" onClick={onClose}>Fechar folha</Link>.</span>
               </div>
             )}
             <div className="grid sm:grid-cols-3 gap-4">
               <div>
                 <label className="label">Valor {months > 1 ? 'mensal' : ''} *</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
                   <input className="input !pl-9 text-right font-semibold" inputMode="decimal" placeholder="0,00" value={amount}
                     onChange={e => { setAmount(e.target.value); setAutoAmount(false); }}
                     onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) setAmount(moneyInput(v)); }} />
@@ -298,7 +299,7 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
               {e0 ? (
                 <div>
                   <label className="label">Parcela</label>
-                  <div className="input !bg-steel-50 text-steel-600">{e0.installment ?? 'Pagamento único'}</div>
+                  <div className="input !bg-ofc-muted text-ofc-text-2">{e0.installment ?? 'Pagamento único'}</div>
                 </div>
               ) : (
                 <div>
@@ -309,11 +310,11 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
                 </div>
               )}
               {e0 && next.length > 0 && (
-                <label className="sm:col-span-3 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 p-3 cursor-pointer">
+                <label className="sm:col-span-3 flex items-start gap-2 rounded-ofc border border-ofc-line-strong bg-ofc-muted p-3 cursor-pointer">
                   <input type="checkbox" className="mt-1" checked={applyNext} onChange={e => setApplyNext(e.target.checked)} />
                   <span className="text-sm">
                     <strong>Aplicar também às {next.length} próxima{next.length === 1 ? '' : 's'} parcela{next.length === 1 ? '' : 's'} em aberto desta série</strong>
-                    <span className="block text-xs text-steel-600">Mesmo valor e dados; vencimento no mesmo dia dos meses seguintes ({fmtDate(addMonthsISO(due, 1))} a {fmtDate(addMonthsISO(due, next.length))}).</span>
+                    <span className="block text-xs text-ofc-text-2">Mesmo valor e dados; vencimento no mesmo dia dos meses seguintes ({fmtDate(addMonthsISO(due, 1))} a {fmtDate(addMonthsISO(due, next.length))}).</span>
                   </span>
                 </label>
               )}
@@ -326,18 +327,18 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
         </div>
 
         {/* Resumo + ações */}
-        <div className="px-6 py-4 border-t border-steel-100 bg-steel-50/60 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm text-steel-600 min-w-0">
+        <div className="px-6 py-4 border-t border-ofc-line bg-ofc-muted rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm text-ofc-text-2 min-w-0">
             {valid ? (
               months > 1 ? (
-                <><strong className="text-steel-900">{months}× {fmtBRL(value)}</strong> · total {fmtBRL(value * months)}
-                  <span className="block text-xs text-steel-500">de {fmtDate(plan[0].due_date)} a {fmtDate(plan[months - 1].due_date)}
+                <><strong className="text-ofc-text">{months}× {fmtBRL(value)}</strong> · total {fmtBRL(value * months)}
+                  <span className="block text-xs text-ofc-text-3">de {fmtDate(plan[0].due_date)} a {fmtDate(plan[months - 1].due_date)}
                     {form.competence && ` · competências ${fmtCompetence(plan[0].competence)} a ${fmtCompetence(plan[months - 1].competence)}`}</span></>
               ) : (
-                <><strong className="text-steel-900">{fmtBRL(value)}</strong> · vence {fmtDate(due)}
-                  {form.competence && <span className="block text-xs text-steel-500">competência {fmtCompetence(competence)}</span>}</>
+                <><strong className="text-ofc-text">{fmtBRL(value)}</strong> · vence {fmtDate(due)}
+                  {form.competence && <span className="block text-xs text-ofc-text-3">competência {fmtCompetence(competence)}</span>}</>
               )
-            ) : <span className="text-steel-400">Informe o valor para ver o resumo.</span>}
+            ) : <span className="text-ofc-text-3">Informe o valor para ver o resumo.</span>}
           </div>
           <div className="flex gap-2 shrink-0">
             <button type="button" className="btn-ghost" onClick={onClose} disabled={busy}>Cancelar</button>
@@ -354,8 +355,8 @@ export default function NewPayableModal({ wid, editing, onClose, onDone }: {
 function SectionTitle({ n, title }: { n: number; title: string }) {
   return (
     <div className="flex items-center gap-2 mb-3">
-      <span className="h-5 w-5 rounded-full bg-steel-900 text-white text-[11px] font-bold grid place-items-center">{n}</span>
-      <h3 className="text-sm font-bold text-steel-800 uppercase tracking-wide">{title}</h3>
+      <span className="h-5 w-5 rounded-full bg-ofc-navy text-white text-[11px] font-bold grid place-items-center">{n}</span>
+      <h3 className="text-sm font-bold text-ofc-text uppercase tracking-wide">{title}</h3>
     </div>
   );
 }

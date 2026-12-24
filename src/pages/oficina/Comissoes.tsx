@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -160,15 +161,9 @@ export default function Comissoes() {
   if (view === 'dia') {
     return (
       <WorkshopLayout>
-        <div className="max-w-5xl mx-auto space-y-5">
-          <div><TeamTabs /></div>
-          <div className="flex flex-wrap items-end justify-between gap-3 !mt-0">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">🏅 Comissões</h1>
-              <p className="text-sm text-steel-500 mt-1">Quanto cada um ganhou em cada dia, e de quais OS.</p>
-            </div>
-            {viewSwitch}
-          </div>
+        <div className="max-w-6xl mx-auto space-y-5">
+          <PageHeader title="Comissões" subtitle="Quanto cada um ganhou em cada dia, e de quais OS." actions={viewSwitch} />
+          <TeamTabs />
           {wid && <CommissionDaily wid={wid} />}
         </div>
       </WorkshopLayout>

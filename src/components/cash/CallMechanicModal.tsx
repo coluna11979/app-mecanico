@@ -94,7 +94,7 @@ export default function CallMechanicModal({ wid, os, onClose }: { wid: string; o
     const { error } = await markPlatformItems(wid, [os.id], ids, { stack: true });
     setStacking(false);
     if (error) return toast.error('Não foi possível empilhar: ' + error.message);
-    toast.success(`${ids.length === 1 ? 'Serviço empilhado' : `${ids.length} serviços empilhados`} 📚 — veja em Demandas › Empilhados`);
+    toast.success(`${ids.length === 1 ? 'Serviço empilhado' : `${ids.length} serviços empilhados`} — veja em Demandas › Empilhados`);
     onClose();
   }
 
@@ -127,7 +127,7 @@ export default function CallMechanicModal({ wid, os, onClose }: { wid: string; o
       <div className="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold">🔧 Chamar mecânico · OS nº {osNum(os)}</h2>
+            <h2 className="text-xl font-bold">Chamar mecânico · OS nº {osNum(os)}</h2>
             <div className="text-sm text-steel-500">{[car, os.vehicle?.plate].filter(Boolean).join(' · ') || os.title}</div>
           </div>
           <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
@@ -135,7 +135,7 @@ export default function CallMechanicModal({ wid, os, onClose }: { wid: string; o
 
         {existing.length > 0 && (
           <div className="mt-3 rounded-xl bg-pending-50 border border-pending-200 px-3 py-2 text-xs text-pending-800">
-            ⚠️ Esta OS já tem demanda publicada ({existing.map(j => JOB_STATUS[j.status] ?? j.status).join(', ')}). Confira em Demandas antes de chamar outro mecânico.
+            Esta OS já tem demanda publicada ({existing.map(j => JOB_STATUS[j.status] ?? j.status).join(', ')}). Confira em Demandas antes de chamar outro mecânico.
           </div>
         )}
 
@@ -211,7 +211,7 @@ export default function CallMechanicModal({ wid, os, onClose }: { wid: string; o
           </div>
         </div>
         <p className="text-xs text-steel-600 mt-2 leading-relaxed">
-          💡 <strong>Valor fechado:</strong> você paga esse valor e pronto, não importa quanto tempo leve.
+          <strong>Valor fechado:</strong> você paga esse valor e pronto, não importa quanto tempo leve.
           Prefere pagar por hora? Troque na próxima tela, em “Quanto você paga?”.
         </p>
 
@@ -219,8 +219,8 @@ export default function CallMechanicModal({ wid, os, onClose }: { wid: string; o
           <label className="label">Quando o mecânico deve vir</label>
           <input type="datetime-local" className="input" value={when} onChange={e => setWhen(e.target.value)} />
           <p className="text-[11px] text-steel-500 mt-1">
-            {osWhen && when === localInput(new Date(osWhen)) ? '📅 Mesmo horário do agendamento desta OS.'
-              : osWhen && new Date(osWhen).getTime() > Date.now() ? `📅 A OS está agendada para ${new Date(osWhen).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`
+            {osWhen && when === localInput(new Date(osWhen)) ? 'Mesmo horário do agendamento desta OS.'
+              : osWhen && new Date(osWhen).getTime() > Date.now() ? `A OS está agendada para ${new Date(osWhen).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`
               : when ? '' : 'Em branco = o quanto antes.'}
           </p>
         </div>
@@ -229,7 +229,7 @@ export default function CallMechanicModal({ wid, os, onClose }: { wid: string; o
           Continuar para publicar a demanda →
         </button>
         <button onClick={stack} disabled={rows === null || stacking} className="btn-secondary w-full mt-2">
-          {stacking ? 'Empilhando…' : '📚 Empilhar para depois (junto com outros serviços)'}
+          {stacking ? 'Empilhando…' : 'Empilhar para depois (junto com outros serviços)'}
         </button>
         <p className="text-[11px] text-steel-400 text-center mt-2">
           Na próxima tela você escolhe: aberta para todos, só preferidos ou um mecânico direto. O nome do cliente não é enviado.

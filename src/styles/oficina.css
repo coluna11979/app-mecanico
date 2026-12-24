@@ -1,0 +1,106 @@
+/*
+ * Tokens do CRM da oficina. Tudo vive dentro de .ofc:
+ * site, painel do mecânico e admin não recebem a classe e não mudam.
+ * Valores em "R G B" para o Tailwind aplicar transparência.
+ *
+ * Significado fixo das cores
+ *   primary (laranja)  ação principal. Nunca é cor de status.
+ *   navy               menu, títulos e "em andamento"
+ *   info (azul)        aprovado, pronto para começar
+ *   success (verde)    concluído, confirmado, pago
+ *   warning (âmbar)    esperando alguém, pede atenção
+ *   danger (vermelho)  erro, atraso, disputa, excluir
+ *   cinza              aberto, rascunho, cancelado
+ */
+.ofc {
+  --ofc-primary: 255 90 0;         /* #FF5A00 */
+  --ofc-primary-hover: 224 77 0;
+  --ofc-primary-soft: 255 241 232;
+  --ofc-on-primary: 11 18 32;       /* texto marinho: contraste 6:1 */
+
+  --ofc-navy: 11 18 32;            /* #0B1220 */
+  --ofc-navy-soft: 30 41 59;
+
+  --ofc-bg: 246 247 249;
+  --ofc-surface: 255 255 255;
+  --ofc-muted: 241 243 246;
+  --ofc-line: 227 231 237;
+  --ofc-line-strong: 203 210 220;
+
+  --ofc-text: 11 18 32;
+  --ofc-text-2: 68 80 99;          /* 8:1 no branco */
+  --ofc-text-3: 94 106 125;        /* 5,4:1 no branco */
+
+  --ofc-success: 17 114 72;
+  --ofc-success-soft: 230 245 237;
+  --ofc-warning: 138 87 0;
+  --ofc-warning-soft: 253 243 219;
+  --ofc-danger: 180 35 40;
+  --ofc-danger-soft: 253 235 236;
+  --ofc-info: 29 78 170;
+  --ofc-info-soft: 232 240 252;
+
+  --ofc-shadow: 0 1px 2px rgba(11, 18, 32, 0.06);
+  --ofc-shadow-pop: 0 8px 24px -8px rgba(11, 18, 32, 0.18);
+
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: rgb(var(--ofc-bg));
+  color: rgb(var(--ofc-text));
+}
+.ofc h1, .ofc h2, .ofc h3, .ofc h4 { font-family: inherit; }
+/* Telas do WhatsApp: mantêm a fonte dos títulos e a cor de texto originais */
+.ofc .ofc-wa { color: rgb(var(--steel-800)); }
+.ofc .ofc-wa h1, .ofc .ofc-wa h2, .ofc .ofc-wa h3, .ofc .ofc-wa h4 { font-family: 'Space Grotesk', Inter, system-ui, sans-serif; }
+
+.ofc-skeleton {
+  background: linear-gradient(90deg, rgb(var(--ofc-muted)) 25%, rgb(var(--ofc-line)) 45%, rgb(var(--ofc-muted)) 65%);
+  background-size: 300% 100%;
+  animation: ofc-shimmer 1.6s linear infinite;
+}
+@keyframes ofc-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .ofc-skeleton { animation: none; } }
+
+/* Rolagem discreta do menu (a cor acompanha o tema claro/escuro do menu) */
+.ofc-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+.ofc-scroll:hover, .ofc-scroll:focus-within { scrollbar-color: rgba(127, 140, 165, 0.35) transparent; }
+
+/* Ações do cabeçalho: um só padrão, quaisquer que sejam as classes antigas do botão */
+.ofc .ofc-actions .btn-primary,
+.ofc .ofc-actions .btn-secondary,
+.ofc .ofc-actions .btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  height: 2.75rem; padding: 0 1rem !important;
+  border-radius: 8px; border: 1px solid rgb(var(--ofc-line-strong));
+  background: rgb(var(--ofc-surface)); color: rgb(var(--ofc-text));
+  font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: none;
+}
+.ofc .ofc-actions .btn-secondary:hover,
+.ofc .ofc-actions .btn-ghost:hover { background: rgb(var(--ofc-muted)); }
+.ofc .ofc-actions .btn-primary {
+  background: rgb(var(--ofc-primary)); border-color: rgb(var(--ofc-primary));
+  color: rgb(var(--ofc-on-primary)); font-weight: 700;
+}
+.ofc .ofc-actions .btn-primary:hover { background: rgb(var(--ofc-primary-hover)); }
+@media (min-width: 640px) {
+  .ofc .ofc-actions .btn-primary,
+  .ofc .ofc-actions .btn-secondary,
+  .ofc .ofc-actions .btn-ghost { height: 2.5rem; }
+}
+/* No celular os botões dividem a largura */
+@media (max-width: 639px) {
+  .ofc-actions > .btn-primary, .ofc-actions > .btn-secondary, .ofc-actions > .btn-ghost { flex: 1 1 auto; }
+}
+
+/* Telas de formulário: mesmo alinhamento das demais, conteúdo em coluna de leitura */
+.ofc-narrow > :not(header) { max-width: 48rem; }
+
+/* Detalhe da OS: cartões e botões no padrão do CRM, inclusive os dos componentes internos */
+.ofc .ofc-os .card { border-radius: 12px; border: 1px solid rgb(var(--ofc-line)); box-shadow: var(--ofc-shadow); }
+.ofc .ofc-os .btn-primary,
+.ofc .ofc-os .btn-secondary,
+.ofc .ofc-os .btn-ghost { border-radius: 8px; box-shadow: none; }
+.ofc .ofc-os .btn-primary { background-color: rgb(var(--ofc-primary)); color: rgb(var(--ofc-on-primary)); font-weight: 700; }
+.ofc .ofc-os .btn-primary:hover { background-color: rgb(var(--ofc-primary-hover)); }
+/* Secundário é neutro com borda (no tema antigo ele é escuro) */
+.ofc .ofc-os .btn-secondary { background-color: rgb(var(--ofc-surface)); color: rgb(var(--ofc-text)); border: 1px solid rgb(var(--ofc-line-strong)); }
+.ofc .ofc-os .btn-secondary:hover { background-color: rgb(var(--ofc-muted)); }

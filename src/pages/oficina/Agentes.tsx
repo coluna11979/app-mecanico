@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { Bot as BotIcon, MessageCircle as MessageCircleIcon } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -72,20 +74,15 @@ export default function Agentes() {
     <WorkshopLayout>
       <div className="max-w-6xl space-y-5">
         {/* Cabeçalho: título + troca de área */}
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Inteligência artificial</div>
-            <h1 className="text-2xl font-bold text-steel-900 mt-0.5">Central de agentes</h1>
-            <p className="text-sm text-steel-500 mt-0.5">
-              {area === 'ia'
-                ? 'Assistentes que trabalham com você dentro do sistema.'
-                : `Agentes que falam com os clientes pelo WhatsApp da ${currentWorkshop?.business_name ?? 'oficina'}.`}
-            </p>
-          </div>
+        <PageHeader eyebrow="Inteligência artificial" title="Central de agentes"
+          subtitle={area === 'ia'
+            ? 'Assistentes que trabalham com você dentro do sistema.'
+            : `Agentes que falam com os clientes pelo WhatsApp da ${currentWorkshop?.business_name ?? 'oficina'}.`}
+          actions={
           <div role="tablist" aria-label="Área" className="inline-flex p-1 rounded-xl bg-steel-100 ring-1 ring-steel-200/70 w-full sm:w-auto">
             {([
-              { key: 'ia' as const, label: 'Assistentes', icon: '✦' },
-              { key: 'comunicacao' as const, label: 'Atendimento', icon: '💬' },
+              { key: 'ia' as const, label: 'Assistentes', icon: <BotIcon className="w-4 h-4" /> },
+              { key: 'comunicacao' as const, label: 'Atendimento', icon: <MessageCircleIcon className="w-4 h-4" /> },
             ]).map(t => (
               <button key={t.key} role="tab" aria-selected={area === t.key} onClick={() => go({ area: t.key })}
                 className={`flex-1 sm:flex-none min-h-[44px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 transition ${
@@ -94,7 +91,7 @@ export default function Agentes() {
               </button>
             ))}
           </div>
-        </header>
+          } />
 
         {/* Assistentes: lista de agentes à esquerda (no celular, em faixa no topo) e a conversa ao lado.
             Os outros agentes ficam montados e escondidos, sem perder a conversa. */}

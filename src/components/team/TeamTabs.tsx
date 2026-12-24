@@ -16,13 +16,13 @@ export default function TeamTabs() {
   const tabs = TABS.filter(t => route(t.to));
   if (tabs.length < 2) return null;
   return (
-    <nav className="flex gap-1 overflow-x-auto -mx-1 px-1 pb-1 mb-5" aria-label="Equipe">
+    <nav className="flex gap-1 overflow-x-auto overflow-y-hidden no-scrollbar border-b border-ofc-line mb-4" aria-label="Equipe">
       {tabs.map(t => {
         const on = pathname === t.to || (t.to === '/oficina/equipe' && pathname.startsWith('/oficina/equipe/'));
         return (
-          <Link key={t.to} to={t.to}
-            className={`shrink-0 text-sm font-semibold px-3.5 py-1.5 rounded-full border transition ${
-              on ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
+          <Link key={t.to} to={t.to} aria-current={on ? 'page' : undefined}
+            className={`shrink-0 px-3 py-2.5 sm:py-2 text-sm font-semibold border-b-2 -mb-px transition ${
+              on ? 'border-ofc-navy text-ofc-text' : 'border-transparent text-ofc-text-3 hover:text-ofc-text'}`}>
             {t.label}
           </Link>
         );

@@ -73,6 +73,21 @@ export default {
           800: '#7C5008',
           900: '#573806',
         },
+        // Tema do CRM da oficina. Só existe dentro de .ofc (valores em src/styles/oficina.css)
+        ofc: Object.fromEntries([
+          'primary', 'primary-hover', 'primary-soft', 'on-primary',
+          'navy', 'navy-soft', 'bg', 'surface', 'muted', 'line', 'line-strong',
+          'text', 'text-2', 'text-3',
+          'success', 'success-soft', 'warning', 'warning-soft', 'danger', 'danger-soft', 'info', 'info-soft',
+        ].map(k => [k, `rgb(var(--ofc-${k}) / <alpha-value>)`])),
+      },
+      fontSize: {
+        'ofc-label':   ['11px', { lineHeight: '16px', letterSpacing: '0.04em' }],
+        'ofc-caption': ['12px', { lineHeight: '16px' }],
+        'ofc-body':    ['14px', { lineHeight: '20px' }],
+        'ofc-section': ['16px', { lineHeight: '24px' }],
+        'ofc-title':   ['22px', { lineHeight: '28px', letterSpacing: '-0.01em' }],
+        'ofc-number':  ['26px', { lineHeight: '32px', letterSpacing: '-0.01em' }],
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
@@ -80,11 +95,15 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
+        'ofc': 'var(--ofc-shadow)',
+        'ofc-pop': 'var(--ofc-shadow-pop)',
         'brand': '0 8px 24px -8px rgba(255, 92, 10, 0.45)',
         'card': '0 1px 3px rgba(15,23,32,0.06), 0 8px 24px -12px rgba(15,23,32,0.10)',
         'card-dark': '0 1px 3px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6)',
       },
       borderRadius: {
+        'ofc': '8px',       // botões, campos, chips
+        'ofc-card': '12px', // cards, tabelas, painéis
         'xl': '14px',
         '2xl': '20px',
       },

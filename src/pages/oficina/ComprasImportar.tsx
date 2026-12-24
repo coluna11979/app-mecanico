@@ -1,3 +1,4 @@
+import { ArrowLeft as ArrowLeftIcon } from 'lucide-react';
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -147,9 +148,9 @@ export default function ComprasImportar() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto space-y-4">
+      <div className="max-w-6xl mx-auto space-y-4">
         <StockTabs title="Importar notas de compra" subtitle="Tire foto ou envie PDF/XML de várias notas. A IA lê sozinha; depois você confere uma por uma e lança."
-          actions={<Link to="/oficina/compras" className="btn-ghost border border-steel-200 text-sm !py-2">← Compras</Link>} />
+          actions={<Link to="/oficina/compras" className="btn-ghost border border-steel-200 text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Compras</Link>} />
 
         <div className="card border-2 border-dashed border-brand-200 !bg-brand-50/40 text-center py-7">
           <div className="text-4xl mb-2">🧾</div>

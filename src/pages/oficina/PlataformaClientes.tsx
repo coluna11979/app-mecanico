@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -137,11 +138,8 @@ export default function PlataformaClientes() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-3xl mx-auto space-y-4">
-        <div className="flex items-center gap-2">
-          <h1 className="font-display text-2xl font-bold text-steel-900">📇 Meus cadastros</h1>
-          {tourKey && <TourHelpButton onClick={() => setTourOpen(true)} />}
-        </div>
+      <div className="ofc-narrow max-w-6xl mx-auto space-y-4">
+        <PageHeader title="Meus cadastros" actions={tourKey && <TourHelpButton onClick={() => setTourOpen(true)} />} />
 
         {/* Abas: rolam de lado no celular */}
         <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] -mx-1 px-1">

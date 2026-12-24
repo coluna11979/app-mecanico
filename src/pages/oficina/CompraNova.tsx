@@ -479,7 +479,7 @@ export default function CompraNova() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-4xl mx-auto space-y-5">
+      <div className="max-w-6xl mx-auto space-y-5">
         <div>
           <Link to="/oficina/compras" className="text-sm text-steel-500 hover:text-steel-700">← Notas de compra</Link>
           <h1 className="text-3xl font-bold tracking-tight mt-1">🧾 Lançar nota de compra</h1>

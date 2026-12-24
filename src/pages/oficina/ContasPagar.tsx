@@ -1,3 +1,6 @@
+import { Pencil, X } from 'lucide-react';
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { Briefcase as BriefcaseIcon, Receipt as ReceiptIcon, Plus as PlusIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -129,18 +132,13 @@ export default function ContasPagar() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">📤 Contas a pagar</h1>
-            <p className="text-sm text-steel-500 mt-1">Parcelas das notas de compra entram sozinhas. Aluguel, luz e salários você lança aqui.</p>
-          </div>
-          <div className="flex gap-2">
-            <Link to="/oficina/folha" className="btn-ghost border border-steel-200">💼 Fechar folha</Link>
-            <Link to="/oficina/compras/nova" className="btn-ghost border border-steel-200">🧾 Lançar nota</Link>
-            <button className="btn-primary" onClick={() => setCreating(true)}>+ Nova conta</button>
-          </div>
-        </div>
+      <div className="ofc-os max-w-6xl mx-auto space-y-5">
+        <PageHeader title="Contas a pagar" subtitle="Parcelas das notas de compra entram sozinhas. Aluguel, luz e salários você lança aqui."
+          actions={<>
+            <Link to="/oficina/folha" className="btn-ghost"><BriefcaseIcon className="w-4 h-4" aria-hidden />Fechar folha</Link>
+            <Link to="/oficina/compras/nova" className="btn-ghost"><ReceiptIcon className="w-4 h-4" aria-hidden />Lançar nota</Link>
+            <button className="btn-primary" onClick={() => setCreating(true)}><PlusIcon className="w-4 h-4" aria-hidden />Nova conta</button>
+          </>} />
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <Kpi label="Vencidas" value={fmtBRL(k.overdueTotal)} sub={`${k.overdue.length} conta${k.overdue.length === 1 ? '' : 's'}`} tone={k.overdueTotal > 0 ? 'bad' : undefined} />
@@ -153,10 +151,10 @@ export default function ContasPagar() {
         {monthTotal > 0 && (
           <div className="card">
             <div className="flex items-center justify-between mb-3">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Contas que vencem este mês, por tipo</div>
+              <div className="text-ofc-body font-semibold text-ofc-text">Contas que vencem este mês, por tipo</div>
               <div className="text-sm font-bold">{fmtBRL(monthTotal)}</div>
             </div>
-            <div className="h-3 rounded-full bg-steel-100 overflow-hidden flex mb-3">
+            <div className="h-3 rounded-full bg-ofc-muted overflow-hidden flex mb-3">
               {byGroup.filter(g => g.month > 0).map(g => (
                 <div key={g.key} className={g.bar} style={{ width: `${(g.month / monthTotal) * 100}%` }} title={`${g.label}: ${fmtBRL(g.month)}`} />
               ))}
@@ -164,7 +162,7 @@ export default function ContasPagar() {
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-sm">
               {byGroup.map(g => (
                 <div key={g.key} className={g.month > 0 ? '' : 'opacity-40'}>
-                  <div className="flex items-center gap-1.5 text-xs text-steel-500"><i className={`w-2.5 h-2.5 rounded-sm inline-block ${g.bar}`} />{g.icon} {g.label}</div>
+                  <div className="flex items-center gap-1.5 text-xs text-ofc-text-3"><i className={`w-2.5 h-2.5 rounded-sm inline-block ${g.bar}`} />{g.label}</div>
                   <div className="font-bold">{fmtBRL(g.month)}</div>
                 </div>
               ))}
@@ -173,15 +171,15 @@ export default function ContasPagar() {
         )}
 
         {/* Filtro por tipo */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar [&>button]:shrink-0 [&>button]:whitespace-nowrap">
           <button onClick={() => setGroup('all')}
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${group === 'all' ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+            className={`text-xs font-semibold px-3 py-1.5 rounded-ofc border transition ${group === 'all' ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
             Todos os tipos
           </button>
           {byGroup.map(g => (
             <button key={g.key} onClick={() => setGroup(g.key)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${group === g.key ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
-              {g.icon} {g.label}{g.openCount > 0 && <span className={group === g.key ? 'text-steel-300' : 'text-steel-400'}> · {fmtBRL(g.open)}</span>}
+              className={`text-xs font-semibold px-3 py-1.5 rounded-ofc border transition ${group === g.key ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
+              {g.label}{g.openCount > 0 && <span className={group === g.key ? 'text-steel-300' : 'text-ofc-text-3'}> · {fmtBRL(g.open)}</span>}
             </button>
           ))}
         </div>
@@ -190,21 +188,21 @@ export default function ContasPagar() {
           <div className="flex gap-2">
             {([['abertas', `Em aberto (${k.open.length})`], ['pagas', `Pagas (${k.paid.length})`]] as [View, string][]).map(([v, l]) => (
               <button key={v} onClick={() => setView(v)}
-                className={`text-sm font-semibold px-4 py-2 rounded-full border transition ${view === v ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                className={`text-sm font-semibold px-4 py-2 rounded-ofc border transition ${view === v ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
                 {l}
               </button>
             ))}
           </div>
           {/* Período: vencimento (em aberto) ou pagamento (pagas) */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-steel-500">{view === 'abertas' ? 'Vencimento:' : 'Pagamento:'}</span>
+            <span className="text-xs text-ofc-text-3">{view === 'abertas' ? 'Vencimento:' : 'Pagamento:'}</span>
             <select className="input !py-1.5 !w-auto text-sm" value={period} onChange={e => setPeriod(e.target.value as PeriodKey)}>
               {PERIODS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
             </select>
             {period === 'custom' && (
               <>
                 <input type="date" className="input !py-1.5 !w-auto text-sm" value={custom.from} onChange={e => setCustom(c => ({ ...c, from: e.target.value || c.from }))} />
-                <span className="text-steel-400 text-sm">a</span>
+                <span className="text-ofc-text-3 text-sm">a</span>
                 <input type="date" className="input !py-1.5 !w-auto text-sm" value={custom.to} onChange={e => setCustom(c => ({ ...c, to: e.target.value || c.to }))} />
               </>
             )}
@@ -212,33 +210,33 @@ export default function ContasPagar() {
         </div>
 
         {list === null ? (
-          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-ofc-card animate-pulse" />)}</div>
         ) : view === 'abertas' ? (
           k.open.length === 0 ? (
-            <div className="card text-center py-10 text-sm text-steel-500">Nenhuma conta em aberto no período. 👏</div>
+            <div className="card text-center py-10 text-sm text-ofc-text-3">Nenhuma conta em aberto no período. </div>
           ) : (
             <div className="space-y-4">
-              <Group onEdit={setEditing} title="⚠️ Vencidas" rows={k.overdue} onPay={setPaying} onRemove={remove} tone="bad" />
-              <Group onEdit={setEditing} title="📅 Vencem hoje" rows={k.today} onPay={setPaying} onRemove={remove} tone="warn" />
+              <Group onEdit={setEditing} title="Vencidas" rows={k.overdue} onPay={setPaying} onRemove={remove} tone="bad" />
+              <Group onEdit={setEditing} title="Vencem hoje" rows={k.today} onPay={setPaying} onRemove={remove} tone="warn" />
               <Group onEdit={setEditing} title="Próximos 7 dias" rows={k.week} onPay={setPaying} onRemove={remove} />
               <Group onEdit={setEditing} title="Depois" rows={k.later} onPay={setPaying} onRemove={remove} />
             </div>
           )
         ) : k.paid.length === 0 ? (
-          <div className="card text-center py-10 text-sm text-steel-500">Nenhuma conta paga no período.</div>
+          <div className="card text-center py-10 text-sm text-ofc-text-3">Nenhuma conta paga no período.</div>
         ) : (
           <div className="card !p-0 overflow-hidden">
-            <ul className="divide-y divide-steel-100">
+            <ul className="divide-y divide-ofc-line">
               {k.paid.map(p => (
                 <li key={p.id} className="px-5 py-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold truncate">{p.description}{p.installment && <span className="text-steel-500 font-normal"> · {p.installment}</span>}</div>
-                    <div className="text-xs text-steel-500"><CategoryBadge category={p.category} /> paga {fmtDate(p.paid_at!)} pelo {p.paid_from === 'caixa' ? 'caixa' : 'banco'} · vencia {fmtDate(p.due_date)}</div>
+                    <div className="text-sm font-semibold truncate">{p.description}{p.installment && <span className="text-ofc-text-3 font-normal"> · {p.installment}</span>}</div>
+                    <div className="text-xs text-ofc-text-3"><CategoryBadge category={p.category} /> paga {fmtDate(p.paid_at!)} pelo {p.paid_from === 'caixa' ? 'caixa' : 'banco'} · vencia {fmtDate(p.due_date)}</div>
                     <Details p={p} />
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="text-sm font-bold">{fmtBRL(p.amount)}</span>
-                    <button className="text-xs text-steel-500 hover:text-alert-600" onClick={() => unpay(p)}>Desfazer</button>
+                    <button className="text-xs text-ofc-text-3 hover:text-ofc-danger" onClick={() => unpay(p)}>Desfazer</button>
                   </div>
                 </li>
               ))}
@@ -264,9 +262,9 @@ export default function ContasPagar() {
 function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'bad' | 'warn' }) {
   return (
     <div className="card">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">{label}</div>
-      <div className={`text-2xl font-bold font-display mt-1 ${tone === 'bad' ? 'text-alert-600' : tone === 'warn' ? 'text-pending-700' : ''}`}>{value}</div>
-      {sub && <div className="text-xs text-steel-400 mt-0.5">{sub}</div>}
+      <div className="text-ofc-body font-semibold text-ofc-text">{label}</div>
+      <div className={`text-2xl font-bold mt-1 ${tone === 'bad' ? 'text-ofc-danger' : tone === 'warn' ? 'text-ofc-warning' : ''}`}>{value}</div>
+      {sub && <div className="text-xs text-ofc-text-3 mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -281,12 +279,12 @@ function Details({ p }: { p: Row }) {
   ].filter(Boolean);
   if (!bits.length && !p.barcode && !p.notes) return null;
   return (
-    <div className="text-[11px] text-steel-400 mt-0.5 flex flex-wrap items-center gap-x-2">
+    <div className="text-[11px] text-ofc-text-3 mt-0.5 flex flex-wrap items-center gap-x-2">
       {bits.length > 0 && <span>{bits.join(' · ')}</span>}
       {p.barcode && (
-        <button type="button" className="font-semibold text-brand-700 hover:underline" title={fmtBarcode(p.barcode)}
-          onClick={() => { navigator.clipboard?.writeText(p.barcode!).then(() => toast.success('Código de barras copiado ✓'), () => toast.error('Não foi possível copiar')); }}>
-          📋 copiar código de barras
+        <button type="button" className="font-semibold text-ofc-text hover:underline" title={fmtBarcode(p.barcode)}
+          onClick={() => { navigator.clipboard?.writeText(p.barcode!).then(() => toast.success('Código de barras copiado'), () => toast.error('Não foi possível copiar')); }}>
+          copiar código de barras
         </button>
       )}
       {p.notes && <span className="italic">“{p.notes}”</span>}
@@ -296,7 +294,7 @@ function Details({ p }: { p: Row }) {
 
 function CategoryBadge({ category }: { category: string }) {
   const g = groupOf(category);
-  return <span className={`badge text-[10px] mr-1 ${g.badge}`}>{g.icon} {category}</span>;
+  return <span className={`badge text-[10px] mr-1 ${g.badge}`}>{category}</span>;
 }
 
 function Group({ title, rows, onPay, onRemove, onEdit, tone }: {
@@ -306,20 +304,20 @@ function Group({ title, rows, onPay, onRemove, onEdit, tone }: {
   const total = rows.reduce((a, p) => a + Number(p.amount), 0);
   return (
     <div className="card !p-0 overflow-hidden">
-      <div className={`px-5 py-2 flex justify-between text-xs font-bold uppercase tracking-widest border-b border-steel-100 ${
-        tone === 'bad' ? 'bg-alert-50 text-alert-700' : tone === 'warn' ? 'bg-pending-50 text-pending-800' : 'bg-steel-50 text-steel-500'}`}>
+      <div className={`px-5 py-2 flex justify-between text-xs font-bold uppercase tracking-widest border-b border-ofc-line ${
+        tone === 'bad' ? 'bg-ofc-danger-soft text-ofc-danger' : tone === 'warn' ? 'bg-ofc-warning-soft text-ofc-warning' : 'bg-ofc-muted text-ofc-text-3'}`}>
         <span>{title}</span><span>{fmtBRL(total)}</span>
       </div>
-      <ul className="divide-y divide-steel-100">
+      <ul className="divide-y divide-ofc-line">
         {rows.map(p => {
           const d = daysUntil(p.due_date);
           return (
             <li key={p.id} className="px-5 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-sm font-semibold truncate">{p.description}{p.installment && <span className="text-steel-500 font-normal"> · {p.installment}</span>}</div>
-                <div className="text-xs text-steel-500">
+                <div className="text-sm font-semibold truncate">{p.description}{p.installment && <span className="text-ofc-text-3 font-normal"> · {p.installment}</span>}</div>
+                <div className="text-xs text-ofc-text-3">
                   <CategoryBadge category={p.category} /> vence {fmtDate(p.due_date)}
-                  {d < 0 && <span className="text-alert-600 font-semibold"> · há {-d} dia{d === -1 ? '' : 's'}</span>}
+                  {d < 0 && <span className="text-ofc-danger font-semibold"> · há {-d} dia{d === -1 ? '' : 's'}</span>}
                   {d > 0 && d <= 7 && <span> · em {d} dia{d === 1 ? '' : 's'}</span>}
                 </div>
                 <Details p={p} />
@@ -328,11 +326,11 @@ function Group({ title, rows, onPay, onRemove, onEdit, tone }: {
                 <span className="text-sm font-bold mr-1">{fmtBRL(p.amount)}</span>
                 {!p.invoice_id ? (
                   <>
-                    <button className="h-8 w-8 rounded-lg grid place-items-center text-xs bg-steel-100 hover:bg-steel-200 text-steel-600" title="Editar" onClick={() => onEdit(p)}>✏️</button>
-                    <button className="h-8 w-8 rounded-lg grid place-items-center text-xs bg-steel-100 hover:bg-alert-100 text-steel-500 hover:text-alert-600" title="Excluir" onClick={() => onRemove(p)}>✕</button>
+                    <button className="h-8 w-8 rounded-lg grid place-items-center text-xs bg-ofc-muted hover:bg-ofc-line text-ofc-text-2" title="Editar" aria-label="Editar" onClick={() => onEdit(p)}><Pencil className="w-3.5 h-3.5" aria-hidden /></button>
+                    <button className="h-8 w-8 rounded-lg grid place-items-center text-xs bg-ofc-muted hover:bg-ofc-danger-soft text-ofc-text-3 hover:text-ofc-danger" title="Excluir" aria-label="Excluir" onClick={() => onRemove(p)}><X className="w-3.5 h-3.5" aria-hidden /></button>
                   </>
                 ) : (
-                  <Link to={`/oficina/compras?nota=${p.invoice_id}`} className="h-8 px-2 rounded-lg grid place-items-center text-[11px] font-semibold bg-steel-100 hover:bg-steel-200 text-steel-600" title="Parcela de nota de compra">
+                  <Link to={`/oficina/compras?nota=${p.invoice_id}`} className="h-8 px-2 rounded-lg grid place-items-center text-[11px] font-semibold bg-ofc-muted hover:bg-ofc-line text-ofc-text-2" title="Parcela de nota de compra">
                     ver nota
                   </Link>
                 )}
@@ -358,32 +356,32 @@ function PayModal({ payable, sid, hasOpenRegister, onClose, onDone }: {
     const { error } = await supabase.rpc('payable_pay', { p_payable: payable.id, p_from: from, p_paid_at: date, p_session: sid });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success(from === 'caixa' ? 'Conta paga e lançada como saída do caixa ✓' : 'Conta paga ✓');
+    toast.success(from === 'caixa' ? 'Conta paga e lançada como saída do caixa' : 'Conta paga');
     onDone();
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-6 space-y-4">
+    <div className="ofc-os fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-ofc-card shadow-2xl p-6 space-y-4">
         <div>
           <h2 className="text-lg font-bold">Pagar conta</h2>
-          <p className="text-sm text-steel-500">{payable.description}{payable.installment && ` · ${payable.installment}`}</p>
-          <div className="text-3xl font-bold font-display mt-2">{fmtBRL(payable.amount)}</div>
+          <p className="text-sm text-ofc-text-3">{payable.description}{payable.installment && ` · ${payable.installment}`}</p>
+          <div className="text-3xl font-bold mt-2">{fmtBRL(payable.amount)}</div>
         </div>
         <div>
           <label className="label">De onde saiu o dinheiro?</label>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setFrom('banco')}
-              className={`px-3 py-3 rounded-xl border text-sm font-semibold ${from === 'banco' ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-600'}`}>
-              🏦 Banco / PIX / boleto
+              className={`px-3 py-3 rounded-ofc border text-sm font-semibold ${from === 'banco' ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white border-ofc-line text-ofc-text-2'}`}>
+              Banco / PIX / boleto
             </button>
             <button type="button" onClick={() => setFrom('caixa')} disabled={!hasOpenRegister}
-              className={`px-3 py-3 rounded-xl border text-sm font-semibold disabled:opacity-40 ${from === 'caixa' ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-600'}`}>
-              💰 Dinheiro do caixa
+              className={`px-3 py-3 rounded-ofc border text-sm font-semibold disabled:opacity-40 ${from === 'caixa' ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white border-ofc-line text-ofc-text-2'}`}>
+              Dinheiro do caixa
             </button>
           </div>
-          {!hasOpenRegister && <p className="text-[11px] text-steel-400 mt-1">Para pagar com o dinheiro do caixa, abra o caixa primeiro.</p>}
-          {from === 'caixa' && <p className="text-[11px] text-steel-500 mt-1">Vira uma saída (despesa) no caixa aberto agora.</p>}
+          {!hasOpenRegister && <p className="text-[11px] text-ofc-text-3 mt-1">Para pagar com o dinheiro do caixa, abra o caixa primeiro.</p>}
+          {from === 'caixa' && <p className="text-[11px] text-ofc-text-3 mt-1">Vira uma saída (despesa) no caixa aberto agora.</p>}
         </div>
         {from === 'banco' && (
           <div>
@@ -393,7 +391,7 @@ function PayModal({ payable, sid, hasOpenRegister, onClose, onDone }: {
         )}
         <div className="flex justify-end gap-2">
           <button className="btn-ghost" onClick={onClose} disabled={busy}>Cancelar</button>
-          <button className="btn-primary" onClick={pay} disabled={busy}>{busy ? 'Pagando…' : '✓ Confirmar pagamento'}</button>
+          <button className="btn-primary" onClick={pay} disabled={busy}>{busy ? 'Pagando…' : 'Confirmar pagamento'}</button>
         </div>
       </div>
     </div>

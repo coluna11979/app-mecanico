@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { toast } from '@/components/ui/Toast';
 import { supabase } from '@/lib/supabase';
@@ -257,7 +258,7 @@ export type AssignCtl = {
   setWho: Dispatch<SetStateAction<Record<string, string>>>;
 };
 
-export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl border border-steel-200 px-4 py-3', children }: {
+export function OsCommission({ c, team, assign, className = 'mt-4 rounded-ofc-card border border-ofc-line px-4 py-3', children }: {
   c: CommissionCtl; team: Team; assign?: AssignCtl; className?: string; children?: React.ReactNode;
 }) {
   if (!c.loaded) return null;
@@ -280,23 +281,23 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl bo
   return (
     <div className={className}>
       <div className="flex items-center justify-between gap-2">
-        <div className="label !mb-0">💰 Comissões a pagar nesta OS</div>
+        <div className="label !mb-0">Comissões a pagar nesta OS</div>
         {c.editing
-          ? <button type="button" onClick={c.backToRule} className="text-xs font-semibold text-steel-500 hover:text-steel-800">↺ Voltar para a regra</button>
-          : <button type="button" onClick={c.startEdit} className="text-xs font-semibold text-brand-600">✏️ Alterar ou digitar valor</button>}
+          ? <button type="button" onClick={c.backToRule} className="text-xs font-semibold text-ofc-text-3 hover:text-ofc-text">Voltar para a regra</button>
+          : <button type="button" onClick={c.startEdit} className="text-xs font-semibold text-ofc-text">Alterar ou digitar valor</button>}
       </div>
 
       {!c.editing ? (
         <div className="mt-2 space-y-1 text-sm">
           {c.auto.length === 0 && (
-            <p className="text-xs text-steel-500">
+            <p className="text-xs text-ofc-text-3">
               Ninguém ganha comissão pela regra nesta OS.{' '}
-              <button type="button" onClick={c.startEdit} className="font-semibold text-brand-600">Digitar o valor da comissão →</button>
+              <button type="button" onClick={c.startEdit} className="font-semibold text-ofc-text">Digitar o valor da comissão →</button>
             </p>
           )}
           {c.auto.map(x => (
             <div key={x.mechanic_id} className="flex justify-between gap-3">
-              <span className="min-w-0 truncate">{name(x.mechanic_id)} <span className="text-[11px] text-steel-400">· {x.base}</span></span>
+              <span className="min-w-0 truncate">{name(x.mechanic_id)} <span className="text-[11px] text-ofc-text-3">· {x.base}</span></span>
               <strong className="shrink-0">{brl(x.value)}</strong>
             </div>
           ))}
@@ -304,34 +305,34 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl bo
       ) : (
         <div className="mt-2 space-y-2">
           {c.rows.map(r => (
-            <div key={r.key} className="rounded-xl bg-steel-50 p-2 space-y-2">
+            <div key={r.key} className="rounded-ofc bg-ofc-muted p-2 space-y-2">
               <div className="flex gap-2 items-center">
-                <select className={`input !py-1.5 text-sm flex-1 min-w-0 ${r.mechanic_id ? '' : '!border-pending-400'}`} value={r.mechanic_id}
+                <select className={`input !py-1.5 text-sm flex-1 min-w-0 ${r.mechanic_id ? '' : '!border-ofc-warning/30'}`} value={r.mechanic_id}
                   onChange={e => changePerson(r, e.target.value)}>
                   <option value="">{assign ? 'Quem faz…' : 'Quem recebe…'}</option>
                   {team.filter(t => assign || !(t.no_commission || t.commission_revenue_only) || t.id === r.mechanic_id)
                     .map(t => <option key={t.id} value={t.id}>{t.name}{assign && isFixed(t.id) ? ' (salário fixo)' : ''}</option>)}
-                  {assign && <option value={PLATFORM}>🌐 Mecânico da plataforma</option>}
+                  {assign && <option value={PLATFORM}>Mecânico da plataforma</option>}
                 </select>
                 <button type="button" onClick={() => {
                     // tirar a pessoa devolve os serviços dela para "sem responsável"
                     if (assign && r.mechanic_id) assign.setWho(w => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, v === r.mechanic_id ? '' : v])));
                     c.setRows(rs => rs.filter(x => x.key !== r.key));
                   }}
-                  className="text-steel-400 hover:text-alert-600 px-1" aria-label="Remover">✕</button>
+                  className="text-ofc-text-3 hover:text-ofc-danger px-1" aria-label="Remover"><X className="w-4 h-4" aria-hidden /></button>
               </div>
               {assign && assign.labor.length > 0 && r.mechanic_id && (
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500 mb-1.5">Itens que faz</div>
+                  <div className="text-ofc-body font-semibold text-ofc-text mb-1.5">Itens que faz</div>
                   <div className="flex flex-wrap gap-1.5">
                     {assign.labor.map(l => {
                       const on = assign.who[l.id] === r.mechanic_id;
                       const other = !on && !!assign.who[l.id];
                       return (
                         <button key={l.id} type="button" onClick={() => toggleService(r, l.id)} aria-pressed={on}
-                          className={`min-h-[36px] text-xs font-semibold px-3 rounded-full border transition ${
-                            on ? 'bg-brand-500 text-white border-brand-500' : other ? 'bg-white text-steel-400 border-steel-200' : 'bg-white text-steel-700 border-steel-300'}`}>
-                          {on ? '✓ ' : ''}{l.description} · {brl(amt(l))}
+                          className={`min-h-[36px] text-xs font-semibold px-3 rounded-ofc border transition ${
+                            on ? 'bg-ofc-navy text-white border-ofc-line-strong' : other ? 'bg-white text-ofc-text-3 border-ofc-line' : 'bg-white text-ofc-text border-ofc-line-strong'}`}>
+                          {on && <Check className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{l.description} · {brl(amt(l))}
                         </button>
                       );
                     })}
@@ -339,8 +340,8 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl bo
                 </div>
               )}
               {r.mechanic_id && (r.mechanic_id === PLATFORM || isFixed(r.mechanic_id)) ? (
-                <div className="text-[11px] text-steel-500">
-                  {r.mechanic_id === PLATFORM ? '🌐 Mecânico da plataforma — sem comissão da equipe (o pagamento é feito pela plataforma).'
+                <div className="text-[11px] text-ofc-text-3">
+                  {r.mechanic_id === PLATFORM ? 'Mecânico da plataforma — sem comissão da equipe (o pagamento é feito pela plataforma).'
                     : c.valueOf(r) > 0 ? `Salário fixo — só a regra por item com o nome dele: ${brl(c.valueOf(r))}${c.ruleOf ? ` (${c.ruleOf(r).base})` : ''}.`
                     : 'Salário fixo — sem comissão por OS.'}
                 </div>
@@ -349,8 +350,8 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl bo
                 {MODES.filter(m => (c.hasRule ? m.key === 'regra' || m.key === 'fixo' : m.key !== 'regra')).map(m => (
                   <button key={m.key} type="button"
                     onClick={() => setRow(r.key, { mode: m.key, amount: m.key === 'fixo' ? moneyStr(c.valueOf(r)) : r.amount })}
-                    className={`text-xs font-semibold px-2.5 py-1.5 rounded-full border transition ${
-                      r.mode === m.key ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                    className={`text-xs font-semibold px-2.5 py-1.5 rounded-ofc border transition ${
+                      r.mode === m.key ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
                     {m.label}
                   </button>
                 ))}
@@ -363,40 +364,40 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-2xl bo
               </div>
               )}
               {r.mode === 'regra' && c.ruleOf && !(r.mechanic_id === PLATFORM || isFixed(r.mechanic_id)) && (
-                <div className="text-[11px] text-steel-400">{c.ruleOf(r).base || 'Marque os itens que a pessoa fez'}</div>
+                <div className="text-[11px] text-ofc-text-3">{c.ruleOf(r).base || 'Marque os itens que a pessoa fez'}</div>
               )}
-              {(r.mode === 'p10' || r.mode === 'p4') && !(r.mechanic_id === PLATFORM || isFixed(r.mechanic_id)) && <div className="text-[11px] text-steel-400">{MODES.find(m => m.key === r.mode)?.label} sobre {brl(c.baseOf(r))} ({c.baseOf(r) === c.osTotal ? 'total da OS' : 'os serviços dele'})</div>}
+              {(r.mode === 'p10' || r.mode === 'p4') && !(r.mechanic_id === PLATFORM || isFixed(r.mechanic_id)) && <div className="text-[11px] text-ofc-text-3">{MODES.find(m => m.key === r.mode)?.label} sobre {brl(c.baseOf(r))} ({c.baseOf(r) === c.osTotal ? 'total da OS' : 'os serviços dele'})</div>}
               {(r.mode === 'p10' || r.mode === 'p4') && c.extraOf(r).value > 0 && !(r.mechanic_id === PLATFORM || isFixed(r.mechanic_id)) && (
-                <div className="text-[11px] text-signal-700">+ regra da loja: {c.extraOf(r).labels.join(' · ')}</div>
+                <div className="text-[11px] text-ofc-success">+ regra da loja: {c.extraOf(r).labels.join(' · ')}</div>
               )}
               {c.excludedOf(r).length > 0 && !(r.mechanic_id === PLATFORM || isFixed(r.mechanic_id)) && (
-                <div className="text-[11px] text-steel-500">Sem comissão pela regra da loja: {c.excludedOf(r).join(', ')}</div>
+                <div className="text-[11px] text-ofc-text-3">Sem comissão pela regra da loja: {c.excludedOf(r).join(', ')}</div>
               )}
             </div>
           ))}
           {c.rows.length === 0 && (
-            <p className="text-xs text-pending-800">Ninguém vai receber comissão nesta OS. Toque em “+ Incluir pessoa” para digitar um valor.</p>
+            <p className="text-xs text-ofc-warning">Ninguém vai receber comissão nesta OS. Toque em “+ Incluir pessoa” para digitar um valor.</p>
           )}
           <button type="button" onClick={() => c.setRows(rs => [...rs, { key: ++seq, mechanic_id: '', mode: assign ? 'regra' : 'fixo', amount: '' }])}
-            className="text-sm font-semibold text-brand-600">+ Incluir pessoa</button>
-          <p className="text-[11px] text-steel-500">Regra = {RULE.service}% em serviço com peças e {RULE.labor}% em só mão de obra, item a item, nos itens marcados da pessoa. Valor fechado = o valor que você digitar (substitui a regra só nesta OS).</p>
+            className="text-sm font-semibold text-ofc-text">+ Incluir pessoa</button>
+          <p className="text-[11px] text-ofc-text-3">Regra = {RULE.service}% em serviço com peças e {RULE.labor}% em só mão de obra, item a item, nos itens marcados da pessoa. Valor fechado = o valor que você digitar (substitui a regra só nesta OS).</p>
         </div>
       )}
 
-      <div className="flex justify-between text-sm pt-2 mt-2 border-t border-steel-100">
-        <span className="text-steel-500">Total de comissões</span><strong>{brl(c.total)}</strong>
+      <div className="flex justify-between text-sm pt-2 mt-2 border-t border-ofc-line">
+        <span className="text-ofc-text-3">Total de comissões</span><strong>{brl(c.total)}</strong>
       </div>
       {/* Quem ganha % do faturamento (ex.: gerente): só informação — entra sozinho no fechamento */}
       {team.filter(t => !t.no_commission && Number(t.commission_revenue_percent ?? 0) > 0).map(t => {
         const pct = Number(t.commission_revenue_percent);
         return (
-          <div key={t.id} className="flex justify-between gap-3 text-xs text-steel-500 mt-1.5">
-            <span className="min-w-0">ℹ️ <strong className="text-steel-700">{t.name}</strong> · {String(pct).replace('.', ',')}% do faturamento desta OS (entra sozinho no fechamento)</span>
-            <span className="shrink-0 font-semibold text-steel-700">{brl(Math.round(c.osTotal * pct) / 100)}</span>
+          <div key={t.id} className="flex justify-between gap-3 text-xs text-ofc-text-3 mt-1.5">
+            <span className="min-w-0"><strong className="text-ofc-text">{t.name}</strong> · {String(pct).replace('.', ',')}% do faturamento desta OS (entra sozinho no fechamento)</span>
+            <span className="shrink-0 font-semibold text-ofc-text">{brl(Math.round(c.osTotal * pct) / 100)}</span>
           </div>
         );
       })}
-      <p className="text-[11px] text-steel-400 mt-1">A % do gerente é sobre o faturamento total da loja no período: não soma no total acima.</p>
+      <p className="text-[11px] text-ofc-text-3 mt-1">A % do gerente é sobre o faturamento total da loja no período: não soma no total acima.</p>
       {children}
     </div>
   );
@@ -431,7 +432,7 @@ function CardInner({ os, team, wid, sid, onSaved }: { os: ReceiveOs; team: Team;
     const { error } = r1.error ? r1 : await c.save(wid, sid);
     setBusy(false);
     if (error) return toast.error('Não consegui salvar as comissões: ' + error.message);
-    toast.success(c.editing ? 'Comissões desta OS salvas ✓' : 'Comissão voltou para a regra ✓');
+    toast.success(c.editing ? 'Comissões desta OS salvas' : 'Comissão voltou para a regra');
     // Falta publicar a demanda? Só abre se ainda não existe demanda ativa para esta OS
     let callPlatform = false;
     if (hasPlatform) {
@@ -448,7 +449,7 @@ function CardInner({ os, team, wid, sid, onSaved }: { os: ReceiveOs; team: Team;
       {pending && (
         <div className="flex justify-end mt-3">
           <button onClick={save} disabled={busy || !c.valid} className="btn-primary text-sm">
-            {busy ? 'Salvando…' : c.editing ? '💾 Salvar comissões' : '💾 Confirmar volta para a regra'}
+            {busy ? 'Salvando…' : c.editing ? 'Salvar comissões' : 'Confirmar volta para a regra'}
           </button>
         </div>
       )}

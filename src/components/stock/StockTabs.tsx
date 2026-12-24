@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { canDo, useOperator } from '@/lib/operators';
@@ -27,16 +28,9 @@ export default function StockTabs({ title, subtitle, actions }: { title: string;
   const tabs = TABS.filter(t => (t.perm === 'compras' ? access.compras : access.pecas) && moduleAllows(disabled, t.to));
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-[11px] font-bold uppercase tracking-widest text-steel-400">Estoque e compras</div>
-          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">{title}</h1>
-          {subtitle && <p className="text-xs text-steel-500 mt-0.5">{subtitle}</p>}
-        </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </div>
+      <PageHeader eyebrow="Estoque e compras" title={title} subtitle={subtitle} actions={actions} />
       {tabs.length > 1 && (
-        <nav className="flex gap-1 border-b border-steel-200 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+        <nav className="flex gap-1 border-b border-steel-200 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto overflow-y-hidden no-scrollbar">
           {tabs.map(t => (
             <NavLink key={t.to} to={t.to} end
               className={({ isActive }) => `shrink-0 px-3 sm:px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition ${

@@ -1,3 +1,4 @@
+import { ArrowLeft as ArrowLeftIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -96,9 +97,9 @@ export default function EstoqueContagem() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto space-y-4 pb-28">
+      <div className="max-w-6xl mx-auto space-y-4 pb-28">
         <StockTabs title="Contagem de estoque" subtitle="Digite quanto tem na prateleira. Peça em branco não muda. Ao salvar, cada diferença vira um ajuste no histórico."
-          actions={<Link to="/oficina/pecas" className="btn-ghost border border-steel-200 text-sm !py-2">← Peças</Link>} />
+          actions={<Link to="/oficina/pecas" className="btn-ghost border border-steel-200 text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Peças</Link>} />
 
         <div className="flex flex-col sm:flex-row gap-2">
           <input className="input flex-1" placeholder="🔍 Buscar peça, código ou marca" value={q} onChange={e => setQ(e.target.value)} />
