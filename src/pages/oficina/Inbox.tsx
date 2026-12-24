@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
@@ -7,28 +7,39 @@ import { toast } from '@/components/ui/Toast';
 import { fmtPhone } from '@/components/os/osHelpers';
 import { onlyDigits } from '@/lib/customers';
 import {
-  URGENT_MIN, chatTitle, selectChats, fmtListTime, fmtWait, followUpDue, followUpLabel, inboxCall, isAwaiting, isUrgent, minutesSince,
-  sectorVisible, useInboxStatus, useSectors, type InstanceStatus, type Sector, type WaChat, type WaInstance,
+  chatTitle, selectChats, followUpDue, inboxCall, isAwaiting,
+  sectorVisible, useInboxStatus, useSectors, type InstanceStatus, type WaChat, type WaInstance,
 } from '@/lib/inbox';
 import { useOperator } from '@/lib/operators';
 import SectorsModal from '@/components/inbox/SectorsModal';
-import ChatAvatar from '@/components/inbox/ChatAvatar';
+import ChatRow from '@/components/inbox/ChatRow';
+import InboxIcon from '@/components/inbox/InboxIcon';
+import QueueSummary from '@/components/inbox/QueueSummary';
+import { Icon } from '@/components/home/ui';
+import { useModuleAllows } from '@/lib/modules';
+import { useApprovals } from '@/lib/approvals';
+import { dealOf, useDeals } from '@/lib/inboxDeals';
 import ChatView, { type TransferOpts } from '@/components/inbox/ChatView';
 import { fillTemplate, firstName, useWhatsappSettings } from '@/lib/whatsappSettings';
-import ClientPanel from '@/components/inbox/ClientPanel';
+import ClientPanel, { type PanelTab } from '@/components/inbox/ClientPanel';
 import ConnectWhatsApp from '@/components/inbox/ConnectWhatsApp';
 import { useInboxMute } from '@/hooks/useInboxAlerts';
 
-type Filter = 'abertas' | 'aguardando' | 'retornar' | 'nao_lidas' | 'concluidas' | 'todas' | 'arquivadas';
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: 'abertas', label: 'Abertas' },
-  { key: 'aguardando', label: 'Aguardando' },
-  { key: 'retornar', label: '🔔 Retornar' },
-  { key: 'nao_lidas', label: 'Não lidas' },
-  { key: 'concluidas', label: 'Concluídas' },
-  { key: 'todas', label: 'Todas' },
-  { key: 'arquivadas', label: '🗄️ Arquivadas' },
-];
+type Filter = 'abertas' | 'nao_lidas' | 'aguardando' | 'hoje' | 'orcamento' | 'agendados' | 'finalizados' | 'todas' | 'retornar' | 'arquivadas';
+const LABEL: Record<Filter, string> = {
+  abertas: 'Abertas', nao_lidas: 'Não lidas', aguardando: 'Aguardando', hoje: 'Conversas de hoje', orcamento: 'Orçamento enviado',
+  agendados: 'Agendados', finalizados: 'Finalizados', todas: 'Todas', retornar: 'Retornos do dia', arquivadas: 'Arquivadas',
+};
+const MAIN_FILTERS: Filter[] = ['abertas', 'nao_lidas', 'aguardando'];
+const MORE_FILTERS: Filter[] = ['todas', 'orcamento', 'agendados', 'finalizados', 'retornar', 'arquivadas'];
+
+/** Tela larga o bastante para as três colunas lado a lado */
+const WIDE = '(min-width: 1440px)';
+const LS_PANEL = 'inbox_client_panel';
+const panelDefault = () => {
+  if (!window.matchMedia(WIDE).matches) return false;
+  try { return localStorage.getItem(LS_PANEL) !== '0'; } catch { return true; }
+};
 
 /** Inbox do WhatsApp da oficina: conversas com os clientes pelo número da oficina */
 export default function WorkshopInbox() {
@@ -42,7 +53,16 @@ export default function WorkshopInbox() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('abertas');
   const [search, setSearch] = useState('');
-  const [showClient, setShowClient] = useState(false);
+  const [showClient, setShowClientState] = useState(panelDefault);
+  const [panelTab, setPanelTab] = useState<{ tab: PanelTab; n: number } | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  /** Painel do cliente: em tela larga a escolha fica guardada; nas outras ele abre por cima da conversa */
+  const setShowClient = useCallback((open: boolean) => {
+    setShowClientState(open);
+    if (window.matchMedia(WIDE).matches) { try { localStorage.setItem(LS_PANEL, open ? '1' : '0'); } catch { /* sem localStorage */ } }
+  }, []);
+  const openPanel = (tab: PanelTab) => { setPanelTab(t => ({ tab, n: (t?.n ?? 0) + 1 })); setShowClient(true); };
+  const pick = useCallback((id: string) => { setSelectedId(id); setPanelTab(null); setShowClientState(panelDefault()); }, []);
   const [connectOpen, setConnectOpen] = useState(false);
   const [newOpen, setNewOpen] = useState<false | { id: string | null; name: string; phone: string }>(false);
   const [params, setParams] = useSearchParams();
@@ -90,14 +110,16 @@ export default function WorkshopInbox() {
     if (!wid) return;
     const { data, error } = await selectChats(cols => supabase.from('whatsapp_chats').select(cols)
       .eq('workshop_id', wid).order('last_message_at', { ascending: false, nullsFirst: false }).limit(500));
-    if (error) toast.error('Erro ao carregar conversas: ' + error.message);
-    setChats((data ?? []) as unknown as WaChat[]);
+    // Falhou: não apaga o que já está na tela (nem finge que não há conversas)
+    setLoadError(!!error);
+    if (!error) setChats((data ?? []) as unknown as WaChat[]);
     setLoading(false);
   }, [wid]);
 
   useEffect(() => {
     if (!wid) return;
     setLoading(true);
+    setChats([]);
     loadChats();
     const ch = supabase.channel(`wa-inbox-${wid}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'whatsapp_chats', filter: `workshop_id=eq.${wid}` }, async p => {
@@ -130,6 +152,12 @@ export default function WorkshopInbox() {
     }
     setParams({}, { replace: true });
   }, [loading, params]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ── Etapa do funil (das OS do cliente) e fila de aprovações ── */
+  const allows = useModuleAllows();
+  const hasOs = allows('/oficina/os');
+  const { deals, reload: reloadDeals, version: dealsVersion } = useDeals(wid, hasOs, chats);
+  const approvals = useApprovals(s => (s.workshopId === wid ? s.items : null));
 
   const status: InstanceStatus = instance?.status ?? 'none';
   const connected = status === 'connected';
@@ -175,42 +203,53 @@ export default function WorkshopInbox() {
     if (!myIds.has(sectorId) && !isManager) setSelectedId(null);
   }
 
-  /* ── Números do topo ── */
+  /* ── Números do topo (cada um também filtra a lista) ── */
+  const waitingList = useMemo(() => scoped.filter(isAwaiting).sort((a, b) => (a.awaiting_since ?? '').localeCompare(b.awaiting_since ?? '')), [scoped]);
   const metrics = useMemo(() => {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const awaiting = scoped.filter(isAwaiting);
+    const today = new Date(now); today.setHours(0, 0, 0, 0);
+    const n = (f: (c: WaChat) => boolean) => scoped.filter(f).length;
     return {
-      awaiting: awaiting.length,
-      urgent: scoped.filter(c => isUrgent(c, now)).length,
-      longest: awaiting.reduce((m, c) => Math.max(m, minutesSince(c.awaiting_since, now)), 0),
-      resolvedToday: scoped.filter(c => c.status === 'resolved' && c.resolved_at && new Date(c.resolved_at) >= today).length,
-      unread: scoped.filter(c => c.unread_count > 0).length,
-      followUps: scoped.filter(c => followUpDue(c, now)).length,
+      hoje: n(c => !!c.last_message_at && new Date(c.last_message_at) >= today),
+      nao_lidas: n(c => c.unread_count > 0),
+      aguardando: waitingList.length,
+      orcamento: n(c => !!deals.get(c.id)?.quote),
+      agendados: n(c => !!deals.get(c.id)?.next),
+      resolvedToday: n(c => c.status === 'resolved' && !!c.resolved_at && new Date(c.resolved_at) >= today),
+      followUps: n(c => followUpDue(c, now)),
     };
-  }, [scoped, now]);
+  }, [scoped, waitingList, deals, now]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     const digits = onlyDigits(q);
+    const today = new Date(now); today.setHours(0, 0, 0, 0);
     return (filter === 'arquivadas' ? archivedChats : scoped)
       .filter(c => {
-        if (filter === 'arquivadas') return true;
-        if (filter === 'abertas') return c.status === 'open';
-        if (filter === 'aguardando') return isAwaiting(c);
-        if (filter === 'retornar') return followUpDue(c, now);
-        if (filter === 'nao_lidas') return c.unread_count > 0;
-        if (filter === 'concluidas') return c.status === 'resolved';
-        return true;
+        switch (filter) {
+          case 'abertas': return c.status === 'open';
+          case 'aguardando': return isAwaiting(c);
+          case 'retornar': return followUpDue(c, now);
+          case 'nao_lidas': return c.unread_count > 0;
+          case 'hoje': return !!c.last_message_at && new Date(c.last_message_at) >= today;
+          case 'orcamento': return !!deals.get(c.id)?.quote;
+          case 'agendados': return !!deals.get(c.id)?.next;
+          case 'finalizados': return c.status === 'resolved';
+          default: return true;
+        }
       })
       .filter(c => !q || chatTitle(c).toLowerCase().includes(q) || (c.name ?? '').toLowerCase().includes(q)
-        || (digits.length >= 3 && c.phone.includes(digits)))
+        || (digits.length >= 3 && c.phone.includes(digits)) || (q.length >= 3 && !!deals.get(c.id)?.searchText.includes(q)))
       // Aguardando: quem espera há mais tempo primeiro
       .sort((a, b) => filter === 'aguardando'
         ? (a.awaiting_since ?? '').localeCompare(b.awaiting_since ?? '')
         : filter === 'retornar'
           ? (a.follow_up_at ?? '').localeCompare(b.follow_up_at ?? '')
-          : (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''));
-  }, [scoped, archivedChats, filter, search, now]);
+          : filter === 'agendados'
+            ? (deals.get(a.id)?.next?.scheduled_at ?? '').localeCompare(deals.get(b.id)?.next?.scheduled_at ?? '')
+            : (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''));
+  }, [scoped, archivedChats, filter, search, now, deals]);
+  // Separadores por dia só quando a lista está em ordem de data
+  const byDate = !['aguardando', 'retornar', 'agendados'].includes(filter);
 
   const selected = allowedChats.find(c => c.id === selectedId) ?? archivedChats.find(c => c.id === selectedId) ?? null;
 
@@ -260,87 +299,87 @@ export default function WorkshopInbox() {
 
   if (!wid) return <WorkshopLayout><p className="text-steel-500">Selecione uma oficina.</p></WorkshopLayout>;
 
+  const selectedDeal = selected ? deals.get(selected.id) ?? dealOf(selected) : null;
+  const toggle = (f: Filter) => setFilter(cur => (cur === f ? 'abertas' : f));
+
   return (
     <WorkshopLayout>
       <div
-        className="flex flex-col h-[calc(100dvh-56px-16px-84px-env(safe-area-inset-bottom,0px))] lg:h-[calc(100dvh-64px)]"
+        className="flex flex-col h-[calc(100dvh-56px-16px-84px-env(safe-area-inset-bottom,0px))] lg:h-[calc(100dvh-64px)] rounded-2xl overflow-hidden border border-steel-200 bg-white shadow-card"
       >
-        <div className="flex-1 min-h-0 flex rounded-2xl overflow-hidden border border-steel-200 bg-white shadow-card">
+        {/* ── Barra do topo: título, indicadores e ações (no celular some com a conversa aberta) ── */}
+        <header className={`${selected ? 'hidden lg:flex' : 'flex'} flex-wrap items-center gap-x-4 gap-y-2 px-3 lg:px-4 py-2 border-b border-steel-200 shrink-0`}>
+          <div className="min-w-0 flex-1 xl:flex-none">
+            <h1 className="text-lg font-bold text-steel-900 leading-tight">WhatsApp</h1>
+            <StatusChip status={status} phone={instance?.phone_number ?? null} loaded={instanceLoaded} />
+          </div>
+          <div className={`order-last xl:order-none w-full xl:w-auto xl:flex-1 grid ${hasOs ? 'grid-cols-5' : 'grid-cols-3'} gap-1 xl:max-w-2xl xl:mx-auto`}>
+            <Metric label="Hoje" title="Conversas com mensagem hoje" value={metrics.hoje} active={filter === 'hoje'} onClick={() => toggle('hoje')} />
+            <Metric label="Não lidas" value={metrics.nao_lidas} active={filter === 'nao_lidas'} onClick={() => toggle('nao_lidas')} />
+            <Metric label="Aguardando" title="Clientes esperando a nossa resposta" value={metrics.aguardando} hot active={filter === 'aguardando'} onClick={() => toggle('aguardando')} />
+            {hasOs && <Metric label="Orçamentos" title="Orçamentos enviados, esperando o cliente" value={metrics.orcamento} active={filter === 'orcamento'} onClick={() => toggle('orcamento')} />}
+            {hasOs && <Metric label="Agendados" title="Clientes com horário marcado de hoje em diante" value={metrics.agendados} active={filter === 'agendados'} onClick={() => toggle('agendados')} />}
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isManager && (
+              <Link to="/oficina/inbox/aprovacoes" aria-label={`Aguardando sua aprovação: ${approvals?.length ?? 0}`} title="Aguardando sua aprovação"
+                className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-lg border border-steel-200 text-sm font-semibold text-steel-800 hover:bg-steel-50 ${RING}`}>
+                <Icon name="clipboard" size={17} /><span className="hidden sm:inline">Aprovações</span>
+                {!!approvals?.length && <span className="min-w-5 h-5 px-1.5 rounded-full bg-brand-600 text-white text-[11px] font-bold grid place-items-center">{approvals.length}</span>}
+              </Link>
+            )}
+            {connected && (
+              <button type="button" onClick={() => setNewOpen({ id: null, name: '', phone: '' })} className="btn-primary h-10 !py-0 !px-3.5 !gap-1.5 !shadow-none"><Icon name="plus" size={16} />Nova</button>
+            )}
+            <MoreMenu items={[
+              ...(isManager ? [
+                { label: 'Setores', icon: 'users' as const, onClick: () => setSectorsOpen(true) },
+                { label: 'Status do WhatsApp', icon: 'megaphone' as const, to: '/oficina/inbox/status' },
+                { label: 'Configurações', icon: 'gear' as const, to: '/oficina/inbox/configuracoes' },
+              ] : []),
+              { label: mute.muted ? 'Ligar o som' : 'Silenciar o som', icon: 'bell' as const, onClick: mute.toggle },
+              ...(instance && status !== 'none' ? [connected
+                ? { label: 'Desconectar número', icon: 'logout' as const, onClick: disconnect, danger: true }
+                : { label: 'Conectar número', icon: 'zap' as const, onClick: () => setConnectOpen(true) }] : []),
+            ]} />
+          </div>
+        </header>
+
+        <div className="relative flex-1 min-h-0 flex">
           {/* ── Lista de conversas ── */}
-          <aside className={`w-full lg:w-[360px] shrink-0 border-r border-steel-100 flex-col ${selected ? 'hidden lg:flex' : 'flex'}`}>
-            <div className="px-4 pt-3 pb-2 border-b border-steel-100 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <h1 className="text-lg font-bold text-steel-900 leading-tight">WhatsApp</h1>
-                  <StatusChip status={status} phone={instance?.phone_number ?? null} loaded={instanceLoaded} />
+          <aside className={`w-full lg:w-[330px] shrink-0 border-r border-steel-200 flex-col ${selected ? 'hidden lg:flex' : 'flex'}`}>
+            <div className="px-3 pt-2.5 pb-2 border-b border-steel-200 space-y-2">
+              <div className="flex gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-500 pointer-events-none" />
+                  <input type="search" aria-label="Buscar conversa" className="input h-10 !py-0 !pl-9 !pr-2 !rounded-lg placeholder:text-steel-500"
+                    title={hasOs ? 'Nome, telefone, placa, carro ou número da OS' : 'Nome ou telefone'}
+                    placeholder={hasOs ? 'Nome ou placa' : 'Buscar nome'} value={search} onChange={e => setSearch(e.target.value)} />
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {isManager && (
-                    <button type="button" onClick={() => setSectorsOpen(true)} className="btn-ghost !py-1.5 !px-2 text-xs" title="Setores (Atendimento, Comercial…)">🗂️</button>
-                  )}
-                  {isManager && (
-                    <Link to="/oficina/inbox/configuracoes" className="btn-ghost !py-1.5 !px-2 text-xs" title="Configurações: horário de atendimento e mensagens automáticas">⚙️</Link>
-                  )}
-                  <button type="button" onClick={mute.toggle} className="btn-ghost !py-1.5 !px-2 text-xs"
-                    title={mute.muted ? 'Som de mensagem nova desligado — clique para ligar' : 'Som de mensagem nova ligado — clique para silenciar'}>
-                    {mute.muted ? '🔕' : '🔔'}
-                  </button>
-                  {connected && (
-                    <button type="button" onClick={() => setNewOpen({ id: null, name: '', phone: '' })} className="btn-primary !py-1.5 !px-3 text-xs">+ Nova</button>
-                  )}
-                  {instance && status !== 'none' && (
-                    <button type="button" onClick={connected ? disconnect : () => setConnectOpen(true)}
-                      className="btn-ghost !py-1.5 !px-2.5 text-xs" title={connected ? 'Desconectar número' : 'Conectar número'}>
-                      {connected ? '⏻' : '🔌'}
-                    </button>
-                  )}
-                </div>
+                {usingSectors && (isManager || mySectors.length > 1) && (
+                  <select aria-label="Setor" value={sectorFilter} onChange={e => setSectorFilter(e.target.value)}
+                    className={`h-10 w-[122px] rounded-lg border border-steel-200 bg-white px-2 text-[13px] font-semibold text-steel-700 ${RING}`}>
+                    <option value="all">Setores ({openIn(() => true).length})</option>
+                    {mySectors.map(s => <option key={s.id} value={s.id}>{s.name} ({openIn(c => c.sector_id === s.id).length})</option>)}
+                    {isManager && <option value="none">Sem setor ({openIn(c => !c.sector_id || !activeIds.has(c.sector_id)).length})</option>}
+                  </select>
+                )}
               </div>
-
-              {/* Setores */}
-              {usingSectors && (
-                <div className="flex gap-1 overflow-x-auto -mx-1 px-1 [scrollbar-width:none]">
-                  {isManager && (
-                    <SectorTab label="Todos" active={sectorFilter === 'all'} n={openIn(() => true).length}
-                      waiting={openIn(isAwaiting).length > 0} onClick={() => setSectorFilter('all')} />
-                  )}
-                  {mySectors.map(s => (
-                    <SectorTab key={s.id} label={s.name} icon={s.icon} active={sectorFilter === s.id}
-                      n={openIn(c => c.sector_id === s.id).length}
-                      waiting={openIn(c => c.sector_id === s.id && isAwaiting(c)).length > 0}
-                      onClick={() => setSectorFilter(s.id)} />
-                  ))}
-                  {isManager && openIn(c => !c.sector_id || !activeIds.has(c.sector_id)).length > 0 && (
-                    <SectorTab label="Sem setor" icon="❔" active={sectorFilter === 'none'}
-                      n={openIn(c => !c.sector_id || !activeIds.has(c.sector_id)).length}
-                      waiting={false} onClick={() => setSectorFilter('none')} />
-                  )}
-                </div>
-              )}
-
-              {/* Números do atendimento */}
-              <div className="grid grid-cols-3 gap-1.5">
-                <Metric label="Aguardando" value={metrics.awaiting} sub={metrics.longest ? `máx. ${fmtWait(metrics.longest)}` : undefined}
-                  tone="amber" active={filter === 'aguardando'} onClick={() => setFilter(f => (f === 'aguardando' ? 'abertas' : 'aguardando'))} />
-                <Metric label="Urgentes" value={metrics.urgent} sub={`+${URGENT_MIN} min`} tone="red"
-                  active={false} onClick={() => setFilter('aguardando')} />
-                <Metric label="Concluídas hoje" value={metrics.resolvedToday} tone="green"
-                  active={filter === 'concluidas'} onClick={() => setFilter(f => (f === 'concluidas' ? 'abertas' : 'concluidas'))} />
-              </div>
-
-              <input className="input !py-2 text-sm" placeholder="🔍 Buscar por nome ou telefone…" value={search} onChange={e => setSearch(e.target.value)} />
-
-              <div className="flex flex-wrap gap-1">
-                {FILTERS.map(f => (
-                  <button key={f.key} type="button" onClick={() => setFilter(f.key)}
-                    className={`shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full border transition ${filter === f.key
-                      ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:bg-steel-50'}`}>
-                    {f.label}
-                    {f.key === 'nao_lidas' && metrics.unread > 0 && <span className="ml-1 text-emerald-500">{metrics.unread}</span>}
-                    {f.key === 'retornar' && metrics.followUps > 0 && <span className="ml-1 text-pending-600">{metrics.followUps}</span>}
-                    {f.key === 'arquivadas' && archivedChats.length > 0 && <span className="ml-1 text-steel-400">{archivedChats.length}</span>}
+              <div className="flex items-center gap-1" role="group" aria-label="Filtrar conversas">
+                {MAIN_FILTERS.map(f => (
+                  <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
+                    className={`h-10 lg:h-8 px-2.5 lg:px-2 whitespace-nowrap shrink-0 rounded-lg text-[13px] font-semibold ${RING} ${filter === f ? 'bg-steel-900 text-white' : 'text-steel-600 hover:bg-steel-100'}`}>
+                    {LABEL[f]}
                   </button>
                 ))}
+                <select aria-label="Mais filtros" value={MAIN_FILTERS.includes(filter) ? '' : filter} onChange={e => setFilter((e.target.value || 'abertas') as Filter)}
+                  className={`ml-auto h-10 lg:h-8 min-w-0 w-[76px] ${MAIN_FILTERS.includes(filter) ? '' : '!w-auto flex-1 !bg-steel-900 !text-white'} rounded-lg bg-transparent px-1.5 text-[13px] font-semibold text-steel-600 hover:bg-steel-100 ${RING}`}>
+                  <option value="">{MAIN_FILTERS.includes(filter) ? 'Mais' : 'Voltar para Abertas'}</option>
+                  {filter === 'hoje' && <option value="hoje">{LABEL.hoje}</option>}
+                  {MORE_FILTERS.filter(f => hasOs || (f !== 'orcamento' && f !== 'agendados')).map(f => (
+                    <option key={f} value={f}>{LABEL[f]}{f === 'retornar' && metrics.followUps ? ` (${metrics.followUps})` : f === 'arquivadas' && archivedChats.length ? ` (${archivedChats.length})` : ''}</option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -363,28 +402,49 @@ export default function WorkshopInbox() {
 
             <div className="flex-1 overflow-y-auto">
               {loading ? (
-                <p className="text-sm text-steel-500 p-4">Carregando…</p>
+                <div aria-label="Carregando conversas">
+                  {Array.from({ length: 7 }, (_, i) => (
+                    <div key={i} className="flex gap-3 px-3 py-3 border-b border-steel-100 animate-pulse">
+                      <div className="h-10 w-10 rounded-full bg-steel-100" /><div className="flex-1 space-y-2 pt-1"><div className="h-3 w-1/2 rounded bg-steel-100" /><div className="h-3 w-4/5 rounded bg-steel-100" /></div>
+                    </div>
+                  ))}
+                </div>
+              ) : loadError && chats.length === 0 ? (
+                <div className="text-center px-6 py-12">
+                  <p className="font-semibold text-steel-900">Não consegui carregar as conversas</p>
+                  <p className="text-sm text-steel-500 mt-1">Confira a internet e tente de novo.</p>
+                  <button type="button" onClick={() => { setLoading(true); loadChats(); }} className="btn-primary mt-4">Tentar de novo</button>
+                </div>
               ) : visible.length === 0 ? (
                 <div className="text-center px-6 py-12">
-                  <div className="text-4xl mb-2">💬</div>
-                  <p className="font-semibold text-steel-700">
-                    {chats.length === 0 ? 'Nenhuma conversa ainda' : search ? 'Nada encontrado' : 'Nenhuma conversa neste filtro'}
+                  <Icon name="chat" size={32} className="mx-auto text-steel-300" />
+                  <p className="font-semibold text-steel-800 mt-2">
+                    {chats.length === 0 ? 'Nenhuma conversa ainda' : search ? `Nada encontrado para “${search.trim()}”` : 'Nenhuma conversa aqui'}
                   </p>
-                  {chats.length === 0 && connected && (
+                  {chats.length === 0 ? connected && (
                     <p className="text-sm text-steel-500 mt-1">Quando um cliente mandar mensagem para a oficina, ela aparece aqui.</p>
+                  ) : (
+                    <button type="button" onClick={() => { setSearch(''); setFilter('abertas'); }} className="mt-2 text-sm font-semibold text-brand-700 underline underline-offset-2">Ver conversas abertas</button>
                   )}
                 </div>
               ) : (
-                visible.map(c => (
-                  <ChatRow key={c.id} c={c} now={now} active={c.id === selectedId}
-                    sector={usingSectors && sectorFilter === 'all' ? sectorOf(c) : null}
-                    onClick={() => { setSelectedId(c.id); setShowClient(false); }} />
-                ))
+                visible.map((c, i) => {
+                  const day = byDate ? dayGroup(c.last_message_at, now) : '';
+                  return (
+                    <div key={c.id}>
+                      {byDate && day !== (i ? dayGroup(visible[i - 1].last_message_at, now) : '') && (
+                        <p className="px-3 py-1 bg-steel-50 border-b border-steel-100 text-[11px] font-semibold text-steel-500">{day}</p>
+                      )}
+                      <ChatRow c={c} now={now} active={c.id === selectedId} stage={deals.get(c.id)?.stage ?? null}
+                        sector={usingSectors && sectorFilter === 'all' ? sectorOf(c) : null} onPick={pick} />
+                    </div>
+                  );
+                })
               )}
             </div>
             {visible.length > 0 && (
-              <p className="text-[11px] text-steel-400 text-center py-1.5 border-t border-steel-100">
-                {visible.length} conversa{visible.length === 1 ? '' : 's'}{search ? ' · busca ativa' : filter !== 'abertas' ? ` · ${FILTERS.find(f => f.key === filter)?.label.toLowerCase()}` : ''}
+              <p className="text-[11px] text-steel-500 text-center py-1 border-t border-steel-100">
+                {visible.length} conversa{visible.length === 1 ? '' : 's'}{search ? ' · busca ativa' : filter !== 'abertas' ? ` · ${LABEL[filter].toLowerCase()}` : ''}
               </p>
             )}
           </aside>
@@ -392,13 +452,17 @@ export default function WorkshopInbox() {
           {/* ── Conversa aberta ── */}
           {selected ? (
             <>
-              <section className={`flex-1 min-w-0 flex ${showClient ? 'hidden md:flex' : 'flex'}`}>
+              <section className="flex-1 min-w-0 flex">
                 <ChatView
                   chat={selected}
                   workshopId={wid}
                   connected={connected}
                   onBack={() => setSelectedId(null)}
-                  onToggleClient={() => setShowClient(s => !s)}
+                  onToggleClient={() => { setPanelTab(null); setShowClient(!showClient); }}
+                  deal={selectedDeal!}
+                  hasOs={hasOs}
+                  onStageChanged={reloadDeals}
+                  onOpenPanel={openPanel}
                   clientOpen={showClient}
                   onResolve={r => resolve(selected, r)}
                   onConnect={() => setConnectOpen(true)}
@@ -410,24 +474,31 @@ export default function WorkshopInbox() {
                     : null}
                 />
               </section>
-              {/* Painel do cliente: fechado por padrão; abre ao clicar no contato */}
-              <aside className={`${showClient ? 'flex' : 'hidden'} w-full md:w-[320px] shrink-0 border-l border-steel-100 flex-col`}>
-                <ClientPanel
-                  chat={selected}
-                  workshopId={wid}
-                  onClose={() => setShowClient(false)}
-                  onLinked={() => loadChats()}
-                />
-              </aside>
+              {/* Painel do cliente: coluna fixa em tela larga; nas outras abre por cima da conversa */}
+              {showClient && (
+                <aside className="absolute inset-y-0 right-0 z-20 w-full md:w-[320px] min-[1440px]:static min-[1440px]:w-[310px] shrink-0 border-l border-steel-200 shadow-xl min-[1440px]:shadow-none">
+                  <ClientPanel
+                    chat={selected}
+                    workshopId={wid}
+                    deal={selectedDeal!}
+                    openTab={panelTab}
+                    version={dealsVersion}
+                    onOsChanged={reloadDeals}
+                    onClose={() => setShowClient(false)}
+                    onLinked={() => loadChats()}
+                  />
+                </aside>
+              )}
             </>
           ) : (
-            <div className="hidden lg:flex flex-1 flex-col items-center justify-center text-center px-6 bg-steel-50/40">
-              <div className="text-6xl mb-3">💬</div>
-              <p className="text-xl font-bold text-steel-700">Selecione uma conversa</p>
-              <p className="text-sm text-steel-500 mt-1 max-w-sm">
-                Responda os clientes pelo número da oficina. Do lado aparecem os carros e as OS de quem está falando.
-              </p>
-            </div>
+            <QueueSummary waiting={waitingList} followUps={metrics.followUps} resolvedToday={metrics.resolvedToday}
+              approvals={isManager ? approvals?.length ?? 0 : null} now={now} connected={connected}
+              onOpen={pick} onNew={() => setNewOpen({ id: null, name: '', phone: '' })} onFollowUps={() => setFilter('retornar')}
+              links={([
+                { to: '/oficina/agenda', label: 'Agenda', icon: 'calendar' },
+                { to: '/oficina/comercial', label: 'Comercial', icon: 'trend' },
+                { to: '/oficina/inbox/painel', label: 'Painel do WhatsApp', icon: 'bars' },
+              ] as const).filter(l => allows(l.to) && (isManager || l.to !== '/oficina/inbox/painel'))} />
           )}
         </div>
       </div>
@@ -450,7 +521,7 @@ export default function WorkshopInbox() {
 function StatusChip({ status, phone, loaded }: { status: InstanceStatus; phone: string | null; loaded: boolean }) {
   if (!loaded) return <p className="text-xs text-steel-400">…</p>;
   const map: Record<InstanceStatus, { dot: string; label: string }> = {
-    connected:    { dot: 'bg-emerald-500', label: phone ? `Conectado · ${fmtPhone(phone)}` : 'Conectado' },
+    connected:    { dot: 'bg-emerald-500', label: 'Conectado' },
     connecting:   { dot: 'bg-pending-500', label: 'Conectando…' },
     disconnected: { dot: 'bg-alert-500', label: 'Desconectado' },
     banned:       { dot: 'bg-alert-500', label: 'Número bloqueado' },
@@ -458,91 +529,61 @@ function StatusChip({ status, phone, loaded }: { status: InstanceStatus; phone: 
   };
   const s = map[status];
   return (
-    <p className="text-[11px] text-steel-500 flex items-center gap-1.5 whitespace-nowrap" title={s.label}>
+    <p className="text-[11px] text-steel-500 flex items-center gap-1.5 whitespace-nowrap" title={phone ? `${s.label}: ${fmtPhone(phone)}` : s.label}>
       <span className={`h-2 w-2 rounded-full shrink-0 ${s.dot}`} />{s.label}
+      {status === 'connected' && phone && <span className="hidden sm:inline">· {fmtPhone(phone)}</span>}
     </p>
   );
 }
 
-function Metric({ label, value, sub, tone, active, onClick }: {
-  label: string; value: number; sub?: string; tone: 'amber' | 'red' | 'green'; active: boolean; onClick: () => void;
+const RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
+
+/** Hoje · Ontem · Esta semana · Mais antigas */
+function dayGroup(iso: string | null, now: number) {
+  if (!iso) return 'Sem mensagens';
+  const d = new Date(iso); d.setHours(0, 0, 0, 0);
+  const t = new Date(now); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((t.getTime() - d.getTime()) / 86400000);
+  return diff <= 0 ? 'Hoje' : diff === 1 ? 'Ontem' : diff < 7 ? 'Últimos 7 dias' : 'Mais antigas';
+}
+
+function Metric({ label, title, value, hot, active, onClick }: {
+  label: string; title?: string; value: number; hot?: boolean; active: boolean; onClick: () => void;
 }) {
-  const colors = {
-    amber: value ? 'text-pending-700' : 'text-steel-400',
-    red: value ? 'text-alert-600' : 'text-steel-400',
-    green: value ? 'text-emerald-600' : 'text-steel-400',
-  }[tone];
   return (
-    <button type="button" onClick={onClick}
-      className={`rounded-xl border px-2 py-1.5 text-left transition ${active ? 'border-steel-900 bg-steel-50' : 'border-steel-200 hover:bg-steel-50'}`}>
-      <p className={`text-lg font-bold leading-none ${colors}`}>{value}</p>
-      <p className="text-[10px] font-semibold text-steel-500 mt-0.5 leading-tight">{label}</p>
-      {sub && <p className="text-[9px] text-steel-400 leading-tight">{sub}</p>}
+    <button type="button" onClick={onClick} aria-pressed={active} title={title ?? label}
+      className={`min-h-[44px] rounded-lg px-0 lg:px-3 py-1 text-center xl:text-left border ${RING} ${active ? 'border-steel-900 bg-steel-50' : 'border-steel-200 hover:bg-steel-50'}`}>
+      <span className={`block text-base font-bold leading-tight tabular-nums ${hot && value ? 'text-brand-600' : 'text-steel-900'}`}>{value}</span>
+      <span className="block text-[11px] tracking-tight lg:tracking-normal leading-tight text-steel-600 truncate">{label}</span>
     </button>
   );
 }
 
-function SectorTab({ label, icon, n, active, waiting, onClick }: {
-  label: string; icon?: string; n: number; active: boolean; waiting: boolean; onClick: () => void;
-}) {
-  // Compacta: os outros setores mostram só o ícone e o número (o nome fica no "title")
+type MenuItem = { label: string; icon: 'users' | 'megaphone' | 'gear' | 'bell' | 'logout' | 'zap'; to?: string; onClick?: () => void; danger?: boolean };
+/** Ações do dia a dia ficam à vista; o resto aqui, com nome */
+function MoreMenu({ items }: { items: MenuItem[] }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', down); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const cls = (d?: boolean) => `w-full flex items-center gap-2.5 h-11 lg:h-10 px-3 rounded-lg text-sm font-medium hover:bg-steel-50 ${RING} ${d ? 'text-alert-600' : 'text-steel-800'}`;
   return (
-    <button type="button" onClick={onClick} title={label}
-      className={`relative shrink-0 inline-flex items-center gap-1 px-2 h-7 rounded-lg text-xs font-semibold transition ${
-        active ? 'bg-brand-500 text-white' : 'bg-steel-100 text-steel-600 hover:bg-steel-200'}`}>
-      {icon && <span>{icon}</span>}
-      {(active || !icon) && <span>{label}</span>}
-      <span className={`tabular-nums ${active ? 'text-white/80' : 'text-steel-400'}`}>{n}</span>
-      {waiting && !active && <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-alert-500" />}
-    </button>
-  );
-}
-
-function ChatRow({ c, now, active, sector, onClick }: { c: WaChat; now: number; active: boolean; sector?: Sector | null; onClick: () => void }) {
-  const waiting = isAwaiting(c) ? minutesSince(c.awaiting_since, now) : 0;
-  const urgent = isUrgent(c, now);
-  return (
-    <button type="button" onClick={onClick}
-      className={`w-full text-left px-3 py-2.5 flex gap-3 border-b border-steel-50 transition ${active ? 'bg-brand-50' : 'hover:bg-steel-50'} ${urgent ? 'border-l-4 border-l-alert-500' : 'border-l-4 border-l-transparent'}`}>
-      <ChatAvatar chat={c} />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-2">
-          <span className={`text-sm truncate ${c.unread_count ? 'font-bold text-steel-900' : 'font-semibold text-steel-800'}`}>{chatTitle(c)}</span>
-          <span className={`text-[10px] shrink-0 ${c.unread_count ? 'text-emerald-600 font-bold' : 'text-steel-400'}`}>{fmtListTime(c.last_message_at)}</span>
+    <div ref={box} className="relative">
+      <button type="button" onClick={() => setOpen(v => !v)} aria-label="Mais opções" aria-haspopup="menu" aria-expanded={open}
+        className={`h-10 w-10 grid place-items-center rounded-lg text-steel-700 hover:bg-steel-100 ${RING}`}><InboxIcon name="dots" /></button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full mt-1 w-56 rounded-xl border border-steel-200 bg-white shadow-xl z-40 p-1.5">
+          {items.map(i => i.to
+            ? <Link key={i.label} role="menuitem" to={i.to} className={cls()}><Icon name={i.icon} size={17} />{i.label}</Link>
+            : <button key={i.label} role="menuitem" type="button" className={cls(i.danger)} onClick={() => { setOpen(false); i.onClick?.(); }}><Icon name={i.icon} size={17} />{i.label}</button>)}
         </div>
-        <div className="flex items-center gap-2">
-          <p className="text-xs text-steel-500 truncate flex-1">
-            {c.last_message_from_me && <span className="text-steel-400">Você: </span>}
-            {c.last_message_preview ?? ''}
-          </p>
-          {c.unread_count > 0 && (
-            <span className="h-5 min-w-5 px-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold grid place-items-center shrink-0">{c.unread_count}</span>
-          )}
-        </div>
-        <div className="flex items-center gap-1.5 mt-1">
-          {waiting > 0 && (
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${urgent ? 'bg-alert-500 text-white' : 'bg-pending-500/15 text-pending-700'}`}>
-              {urgent ? 'URGENTE · ' : ''}Aguardando {fmtWait(waiting)}
-            </span>
-          )}
-          {c.follow_up_at && (
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${followUpDue(c, now) ? 'bg-pending-500 text-white' : 'bg-sky-50 text-sky-700'}`}
-              title={c.follow_up_note ?? undefined}>
-              🔔 Retornar {followUpLabel(c.follow_up_at, now)}
-            </span>
-          )}
-          {c.status === 'resolved' && <span className="text-[10px] font-semibold text-emerald-600">✓ Concluída</span>}
-          {c.transferred_at && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700" title={c.transfer_note ?? undefined}>
-              ↪ Veio do {c.transferred_from ?? 'outro setor'}
-            </span>
-          )}
-          {c.source === 'site' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-700" title="Começou pelo site da oficina">🌐 Site</span>}
-          {sector && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-steel-100 text-steel-600">{sector.icon} {sector.name}</span>}
-          {!c.customer_id && <span className="text-[10px] text-steel-400">· sem cadastro</span>}
-        </div>
-      </div>
-    </button>
+      )}
+    </div>
   );
 }
 

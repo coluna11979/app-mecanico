@@ -67,7 +67,10 @@ export default function InboxSettings() {
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">⚙️ Configurações do WhatsApp</h1>
             <p className="text-xs text-steel-500 dark:text-steel-400 mt-0.5">Horário de atendimento e mensagens que saem sozinhas pelo número da oficina.</p>
           </div>
-          <Link to="/oficina/inbox" className="btn-secondary text-sm !py-2">💬 Abrir conversas</Link>
+          <div className="flex gap-2">
+            <Link to="/oficina/inbox/bots" className="btn-secondary text-sm !py-2">📣 Bots de anúncio</Link>
+            <Link to="/oficina/inbox" className="btn-secondary text-sm !py-2">💬 Abrir conversas</Link>
+          </div>
         </div>
 
         {receptionOn && (

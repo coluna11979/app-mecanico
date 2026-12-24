@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -9,6 +9,8 @@ import { onlyDigits, timeAgo } from '@/lib/customers';
 import { SEGMENTS, customerInsight, fmtMonthYear, serviceDueDays, type InsOs, type InsRec } from '@/lib/customerInsights';
 import { chatTitle, followUpDue, followUpLabel, useComposeInject, type WaChat } from '@/lib/inbox';
 import type { Customer, Vehicle } from '@/types/database';
+import { Icon } from '@/components/home/ui';
+import { fmtWhen, type Deal } from '@/lib/inboxDeals';
 import ChatAvatar from './ChatAvatar';
 import ChatNotes from './ChatNotes';
 import FollowUp from './FollowUp';
@@ -22,11 +24,15 @@ type PanelOs = InsOs & {
 const OPEN = ['open', 'awaiting_approval', 'approved', 'in_progress'];
 /** OS em andamento mostradas antes do "ver mais" */
 const OPEN_SHOWN = 3;
-type Tab = 'cliente' | 'notas' | 'retorno';
+export type PanelTab = 'cliente' | 'notas' | 'retorno';
 
 /** Painel da direita: quem é o contato na oficina (cliente, carros, OS), notas da equipe e retorno */
-export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
-  chat: WaChat; workshopId: string; onLinked: (customerId: string | null) => void; onClose?: () => void;
+export default function ClientPanel({ chat, workshopId, deal, openTab, version, onOsChanged, onLinked, onClose }: {
+  chat: WaChat; workshopId: string; deal: Deal;
+  /** Aba pedida por um atalho da conversa (n muda a cada clique) */
+  openTab?: { tab: PanelTab; n: number } | null;
+  /** Muda quando alguma OS mudou: recarrega o painel */
+  version: number; onOsChanged: () => void; onLinked: (customerId: string | null) => void; onClose?: () => void;
 }) {
   const [customer, setCustomer] = useState<Customer | null>(null);
   // Sem OS (ex.: pacote Atendimento): visitas, gasto, recomendações e OS ficariam sempre vazios
@@ -36,18 +42,20 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
   const [recs, setRecs] = useState<InsRec[]>([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [reload, setReload] = useState(0);
+  const loadedFor = useRef<string | null>(null);
   const [allOpen, setAllOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>('cliente');
+  const [tab, setTab] = useState<PanelTab>('cliente');
   const pushCompose = useComposeInject(s => s.push);
 
   // Trocou de conversa: volta para a aba do cliente (ou para o retorno, se ele vence hoje)
   useEffect(() => { setTab(followUpDue(chat) ? 'retorno' : 'cliente'); }, [chat.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (openTab) setTab(openTab.tab); }, [openTab]);
 
   useEffect(() => {
     if (!chat.customer_id) { setCustomer(null); setVehicles([]); setOs([]); setRecs([]); return; }
     let alive = true;
-    setLoading(true);
+    // Atualização em segundo plano (mesmo cliente) não pisca a tela
+    if (loadedFor.current !== chat.customer_id) setLoading(true);
     Promise.all([
       supabase.from('customers').select('*').eq('id', chat.customer_id).maybeSingle(),
       supabase.from('vehicles').select('*').eq('customer_id', chat.customer_id).order('created_at'),
@@ -62,10 +70,11 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
       setVehicles((v.data as Vehicle[]) ?? []);
       setOs((o.data as PanelOs[]) ?? []);
       setRecs((r.data as InsRec[]) ?? []);
+      loadedFor.current = chat.customer_id;
       setLoading(false);
     });
     return () => { alive = false; };
-  }, [chat.customer_id, reload]);
+  }, [chat.customer_id, version]);
 
   // Perfil do cliente (mesma conta da ficha). VIP precisa da base inteira, então aqui fica de fora.
   const ins = useMemo(() => {
@@ -83,7 +92,7 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
     const { error } = await supabase.from('service_orders').update(patch).eq('id', o.id);
     if (error) { toast.error('Não salvou: ' + error.message); return; }
     toast.success(message);
-    setReload(n => n + 1);
+    onOsChanged();
   }
 
   async function link(customerId: string | null) {
@@ -113,19 +122,20 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
   const seg = ins ? SEGMENTS[ins.segment] : null;
   const dueDays = ins ? serviceDueDays(ins) : null;
   const tel = onlyDigits(chat.phone);
+  const newOsLink = `/oficina/os?nova=1&cliente=${customer?.id ?? ''}${vehicles.length === 1 ? `&veiculo=${vehicles[0].id}` : ''}`;
+  const missing = [
+    vehicles.length === 0 ? 'veículo' : vehicles.some(v => !v.plate?.trim()) ? 'placa' : null,
+    customer && !customer.cpf ? 'CPF' : null,
+    customer && !customer.email ? 'e-mail' : null,
+  ].filter(Boolean) as string[];
 
   return (
     <div className="h-full flex flex-col bg-white">
       {/* Cabeçalho: quem é, selo do cliente e telefone */}
       <div className="px-4 pt-4 pb-3 border-b border-steel-100">
-        {onClose && (
-          <div className="flex justify-end -mt-1 -mr-1 mb-1">
-            <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-lg" aria-label="Fechar">✕</button>
-          </div>
-        )}
         <div className="flex items-center gap-3">
-          <ChatAvatar chat={chat} size={56} />
-          <div className="min-w-0">
+          <ChatAvatar chat={chat} size={44} />
+          <div className="min-w-0 flex-1">
             <p className="font-bold text-steel-900 truncate">{chatTitle(chat)}</p>
             <div className="flex flex-wrap gap-1 mt-0.5">
               {!chat.customer_id ? (
@@ -133,16 +143,21 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
               ) : seg && (
                 <span title={seg.hint} className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${seg.cls}`}>{seg.icon} {seg.label}</span>
               )}
-              {chat.source === 'site' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-700" title="Começou pelo site da oficina">🌐 Veio do site</span>}
+              {chat.source === 'site' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-700" title="Começou pelo site da oficina">Veio do site</span>}
+              {chat.source === 'anuncio' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-steel-100 text-steel-700" title="Recepcionado por um bot de anúncio">Anúncio: {chat.source_label ?? '—'}</span>}
               {customer?.contact_opt_out && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pending-100 text-pending-800" title="Pediu para não receber mensagens de marketing">🚫 sem marketing</span>}
             </div>
             {chat.name && customer && chat.name !== customer.full_name && (
               <p className="text-[11px] text-steel-400 truncate mt-0.5">No WhatsApp: {chat.name}</p>
             )}
           </div>
+          {onClose && (
+            <button type="button" onClick={onClose} aria-label="Fechar dados do cliente"
+              className="self-start h-9 w-9 -mr-2 -mt-1 shrink-0 grid place-items-center rounded-lg text-steel-500 hover:bg-steel-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"><Icon name="close" size={16} /></button>
+          )}
         </div>
-        <div className="flex items-center gap-2 mt-3 text-sm">
-          <span className="text-steel-700 flex-1 truncate">📞 {fmtPhone(chat.phone)}</span>
+        <div className="flex items-center gap-3 mt-3 text-sm">
+          <span className="text-steel-700 flex-1 truncate">{fmtPhone(chat.phone)}</span>
           <a href={`tel:+${tel.startsWith('55') ? tel : `55${tel}`}`} className="text-xs font-semibold text-brand-600 hover:underline">Ligar</a>
           <button type="button" onClick={copyPhone} className="text-xs font-semibold text-steel-500 hover:text-steel-800">Copiar</button>
         </div>
@@ -151,12 +166,12 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
       {/* Abas */}
       <div className="flex border-b border-steel-100 px-2">
         {([
-          ['cliente', '👤 Cliente'],
-          ['notas', '📝 Notas'],
-          ['retorno', chat.follow_up_at ? `🔔 ${followUpLabel(chat.follow_up_at)}` : '🔔 Retorno'],
-        ] as [Tab, string][]).map(([k, label]) => (
+          ['cliente', 'Cliente'],
+          ['notas', 'Notas'],
+          ['retorno', chat.follow_up_at ? `Retorno ${followUpLabel(chat.follow_up_at)}` : 'Retorno'],
+        ] as [PanelTab, string][]).map(([k, label]) => (
           <button key={k} type="button" onClick={() => setTab(k)}
-            className={`flex-1 py-2 text-xs font-semibold border-b-2 -mb-px truncate ${tab === k ? 'border-brand-500 text-steel-900'
+            className={`flex-1 h-10 text-[13px] font-semibold border-b-2 -mb-px truncate ${tab === k ? 'border-brand-500 text-steel-900'
               : k === 'retorno' && followUpDue(chat) ? 'border-transparent text-pending-700' : 'border-transparent text-steel-500 hover:text-steel-800'}`}>
             {label}
           </button>
@@ -177,6 +192,42 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
           <p className="text-sm text-steel-500">Carregando…</p>
         ) : (
           <>
+            {/* O que está em jogo agora: orçamento aberto e próximo horário */}
+            {hasOs && (deal.quote || deal.next) && (
+              <div className="rounded-xl border border-steel-200 divide-y divide-steel-100">
+                {deal.quote && (
+                  <Link to={`/oficina/os/${deal.quote.id}`} className="block px-3 py-2.5 hover:bg-steel-50 rounded-t-xl">
+                    <span className="flex items-center justify-between gap-2 text-xs"><span className="font-semibold text-brand-700">Orçamento enviado</span><span className="text-steel-500">OS {osNumber(deal.quote)}</span></span>
+                    <span className="block text-xl font-bold text-steel-900 tabular-nums mt-0.5">{fmtBRL(deal.quote.price)}</span>
+                    <span className="block text-[13px] text-steel-600 truncate">{deal.quote.title}</span>
+                  </Link>
+                )}
+                {deal.next?.scheduled_at && (
+                  <Link to={`/oficina/os/${deal.next.id}`} className="flex items-center gap-2 px-3 py-2.5 hover:bg-steel-50 rounded-b-xl">
+                    <Icon name="calendar" size={17} className="text-steel-600" />
+                    <span className="text-sm text-steel-800"><b>{fmtWhen(deal.next.scheduled_at)}</b><span className="block text-[13px] text-steel-600">{deal.next.title}</span></span>
+                  </Link>
+                )}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              {hasOs && (open[0]
+                ? <Link to={`/oficina/os/${(deal.quote ?? deal.active ?? open[0]).id}`} className="btn-primary w-full !py-0 h-11 !shadow-none">Abrir OS</Link>
+                : <Link to={newOsLink} className="btn-primary w-full !py-0 h-11 !shadow-none">Abrir OS nova</Link>)}
+              <div className="grid grid-cols-2 gap-2">
+                <Link to={`/oficina/clientes/${customer.id}`} className={SEC_BTN}>Ver histórico</Link>
+                <button type="button" onClick={() => setTab('retorno')} className={SEC_BTN}>Criar retorno</button>
+              </div>
+              {hasOs && open[0] && <Link to={newOsLink} className="block text-center text-[13px] font-semibold text-steel-600 hover:text-steel-900 underline underline-offset-2">Abrir outra OS</Link>}
+            </div>
+
+            {missing.length > 0 && (
+              <p className="rounded-lg bg-steel-50 px-3 py-2 text-[13px] text-steel-700">
+                Falta no cadastro: <b>{missing.join(', ')}</b>. <Link to={`/oficina/clientes/${customer.id}`} className="font-semibold text-brand-700 underline underline-offset-2">Completar</Link>
+              </p>
+            )}
+
             <LeadBox chat={chat} />
 
             {/* Situação: última visita e próxima revisão/visita */}
@@ -196,18 +247,13 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
 
             {hasOs && (
               <div className="grid grid-cols-2 gap-2">
-                <Stat label="Gasto total" value={fmtBRL(ins?.spent ?? 0)} tone="emerald" />
-                <Stat label="Visitas" value={String(ins?.visits ?? 0)} tone="sky" />
+                <Stat label="Gasto total" value={fmtBRL(ins?.spent ?? 0)} />
+                <Stat label="Visitas" value={String(ins?.visits ?? 0)} />
               </div>
             )}
 
-            <div className="flex gap-2">
-              <Link to={`/oficina/clientes/${customer.id}`} className="btn-secondary flex-1 text-sm text-center">Ver ficha</Link>
-              {hasOs && <Link to={`/oficina/os?nova=1&cliente=${customer.id}${vehicles.length === 1 ? `&veiculo=${vehicles[0].id}` : ''}`} className="btn-primary flex-1 text-sm text-center">+ Nova OS</Link>}
-            </div>
-
             {hasOs && recs.length > 0 && (
-              <Section title="💡 Recomendado na última visita" count={recs.length}>
+              <Section title="Recomendado na última visita" count={recs.length}>
                 <div className="space-y-1.5">
                   {recs.slice(0, 4).map(r => (
                     <div key={r.id} className="rounded-xl border border-brand-200 bg-brand-50/40 px-2.5 py-2">
@@ -222,7 +268,7 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
               </Section>
             )}
 
-            <Section title="🚗 Veículos">
+            <Section title="Veículos">
               {vehicles.length === 0 ? <Empty>Nenhum carro cadastrado</Empty> : vehicles.map(v => (
                 <div key={v.id} className="flex items-center gap-2 py-1.5">
                   <LicensePlate plate={v.plate} size="sm" />
@@ -231,7 +277,7 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
               ))}
             </Section>
 
-            {hasOs && <Section title="📋 OS em andamento" count={open.length}>
+            {hasOs && <Section title="OS em andamento" count={open.length}>
               {open.length === 0 ? <Empty>Nenhuma OS aberta</Empty> : (
                 <>
                   {/* Aguardando aprovação primeiro (é onde se aprova pela conversa) */}
@@ -248,7 +294,7 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
             </Section>}
 
             {hasOs && os.length > open.length && (
-              <Section title="🗂️ Últimas OS" count={os.length - open.length} collapsible storageKey="inbox_panel_last_os">
+              <Section title="Últimas OS" count={os.length - open.length} collapsible storageKey="inbox_panel_last_os">
                 {os.filter(o => !open.includes(o)).slice(0, 5).map(o => <OsLine key={o.id} o={o} />)}
                 <Link to={`/oficina/clientes/${customer.id}`} className="block text-xs font-semibold text-brand-600 hover:underline mt-1.5">
                   Ver todas na ficha →
@@ -257,7 +303,7 @@ export default function ClientPanel({ chat, workshopId, onLinked, onClose }: {
             )}
 
             {customer.notes && (
-              <Section title="📝 Observações do cadastro">
+              <Section title="Observações do cadastro">
                 <p className="text-sm text-steel-700 whitespace-pre-wrap">{customer.notes}</p>
               </Section>
             )}
@@ -353,9 +399,9 @@ function OsRow({ o, onDecide }: { o: PanelOs; onDecide?: (approved: boolean) => 
       {waiting && (
         <div className="flex border-t border-pending-200">
           <button type="button" onClick={() => onDecide!(true)}
-            className="flex-1 py-1.5 text-xs font-bold text-white bg-emerald-500 hover:bg-emerald-600">✅ Cliente aprovou</button>
+            className="flex-1 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800">Cliente aprovou</button>
           <button type="button" onClick={() => onDecide!(false)}
-            className="px-3 py-1.5 text-xs font-semibold text-alert-600 bg-white hover:bg-alert-500/5">✕ Não aprovou</button>
+            className="px-3 py-1.5 text-xs font-semibold text-alert-600 bg-white hover:bg-alert-500/5">Não aprovou</button>
         </div>
       )}
     </div>
@@ -374,11 +420,12 @@ function OsLine({ o }: { o: PanelOs }) {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone: 'emerald' | 'sky' }) {
-  const cls = tone === 'emerald' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-sky-50 border-sky-200 text-sky-700';
+const SEC_BTN = 'h-10 grid place-items-center rounded-lg border border-steel-200 text-[13px] font-semibold text-steel-800 hover:bg-steel-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
+
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className={`rounded-xl border px-3 py-2 ${cls}`}>
-      <p className="text-[10px] font-bold uppercase tracking-wide opacity-80">{label}</p>
+    <div className="rounded-xl border border-steel-200 px-3 py-2 text-steel-900">
+      <p className="text-xs text-steel-600">{label}</p>
       <p className="text-lg font-bold">{value}</p>
     </div>
   );
@@ -403,12 +450,12 @@ function Section({ title, count, collapsible, storageKey, children }: {
     <div>
       {collapsible ? (
         <button type="button" onClick={toggle} aria-expanded={open}
-          className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-steel-500 hover:text-steel-800 mb-1.5">
+          className="w-full flex items-center justify-between text-[13px] font-bold text-steel-900 mb-1.5">
           <span>{label}</span>
           <span className={`text-[10px] transition-transform ${open ? 'rotate-90' : ''}`}>▶</span>
         </button>
       ) : (
-        <p className="text-[11px] font-bold uppercase tracking-widest text-steel-500 mb-1.5">{label}</p>
+        <p className="text-[13px] font-bold text-steel-900 mb-1.5">{label}</p>
       )}
       {open && children}
     </div>

@@ -108,6 +108,8 @@ export interface Workshop {
   /** Nicho: carros | motos | diesel | onibus | agricolas */
   vehicle_types: string[];
   logo_url: string | null;
+  /** Link de avaliação no Google (0086) */
+  google_review_url?: string | null;
   rating: number;
   total_jobs: number;
 }

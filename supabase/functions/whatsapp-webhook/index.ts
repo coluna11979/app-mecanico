@@ -6,6 +6,7 @@ import { adminClient, json, mapInstanceStatus, rawMessageId, uaz, uazConfig, typ
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { workshopHours } from '../_shared/workshopHours.ts';
 import { chatVars, fillTemplate, handleSurveyReply, openNow, sendAuto, waSettings } from '../_shared/whatsappAuto.ts';
+import { handleAdBot } from '../_shared/whatsappBots.ts';
 
 const ok = () => json({ received: true });
 const stripJid = (j: unknown) => String(j ?? '').replace(/@.*$/, '').replace(/:\d+$/, '').replace(/\D/g, '');
@@ -306,6 +307,12 @@ async function handleMessage(admin: SupabaseClient, cfg: UazConfig, wid: string,
   if (!fromMe && saved?.id) {
     try { if (await handleSurveyReply(admin, cfg, token, wid, chat, text || null)) return; }
     catch (e) { console.error('[whatsapp-webhook] avaliação', e); }
+  }
+
+  // Bot de anúncio: quem chega com a palavra-chave do anúncio é recepcionado e vai para a equipe
+  if (!fromMe && saved?.id) {
+    try { if (await handleAdBot(admin, cfg, token, wid, chat, text || null)) return; }
+    catch (e) { console.error('[whatsapp-webhook] bot de anúncio', e); }
   }
 
   // Recepção (agente de IA): responde o lead enquanto ninguém da equipe falou

@@ -77,15 +77,29 @@ export async function chatVars(admin: SupabaseClient, wid: string, chat: ChatRef
   return { nome, oficina: w?.business_name ?? null, link_google: w?.google_review_url ?? null };
 }
 
-/** Envia texto automático e grava no Inbox (by_agent: não conta como resposta de alguém da equipe) */
-export async function sendAuto(admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chatId: string, phone: string, text: string, kind: string) {
+/** Envia texto automático e grava no Inbox (by_agent: não conta como resposta de alguém da equipe).
+ *  Com `buttons` (até 3), manda botões de resposta; se o WhatsApp recusar, cai para texto com 1, 2, 3. */
+export async function sendAuto(
+  admin: SupabaseClient, cfg: UazConfig, token: string, wid: string, chatId: string, phone: string, text: string, kind: string,
+  opts: { buttons?: string[] } = {},
+) {
+  const buttons = (opts.buttons ?? []).map((b) => b.trim()).filter(Boolean).slice(0, 3);
   // Grava antes de enviar: o eco (fromMe, by_agent) liga o id a esta linha e não parece resposta da equipe
   const { data: row, error } = await admin.from('whatsapp_messages').insert({
     workshop_id: wid, chat_id: chatId, from_me: true, by_agent: true, sent_by_name: 'Mensagem automática',
     auto_kind: kind, content: text, message_type: 'text', status: 'pending', sent_at: new Date().toISOString(),
+    buttons: buttons.length ? buttons.map((t) => ({ text: t })) : null,
   }).select('id').single();
   if (error) throw error;
-  const r = await uaz(cfg, '/send/text', { token, body: { number: phone, text } });
+  let r = buttons.length
+    ? await uaz(cfg, '/send/menu', { token, body: { number: phone, type: 'button', text, choices: buttons } })
+    : await uaz(cfg, '/send/text', { token, body: { number: phone, text } });
+  if (!r.ok && buttons.length) {
+    console.error('[whatsapp-auto] botões recusados, mandando em texto', JSON.stringify(r.data).slice(0, 200));
+    const numbered = [text, '', ...buttons.map((t, i) => `${i + 1} - ${t}`)].join('\n');
+    r = await uaz(cfg, '/send/text', { token, body: { number: phone, text: numbered } });
+    await admin.from('whatsapp_messages').update({ content: numbered, buttons: null }).eq('id', row.id);
+  }
   const messageId = rawMessageId(r.data?.messageid || r.data?.id || r.data?.key?.id);
   const { error: upErr } = await admin.from('whatsapp_messages')
     .update({ status: r.ok ? 'sent' : 'failed', ...(messageId ? { message_id: messageId } : {}) }).eq('id', row.id);
