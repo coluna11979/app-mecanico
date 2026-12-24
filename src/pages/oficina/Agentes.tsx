@@ -23,8 +23,9 @@ type AgentInfo = { key: AgentKey; icon: string; label: string; hint: string; doe
 
 export default function Agentes() {
   const { currentWorkshop } = useAuth();
-  // O sócio conversa sobre os números (caixa, vendas): sem o Caixa (ex.: pacote Atendimento) não aparece
-  const showPartner = useWorkshopModules(s => !s.off.includes('caixa'));
+  // O sócio conversa sobre os números (caixa, vendas): sem o Caixa (ex.: pacote Atendimento) não aparece.
+  // Também dá para desligar só ele (ferramenta agentes.socio)
+  const showPartner = useWorkshopModules(s => !s.off.includes('caixa') && !s.off.includes('agentes.socio'));
   // O Orçamentista abre OS e lança itens: precisa do módulo de Ordens de serviço
   const showBudget = useWorkshopModules(s => !s.off.includes('os'));
   const balcao = useOperator((s) => s.balcao);

@@ -50,8 +50,10 @@ const osNum = (o: { id: string; number: number | null }) => (o.number != null ? 
  * Histórico de recebimentos de OS: de qual OS veio, cliente, placa, formas de
  * pagamento, quem recebeu e quando. Cada linha leva para a OS.
  */
-export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum recebimento ainda.', reloadKey, title, action, fix, openFix }: {
+export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum recebimento ainda.', reloadKey, title, action, fix, openFix, hideCancelled }: {
   filter: Filter; showOs?: boolean; empty?: string | null; reloadKey?: unknown;
+  /** Caixa: estornados não aparecem aqui (ficam na aba Cancelamentos) */
+  hideCancelled?: boolean;
   /** Botão ao lado da linha (ex.: Caixa → definir responsável / chamar mecânico) */
   action?: (os: PaidOs) => ReactNode;
   /** Título mostrado acima da lista (some junto quando `empty` é null e não há nada) */
@@ -81,7 +83,8 @@ export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum re
       else q = q.eq('workshop_id', filter.workshopId).gte('created_at', filter.from).lt('created_at', filter.to);
       const { data } = await q;
       if (!alive) return;
-      const list = (data as unknown as (PaymentRow & { workshop_id: string })[]) ?? [];
+      const all = (data as unknown as (PaymentRow & { workshop_id: string })[]) ?? [];
+      const list = hideCancelled ? all.filter(r => !r.cancelled_at) : all;
       setRows(list);
       const wid = list[0]?.workshop_id;
       if (wid) {

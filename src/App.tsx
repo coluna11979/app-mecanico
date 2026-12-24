@@ -120,11 +120,13 @@ import AdminAvisos from './pages/admin/Avisos';
 import AdminEmbaixadores from './pages/admin/Embaixadores';
 import AdminModulos from './pages/admin/Modulos';
 import AdminAgentes from './pages/admin/Agentes';
+import AdminConsumoIA from './pages/admin/ConsumoIA';
 import AdminMarketing from './pages/admin/Marketing';
 import AdminKitMarca from './pages/admin/KitMarca';
 import AdminMaterialGrafico from './pages/admin/MaterialGrafico';
 import AdminTreinamentos from './pages/admin/Treinamentos';
 import AdminMelhorias from './pages/admin/Melhorias';
+import AdminConteudo from './pages/admin/Conteudo';
 import AdminVendas from './pages/admin/Vendas';
 // Salas de vídeo (LiveKit) carregam só quando abertas
 const AdminTreinamentoSala = lazy(() => import('./pages/admin/TreinamentoSala'));
@@ -302,6 +304,7 @@ export default function App() {
       <Route path="/admin/modulos" element={<ProtectedRoute allow={['admin']}><AdminModulos /></ProtectedRoute>} />
       <Route path="/admin/catalogo-tecnico" element={<ProtectedRoute allow={['admin']}><AdminCatalogoTecnico /></ProtectedRoute>} />
       <Route path="/admin/agentes" element={<ProtectedRoute allow={['admin']}><AdminAgentes /></ProtectedRoute>} />
+      <Route path="/admin/consumo-ia" element={<ProtectedRoute allow={['admin']}><AdminConsumoIA /></ProtectedRoute>} />
       <Route path="/admin/marketing" element={<ProtectedRoute allow={['admin']}><AdminMarketing /></ProtectedRoute>} />
       <Route path="/admin/kit-marca" element={<ProtectedRoute allow={['admin']}><AdminKitMarca /></ProtectedRoute>} />
       <Route path="/para-voce" element={<ProtectedRoute allow={['mechanic', 'workshop', 'admin']}><ParaVoce /></ProtectedRoute>} />
@@ -320,6 +323,7 @@ export default function App() {
       <Route path="/admin/treinamentos"  element={<ProtectedRoute allow={['admin']}><AdminTreinamentos /></ProtectedRoute>} />
       <Route path="/admin/treinamentos/:id/sala" element={<ProtectedRoute allow={['admin']}><Suspense fallback={<LazyFallback />}><AdminTreinamentoSala /></Suspense></ProtectedRoute>} />
       <Route path="/admin/melhorias"     element={<ProtectedRoute allow={['admin']}><AdminMelhorias /></ProtectedRoute>} />
+      <Route path="/admin/conteudo"       element={<ProtectedRoute allow={['admin']}><AdminConteudo /></ProtectedRoute>} />
       <Route path="/admin/vendas"        element={<ProtectedRoute allow={['admin']}><AdminVendas /></ProtectedRoute>} />
       <Route path="/admin/configuracoes" element={<ProtectedRoute allow={['admin']}><AdminSettings /></ProtectedRoute>} />
 

@@ -6,13 +6,14 @@ import { toast } from '@/components/ui/Toast';
 import { useWorkshopPlan } from '@/lib/plan';
 import { fetchAll } from '@/lib/fetchAll';
 
+/** Só o que já existe no sistema */
 const BENEFITS: { icon: string; title: string; desc: string }[] = [
-  { icon: '🤖', title: 'CRM com IA',                desc: 'Todo dia, a lista de clientes que estão na hora de voltar — com a mensagem de WhatsApp já escrita pela IA, usando o histórico de cada um.' },
-  { icon: '💬', title: 'Pós-serviço e avaliações',   desc: 'Mensagem automática perguntando como ficou o carro e pedindo avaliação no Google. Mais estrelas, mais clientes novos.' },
-  { icon: '📋', title: 'Orçamentos recuperados',     desc: 'Lembrete para o cliente que não aprovou o orçamento. Dinheiro que hoje fica na mesa.' },
-  { icon: '📣', title: 'Marketing com IA',           desc: 'Posts prontos para o Instagram e campanhas da estação (férias, inverno) para a sua base de clientes.' },
-  { icon: '💰', title: 'Painel de retorno',          desc: 'Você vê em reais quantos clientes voltaram e quanto faturaram por causa das ações do VIP.' },
-  { icon: '🚀', title: 'Destaque da sua oficina',    desc: 'Sua vitrine em destaque na divulgação do MecânicoApp.' },
+  { icon: '📋', title: 'Gestão Completa incluída', desc: 'OS, agenda, clientes, check-up, caixa, contas a pagar, estoque, comissões e nota fiscal das peças.' },
+  { icon: '🤖', title: 'Sócio com IA',             desc: 'Pergunte por texto ou voz como está a oficina: OS paradas, contas a vencer, comissões e estoque baixo.' },
+  { icon: '🎯', title: 'Quem está na hora de voltar', desc: 'A IA lista clientes sumidos e carros com revisão vencendo, com o telefone para você chamar.' },
+  { icon: '🧾', title: 'Orçamentista com IA',      desc: 'Conversando com você, descobre o carro pela placa, abre a OS e lança os serviços com as peças.' },
+  { icon: '💬', title: 'Recepção no WhatsApp',     desc: 'A IA responde os clientes no número da sua oficina e reconhece quem já é da casa.' },
+  { icon: '⭐', title: 'Pós-venda automático',     desc: 'Boas-vindas ao abrir a OS e, depois do serviço, agradecimento com o link de avaliação no Google.' },
 ];
 
 const BEST_TIMES = ['Manhã', 'Tarde', 'Noite', 'Qualquer horário'];
@@ -26,9 +27,9 @@ function maskPhone(v: string) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
-type Opportunity = { customers: number; sleeping: number; recs: number; ticket: number };
+type Opportunity = { customers: number; sleeping: number; recs: number };
 
-/** Dinheiro parado na base da oficina: clientes sumidos e recomendações em aberto */
+/** O que a base da oficina já mostra: clientes sumidos e recomendações em aberto */
 function useOpportunity(wid: string | null) {
   const [data, setData] = useState<Opportunity | null>(null);
   useEffect(() => {
@@ -37,7 +38,7 @@ function useOpportunity(wid: string | null) {
     (async () => {
       const [c, o, r] = await Promise.all([
         supabase.from('customers').select('id', { count: 'exact', head: true }).eq('workshop_id', wid),
-        fetchAll((a, b) => supabase.from('service_orders').select('id, customer_id, completed_at, price')
+        fetchAll((a, b) => supabase.from('service_orders').select('id, customer_id, completed_at')
           .eq('workshop_id', wid).eq('status', 'completed').is('quote_status', null)
           .not('customer_id', 'is', null).order('id').range(a, b)),
         supabase.from('service_recommendations').select('id', { count: 'exact', head: true })
@@ -45,27 +46,22 @@ function useOpportunity(wid: string | null) {
       ]);
       if (!alive) return;
       const last = new Map<string, number>();
-      let total = 0, n = 0;
-      for (const x of (o.data ?? []) as { customer_id: string; completed_at: string | null; price: number }[]) {
+      for (const x of (o.data ?? []) as { customer_id: string; completed_at: string | null }[]) {
         if (!x.completed_at) continue;
         const t = new Date(x.completed_at).getTime();
         if (t > (last.get(x.customer_id) ?? 0)) last.set(x.customer_id, t);
-        if (Number(x.price) > 0) { total += Number(x.price); n += 1; }
       }
       const cutoff = Date.now() - 182 * 86400000;
       setData({
         customers: c.count ?? 0,
         sleeping: [...last.values()].filter(t => t < cutoff).length,
         recs: r.count ?? 0,
-        ticket: n ? total / n : 0,
       });
     })();
     return () => { alive = false; };
   }, [wid]);
   return data;
 }
-
-const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 function OppStat({ value, label, strong = false }: { value: number; label: string; strong?: boolean }) {
   return (
@@ -117,10 +113,10 @@ export default function PlanoVip() {
         <div className="rounded-3xl bg-gradient-to-br from-steel-900 via-steel-800 to-brand-900 text-white p-6 lg:p-8">
           <div className="text-[11px] font-bold uppercase tracking-widest text-brand-300">⭐ Plano VIP</div>
           <h1 className="text-2xl lg:text-3xl font-bold mt-2 max-w-2xl">
-            Seus clientes antigos voltando — e clientes novos chegando — com a ajuda da IA.
+            A gestão completa da sua oficina, com agentes de IA trabalhando junto.
           </h1>
           <p className="text-steel-300 mt-2 max-w-2xl text-sm">
-            O MecânicoApp já guarda o histórico de cada cliente e carro da sua oficina. No VIP, a gente transforma esse histórico em serviço agendado.
+            Eles atendem no WhatsApp, abrem OS e respondem suas perguntas usando os dados da própria oficina.
           </p>
           {isVip && (
             <div className="mt-4 inline-flex items-center gap-2 bg-signal-500/20 border border-signal-400/40 text-signal-100 rounded-full px-4 py-1.5 text-sm font-semibold">
@@ -139,11 +135,7 @@ export default function PlanoVip() {
               <OppStat value={opp.recs} label="serviços recomendados ainda não feitos" strong />
             </div>
             <p className="text-sm text-steel-700 mt-3">
-              <strong>É esse dinheiro parado que o VIP vai buscar.</strong>
-              {opp.sleeping >= 5 && opp.ticket > 0 && (
-                <> Se só 1 em cada 5 desses clientes voltar, com o seu ticket médio de {brl(opp.ticket)}, são cerca de{' '}
-                  <strong className="text-brand-700">{brl(Math.round(opp.sleeping / 5) * opp.ticket)}</strong> a mais.</>
-              )}
+              No VIP, a IA mostra quem são esses clientes para você chamar de volta.
             </p>
           </div>
         )}
@@ -159,7 +151,7 @@ export default function PlanoVip() {
           ))}
         </div>
         <p className="text-xs text-steel-500 -mt-2">
-          Os módulos são liberados por etapas — oficinas VIP recebem cada novidade primeiro, sem custo adicional.
+          O valor é definido depois de um diagnóstico da sua oficina, conforme as integrações e o uso da IA. A implantação, a personalização e o treinamento são cobrados uma vez.
         </p>
 
         {/* Ação */}
@@ -192,8 +184,8 @@ export default function PlanoVip() {
           <div className="grid sm:grid-cols-3 gap-3">
             {[
               ['1', 'Você solicita', 'Leva 30 segundos, aqui embaixo.'],
-              ['2', 'Nosso time liga', 'Para entender sua oficina e combinar o plano ideal.'],
-              ['3', 'Liberamos o VIP', 'Na hora, direto no seu painel.'],
+              ['2', 'Fazemos o diagnóstico', 'Entendemos sua oficina e apresentamos o valor.'],
+              ['3', 'Implantamos com você', 'Configuração, personalização e treinamento.'],
             ].map(([n, t, d]) => (
               <div key={n} className="flex items-start gap-3 bg-white rounded-2xl px-4 py-3 border border-steel-100">
                 <div className="h-8 w-8 rounded-full bg-brand-500 text-white font-bold grid place-items-center shrink-0">{n}</div>
@@ -208,7 +200,7 @@ export default function PlanoVip() {
             <div>
               <h2 className="text-lg font-bold">Quero ser VIP</h2>
               <p className="text-sm text-steel-500">
-                Deixe seu contato: um colaborador do MecânicoApp liga para você, explica os planos, combina o pagamento e libera o VIP na sua oficina.
+                Deixe seu contato: um colaborador do MecânicoApp liga para você, faz o diagnóstico e apresenta o valor.
                 Sem compromisso.
               </p>
             </div>
@@ -243,7 +235,7 @@ export default function PlanoVip() {
               <p className="text-xs text-steel-500">Da última vez não fechamos — sem problema, pode solicitar de novo quando quiser.</p>
             )}
             <button className="btn-primary btn-lg w-full" disabled={sending}>
-              {sending ? 'Enviando…' : '⭐ Solicitar plano VIP'}
+              {sending ? 'Enviando…' : 'Pedir meu diagnóstico'}
             </button>
           </form>
           </>

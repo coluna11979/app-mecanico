@@ -7,6 +7,8 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/Logo';
 import { DocumentChecklist } from '@/components/signup/DocumentChecklist';
+import { GuestDocuments } from '@/components/signup/GuestDocuments';
+import { WhatsAppHelp } from '@/components/signup/WhatsAppHelp';
 import {
   docSlotsFor, docStates, docsSummary, joinLabels, type SignupRole,
 } from '@/lib/signupDocuments';
@@ -20,15 +22,16 @@ export default function SignupDocuments() {
   const [messages, setMessages] = useState<ApprovalMessage[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [nudge, setNudge] = useState<DocType[]>([]);
+  const [guest, setGuest] = useState(false);
 
-  // Sem sessão (ex.: abriu o link em outro aparelho): entra e volta para cá.
+  // Sem sessão (link do robô do WhatsApp, outro aparelho): envia só com o e-mail, sem login.
   // Confere a sessão antes: logo depois do cadastro ela pode existir e o contexto
-  // ainda não ter atualizado — aí é só esperar, sem mandar para o login.
+  // ainda não ter atualizado — aí é só esperar.
   useEffect(() => {
     if (loading || user) return;
     let cancelled = false;
     void supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled && !data.session) nav('/login?next=/cadastro/documentos', { replace: true });
+      if (!cancelled && !data.session) setGuest(true);
     });
     return () => { cancelled = true; };
   }, [loading, user]);
@@ -72,6 +75,9 @@ export default function SignupDocuments() {
   }
 
   const ready = loaded && !!profile;
+  if (guest && !user) return <GuestDocuments />;
+  // Mensagem curta: a automação do atendimento consulta em que etapa a pessoa está
+  const helpMessage = `Olá! Acabei de me cadastrar como ${role === 'workshop' ? 'oficina' : 'mecânico'} no MecânicoApp`;
 
   return (
     <div className="min-h-screen bg-steel-50 px-4 py-8 sm:py-10">
@@ -95,7 +101,7 @@ export default function SignupDocuments() {
           </h1>
           <p className="mt-1 text-sm leading-relaxed text-steel-600">
             {summary.complete
-              ? 'Recebemos seus documentos. Agora é com a nossa equipe: vamos analisar e te avisar por e-mail.'
+              ? 'Recebemos seus documentos. Toque em "Concluir cadastro" para ver o próximo passo.'
               : 'Sua conta foi criada. Envie os documentos abaixo e seu cadastro já entra em análise.'}
           </p>
 
@@ -137,6 +143,9 @@ export default function SignupDocuments() {
               </Link>
             </div>
           )}
+
+          {/* Conta já criada: "Quero mais informações" leva ao atendimento pelo WhatsApp */}
+          <WhatsAppHelp message={helpMessage} className="mt-4" />
 
           <p className="mt-4 text-center text-[11px] text-steel-400">
             🔒 Seus documentos ficam protegidos. Só a equipe de análise vê.

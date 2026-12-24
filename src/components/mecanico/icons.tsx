@@ -103,6 +103,9 @@ export const IconArrowRight = (p: P) => (
 export const IconCheck = (p: P) => (
   <Svg {...p}><path d="M20 6 9 17l-5-5" /></Svg>
 );
+export const IconMic = (p: P) => (
+  <Svg {...p}><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v4" /></Svg>
+);
 export const IconCar = (p: P) => (
   <Svg {...p}><path d="M5 17H3v-5l2-5h14l2 5v5h-2" /><path d="M3 12h18" /><circle cx="7.5" cy="17" r="2" /><circle cx="16.5" cy="17" r="2" /></Svg>
 );

@@ -7,6 +7,7 @@ import { VEHICLE_CATALOG, VEHICLE_MAKES } from '@/lib/vehicleCatalog';
 import { DEFAULT_MARGIN, loadMargins, subOf, type Margins } from '@/lib/parts';
 import QuickPartModal, { type QuickPartResult } from '@/components/parts/QuickPartModal';
 import { lookupPlate } from '@/lib/techCatalog';
+import { useFeature } from '@/lib/modules';
 import { ENGINE_OPTIONS, carFromPlate, catalogMake, catalogModel, engineHint } from '@/lib/plateToCar';
 
 /** Peça do cadastro, para escolher no kit */
@@ -158,6 +159,7 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
   const [plate, setPlate] = useState('');
   const [plateMsg, setPlateMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const looked = useRef('');
+  const canPlate = useFeature()('consulta.placa');
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
   /** Motor ("1.0"); vazio = qualquer motor */
@@ -217,6 +219,8 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
         applyCar(p, mk, mk ? catalogModel(mk, r.model).model : (r.model ?? ''), r.year, engineHint(r.notes, r.model));
         return;
       }
+      // Sem a consulta de placa no plano: só os carros já cadastrados na loja
+      if (!canPlate) { setPlateMsg({ ok: false, text: 'Placa não cadastrada na loja. Escolha o carro abaixo.' }); return; }
       await query(p, false);
     })();
   }, [plate, wid]); // eslint-disable-line react-hooks/exhaustive-deps

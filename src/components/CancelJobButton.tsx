@@ -202,7 +202,7 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
     </button>
   ) : (
     <button onClick={openModal}
-      className={`text-xs text-steel-400 hover:text-alert-600 underline-offset-2 hover:underline ${className}`}>
+      className={`min-h-[44px] text-xs text-steel-500 hover:text-alert-600 underline-offset-2 hover:underline ${className}`}>
       {isAd ? 'Cancelar anúncio' : 'Cancelar demanda'}{feeChip}
     </button>
   );

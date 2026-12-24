@@ -23,6 +23,7 @@ const NAV_GROUPS: NavGroup[] = [
       badge: b => b.leadsEmPipeline, badgeTone: 'neutral' },
     { to: '/admin/vendas', label: 'Assistente de vendas', icon: IconSpark },
      { to: '/admin/marketing', label: 'Marketing',     icon: IconMegaphone },
+    { to: '/admin/conteudo',  label: 'Central de conteúdo', icon: IconBoard },
     { to: '/admin/material-grafico', label: 'Material gráfico', icon: IconPrinter },
     { to: '/admin/kit-marca', label: 'Kit da marca', icon: IconPalette },
   ]},
@@ -50,6 +51,7 @@ const NAV_GROUPS: NavGroup[] = [
   ]},
   { label: 'Sistema', items: [
     { to: '/admin/agentes',       label: 'Agentes',       icon: IconSpark },
+    { to: '/admin/consumo-ia',    label: 'Consumo de IA', icon: IconChart },
     { to: '/admin/modulos',       label: 'Módulos',       icon: IconGrid },
     { to: '/admin/catalogo-tecnico', label: 'Catálogo técnico', icon: IconWrench },
     { to: '/admin/avisos',        label: 'Avisos',        icon: IconMegaphone },

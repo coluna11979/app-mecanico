@@ -21,12 +21,15 @@ import { formatBRL, pricingLabel } from '@/lib/payment';
 import { jobDraftKey, jobDraftOriginKey, markPlatformItems } from '@/lib/callMechanic';
 import StackBoard from '@/components/marketplace/StackBoard';
 import VehiclePicker from '@/components/marketplace/VehiclePicker';
+import { DemandPreview, DemandStrip } from '@/components/marketplace/DemandPreview';
+import MicButton from '@/components/agents/MicButton';
 import { useStoredOpen } from '@/hooks/useStoredOpen';
 import { splitJobVehicle } from '@/lib/jobDescription';
 import RateMechanicModal from '@/components/marketplace/RateMechanic';
 import { AcceptedMechanicRow, type AcceptedMechanic } from '@/components/marketplace/AcceptedMechanic';
-import { FavoriteMechanics, PlatformHero, StatusCounters, type HomeMechanic } from '@/components/marketplace/PlatformHome';
-import { QuickCall, SERVICE_SHORTCUTS, estimatePrice, medianRate, type ServiceShortcut } from '@/components/marketplace/QuickCall';
+import { AvailableMechanics, CallAgain, DemandHero, HowItWorks, JobProgress } from '@/components/marketplace/DemandBoard';
+import { FavoriteMechanics, StatusCounters, type HomeMechanic } from '@/components/marketplace/PlatformHome';
+import { SERVICE_SHORTCUTS, estimatePrice, medianRate, type ServiceShortcut } from '@/components/marketplace/QuickCall';
 import { PanelTour, tourSeen, type TourStep } from '@/components/marketplace/PanelTour';
 import {
   IconAlert, IconArchive, IconArrowLeft, IconArrowRight, IconBell, IconCalendar, IconCar, IconCheck, IconChevronDown, IconClipboardCheck,
@@ -66,18 +69,22 @@ type JobMode = 'open' | 'favorites' | 'direct';
 const TOUR_STEPS: TourStep[] = [
   { target: 'hero', title: 'Chame um mecânico em minutos',
     body: 'Em "Nova demanda" você diz o serviço, o carro, o valor e quando precisa. Os mecânicos disponíveis recebem na hora e o primeiro que aceitar vai até a oficina.' },
+  { target: 'atalhos', title: 'Os serviços mais pedidos',
+    body: 'Um toque abre a demanda com a descrição pronta: confira, coloque o valor e publique. Tem mais de um serviço? Junte todos numa demanda só.' },
+  { target: 'solicitacoes', title: 'Acompanhe ao vivo',
+    body: 'Aqui você vê quem aceitou, quando o mecânico sai e chega, e o andamento do serviço. No fim, avalie o mecânico.' },
+  { target: 'mecanicos', title: 'Quem está disponível agora',
+    body: 'Veja a nota, os serviços feitos e a especialidade. "Chamar" envia o convite direto para aquele mecânico.' },
+  { target: 'repetir', title: 'Chamar de novo',
+    body: 'Os últimos serviços feitos ficam à mão. Repita para qualquer mecânico ou chame o mesmo da outra vez.' },
   { target: 'empilhados', title: 'Serviços empilhados',
     body: 'O que a equipe separou para um mecânico da plataforma fica aqui. Envie um, ou marque vários para um mecânico só fazer tudo junto.' },
-  { target: 'contadores', title: 'Seus pedidos num relance',
-    body: 'Quantas demandas estão em busca, aceitas, em execução e concluídas. Toque num número para ir direto à lista.' },
-  { target: 'atalhos', title: 'Atalhos de serviço',
-    body: 'Os serviços mais pedidos já com a descrição pronta. Um toque abre a demanda preenchida, é só conferir e publicar.' },
   { target: 'preferidos', title: 'Meus preferidos',
     body: 'Marque com a estrela os mecânicos em quem você confia. Aqui você vê quem está disponível e chama direto, com um toque.' },
-  { target: 'solicitacoes', title: 'Acompanhe cada demanda',
-    body: 'Aqui você vê quem aceitou, quando o mecânico chega e o andamento do serviço. No fim, avalie o mecânico.' },
+  { target: 'contadores', title: 'Seus pedidos num relance',
+    body: 'Quantas demandas estão em busca, aceitas, em execução e concluídas. Toque num número para ir direto à lista.' },
   { target: 'historico', title: 'Histórico',
-    body: 'Demandas concluídas e canceladas ficam guardadas aqui. Dá para repetir uma demanda antiga sem digitar tudo de novo.' },
+    body: 'Demandas concluídas e canceladas ficam guardadas aqui.' },
   { target: 'ajuda', title: 'Pronto!',
     body: 'Quando quiser rever este guia, toque em "Como usar" aqui no topo.' },
 ];
@@ -146,6 +153,8 @@ export default function WorkshopDashboard() {
   /** Aguardando aceite fica recolhido (a oficina abre quando quiser) */
   const [waitingOpen, toggleWaiting] = useStoredOpen(currentWorkshop?.id ? `oficina_aguardando_open:${currentWorkshop.id}` : null);
   // Oficina "Só mecânicos": pode informar quanto vai cobrar do cliente (quem tem OS tem o valor pela OS)
+  /** Consulta de placa liberada no plano: a placa pode buscar o carro no serviço pago */
+  const canLookupPlate = useWorkshopModules(s => s.loaded && !s.off.includes('consulta') && !s.off.includes('consulta.placa'));
   const platformOnly = useWorkshopModules(s => s.loaded && isPlatformOnly(s.off));
   /** Valor cobrado do cliente digitado no formulário (null = não informou) */
   const chargeOf = (f: NewJob) => {
@@ -153,6 +162,20 @@ export default function WorkshopDashboard() {
     const n = raw === '' ? null : Number(raw);
     return n != null && n >= 0 ? n : null;
   };
+
+  /** Demandas que um mecânico acabou de aceitar com a tela aberta (o card acende por alguns segundos) */
+  const [justAccepted, setJustAccepted] = useState<Set<string>>(new Set());
+  const lastMechanic = useRef<{ wid: string; by: Map<string, string | null> } | null>(null);
+  useEffect(() => {
+    const wid = currentWorkshop?.id;
+    if (!wid || active.some(j => j.workshop_id !== wid)) return;
+    const prev = lastMechanic.current?.wid === wid ? lastMechanic.current.by : null;
+    lastMechanic.current = { wid, by: new Map(active.map(j => [j.id, j.mechanic_id])) };
+    const now = active.filter(j => j.mechanic_id && prev?.has(j.id) && !prev.get(j.id)).map(j => j.id);
+    if (!now.length) return;
+    setJustAccepted(s => new Set([...s, ...now]));
+    setTimeout(() => setJustAccepted(s => new Set([...s].filter(id => !now.includes(id)))), 15000);
+  }, [active, currentWorkshop?.id]);
 
   const inviteName = (j: Job) => (j.invited_mechanic_id && inviteNames[j.invited_mechanic_id]) || 'o mecânico';
 
@@ -190,7 +213,12 @@ export default function WorkshopDashboard() {
       }))));
   }, [favorites]);
 
-  /** "Chamar" num preferido: Nova demanda já como convite direto para ele */
+  /** Convite direto: o nome fica no topo do formulário desde o passo 1 */
+  const inviteTo = mode === 'direct' && pickedMechanic
+    ? mechanics.find(m => m.id === pickedMechanic)?.name ?? favMechanics.find(m => m.id === pickedMechanic)?.name ?? acceptedBy[pickedMechanic]?.name ?? ''
+    : '';
+
+  /** "Chamar" num mecânico: Nova demanda já como convite direto para ele */
   function openInvite(mechanicId: string) {
     if (hasPendingFees) return;
     openCreateModal();
@@ -363,6 +391,14 @@ export default function WorkshopDashboard() {
     setModal(true);
   }
 
+  /** Ninguém disponível agora: Nova demanda já marcada para amanhã, 8h */
+  function openTomorrow() {
+    if (hasPendingFees) return;
+    openCreateModal();
+    const at = dateOptions().find(o => o.label.startsWith('Amanhã'))?.value ?? '';
+    setForm(f => ({ ...f, scheduled_at: at }));
+  }
+
   /** Atalhos marcados: abre a demanda já escrita (um ou vários serviços para um mecânico), pelo serviço,
    *  com o tempo típico somado. O valor vem VAZIO: a estimativa aparece só como dica ("Usar") no passo 2,
    *  para ninguém empilhar/publicar um valor que não escolheu. */
@@ -377,7 +413,7 @@ export default function WorkshopDashboard() {
       pricing: 'fixed', max_hours: String(hours), total: '',
     };
     setEditingId(null); setDraftRestored(false); setDraftOrigin(null); setFormError(null);
-    setForm(next); persistDraft(next);
+    setForm(next); // só vira rascunho quando a pessoa mexer: um toque sem querer não deixa nada salvo
     setMode('open'); setPickedMechanic(''); setMechSearch('');
     setModal(true);
   }
@@ -418,7 +454,7 @@ export default function WorkshopDashboard() {
     const t = splitJobVehicle(j.title, j.description);
     const next: NewJob = { ...EMPTY, title: t.title, description: t.description, ...priceForm(j) };
     setEditingId(null); setDraftRestored(false); setDraftOrigin(null); setFormError(null);
-    setForm(next); persistDraft(next);
+    setForm(next); // só vira rascunho quando a pessoa mexer: um toque sem querer não deixa nada salvo
     const mech = sameMechanic ? j.mechanic_id ?? '' : '';
     setMode(mech ? 'direct' : 'open'); setPickedMechanic(mech); setMechSearch('');
     setModal(true);
@@ -637,7 +673,7 @@ export default function WorkshopDashboard() {
   }, [modal]);
 
   // Guia da tela: abre sozinho no primeiro acesso de cada usuário; depois só pelo "Como usar"
-  const tourKey = `oficina_tour_demandas_v1:${user?.id ?? ''}`;
+  const tourKey = `oficina_tour_demandas_v2:${user?.id ?? ''}`;
   const [tourOpen, setTourOpen] = useState(false);
   useEffect(() => {
     if (!user?.id || shopLoading || modal || tourSeen(tourKey)) return;
@@ -675,14 +711,14 @@ export default function WorkshopDashboard() {
 
       {/* Computador: largura máxima e duas colunas (trabalho à esquerda, pedidos e mecânicos à direita).
           Celular: uma coluna só, na mesma ordem de antes. */}
-      <div className="max-w-6xl mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5 lg:items-start">
+      <div className="max-w-6xl mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_290px] xl:grid-cols-[minmax(0,1fr)_320px] lg:gap-5 lg:items-start">
       <div className="min-w-0">
 
       {/* Conteúdo do admin (banners, dicas, benefícios): posições em Marketing → Banners */}
       <PanelSlot panel="oficina_demandas" at="topo" className="mb-4" />
 
-      {/* O que se faz aqui, em um botão */}
-      <PlatformHero available={mechanics.length} onCall={() => openCreateModal()}
+      {/* A pergunta, quem está disponível e os serviços mais pedidos a um toque */}
+      <DemandHero available={mechanics.length} onCall={() => openCreateModal()} onShortcut={openShortcut}
         disabled={shopLoading || hasPendingFees} locked={hasPendingFees} onHelp={() => setTourOpen(true)} />
       <PanelSlot panel="oficina_demandas" at="apos-nova-demanda" className="mb-4" />
 
@@ -691,29 +727,6 @@ export default function WorkshopDashboard() {
 
       {/* Carteira: saldo baixo ou novidade */}
       <WalletBanner workshopId={currentWorkshop?.id ?? null} className="mb-4" />
-
-      {/* Serviços empilhados: esperando mecânico da plataforma (a gestão junta e gera a demanda) */}
-      {currentWorkshop?.id && !hasPendingFees && (
-        <div data-tour="empilhados"><StackBoard wid={currentWorkshop.id} reloadKey={stackVer} onGenerate={() => openCreateModal(true)} /></div>
-      )}
-
-      {/* Como estão os pedidos (oficina que nunca pediu não vê quatro zeros) */}
-      {!firstTime && <div className="lg:hidden" data-tour="contadores">{counters()}</div>}
-      <PanelSlot panel="oficina_demandas" at="apos-contadores" className="mb-4" />
-
-      {/* Atalhos dos serviços mais pedidos (um toque abre a demanda pronta) */}
-      <div data-tour="atalhos">
-        <QuickCall mechanics={mechanics} disabled={shopLoading || hasPendingFees} onShortcut={openShortcut} compact
-          storageKey={currentWorkshop?.id ? `oficina_atalhos_open:${currentWorkshop.id}` : null} />
-      </div>
-      <PanelSlot panel="oficina_demandas" at="apos-atalhos" className="mb-4" />
-
-      {/* Meus preferidos (recolhido): quem a oficina marcou com ⭐, com "Chamar" direto */}
-      <div className="lg:hidden" data-tour="preferidos">
-        <FavoriteMechanics mechanics={favMechanics} onCall={openInvite} disabled={shopLoading || hasPendingFees}
-          storageKey={currentWorkshop?.id ? `oficina_preferidos_open:${currentWorkshop.id}` : null} />
-      </div>
-      <PanelSlot panel="oficina_demandas" at="apos-preferidos" className="mb-4" />
 
       {/* Números do período (gasto, tempos, ranking) ficam no Painel da Plataforma: esta é a tela de trabalho */}
 
@@ -835,9 +848,20 @@ export default function WorkshopDashboard() {
       {/* Demandas ativas — agrupadas pela etapa em que estão */}
       {(() => {
         const buckets = groupActive(active);
+        // Um card por demanda, do que pede ação agora ao que ainda espera aceite
+        const live = ACTIVE_GROUPS.filter(g => g.key !== 'waiting').flatMap(g => buckets[g.key]);
+        const waiting = buckets.waiting;
+        const waitingShown = waitingOpen ? waiting : waiting.slice(0, WAITING_FEW);
 
         const renderCard = (j: Job) => (
-          <div key={j.id} className={`rounded-xl bg-white border p-4 min-w-0 ${awaitingPayment(j) ? 'border-brand-500 ring-1 ring-brand-500' : 'border-steel-200'}`}>
+          <div key={j.id} className={`rounded-2xl bg-white border p-4 min-w-0 transition-shadow duration-700 ${
+            justAccepted.has(j.id) ? 'border-signal-500 ring-4 ring-signal-500/25'
+            : awaitingPayment(j) ? 'border-brand-500 ring-1 ring-brand-500' : 'border-steel-200'}`}>
+            {justAccepted.has(j.id) && (
+              <div role="status" className="mb-3 flex items-center gap-2 rounded-xl bg-signal-50 px-3 py-2.5 text-sm font-bold text-signal-800 animate-rise">
+                <IconCheck className="w-4 h-4 shrink-0" />{firstName((j.mechanic_id && acceptedBy[j.mechanic_id]?.name) || 'Um mecânico')} aceitou a sua demanda
+              </div>
+            )}
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-steel-900 leading-snug line-clamp-2 break-words">{j.title}</div>
@@ -854,6 +878,7 @@ export default function WorkshopDashboard() {
                 </div>
               </div>
             </div>
+            <JobProgress job={j} />
             {j.mechanic_id && acceptedBy[j.mechanic_id] && (
               <AcceptedMechanicRow j={j} m={acceptedBy[j.mechanic_id]}
                 onChanged={() => { if (currentWorkshop?.id) fetchJobs(currentWorkshop.id); }} />
@@ -867,9 +892,9 @@ export default function WorkshopDashboard() {
             )}
             {waitingNoAccept(j) && (
               <div className="mt-2 flex items-center justify-between gap-3 text-[12px] text-pending-800 bg-pending-50 border border-pending-200 rounded-lg px-2.5 py-2 leading-snug">
-                <span className="flex items-start gap-1.5"><IconClock className="w-3.5 h-3.5 mt-0.5 shrink-0" /><span>Ninguém aceitou há <strong>{waitedLabel(j)}</strong>. Aumentar o valor costuma resolver.</span></span>
+                <span className="flex items-start gap-1.5"><IconClock className="w-3.5 h-3.5 mt-0.5 shrink-0" /><span>Aberta há <strong>{waitedLabel(j)}</strong>. Aumentar o valor costuma trazer o aceite.</span></span>
                 <button type="button" onClick={() => openEditModal(j)}
-                  className="shrink-0 h-9 px-3 rounded-lg bg-brand-500 text-white text-xs font-bold active:scale-95">Aumentar valor</button>
+                  className="shrink-0 h-11 px-3 rounded-lg bg-brand-500 text-white text-xs font-bold active:scale-95">Aumentar valor</button>
               </div>
             )}
             {j.scheduled_at && (
@@ -886,7 +911,7 @@ export default function WorkshopDashboard() {
                   </Link>
                 ) : j.mechanic_id && j.en_route_at ? (
                   <Link to={`/oficina/job/${j.id}/tracking`}
-                    className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-10 px-4 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.99]">
+                    className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-11 px-4 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.99]">
                     <IconMap className="w-4 h-4" />Ver no mapa
                   </Link>
                 ) : j.mechanic_id ? (
@@ -900,7 +925,7 @@ export default function WorkshopDashboard() {
               </div>
               {j.status === 'open' && !j.mechanic_id && (
                 <button type="button" onClick={() => openEditModal(j)}
-                  className="shrink-0 h-10 px-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 active:text-brand-700">
+                  className="shrink-0 h-11 px-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 active:text-brand-700">
                   <IconPencil className="w-3.5 h-3.5" />Editar
                 </button>
               )}
@@ -913,67 +938,65 @@ export default function WorkshopDashboard() {
 
         if (active.length === 0) {
           return (
-            <section id="minhas-solicitacoes" data-tour="solicitacoes" className="mb-8 scroll-mt-4">
-              <h2 className="text-[15px] lg:text-lg font-bold mb-3">Minhas solicitações</h2>
-              <div className="rounded-xl bg-white border border-steel-200 text-center px-5 py-8">
-                <IconClipboardCheck className="mx-auto w-7 h-7 text-steel-300" />
-                <div className="font-semibold text-steel-900 mt-3">Nenhuma solicitação em andamento</div>
-                <p className="text-sm text-steel-600 mt-1">Chame um mecânico e acompanhe tudo por aqui: aceite, chegada e serviço.</p>
-                <button type="button" onClick={() => openCreateModal()} disabled={shopLoading || hasPendingFees}
-                  className="mt-4 inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-brand-500 text-white font-bold active:scale-[0.99] hover:bg-brand-600 transition disabled:opacity-50">
-                  <IconPlus className="w-5 h-5" />Chamar mecânico agora
-                </button>
-              </div>
+            <section id="minhas-solicitacoes" data-tour="solicitacoes" className="mb-6 scroll-mt-4">
+              {firstTime ? <HowItWorks /> : (
+                <div className="rounded-2xl bg-white border border-steel-200 px-4 py-4 flex items-center gap-3">
+                  <IconClipboardCheck className="w-6 h-6 shrink-0 text-steel-400" />
+                  <div className="min-w-0">
+                    <div className="font-semibold text-steel-900">Nenhuma demanda em andamento</div>
+                    <p className="text-sm text-steel-600 mt-0.5">Quando você publicar, o aceite, a chegada e o serviço aparecem aqui ao vivo.</p>
+                  </div>
+                </div>
+              )}
             </section>
           );
         }
 
+        const cards = [...live, ...waitingShown];
         return (
-          <div id="minhas-solicitacoes" data-tour="solicitacoes" className="mb-8 scroll-mt-4">
-            {ACTIVE_GROUPS.map(g => {
-              const jobs = buckets[g.key];
-              if (jobs.length === 0) return null;
-              // Aguardando aceite: recolhido, a oficina abre quando quiser (como o Histórico)
-              if (g.key === 'waiting') {
-                const late = jobs.filter(j => waitingNoAccept(j)).length;
-                return (
-                  <section key={g.key} className="mb-6">
-                    <button type="button" onClick={toggleWaiting} aria-expanded={waitingOpen}
-                      className="w-full rounded-xl bg-white border border-steel-200 px-4 py-3.5 flex items-center gap-3 text-left hover:bg-steel-50 transition">
-                      <IconMegaphone className="w-5 h-5 shrink-0 text-steel-400" />
-                      <span className="flex-1 min-w-0">
-                        <span className="flex items-center gap-2">
-                          <span className="font-semibold text-steel-900">Aguardando aceite</span>
-                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${g.badge}`}>{jobs.length}</span>
-                        </span>
-                        <span className={`block text-xs mt-0.5 ${late ? 'text-pending-700 font-semibold' : 'text-steel-500'}`}>
-                          {late
-                            ? `${late === 1 ? '1 sem aceite há muito tempo' : `${late} sem aceite há muito tempo`}: aumentar o valor costuma resolver`
-                            : 'Publicadas para os mecânicos, esperando alguém aceitar'}
-                        </span>
-                      </span>
-                      <IconChevronDown className={`w-4 h-4 text-steel-400 shrink-0 transition-transform ${waitingOpen ? 'rotate-180' : ''}`} />
-                    </button>
-                    {waitingOpen && <div className="grid md:grid-cols-2 gap-3 mt-2.5">{jobs.map(renderCard)}</div>}
-                  </section>
-                );
-              }
-              return (
-                <section key={g.key} className="mb-6">
-                  <div className="flex items-center gap-2 mb-2.5">
-                    <g.icon className="w-[18px] h-[18px] text-steel-500" />
-                    <h2 className="text-[15px] lg:text-lg font-bold">{g.title}</h2>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${g.badge}`}>{jobs.length}</span>
-                  </div>
-                  <div className="grid md:grid-cols-2 gap-3">{jobs.map(renderCard)}</div>
-                </section>
-              );
-            })}
-          </div>
+          <section id="minhas-solicitacoes" data-tour="solicitacoes" className="mb-6 scroll-mt-4">
+            <div className="flex items-center gap-2 mb-2.5">
+              <h2 className="text-lg font-bold text-steel-900">Acontecendo agora</h2>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-steel-200 text-steel-700">{active.length}</span>
+            </div>
+            <div className={`grid gap-3 ${cards.length > 1 ? 'md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2' : ''}`}>{cards.map(renderCard)}</div>
+            {waiting.length > WAITING_FEW && (
+              <button type="button" onClick={toggleWaiting} aria-expanded={waitingOpen}
+                className="mt-2 w-full h-11 inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-brand-600 hover:bg-brand-50 transition">
+                {waitingOpen ? 'Mostrar menos' : `Ver mais ${waiting.length - WAITING_FEW} aguardando aceite`}
+                <IconChevronDown className={`w-4 h-4 transition-transform ${waitingOpen ? 'rotate-180' : ''}`} />
+              </button>
+            )}
+          </section>
         );
       })()}
 
       <PanelSlot panel="oficina_demandas" at="apos-solicitacoes" className="mb-6" />
+
+      {/* Quem pode vir agora (no computador fica na coluna lateral) */}
+      <div className="lg:hidden" data-tour="mecanicos">
+        <AvailableMechanics mechanics={mechanics} favorites={favorites} onCall={openInvite} onSchedule={openTomorrow}
+          disabled={shopLoading || hasPendingFees} />
+      </div>
+
+      {!hasPendingFees && <CallAgain history={history} names={inviteNames} onRepeat={openRepeat} />}
+
+      {/* Serviços empilhados: esperando mecânico da plataforma (a gestão junta e gera a demanda) */}
+      {currentWorkshop?.id && !hasPendingFees && (
+        <div data-tour="empilhados"><StackBoard wid={currentWorkshop.id} reloadKey={stackVer} onGenerate={() => openCreateModal(true)} /></div>
+      )}
+      <PanelSlot panel="oficina_demandas" at="apos-atalhos" className="mb-5" />
+
+      {/* Meus preferidos (recolhido): quem a oficina marcou com ⭐, com "Chamar" direto */}
+      <div className="lg:hidden" data-tour="preferidos">
+        <FavoriteMechanics mechanics={favMechanics} onCall={openInvite} disabled={shopLoading || hasPendingFees}
+          storageKey={currentWorkshop?.id ? `oficina_preferidos_open:${currentWorkshop.id}` : null} />
+      </div>
+      <PanelSlot panel="oficina_demandas" at="apos-preferidos" className="mb-5" />
+
+      {/* Números dos pedidos (oficina que nunca pediu não vê quatro zeros) */}
+      {!firstTime && <div className="lg:hidden" data-tour="contadores">{counters()}</div>}
+      <PanelSlot panel="oficina_demandas" at="apos-contadores" className="mb-5" />
 
       {/* Histórico — fechado por padrão; a oficina escolhe abrir */}
       <div id="historico" data-tour="historico" className="scroll-mt-4"><HistorySection history={history} workshopId={currentWorkshop?.id ?? null}
@@ -982,6 +1005,10 @@ export default function WorkshopDashboard() {
 
       {/* Coluna lateral (só no computador) */}
       <aside className="hidden lg:block space-y-4 sticky top-4">
+        <div data-tour="mecanicos">
+          <AvailableMechanics mechanics={mechanics} favorites={favorites} onCall={openInvite} onSchedule={openTomorrow}
+            disabled={shopLoading || hasPendingFees} list />
+        </div>
         {!firstTime && <div data-tour="contadores">{counters(true)}</div>}
         <div data-tour="preferidos">
           <FavoriteMechanics mechanics={favMechanics} onCall={openInvite} disabled={shopLoading || hasPendingFees} list
@@ -1009,8 +1036,18 @@ export default function WorkshopDashboard() {
               if (!editingId && Date.now() < submitLockUntil.current) { e.preventDefault(); return; }
               createJob(e);
             }}
-            className="bg-white w-full sm:rounded-2xl sm:max-w-lg sm:shadow-2xl rounded-t-3xl max-h-[92vh] flex flex-col"
+            className={`bg-white w-full sm:rounded-2xl sm:shadow-2xl rounded-t-3xl max-h-[92vh] flex overflow-hidden ${editingId ? 'sm:max-w-lg' : 'sm:max-w-lg md:max-w-[880px] md:h-[min(92vh,720px)]'}`}
           >
+            {!editingId && (
+              <DemandPreview d={{
+                step, available: mechanics.length, service: form.title.trim(), vehicle: form.vehicle?.trim() ?? '',
+                price: estimated > 0 ? `R$ ${formatBRL(estimated)}` : '',
+                when: form.scheduled_at ? formatScheduled(new Date(form.scheduled_at).toISOString()) : 'O quanto antes',
+                who: mode === 'open' ? 'Todos os mecânicos disponíveis' : mode === 'favorites' ? 'Seus preferidos'
+                  : pickedMechanic ? `Convite para ${inviteTo || 'o mecânico escolhido'}` : '',
+              }} />
+            )}
+            <div className="flex-1 min-w-0 flex flex-col">
             {/* Sheet handle (mobile) */}
             <div className="flex justify-center pt-3 pb-1 sm:hidden">
               <div className="w-10 h-1 bg-steel-200 rounded-full" />
@@ -1021,7 +1058,7 @@ export default function WorkshopDashboard() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-brand-600">
-                    {editingId ? 'Editar demanda' : 'Nova demanda'}
+                    {editingId ? 'Editar demanda' : inviteTo ? `Convite para ${inviteTo}` : 'Nova demanda'}
                   </div>
                   <h2 className="text-xl font-bold tracking-tight text-steel-900 mt-0.5">
                     {editingId ? 'Ajuste os detalhes' : FORM_STEPS[step - 1].title}
@@ -1068,12 +1105,9 @@ export default function WorkshopDashboard() {
 
               {/* Título */}
               <div>
-                <label className="label" htmlFor="job-title">Serviço</label>
-                <input id="job-title" className="input" placeholder="Ex.: Troca de pastilha de freio" autoComplete="off"
-                  value={form.title} onChange={set('title')} />
-                {/* Atalhos: um toque preenche serviço, detalhes e tempo (o carro e o valor ficam como estão) */}
+                {/* Um toque preenche serviço, detalhes e tempo (o carro e o valor ficam como estão) */}
                 {!editingId && !form.service_order_id && !form.stacked_service_ids?.length && (
-                  <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Atalhos de serviço">
+                  <div className="mb-3 grid grid-cols-4 gap-2" role="group" aria-label="Serviços mais pedidos">
                     {SERVICE_SHORTCUTS.map(s => {
                       const on = form.title === s.title;
                       return (
@@ -1082,32 +1116,41 @@ export default function WorkshopDashboard() {
                             const next = { ...f, title: s.title, description: s.description, pricing: 'fixed' as const, max_hours: String(s.hours) };
                             persistDraft(next); return next;
                           })}
-                          className={`min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-full border text-xs font-semibold active:scale-95 transition ${
-                            on ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-steel-200 bg-white text-steel-700 hover:border-brand-300'}`}>
-                          <s.icon className="w-3.5 h-3.5" />{s.label}
+                          className={`min-w-0 min-h-[72px] flex flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-2 text-center active:scale-[0.97] transition ${
+                            on ? 'border-brand-500 bg-brand-500 text-white' : 'border-steel-200 bg-white text-steel-800 hover:border-brand-300 hover:bg-brand-50'}`}>
+                          <s.icon className={`w-5 h-5 ${on ? 'text-white' : 'text-brand-600'}`} />
+                          <span className="text-[11.5px] sm:text-xs font-semibold leading-tight">{s.label}</span>
                         </button>
                       );
                     })}
                   </div>
                 )}
+                <label className="label" htmlFor="job-title">Serviço</label>
+                <input id="job-title" className="input" placeholder="Escolha acima ou escreva o serviço" autoComplete="off"
+                  value={form.title} onChange={set('title')} />
               </div>
 
               {/* Veículo: só na demanda avulsa (a que vem de OS/empilhados já traz os carros) */}
               {!editingId && !form.service_order_id && !form.stacked_service_ids?.length && (
                 <div>
                   <label className="label" htmlFor="job-vehicle">Veículo</label>
-                  <VehiclePicker value={form.vehicle ?? ''}
+                  <VehiclePicker value={form.vehicle ?? ''} workshopId={currentWorkshop?.id} canLookup={canLookupPlate}
                     icon={<IconCar className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-steel-400 pointer-events-none" />}
                     onChange={val => setForm(f => { const next = { ...f, vehicle: val }; persistDraft(next); return next; })} />
-                  <div className="text-xs text-steel-500 mt-1.5">Digite o carro e escolha na lista. O mecânico vê em qual carro vai trabalhar.</div>
                 </div>
               )}
 
               {/* Descrição */}
               <div>
-                <label className="label" htmlFor="job-details">Detalhes <span className="normal-case tracking-normal font-normal text-steel-400">· opcional</span></label>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label className="label !mb-0" htmlFor="job-details">Detalhes <span className="normal-case tracking-normal font-normal text-steel-500">· opcional</span></label>
+                  <MicButton label="Falar" onText={t => setForm(f => {
+                    const next = { ...f, description: f.description.trim() ? `${f.description.trim()}\n${t}` : t };
+                    persistDraft(next); return next;
+                  })} />
+                </div>
                 <textarea id="job-details" className="input" rows={3}
-                  placeholder="Sintoma, peças que a oficina fornece, ferramenta necessária…"
+                  placeholder="Escreva ou fale: sintoma, peças que a oficina fornece, ferramenta necessária…"
                   value={form.description} onChange={set('description')} />
               </div>
               </>}
@@ -1115,6 +1158,7 @@ export default function WorkshopDashboard() {
               {/* Passo 2: quanto */}
               {showStep(2) && (
               <div>
+                {!editingId && <div className="mb-4 md:mb-0"><DemandStrip service={form.title.trim()} vehicle={form.vehicle?.trim() ?? ''} /></div>}
                 {(editingId || hourOpt || form.pricing === 'hour') && <>
                 <div className="label">Forma de pagamento</div>
                 <div className="flex gap-1 bg-steel-100 rounded-xl p-1 mb-4">
@@ -1397,7 +1441,7 @@ export default function WorkshopDashboard() {
                     : picked ? `Convite para ${picked}` : 'Escolha o mecânico acima'],
                 ];
                 return (
-                  <div className="rounded-xl bg-steel-50 ring-1 ring-steel-200 p-3.5">
+                  <div className="md:hidden rounded-xl bg-steel-50 ring-1 ring-steel-200 p-3.5">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-steel-500 mb-2">Resumo da demanda</div>
                     <dl className="space-y-1.5 text-sm">
                       {rows.map(([k, v]) => (
@@ -1451,6 +1495,7 @@ export default function WorkshopDashboard() {
                 )}
               </div>
             </div>
+            </div>
           </form>
         </div>
       )}
@@ -1460,7 +1505,7 @@ export default function WorkshopDashboard() {
 
 /** Passos da Nova demanda: nome curto (barra de etapas), título e apoio */
 const FORM_STEPS = [
-  { short: 'Serviço', title: 'Qual serviço você precisa?', sub: 'Descreva o trabalho e o carro.' },
+  { short: 'Serviço', title: 'Qual serviço você precisa?', sub: 'Toque no serviço e informe o carro.' },
   { short: 'Valor',   title: 'Quanto você vai pagar?',     sub: 'Valor fechado: o mecânico sabe quanto recebe antes de aceitar.' },
   { short: 'Envio',   title: 'Quando e para quem?',        sub: 'Confira o resumo e publique.' },
 ];
@@ -1477,6 +1522,9 @@ const ACTIVE_GROUPS: { key: ActiveGroup; title: string; icon: typeof IconWrench;
   { key: 'scheduled', title: 'Agendados',          icon: IconCalendar,  badge: 'bg-pending-500/15 text-pending-700' },
   { key: 'waiting',   title: 'Aguardando aceite',  icon: IconMegaphone, badge: 'bg-steel-200 text-steel-700'        },
 ];
+
+/** Quantas demandas sem aceite aparecem antes do "Ver mais" */
+const WAITING_FEW = 2;
 
 /** Mecânico na oficina esperando o pagamento para começar */
 const awaitingPayment = (j: Job) => j.status === 'assigned' && !!j.arrived_at && !j.pix_paid_at;

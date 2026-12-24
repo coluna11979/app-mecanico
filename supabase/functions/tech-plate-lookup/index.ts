@@ -3,7 +3,7 @@
 //   1) carro já cadastrado nos clientes da oficina (grátis)
 //   2) placa já consultada por qualquer oficina (cache, grátis)
 //   3) serviço pago de consulta de placa (Simples API) — grava no cache
-// Só oficinas com o módulo `consulta` ligado, com teto diário de consultas pagas por oficina.
+// Só oficinas com o módulo `consulta` e a ferramenta `consulta.placa` (fora do plano Gestão Completa) ligados, com teto diário de consultas pagas por oficina.
 // A chave fica em app_settings.plate_api_token (Admin → Configurações), nunca no navegador.
 // O cache guarda só o que a oficina usa (nada de tabela FIPE, preços ou ficha técnica de fábrica).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
@@ -57,6 +57,10 @@ Deno.serve(async (req) => {
     return json({ error: 'Módulo Consulta técnica não está ligado para esta oficina.' }, 403);
   }
 
+  if ((mods.disabled_modules ?? []).includes('consulta.placa')) {
+    return json({ error: 'A consulta de placa não faz parte do plano desta oficina.' }, 403);
+  }
+
   // 1) Carro de cliente desta oficina (também pela RLS do usuário)
   const { data: own } = await userClient.from('vehicles')
     .select('id, plate, make, model, year, color, tech_vehicle_id').eq('workshop_id', workshopId).eq('plate', plate).limit(1).maybeSingle();
@@ -101,6 +105,12 @@ Deno.serve(async (req) => {
     return json({ status: 'unavailable', plate });
   }
   const data = await res.json().catch(() => null);
+  // Cada chamada ao serviço pago fica registrada com quem pediu (painel Admin → Consumo)
+  const { error: logErr } = await admin.from('ai_usage_log').insert({
+    workshop_id: workshopId, feature: 'placa_simples', model: 'simplesapi', created_by: user.id,
+    ok: res.ok || res.status === 404, error: res.ok || res.status === 404 ? null : `HTTP ${res.status}`,
+  });
+  if (logErr) console.error('tech-plate-lookup log', logErr.message);
   if (res.status === 404) {
     await admin.from('tech_plate_cache').upsert({ plate, found: false, workshop_id: workshopId, raw: null, created_at: new Date().toISOString() });
     return json({ status: 'not_found', plate });
