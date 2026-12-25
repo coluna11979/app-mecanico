@@ -792,11 +792,11 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
   const hideQty = (r: Row, bi: number) => r.kind === 'labor' && parseMoney(r.quantity) === 1
     && (sellsParts(r) || (blocks[bi]?.svc?.key === r.key && blocks[bi].parts.length > 0));
   const renderRow = (r: Row, num: number, nested: boolean, bi: number, bc: number) => (
-          <div key={r.key} className={`${nested ? 'pl-9 pr-5 py-2 bg-steel-50/70' : 'px-5 py-3'} grid grid-cols-12 gap-2 items-center`}>
+          <div key={r.key} className={`${nested ? 'pl-9 pr-5 py-2 bg-ofc-muted/60' : 'px-5 py-3'} grid grid-cols-12 gap-2 items-center`}>
             {/* Tipo (cada lançamento = 1 item, como num cupom) */}
             <div className="col-span-6 md:col-span-2">
-              {!nested && <div className="text-[10px] font-bold text-steel-400 uppercase tracking-wider mb-0.5">Item {num}</div>}
-              {r.kind === 'part' && <span className="badge bg-steel-100 text-steel-700">{nested ? 'Peça' : 'Peça'}</span>}
+              {!nested && <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider mb-0.5">Item {num}</div>}
+              {r.kind === 'part' && <span className="badge bg-ofc-muted text-ofc-text-2">{nested ? 'Peça' : 'Peça'}</span>}
             </div>
             {/* Ações (mobile: ao lado do tipo) */}
             {!readOnly && (
@@ -806,7 +806,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
             )}
             {/* Descrição */}
             <div className="col-span-12 md:col-span-4">
-              {readOnly ? <span className="text-sm font-medium text-steel-800">{r.description}</span> : (
+              {readOnly ? <span className="text-sm font-medium text-ofc-text">{r.description}</span> : (
                 <input className="input !py-2 text-sm font-medium" value={r.description} aria-label="Descrição"
                   placeholder={r.kind === 'labor' ? 'Nome do serviço' : 'Nome da peça'}
                   onChange={e => update(r.key, { description: e.target.value })} />
@@ -815,17 +815,17 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                 const vp = vehPrices.get(norm(r.description));
                 if (!vp || Math.abs(parseMoney(r.unit_price || '0') - vp.last) <= 0.001) return null;
                 return (
-                  <div className="text-[11px] text-steel-500 mt-1 truncate" title={`${vp.count}× neste ${vehModel} · de ${fmtBRL(vp.min)} a ${fmtBRL(vp.max)}`}>
+                  <div className="text-[11px] text-ofc-text-3 mt-1 truncate" title={`${vp.count}× neste ${vehModel} · de ${fmtBRL(vp.min)} a ${fmtBRL(vp.max)}`}>
                     {vehModel}: {fmtBRL(vp.last)}{' '}
-                    <button type="button" className="font-semibold text-brand-700 hover:underline"
+                    <button type="button" className="font-semibold text-ofc-info hover:underline"
                       onClick={() => update(r.key, { unit_price: moneyInput(vp.last) })}>usar</button>
                   </div>
                 );
               })()}
               {!readOnly && r.kind === 'part' && !r.part_id && !r.description.trim() && showCost && (
-                <div className="text-[11px] text-steel-500 mt-1 flex flex-wrap items-center gap-x-2">
+                <div className="text-[11px] text-ofc-text-3 mt-1 flex flex-wrap items-center gap-x-2">
                   <span>Digite para buscar no cadastro</span>
-                  <button type="button" className="font-semibold text-brand-700 hover:underline"
+                  <button type="button" className="font-semibold text-ofc-info hover:underline"
                     onClick={() => setQuick({ key: r.key, name: '', qty: parseMoney(r.quantity) || 1 })}>
                     Cadastrar peça nova
                   </button>
@@ -833,7 +833,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
               )}
               {/* Item separado com preço: só pneu (aparece na nota do cliente). As demais peças ficam dentro do serviço. */}
               {!readOnly && r.kind === 'part' && nested && TIRE_RE.test(norm(r.description)) && (
-                <button type="button" className="text-[11px] font-semibold text-brand-700 hover:underline mt-1"
+                <button type="button" className="text-[11px] font-semibold text-ofc-info hover:underline mt-1"
                   title="A peça deixa de ser só custo do item de cima e vira um item da OS, com preço de venda e estoque"
                   onClick={() => {
                     const sp = suggestions.find(x => x.part_id && x.part_id === r.part_id)?.unit_price;
@@ -844,16 +844,16 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
               )}
               {!readOnly && r.kind === 'part' && r.description.trim().length >= 2 && !r.part_id && (
                 showCost ? (
-                  <div className="text-[11px] text-steel-500 mt-1 flex flex-wrap items-center gap-x-2">
+                  <div className="text-[11px] text-ofc-text-3 mt-1 flex flex-wrap items-center gap-x-2">
                     <span>Peça não cadastrada</span>
-                    <button type="button" className="font-semibold text-brand-700 hover:underline"
+                    <button type="button" className="font-semibold text-ofc-info hover:underline"
                       onClick={() => setQuick({ key: r.key, name: r.description.trim(), qty: parseMoney(r.quantity) || 1 })}>
                       Cadastrar esta peça
                     </button>
-                    {!saleMode && <span className="text-alert-600">obrigatório para salvar (com categoria e custo)</span>}
+                    {!saleMode && <span className="text-ofc-danger">obrigatório para salvar (com categoria e custo)</span>}
                   </div>
                 ) : (
-                  <div className="text-[11px] text-steel-400 mt-1">Peça avulsa (não está no cadastro)</div>
+                  <div className="text-[11px] text-ofc-text-3 mt-1">Peça avulsa (não está no cadastro)</div>
                 )
               )}
             </div>
@@ -861,7 +861,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
             <div className="col-span-3 md:col-span-1">
               {/* Serviço com peças dentro (ou cabeçalho de pneu) é sempre 1: a quantidade fica nas peças.
                   Serviço sem peça (balanceamento, cambagem, alinhamento) é por unidade e mostra a quantidade. */}
-              {hideQty(r, bi) ? null : <span className="md:hidden text-[10px] text-steel-400 uppercase">Qtd</span>}
+              {hideQty(r, bi) ? null : <span className="md:hidden text-[10px] text-ofc-text-3 uppercase">Qtd</span>}
               {hideQty(r, bi) ? null : readOnly ? <div className="text-sm text-right">{r.quantity}</div> : (
                 <input className="input !py-2 text-sm text-right" inputMode="decimal" value={r.quantity}
                   onChange={e => update(r.key, { quantity: e.target.value })} />
@@ -869,11 +869,11 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
             </div>
             {/* Valor unit (peça dentro de um item: só o custo) */}
             <div className="col-span-5 md:col-span-2">
-              <span className="md:hidden text-[10px] text-steel-400 uppercase">{costOnly(r, nested) ? 'Custo unit.' : 'Valor unit.'}</span>
+              <span className="md:hidden text-[10px] text-ofc-text-3 uppercase">{costOnly(r, nested) ? 'Custo unit.' : 'Valor unit.'}</span>
               {costOnly(r, nested) ? (
-                !showCost ? null : readOnly ? <div className="text-sm text-right text-steel-500">custo R$ {r.unit_cost || '—'}</div> : (
+                !showCost ? null : readOnly ? <div className="text-sm text-right text-ofc-text-3">custo R$ {r.unit_cost || '—'}</div> : (
                   <div className="relative">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-steel-400 text-[11px]">custo</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-[11px]">custo</span>
                     <input className="input !py-2 !pl-12 text-sm text-right" inputMode="decimal" placeholder="0,00" value={r.unit_cost}
                       onChange={e => update(r.key, { unit_cost: e.target.value })}
                       onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) update(r.key, { unit_cost: moneyInput(v) }); }} />
@@ -881,7 +881,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                 )
               ) : readOnly ? <div className="text-sm text-right">R$ {r.unit_price}</div> : (
                 <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-steel-400 text-xs">R$</span>
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs">R$</span>
                   <input className="input !py-2 !pl-8 text-sm text-right" inputMode="decimal" placeholder="0,00" value={r.unit_price}
                     onChange={e => update(r.key, { unit_price: e.target.value })}
                     onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) update(r.key, { unit_price: moneyInput(v) }); }} />
@@ -890,10 +890,10 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
             </div>
             {/* Total */}
             <div className="col-span-4 md:col-span-2 text-right">
-              <span className="md:hidden text-[10px] text-steel-400 uppercase block">Total</span>
+              <span className="md:hidden text-[10px] text-ofc-text-3 uppercase block">Total</span>
               {costOnly(r, nested)
-                ? (showCost ? <span className="text-xs text-steel-500">custo {fmtBRL(rowCost(r) ?? 0)}</span> : null)
-                : <span className="text-sm font-bold text-steel-900">{fmtBRL(rowTotal(r))}</span>}
+                ? (showCost ? <span className="text-xs text-ofc-text-3">custo {fmtBRL(rowCost(r) ?? 0)}</span> : null)
+                : <span className="text-sm font-bold text-ofc-text">{fmtBRL(rowTotal(r))}</span>}
             </div>
             {/* Ações (desktop) */}
             {!readOnly && (
@@ -904,7 +904,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
             {/* Quem fez (comissão) — só em serviço; peça conta para o responsável da OS */}
             {showWho && !planning && r.kind === 'labor' && (
               <div className="col-span-12 -mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                <span className="text-steel-500 shrink-0">Quem fez:</span>
+                <span className="text-ofc-text-3 shrink-0">Quem fez:</span>
                 {canAssign && (!readOnly || r.id) ? (
                   <select className="input !py-1 !px-2 !w-auto text-xs" value={r.mechanic_id}
                     onChange={e => readOnly ? assign(r, e.target.value) : update(r.key, { mechanic_id: e.target.value })}>
@@ -915,7 +915,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                     <option value={PLATFORM_ITEM}>Mecânico da plataforma</option>
                   </select>
                 ) : (
-                  <span className="font-semibold text-steel-700">
+                  <span className="font-semibold text-ofc-text-2">
                     {r.mechanic_id === PLATFORM_ITEM ? 'Mecânico da plataforma'
                       : (r.mechanic_id && teamName.get(r.mechanic_id)) || (osMechanicId && teamName.get(osMechanicId)) || 'Responsável da OS'}
                   </span>
@@ -924,11 +924,11 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                 {(() => {
                   const c = commOf(r);
                   const canEdit = !!canAssign && (!readOnly || !!r.id) && !c.none;
-                  if (c.none) return <span className="text-steel-400">· {c.none}</span>;
+                  if (c.none) return <span className="text-ofc-text-3">· {c.none}</span>;
                   if (commEdit === r.key) {
                     return (
                       <span className="flex items-center gap-1">
-                        <span className="text-steel-500">R$</span>
+                        <span className="text-ofc-text-3">R$</span>
                         <input autoFocus className="input !py-1 !px-2 !w-20 text-xs" inputMode="decimal"
                           defaultValue={r.comm || moneyInput(c.value)}
                           onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setCommEdit(null); }}
@@ -942,14 +942,14 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                   }
                   return (
                     <span className="flex items-center gap-1.5">
-                      <span className={`font-semibold ${c.typed ? 'text-brand-700' : 'text-signal-700'}`}>{fmtBRL(c.value)}</span>
-                      <span className="text-steel-400 hidden sm:inline">({c.base})</span>
+                      <span className={`font-semibold ${c.typed ? 'text-ofc-info' : 'text-ofc-success'}`}>{fmtBRL(c.value)}</span>
+                      <span className="text-ofc-text-3 hidden sm:inline">({c.base})</span>
                       {canEdit && (
-                        <button type="button" onClick={() => setCommEdit(r.key)} className="text-brand-600 hover:underline">alterar</button>
+                        <button type="button" onClick={() => setCommEdit(r.key)} className="text-ofc-info hover:underline">alterar</button>
                       )}
                       {canEdit && c.typed && (
                         <button type="button" onClick={() => (readOnly ? saveComm(r, '') : update(r.key, { comm: '' }))}
-                          className="text-steel-500 hover:underline">voltar à regra</button>
+                          className="text-ofc-text-3 hover:underline">voltar à regra</button>
                       )}
                     </span>
                   );
@@ -967,18 +967,18 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
     <div className="card !p-0 overflow-hidden">
       <div className="px-5 pt-5 pb-3 flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h2 className="font-bold text-lg text-steel-900">{saleMode ? 'Itens da venda' : 'Peças e serviços'}</h2>
-          <p className="text-xs text-steel-500">{saleMode ? 'Peças vendidas no balcão.' : 'Uma linha para cada item da nota. O total da OS é a soma deles.'}</p>
+          <h2 className="font-bold text-lg text-ofc-text">{saleMode ? 'Itens da venda' : 'Peças e serviços'}</h2>
+          <p className="text-xs text-ofc-text-3">{saleMode ? 'Peças vendidas no balcão.' : 'Uma linha para cada item da nota. O total da OS é a soma deles.'}</p>
         </div>
         {!readOnly && (
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => { refreshServices(); refreshParts(); setSheet(saleMode ? { kind: 'sale' } : { kind: 'top' }); }}
-              className="min-h-[44px] text-base font-bold px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition">
+              className="min-h-[44px] text-base font-bold px-5 rounded-ofc bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary transition">
               ＋ Adicionar
             </button>
             {showCost && (
               <button type="button" onClick={() => setQuick({ key: null, name: '', qty: 1 })}
-                className="min-h-[44px] text-sm font-semibold px-3 rounded-xl bg-white hover:bg-steel-50 text-steel-600 border border-steel-200 transition">
+                className="min-h-[44px] text-sm font-semibold px-3 rounded-ofc bg-ofc-surface hover:bg-ofc-muted/60 text-ofc-text-2 border border-ofc-line transition">
                 Cadastrar peça nova
               </button>
             )}
@@ -991,13 +991,13 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
           <input type="checkbox" checked={ownParts} disabled={readOnly && !canAssign}
             onChange={e => toggleOwnParts(e.target.checked)} />
           <span><strong>Cliente trouxe a peça</strong></span>
-          <span className="text-xs text-steel-500">— a comissão da mão de obra usa a % de “só serviço”</span>
+          <span className="text-xs text-ofc-text-3">— a comissão da mão de obra usa a % de “só serviço”</span>
         </label>
       )}
 
       {/* Marcou "cliente trouxe a peça" mas a OS ainda cobra peças: a caixa decide se tira */}
       {ownParts && !readOnly && rows.some(r => r.kind === 'part') && (
-        <div className="mx-5 mb-3 rounded-xl bg-pending-50 border border-pending-200 px-3 py-2.5 text-sm text-pending-900">
+        <div className="mx-5 mb-3 rounded-ofc bg-ofc-warning-soft border border-ofc-warning/30 px-3 py-2.5 text-sm text-ofc-warning">
           <div>
             O cliente trouxe a peça, mas esta OS ainda cobra{' '}
             <strong>{rows.filter(r => r.kind === 'part').map(r => r.description.trim() || 'peça').join(', ')}</strong>{' '}
@@ -1006,13 +1006,13 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
           <div className="flex flex-wrap items-center gap-2 mt-2">
             <button type="button" onClick={() => setRows(rs => rs.filter(r => r.kind !== 'part'))}
               className="btn-primary text-xs !py-1.5">Tirar as peças da OS</button>
-            <span className="text-xs text-pending-800">Se alguma peça foi da loja, mantenha só ela e tire as outras no X.</span>
+            <span className="text-xs text-ofc-warning">Se alguma peça foi da loja, mantenha só ela e tire as outras no X.</span>
           </div>
         </div>
       )}
 
       {hasLegacyValues && (
-        <div className="mx-5 mb-3 text-xs bg-pending-50 border border-pending-200 text-pending-800 rounded-xl px-3 py-2">
+        <div className="mx-5 mb-3 text-xs bg-ofc-warning-soft border border-ofc-warning/30 text-ofc-warning rounded-ofc px-3 py-2">
           Esta OS foi criada com valores digitados direto
           ({legacy.parts != null && <>peças {fmtBRL(legacy.parts)}</>}
           {legacy.parts != null && legacy.labor != null && ' · '}
@@ -1024,7 +1024,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
 
       {/* Cabeçalho da tabela (desktop) */}
       {rows.length > 0 && (
-        <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-2 bg-steel-50 border-y border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider">
+        <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-2 bg-ofc-muted/60 border-y border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">
           <div className="col-span-2">Tipo</div>
           <div className="col-span-4">Descrição</div>
           <div className="col-span-1 text-right">Qtd</div>
@@ -1055,20 +1055,20 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
 
       {kitOffer && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-3" role="dialog" aria-modal="true">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-5 max-h-[90vh] overflow-y-auto">
-            <h3 className="font-display font-bold text-steel-900 text-lg">Criar kit {kitOffer.length > 1 ? 'dos itens' : 'do item'}?</h3>
-            <p className="text-sm text-steel-600 mt-1">
+          <div className="w-full max-w-md bg-ofc-surface rounded-ofc-card shadow-ofc-pop p-5 max-h-[90vh] overflow-y-auto">
+            <h3 className="font-display font-bold text-ofc-text text-lg">Criar kit {kitOffer.length > 1 ? 'dos itens' : 'do item'}?</h3>
+            <p className="text-sm text-ofc-text-2 mt-1">
               As peças lançadas ficam salvas como kit{vehModel ? <> do modelo <b>{vehModel}</b></> : ' geral'}, valendo para qualquer {vehModel ? 'carro desse modelo, de qualquer cliente' : 'carro'}. Na próxima OS, ao escolher o serviço, elas entram sozinhas.
             </p>
             <div className="mt-3 space-y-2">
               {kitOffer.map((o, i) => (
-                <label key={o.name} className="block border border-steel-200 rounded-xl p-3 cursor-pointer">
-                  <span className="flex items-center gap-2 font-semibold text-sm text-steel-900">
+                <label key={o.name} className="block border border-ofc-line rounded-ofc p-3 cursor-pointer">
+                  <span className="flex items-center gap-2 font-semibold text-sm text-ofc-text">
                     <input type="checkbox" checked={o.checked}
                       onChange={e => setKitOffer(ks => ks && ks.map((k, j) => j === i ? { ...k, checked: e.target.checked } : k))} />
                     {o.name}
                   </span>
-                  <ul className="mt-1 pl-6 text-xs text-steel-600 list-disc">
+                  <ul className="mt-1 pl-6 text-xs text-ofc-text-2 list-disc">
                     {o.parts.map((p, j) => <li key={j}>{fmtQty(p.quantity)}× {p.description}</li>)}
                   </ul>
                 </label>
@@ -1106,7 +1106,7 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
           }} />
       )}
 
-      <div className="divide-y divide-steel-100">
+      <div className="divide-y divide-ofc-line">
         {blocks.map((b, bi) => {
           const head = b.svc ?? b.parts[0];
           const nestedParts = b.svc ? b.parts : [];
@@ -1119,13 +1119,13 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                 <div className="pl-9 pr-5 pb-3 pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                   {!readOnly && (
                     <button type="button" onClick={() => { const sv = b.svc!; setSheet({ kind: 'part', key: sv.key, name: sv.description.trim() || 'item', sells: sellsParts(sv) }); }}
-                      className="min-h-[40px] px-3 rounded-lg bg-white border border-steel-200 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                      className="min-h-[40px] px-3 rounded-lg bg-ofc-surface border border-ofc-line text-sm font-semibold text-ofc-info hover:bg-ofc-primary-soft"
                       title={sellsParts(b.svc) ? 'A peça é vendida: entra como item da OS com o preço de venda do cadastro.' : 'Opcional: separe a peça para controlar estoque e custo. O valor do item continua sendo o fechado.'}>
                       {sellsParts(b.svc) ? '＋ pneu / peça vendida' : '＋ peça neste serviço'}
                     </button>
                   )}
                   {!readOnly && !hasParts && (
-                    <label className="flex items-center gap-1.5 text-steel-500 cursor-pointer" title="Marque quando o item é só o serviço, sem peça (ex.: alinhamento). A comissão passa a ser a da mão de obra (10%) em vez dos 4% sobre o valor fechado.">
+                    <label className="flex items-center gap-1.5 text-ofc-text-3 cursor-pointer" title="Marque quando o item é só o serviço, sem peça (ex.: alinhamento). A comissão passa a ser a da mão de obra (10%) em vez dos 4% sobre o valor fechado.">
                       <input type="checkbox" checked={b.svc.stype === 'mao_de_obra'}
                         onChange={e => update(b.svc!.key, { stype: e.target.checked ? 'mao_de_obra' : 'servico' })} />
                       Só mão de obra (sem peça)
@@ -1137,16 +1137,16 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
                     const missing = nestedParts.filter(x => rowCost(x) == null).length;
                     const margin = value - cost;
                     return (
-                      <span className="ml-auto text-steel-600 text-right">
-                        Total do item <strong className="text-steel-900">{fmtBRL(value)}</strong>
+                      <span className="ml-auto text-ofc-text-2 text-right">
+                        Total do item <strong className="text-ofc-text">{fmtBRL(value)}</strong>
                         {showCost && (
                           <>
-                            {' · '}custo das peças <strong className="text-steel-800">{fmtBRL(cost)}</strong>
+                            {' · '}custo das peças <strong className="text-ofc-text">{fmtBRL(cost)}</strong>
                             {' · '}margem{' '}
-                            <strong className={margin < 0 ? 'text-alert-600' : 'text-signal-700'}>
+                            <strong className={margin < 0 ? 'text-ofc-danger' : 'text-ofc-success'}>
                               {fmtBRL(margin)}{value > 0 ? ` (${Math.round((margin / value) * 100)}%)` : ''}
                             </strong>
-                            {missing > 0 && <span className="text-pending-700"> · {missing} peça{missing === 1 ? '' : 's'} sem custo</span>}
+                            {missing > 0 && <span className="text-ofc-warning"> · {missing} peça{missing === 1 ? '' : 's'} sem custo</span>}
                           </>
                         )}
                       </span>
@@ -1161,8 +1161,8 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
 
       {rows.length === 0 && !hasLegacyValues && (
         <div className="px-5 pb-6 pt-2 text-center">
-          <ReceiptText className="w-8 h-8 mx-auto mb-1 text-steel-400" aria-hidden />
-          <p className="text-sm text-steel-500">
+          <ReceiptText className="w-8 h-8 mx-auto mb-1 text-ofc-text-3" aria-hidden />
+          <p className="text-sm text-ofc-text-3">
             {readOnly ? 'Nenhum item nesta OS.' : 'Toque em “＋ Adicionar” e escolha o serviço, o kit ou a peça.'}
           </p>
         </div>
@@ -1170,38 +1170,38 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
 
       {/* Totais */}
       {(rows.length > 0 || items.length > 0) && (
-        <div className="bg-steel-50 border-t border-steel-100 px-5 py-4">
+        <div className="bg-ofc-muted/60 border-t border-ofc-line px-5 py-4">
           <div className="ml-auto max-w-xs space-y-1.5 text-sm">
-            <div className="flex justify-between text-steel-600"><span>Itens</span><span>{blocks.length}</span></div>
-            <div className="flex justify-between text-steel-600"><span>Peças</span><span>{fmtBRL(parts)}</span></div>
-            <div className="flex justify-between text-steel-600"><span>Serviços</span><span>{fmtBRL(labor)}</span></div>
-            <div className="flex justify-between items-center text-steel-600">
+            <div className="flex justify-between text-ofc-text-2"><span>Itens</span><span>{blocks.length}</span></div>
+            <div className="flex justify-between text-ofc-text-2"><span>Peças</span><span>{fmtBRL(parts)}</span></div>
+            <div className="flex justify-between text-ofc-text-2"><span>Serviços</span><span>{fmtBRL(labor)}</span></div>
+            <div className="flex justify-between items-center text-ofc-text-2">
               <span>Desconto</span>
               {readOnly ? <span>− {fmtBRL(disc)}</span> : (
                 <div className="relative w-32">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-steel-400 text-xs">− R$</span>
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs">− R$</span>
                   <input className="input !py-1.5 !pl-11 text-sm text-right" inputMode="decimal" placeholder="0,00" value={discountStr}
                     onChange={e => setDisc(e.target.value)}
                     onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) setDisc(v ? moneyInput(v) : ''); }} />
                 </div>
               )}
             </div>
-            <div className="flex justify-between pt-2 border-t border-steel-200 text-base">
-              <span className="font-bold text-steel-900">Total</span>
-              <span className="font-bold font-display text-xl text-steel-900">{fmtBRL(total)}</span>
+            <div className="flex justify-between pt-2 border-t border-ofc-line text-base">
+              <span className="font-bold text-ofc-text">Total</span>
+              <span className="font-bold font-display text-xl text-ofc-text">{fmtBRL(total)}</span>
             </div>
             {showCost && partRows.length > 0 && (
-              <div className="pt-2 mt-1 border-t border-dashed border-steel-200 space-y-1 text-xs">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-steel-400">Só a gestão vê</div>
-                <div className="flex justify-between text-steel-600"><span>Custo das peças</span><span>{fmtBRL(partsCost)}</span></div>
-                <div className="flex justify-between text-steel-600">
+              <div className="pt-2 mt-1 border-t border-dashed border-ofc-line space-y-1 text-xs">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Só a gestão vê</div>
+                <div className="flex justify-between text-ofc-text-2"><span>Custo das peças</span><span>{fmtBRL(partsCost)}</span></div>
+                <div className="flex justify-between text-ofc-text-2">
                   <span>Margem da OS (valor − custo das peças)</span>
-                  <span className={total - partsCost < 0 ? 'text-alert-600 font-semibold' : 'text-signal-700 font-semibold'}>
+                  <span className={total - partsCost < 0 ? 'text-ofc-danger font-semibold' : 'text-ofc-success font-semibold'}>
                     {fmtBRL(total - partsCost)}{total > 0 ? ` · ${Math.round(((total - partsCost) / total) * 100)}%` : ''}
                   </span>
                 </div>
                 {costed.length < partRows.length && (
-                  <div className="text-pending-700">{partRows.length - costed.length} peça{partRows.length - costed.length === 1 ? '' : 's'} sem custo informado</div>
+                  <div className="text-ofc-warning">{partRows.length - costed.length} peça{partRows.length - costed.length === 1 ? '' : 's'} sem custo informado</div>
                 )}
               </div>
             )}
@@ -1211,8 +1211,8 @@ export default function OsItemsEditor({ osId, workshopId, items, discount, legac
 
       {/* Barra de salvar */}
       {!readOnly && dirty && (
-        <div className="sticky bottom-20 lg:bottom-0 bg-white border-t border-brand-200 px-5 py-3 flex items-center justify-between gap-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.15)]">
-          <span className="text-xs text-steel-500">Alterações não salvas</span>
+        <div className="sticky bottom-20 lg:bottom-0 bg-ofc-surface border-t border-ofc-primary/40 px-5 py-3 flex items-center justify-between gap-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.15)]">
+          <span className="text-xs text-ofc-text-3">Alterações não salvas</span>
           <div className="flex gap-2">
             <button type="button" onClick={() => { setRows(initRows(items)); setDisc(discount ? moneyInput(discount) : ''); }}
               className="btn-ghost text-sm !py-2" disabled={saving}>
@@ -1234,9 +1234,9 @@ function RowActions({ idx, count, nested, onUp, onDown, onRemove }: {
   const btn = 'h-8 w-8 rounded-lg grid place-items-center text-xs transition disabled:opacity-30';
   return (
     <>
-      {!nested && <button type="button" onClick={onUp} disabled={idx === 0} className={`${btn} bg-steel-100 hover:bg-steel-200 text-steel-600`} title="Subir">↑</button>}
-      {!nested && <button type="button" onClick={onDown} disabled={idx === count - 1} className={`${btn} bg-steel-100 hover:bg-steel-200 text-steel-600`} title="Descer">↓</button>}
-      <button type="button" onClick={onRemove} className={`${btn} bg-steel-100 hover:bg-alert-100 text-steel-500 hover:text-alert-600`} title="Remover"><X className="w-4 h-4" aria-hidden /></button>
+      {!nested && <button type="button" onClick={onUp} disabled={idx === 0} className={`${btn} bg-ofc-muted hover:bg-ofc-line text-ofc-text-2`} title="Subir">↑</button>}
+      {!nested && <button type="button" onClick={onDown} disabled={idx === count - 1} className={`${btn} bg-ofc-muted hover:bg-ofc-line text-ofc-text-2`} title="Descer">↓</button>}
+      <button type="button" onClick={onRemove} className={`${btn} bg-ofc-muted hover:bg-ofc-danger-soft text-ofc-text-3 hover:text-ofc-danger`} title="Remover"><X className="w-4 h-4" aria-hidden /></button>
     </>
   );
 }
@@ -1274,13 +1274,13 @@ function CostLine({ row, readOnly, onCost, onPrice }: {
   }
 
   return (
-    <div className="col-span-12 md:col-start-3 md:col-span-9 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-steel-500 -mt-1">
-      {row.part_id && <span className="badge bg-steel-100 text-steel-600">do cadastro</span>}
+    <div className="col-span-12 md:col-start-3 md:col-span-9 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ofc-text-3 -mt-1">
+      {row.part_id && <span className="badge bg-ofc-muted text-ofc-text-2">do cadastro</span>}
       <span className="flex items-center gap-1.5">
         Custo unit.
-        {readOnly ? <strong className="text-steel-700">{row.unit_cost ? `R$ ${row.unit_cost}` : '—'}</strong> : (
+        {readOnly ? <strong className="text-ofc-text-2">{row.unit_cost ? `R$ ${row.unit_cost}` : '—'}</strong> : (
           <span className="relative">
-            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-steel-400 text-[11px]">R$</span>
+            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-ofc-text-3 text-[11px]">R$</span>
             <input className="input !py-1 !pl-7 !w-24 text-xs text-right" inputMode="decimal" placeholder="0,00" value={row.unit_cost}
               onChange={e => onCost(e.target.value)}
               onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) onCost(moneyInput(v)); }} />
@@ -1290,25 +1290,25 @@ function CostLine({ row, readOnly, onCost, onPrice }: {
       {cost != null && (
         <span className="flex items-center gap-1.5">
           Margem
-          {readOnly ? <strong className="text-steel-700">{fmtPct(pct)}</strong> : (
+          {readOnly ? <strong className="text-ofc-text-2">{fmtPct(pct)}</strong> : (
             <span className="relative">
               <input className="input !py-1 !pr-6 !w-20 text-xs text-right" inputMode="decimal"
                 value={mStr ?? (pct == null ? '' : String(Math.round(pct)))}
                 onChange={e => setMargin(e.target.value)}
                 onBlur={() => setMStr(null)} />
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-steel-400 text-[11px]">%</span>
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-ofc-text-3 text-[11px]">%</span>
             </span>
           )}
         </span>
       )}
       {cost != null && (
-        <span className={sale - cost < 0 ? 'text-alert-600 font-semibold' : 'text-signal-700'}>
+        <span className={sale - cost < 0 ? 'text-ofc-danger font-semibold' : 'text-ofc-success'}>
           lucro {fmtBRL(sale - cost)}
         </span>
       )}
       {!readOnly && row.part_id && changed && (
         <button type="button" onClick={saveForPart} disabled={saving}
-          className="font-semibold text-brand-700 hover:underline" title="Grava esta margem na peça do cadastro">
+          className="font-semibold text-ofc-info hover:underline" title="Grava esta margem na peça do cadastro">
           {saving ? 'Salvando…' : 'usar sempre nesta peça'}
         </button>
       )}

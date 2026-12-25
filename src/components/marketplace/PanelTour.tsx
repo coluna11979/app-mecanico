@@ -43,7 +43,7 @@ export function useFirstVisitTour(storageKey: string | null, ready: boolean) {
 export function TourHelpButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} data-tour="ajuda"
-      className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-xs font-semibold text-steel-500 hover:bg-steel-100 hover:text-steel-800 transition">
+      className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-xs font-semibold text-ofc-text-3 hover:bg-ofc-muted hover:text-ofc-text transition">
       <IconInfo className="w-4 h-4" />Como usar
     </button>
   );
@@ -117,50 +117,50 @@ export function PanelTour({ steps, storageKey, onClose }: {
 
       {/* Destaque: um recorte claro em volta do bloco, o resto escurecido */}
       {rect ? (
-        <div className="absolute rounded-2xl ring-2 ring-brand-500 transition-all duration-300 pointer-events-none"
+        <div className="absolute rounded-ofc-card ring-2 ring-brand-500 transition-all duration-300 pointer-events-none"
           style={{
             top: rect.top - PAD, left: rect.left - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2,
             boxShadow: '0 0 0 9999px rgba(15, 23, 42, 0.62)',
           }} />
-      ) : <div className="absolute inset-0 bg-steel-900/60 pointer-events-none" />}
+      ) : <div className="absolute inset-0 bg-ofc-navy/60 pointer-events-none" />}
 
       <div key={i}
         className={mobile || !rect
           ? `absolute inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[380px]
-             rounded-t-3xl sm:rounded-2xl bg-white shadow-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-fade-in`
-          : 'absolute rounded-2xl bg-white shadow-2xl p-5 animate-fade-in'}
+             rounded-t-3xl sm:rounded-ofc-card bg-ofc-surface shadow-ofc-pop p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-fade-in`
+          : 'absolute rounded-ofc-card bg-ofc-surface shadow-ofc-pop p-5 animate-fade-in'}
         style={cardStyle}>
         <div className="flex items-start gap-3">
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-semibold text-brand-600">{i + 1} de {visible.length}</div>
-            <h2 className="mt-1 text-lg font-bold text-steel-900 leading-snug">{step.title}</h2>
+            <div className="text-xs font-semibold text-ofc-info">{i + 1} de {visible.length}</div>
+            <h2 className="mt-1 text-lg font-bold text-ofc-text leading-snug">{step.title}</h2>
           </div>
           <button type="button" onClick={close} aria-label="Fechar o guia"
-            className="-mr-2 -mt-2 h-11 w-11 shrink-0 grid place-items-center rounded-full text-steel-400 hover:bg-steel-100 hover:text-steel-700 transition">
+            className="-mr-2 -mt-2 h-11 w-11 shrink-0 grid place-items-center rounded-full text-ofc-text-3 hover:bg-ofc-muted hover:text-ofc-text-2 transition">
             <IconX className="w-5 h-5" />
           </button>
         </div>
-        <p className="mt-2 text-sm text-steel-600 leading-relaxed">{step.body}</p>
+        <p className="mt-2 text-sm text-ofc-text-2 leading-relaxed">{step.body}</p>
 
         <div className="mt-5 flex items-center gap-2">
           <div className="flex-1 flex items-center gap-1.5" aria-hidden>
             {visible.map((_, n) => (
-              <span key={n} className={`h-1.5 rounded-full transition-all ${n === i ? 'w-5 bg-brand-500' : 'w-1.5 bg-steel-200'}`} />
+              <span key={n} className={`h-1.5 rounded-full transition-all ${n === i ? 'w-5 bg-ofc-primary' : 'w-1.5 bg-ofc-line'}`} />
             ))}
           </div>
           {i > 0 ? (
             <button type="button" onClick={() => setI(n => n - 1)} aria-label="Passo anterior"
-              className="h-11 w-11 grid place-items-center rounded-xl border border-steel-200 text-steel-700 hover:bg-steel-50 transition">
+              className="h-11 w-11 grid place-items-center rounded-ofc border border-ofc-line text-ofc-text-2 hover:bg-ofc-muted/60 transition">
               <IconArrowLeft className="w-4 h-4" />
             </button>
           ) : (
             <button type="button" onClick={close}
-              className="h-11 px-3 rounded-xl text-sm font-semibold text-steel-500 hover:text-steel-800 transition">
+              className="h-11 px-3 rounded-ofc text-sm font-semibold text-ofc-text-3 hover:text-ofc-text transition">
               Pular
             </button>
           )}
           <button type="button" onClick={() => (last ? close() : setI(n => n + 1))} autoFocus
-            className="h-11 px-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 text-white text-sm font-bold hover:bg-brand-600 active:scale-[0.98] transition">
+            className="h-11 px-4 inline-flex items-center gap-1.5 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold hover:bg-ofc-primary active:scale-[0.98] transition">
             {last ? 'Entendi' : <>Próximo<IconArrowRight className="w-4 h-4" /></>}
           </button>
         </div>

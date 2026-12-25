@@ -112,76 +112,76 @@ export default function CommissionDetail({ wid, from, to }: { wid: string; from:
 
   const total = people.reduce((a, p) => a + p.commission, 0);
 
-  if (base === null) return <div className="space-y-2">{[1, 2].map(i => <div key={i} className="h-12 bg-steel-50 rounded-xl animate-pulse" />)}</div>;
+  if (base === null) return <div className="space-y-2">{[1, 2].map(i => <div key={i} className="h-12 bg-ofc-muted/60 rounded-ofc animate-pulse" />)}</div>;
 
   if (!people.length) {
-    return <p className="text-sm text-steel-400">Nenhum serviço finalizado com comissão no período. O % de cada um é definido na ficha do colaborador.</p>;
+    return <p className="text-sm text-ofc-text-3">Nenhum serviço finalizado com comissão no período. O % de cada um é definido na ficha do colaborador.</p>;
   }
 
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <div className="text-sm text-steel-600">
+        <div className="text-sm text-ofc-text-2">
           {revenueCount} OS concluída{revenueCount === 1 ? "" : "s"} · faturamento {fmtBRL(revenue)}
         </div>
         <div className="text-sm">Total de comissões <strong className="text-base">{fmtBRL(total)}</strong></div>
       </div>
 
-      <ul className="divide-y divide-steel-100 border border-steel-100 rounded-xl overflow-hidden">
+      <ul className="divide-y divide-ofc-line border border-ofc-line rounded-ofc overflow-hidden">
         {people.map(p => {
           const isOpen = open === p.mech.id;
           const pc = pcts(p.mech);
           return (
             <li key={p.mech.id}>
               <button type="button" onClick={() => setOpen(isOpen ? null : p.mech.id)}
-                className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-steel-50">
+                className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-ofc-muted/60">
                 <div className="min-w-0">
-                  <div className="font-semibold truncate">{p.mech.name}{!p.mech.active && <span className="badge bg-steel-100 text-steel-500 ml-2">inativo</span>}</div>
-                  <div className="text-[11px] text-steel-500 truncate">
+                  <div className="font-semibold truncate">{p.mech.name}{!p.mech.active && <span className="badge bg-ofc-muted text-ofc-text-3 ml-2">inativo</span>}</div>
+                  <div className="text-[11px] text-ofc-text-3 truncate">
                     {p.lines.length} OS · serviços {fmtBRL(p.labor)} · peças {fmtBRL(p.parts)}
-                    {p.rule && <span className="text-steel-400"> · {p.rule}</span>}
+                    {p.rule && <span className="text-ofc-text-3"> · {p.rule}</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="text-base font-bold">{fmtBRL(p.commission)}</span>
-                  <span className={`text-steel-400 transition ${isOpen ? 'rotate-90' : ''}`}>›</span>
+                  <span className={`text-ofc-text-3 transition ${isOpen ? 'rotate-90' : ''}`}>›</span>
                 </div>
               </button>
 
               {isOpen && (
-                <div className="bg-steel-50/70 px-4 pb-3">
+                <div className="bg-ofc-muted/60 px-4 pb-3">
                   {p.lines.length > 0 && (
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="text-[10px] uppercase tracking-wider text-steel-400">
+                        <tr className="text-[10px] uppercase tracking-wider text-ofc-text-3">
                           <th className="text-left font-bold py-2">OS</th>
                           <th className="text-right font-bold py-2">Serviços</th>
                           <th className="text-right font-bold py-2">Peças</th>
                           <th className="text-right font-bold py-2">Comissão</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-steel-100">
+                      <tbody className="divide-y divide-ofc-line">
                         {p.lines.map(l => (
                           <tr key={l.osId}>
                             <td className="py-1.5 pr-2">
-                              <Link to={`/oficina/os/${l.osId}`} className="font-semibold text-steel-800 hover:text-brand-700">
+                              <Link to={`/oficina/os/${l.osId}`} className="font-semibold text-ofc-text hover:text-ofc-info">
                                 OS {osNum(l.os, l.osId)} · {l.os?.title ?? '—'}
                               </Link>
-                              <div className="text-steel-500">
+                              <div className="text-ofc-text-3">
                                 {l.os?.customer?.full_name ?? 'Sem cliente'}{l.os?.vehicle?.plate ? ` · ${l.os.vehicle.plate}` : ''}
                                 {l.doneAt && ` · ${new Date(l.doneAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`}
-                                {l.os && !l.os.completed_at && <span className="text-brand-700"> · serviço finalizado (OS em andamento)</span>}
-                                {l.own && <span className="text-pending-700"> · peça do cliente</span>}
-                                {l.manual && <span className="text-brand-700"> · ✏️ comissão definida na OS</span>}
+                                {l.os && !l.os.completed_at && <span className="text-ofc-info"> · serviço finalizado (OS em andamento)</span>}
+                                {l.own && <span className="text-ofc-warning"> · peça do cliente</span>}
+                                {l.manual && <span className="text-ofc-info"> · comissão definida na OS</span>}
                               </div>
                             </td>
                             <td className="py-1.5 text-right whitespace-nowrap">
                               {fmtBRL(l.labor)}
-                              {l.labor > 0 && <div className="text-steel-400">× {pctStr(l.own ? pc.own : pc.labor)}</div>}
+                              {l.labor > 0 && <div className="text-ofc-text-3">× {pctStr(l.own ? pc.own : pc.labor)}</div>}
                             </td>
                             <td className="py-1.5 text-right whitespace-nowrap">
                               {fmtBRL(l.parts)}
-                              {l.parts > 0 && <div className="text-steel-400">× {pctStr(pc.parts)}</div>}
+                              {l.parts > 0 && <div className="text-ofc-text-3">× {pctStr(pc.parts)}</div>}
                             </td>
                             <td className="py-1.5 text-right font-semibold whitespace-nowrap">{fmtBRL(l.commission)}</td>
                           </tr>
@@ -190,13 +190,13 @@ export default function CommissionDetail({ wid, from, to }: { wid: string; from:
                     </table>
                   )}
                   {p.revenueShare > 0 && (
-                    <div className="flex justify-between text-xs pt-2 mt-1 border-t border-steel-200">
-                      <span className="text-steel-600">{pctStr(pc.revenue)} sobre o faturamento da loja ({fmtBRL(revenue)})</span>
+                    <div className="flex justify-between text-xs pt-2 mt-1 border-t border-ofc-line">
+                      <span className="text-ofc-text-2">{pctStr(pc.revenue)} sobre o faturamento da loja ({fmtBRL(revenue)})</span>
                       <strong>{fmtBRL(p.revenueShare)}</strong>
                     </div>
                   )}
-                  <div className="flex justify-between text-xs pt-2 mt-1 border-t border-steel-200">
-                    <span className="font-semibold text-steel-700">Total de {p.mech.name.split(' ')[0]}</span>
+                  <div className="flex justify-between text-xs pt-2 mt-1 border-t border-ofc-line">
+                    <span className="font-semibold text-ofc-text-2">Total de {p.mech.name.split(' ')[0]}</span>
                     <strong>{fmtBRL(p.commission)}</strong>
                   </div>
                 </div>

@@ -42,40 +42,40 @@ export default function TeamCommissions({ workshopId }: { workshopId: string }) 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs text-steel-500">{period.label}</div>
+        <div className="text-xs text-ofc-text-3">{period.label}</div>
         <PeriodPicker period={period} />
       </div>
 
       {loading ? <div className="card h-40 animate-pulse" /> : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="card !bg-steel-900 text-white">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-steel-400">Comissões a pagar</div>
+            <div className="card !bg-ofc-navy text-white">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Comissões a pagar</div>
               <div className="text-2xl lg:text-3xl font-bold font-display mt-1">{fmtBRL(total)}</div>
-              <div className="text-xs text-steel-400 mt-1">sobre serviços, peças e faturamento das OS concluídas</div>
+              <div className="text-xs text-ofc-text-3 mt-1">sobre serviços, peças e faturamento das OS concluídas</div>
             </div>
             <div className="card">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">OS concluídas</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">OS concluídas</div>
               <div className="text-2xl lg:text-3xl font-bold font-display mt-1">{team.reduce((a, r) => a + r.count, 0)}</div>
             </div>
             <div className="card">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Horas trabalhadas</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Horas trabalhadas</div>
               <div className="text-2xl lg:text-3xl font-bold font-display mt-1">{fmtDur(team.reduce((a, r) => a + r.workedMin, 0))}</div>
-              <div className="text-xs text-steel-400 mt-1">sem contar as pausas</div>
+              <div className="text-xs text-ofc-text-3 mt-1">sem contar as pausas</div>
             </div>
           </div>
 
           <div className="card !p-0 overflow-hidden">
             <div className="px-5 pt-5 pb-3">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">👷 Produtividade e comissões</div>
-              <p className="text-xs text-steel-400">OS concluídas no período. Tempo trabalhado já desconta as pausas. Serviços e peças contam para quem fez cada item da OS.</p>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Produtividade e comissões</div>
+              <p className="text-xs text-ofc-text-3">OS concluídas no período. Tempo trabalhado já desconta as pausas. Serviços e peças contam para quem fez cada item da OS.</p>
             </div>
             {team.length === 0 ? (
-              <p className="px-5 pb-5 text-sm text-steel-400">Nenhuma OS concluída no período.</p>
+              <p className="px-5 pb-5 text-sm text-ofc-text-3">Nenhuma OS concluída no período.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-steel-50 text-[10px] uppercase tracking-wider text-steel-500">
+                  <thead className="bg-ofc-muted/60 text-[10px] uppercase tracking-wider text-ofc-text-3">
                     <tr>
                       <th className="text-left px-5 py-2">Mecânico</th>
                       <th className="text-right px-3 py-2">OS</th>
@@ -88,7 +88,7 @@ export default function TeamCommissions({ workshopId }: { workshopId: string }) 
                       <th className="text-right px-5 py-2">Comissão</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-steel-100">
+                  <tbody className="divide-y divide-ofc-line">
                     {team.map(r => (
                       <tr key={r.id}>
                         <td className="px-5 py-2.5 font-semibold">{r.name}</td>
@@ -101,7 +101,7 @@ export default function TeamCommissions({ workshopId }: { workshopId: string }) 
                         <td className="px-3 py-2.5 text-right">{fmtBRL(r.parts)}</td>
                         <td className="px-5 py-2.5 text-right font-bold">
                           {r.id === 'none' ? '—' : fmtBRL(r.commission)}
-                          {r.id !== 'none' && <div className="text-[10px] font-normal text-steel-400">{r.rule || 'sem comissão'}</div>}
+                          {r.id !== 'none' && <div className="text-[10px] font-normal text-ofc-text-3">{r.rule || 'sem comissão'}</div>}
                         </td>
                       </tr>
                     ))}
@@ -109,18 +109,18 @@ export default function TeamCommissions({ workshopId }: { workshopId: string }) 
                 </table>
               </div>
             )}
-            <div className="px-5 py-3 bg-steel-50 text-xs text-steel-500 border-t border-steel-100">
-              As % de comissão (serviços, peças e faturamento) de cada colaborador ficam em <Link to="/oficina/equipe" className="text-brand-600 font-semibold">👷 Colaboradores</Link> (ficha de cada um).
+            <div className="px-5 py-3 bg-ofc-muted/60 text-xs text-ofc-text-3 border-t border-ofc-line">
+              As % de comissão (serviços, peças e faturamento) de cada colaborador ficam em <Link to="/oficina/equipe" className="text-ofc-info font-semibold">Colaboradores</Link> (ficha de cada um).
             </div>
           </div>
 
           <div className="card">
-            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">⏸ Tempo parado por motivo</div>
-            {pauses.length === 0 ? <p className="text-sm text-steel-400">Nenhuma pausa no período.</p> : (
+            <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-3">⏸ Tempo parado por motivo</div>
+            {pauses.length === 0 ? <p className="text-sm text-ofc-text-3">Nenhuma pausa no período.</p> : (
               <ol className="space-y-2">
                 {pauses.map((p, i) => (
                   <li key={p.reason} className="flex justify-between gap-2 text-sm">
-                    <span><span className="text-steel-400 mr-1">{i + 1}.</span>{p.reason}</span>
+                    <span><span className="text-ofc-text-3 mr-1">{i + 1}.</span>{p.reason}</span>
                     <strong>{fmtDur(p.minutes)}</strong>
                   </li>
                 ))}

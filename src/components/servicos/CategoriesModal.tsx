@@ -1,3 +1,4 @@
+import { X as LcX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -88,31 +89,31 @@ export default function CategoriesModal({ ownerId, custom, cats, onClose, onChan
   const ready = list.every(c => c.id);
 
   return (
-    <div className="fixed inset-0 z-[70] bg-steel-900/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
-      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col">
-        <div className="px-5 pt-5 pb-3 border-b border-steel-100">
-          <h2 className="text-lg font-bold text-steel-900">Categorias de serviço</h2>
-          <p className="text-xs text-steel-500 mt-0.5">Valem para todas as suas lojas. Ao renomear, os serviços e as OS que usavam o nome antigo passam para o novo.</p>
+    <div className="fixed inset-0 z-[70] bg-ofc-navy/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
+      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-lg bg-ofc-surface rounded-t-2xl sm:rounded-ofc-card shadow-ofc-pop max-h-[92vh] flex flex-col">
+        <div className="px-5 pt-5 pb-3 border-b border-ofc-line">
+          <h2 className="text-lg font-bold text-ofc-text">Categorias de serviço</h2>
+          <p className="text-xs text-ofc-text-3 mt-0.5">Valem para todas as suas lojas. Ao renomear, os serviços e as OS que usavam o nome antigo passam para o novo.</p>
         </div>
 
         <div className="px-5 py-3 overflow-y-auto space-y-2">
-          {!ready && !error && <div className="text-sm text-steel-500 py-6 text-center">Preparando a lista…</div>}
+          {!ready && !error && <div className="text-sm text-ofc-text-3 py-6 text-center">Preparando a lista…</div>}
           {ready && list.map((c, i) => (
             <CategoryRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} busy={busy}
               onUp={() => move(i, -1)} onDown={() => move(i, 1)} onRemove={() => remove(c)}
               onSells={() => toggleSells(c)} onRename={(orig, v) => rename(c, orig, v)} />
           ))}
-          {error && <p className="text-xs font-semibold text-alert-700">{error}</p>}
+          {error && <p className="text-xs font-semibold text-ofc-danger">{error}</p>}
         </div>
 
-        <div className="px-5 py-3 border-t border-steel-100 space-y-3">
+        <div className="px-5 py-3 border-t border-ofc-line space-y-3">
           <div className="flex gap-2">
             <input className="input !py-2 text-sm flex-1 min-w-0" placeholder="Nova categoria (ex.: Lataria)" value={newName} disabled={busy || !ready}
               onChange={e => setNewName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
             <button type="button" onClick={add} disabled={busy || !ready || !newName.trim()} className="btn-primary text-sm !px-4 disabled:opacity-40">Criar</button>
           </div>
           <div className="flex justify-end">
-            <button type="button" onClick={onClose} disabled={busy} className="min-h-[44px] px-5 rounded-xl bg-steel-900 text-white text-sm font-bold">Pronto</button>
+            <button type="button" onClick={onClose} disabled={busy} className="min-h-[44px] px-5 rounded-ofc bg-ofc-navy text-white text-sm font-bold">Pronto</button>
           </div>
         </div>
       </div>
@@ -128,20 +129,20 @@ function CategoryRow({ c, first, last, busy, onUp, onDown, onRemove, onSells, on
   const [text, setText] = useState(c.name);
   useEffect(() => { setText(c.name); }, [c.name]);
   return (
-    <div className="rounded-xl border border-steel-200 p-2.5">
+    <div className="rounded-ofc border border-ofc-line p-2.5">
       <div className="flex items-center gap-2">
         <div className="flex flex-col">
-          <button type="button" disabled={busy || first} onClick={onUp} className="h-5 w-7 text-xs text-steel-500 disabled:opacity-30" aria-label="Subir">▲</button>
-          <button type="button" disabled={busy || last} onClick={onDown} className="h-5 w-7 text-xs text-steel-500 disabled:opacity-30" aria-label="Descer">▼</button>
+          <button type="button" disabled={busy || first} onClick={onUp} className="h-5 w-7 text-xs text-ofc-text-3 disabled:opacity-30" aria-label="Subir">▲</button>
+          <button type="button" disabled={busy || last} onClick={onDown} className="h-5 w-7 text-xs text-ofc-text-3 disabled:opacity-30" aria-label="Descer">▼</button>
         </div>
         <input className="input !py-2 text-sm flex-1 min-w-0" value={text} disabled={busy} aria-label="Nome da categoria"
           onChange={e => setText(e.target.value)} onBlur={() => onRename(c.name, text)}
           onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
-        <button type="button" disabled={busy} onClick={onRemove} className="h-10 w-10 shrink-0 rounded-lg text-steel-400 hover:text-alert-600 hover:bg-steel-50" aria-label="Apagar categoria">✕</button>
+        <button type="button" disabled={busy} onClick={onRemove} className="h-10 w-10 shrink-0 rounded-lg text-ofc-text-3 hover:text-ofc-danger hover:bg-ofc-muted/60" aria-label="Apagar categoria"><LcX className="w-4 h-4" aria-hidden /></button>
       </div>
-      <label className="mt-1.5 ml-9 flex items-center gap-2 text-xs text-steel-600 cursor-pointer">
+      <label className="mt-1.5 ml-9 flex items-center gap-2 text-xs text-ofc-text-2 cursor-pointer">
         <input type="checkbox" checked={c.sellsParts} disabled={busy} onChange={onSells} />
-        A peça é o que se vende <span className="text-steel-400">(ex.: pneu — entra na OS com preço)</span>
+        A peça é o que se vende <span className="text-ofc-text-3">(ex.: pneu — entra na OS com preço)</span>
       </label>
     </div>
   );

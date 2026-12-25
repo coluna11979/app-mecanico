@@ -31,7 +31,7 @@ export default function CategorySelects({ name, category, onCategory, sub, onSub
         </div>
         <div>
           <label className="label" htmlFor="part-sub">Tipo</label>
-          <select id="part-sub" className="input disabled:bg-steel-50 disabled:text-steel-400" value={sub}
+          <select id="part-sub" className="input disabled:bg-ofc-muted/60 disabled:text-ofc-text-3" value={sub}
             disabled={!subs} onChange={e => onSub(e.target.value)}>
             {!subs
               ? <option value="">{category ? 'Sem tipos nesta categoria' : 'Escolha a categoria antes'}</option>
@@ -42,7 +42,7 @@ export default function CategorySelects({ name, category, onCategory, sub, onSub
           </select>
         </div>
       </div>
-      {hint && <p className="text-[11px] text-steel-500 mt-1">{hint}</p>}
+      {hint && <p className="text-[11px] text-ofc-text-3 mt-1">{hint}</p>}
     </div>
   );
 }

@@ -54,7 +54,7 @@ export default function Avaliacoes() {
     setSavingLink(false);
     if (error) return toast.error(error.message);
     setSavedLink(v);
-    toast.success('Link salvo ✓');
+    toast.success('Link salvo');
     refreshWorkshops();
   }
 
@@ -83,18 +83,18 @@ export default function Avaliacoes() {
 
   return (
     <WorkshopLayout>
-      <div className="ofc-narrow max-w-6xl mx-auto space-y-5">
+      <div className="ofc-os ofc-narrow max-w-6xl mx-auto space-y-5">
         <PageHeader title="Avaliações no Google"
           subtitle="Quando uma OS é concluída e quitada, o cliente entra na fila. Você confere e envia o pedido pelo WhatsApp com 1 clique. Cada cliente recebe no máximo 1 pedido a cada 90 dias." />
 
-        <div className={`card space-y-2 ${savedLink ? '' : 'border-amber-300 bg-amber-50'}`}>
+        <div className={`card space-y-2 ${savedLink ? '' : 'border-ofc-warning/30 bg-ofc-warning-soft'}`}>
           <label className="label">Link de avaliação do Google desta loja ({currentWorkshop?.business_name})</label>
           <div className="flex gap-2">
             <input className="input flex-1" placeholder="https://search.google.com/local/writereview?placeid=..." value={link} onChange={e => setLink(e.target.value)} />
             <button className="btn-primary" onClick={saveLink} disabled={savingLink || link.trim() === savedLink}>{savingLink ? 'Salvando…' : 'Salvar'}</button>
           </div>
           {!savedLink && (
-            <p className="text-xs text-amber-800">
+            <p className="text-xs text-ofc-warning">
               Cadastre o link para liberar o envio. No Google Maps: perfil da loja → Avaliações → Escrever uma avaliação → copie o endereço.
             </p>
           )}
@@ -103,14 +103,14 @@ export default function Avaliacoes() {
         <div className="flex gap-2">
           {([['pending', `Para enviar (${pending.length})`], ['sent', `Enviados (${sent.length})`]] as const).map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${tab === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+              className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${tab === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
               {label}
             </button>
           ))}
         </div>
 
-        {loading ? <p className="text-steel-500">Carregando…</p> : list.length === 0 ? (
-          <div className="card text-center py-10 text-steel-500">
+        {loading ? <p className="text-ofc-text-3">Carregando…</p> : list.length === 0 ? (
+          <div className="card text-center py-10 text-ofc-text-3">
             {tab === 'pending' ? 'Nenhum pedido na fila. Quando uma OS for concluída e quitada, o cliente aparece aqui.' : 'Nenhum pedido enviado ainda.'}
           </div>
         ) : (
@@ -119,7 +119,7 @@ export default function Avaliacoes() {
               <div key={r.id} className="card flex flex-wrap items-center gap-3">
                 <div className="flex-1 min-w-[200px]">
                   <div className="font-semibold">{r.customer?.full_name ?? 'Cliente'}</div>
-                  <div className="text-xs text-steel-500">
+                  <div className="text-xs text-ofc-text-3">
                     OS {r.os?.number ? `#${r.os.number}` : ''} · {r.os?.title}
                     {carOf(r.os?.vehicle) && ` · ${carOf(r.os?.vehicle)}`}
                     {' · '}{tab === 'pending' ? `concluída ${fmt(r.os?.completed_at ?? r.created_at)}` : `enviado ${fmt(r.sent_at)}`}
@@ -128,12 +128,12 @@ export default function Avaliacoes() {
                 {tab === 'pending' ? (
                   <>
                     <button className="btn-ghost text-sm" onClick={() => mark(r, 'skipped')}>Dispensar</button>
-                    <button className="btn-primary !bg-signal-500 hover:!bg-signal-600 text-sm" disabled={!savedLink}
+                    <button className="btn-primary !bg-ofc-success hover:!bg-ofc-success text-sm" disabled={!savedLink}
                       title={savedLink ? '' : 'Cadastre o link da loja primeiro'} onClick={() => setSending(r)}>
-                      📲 Enviar pedido
+                      Enviar pedido
                     </button>
                   </>
-                ) : <span className="text-xs text-emerald-700 font-semibold">✓ enviado</span>}
+                ) : <span className="text-xs text-ofc-success font-semibold">enviado</span>}
               </div>
             ))}
           </div>

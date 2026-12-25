@@ -312,7 +312,7 @@ export default function ServiceOrders() {
     <WorkshopLayout>
 
       {/* Cabeçalho */}
-      <div className="mb-5">
+      <div className="ofc-os mb-5">
       <PageHeader title={mech ? 'Minhas OS' : 'Ordens de serviço'}
         subtitle={mech ? `${list.filter(mine).length} OS suas` : allLoaded ? `${list.length} OS cadastradas` : `${list.length} OS · abertas e dos últimos ${RECENT_DAYS} dias`}
         actions={<>
@@ -356,11 +356,11 @@ export default function ServiceOrders() {
             {/* no quadro as colunas já são a situação */}
             <select aria-label="Situação" value={filterStatus} onChange={e => setFilterStatus(e.target.value as OsStatus | 'all')}
               className={cx(CONTROL, controlTone(filterStatus !== 'all'), 'px-2', view === 'colunas' && 'md:hidden')}>
-              {STATUS_OPTIONS.map(([k, l]) => <option key={k} value={k} className="bg-white text-steel-900">{l} ({k === 'all' ? base.length : counts[k] ?? 0})</option>)}
+              {STATUS_OPTIONS.map(([k, l]) => <option key={k} value={k} className="bg-ofc-surface text-ofc-text">{l} ({k === 'all' ? base.length : counts[k] ?? 0})</option>)}
             </select>
             <select aria-label="Período" value={filterPeriod} onChange={e => setFilterPeriod(e.target.value as PeriodFilter)}
               className={cx(CONTROL, controlTone(filterPeriod !== 'all'), 'px-2')}>
-              {PERIODS.map(([k, l]) => <option key={k} value={k} className="bg-white text-steel-900">{l}</option>)}
+              {PERIODS.map(([k, l]) => <option key={k} value={k} className="bg-ofc-surface text-ofc-text">{l}</option>)}
             </select>
             {filterPeriod === 'custom' && <>
               <input type="date" aria-label="De" className={cx(CONTROL, controlTone(false), 'px-2')} value={periodFrom} onChange={e => setPeriodFrom(e.target.value)} />
@@ -369,10 +369,10 @@ export default function ServiceOrders() {
             </>}
             {!mech && <select aria-label="Responsável" value={filterMech} onChange={e => setFilterMech(e.target.value)}
               className={cx(CONTROL, controlTone(filterMech !== 'all'), 'px-2 max-w-[190px]')}>
-              <option value="all" className="bg-white text-steel-900">Todos os responsáveis</option>
-              <option value="none" className="bg-white text-steel-900">Sem responsável</option>
-              <option value="platform" className="bg-white text-steel-900">Mecânico da plataforma</option>
-              {internalMechs.map(m => <option key={m.id} value={m.id} className="bg-white text-steel-900">{m.name}</option>)}
+              <option value="all" className="bg-ofc-surface text-ofc-text">Todos os responsáveis</option>
+              <option value="none" className="bg-ofc-surface text-ofc-text">Sem responsável</option>
+              <option value="platform" className="bg-ofc-surface text-ofc-text">Mecânico da plataforma</option>
+              {internalMechs.map(m => <option key={m.id} value={m.id} className="bg-ofc-surface text-ofc-text">{m.name}</option>)}
             </select>}
             <button type="button" onClick={() => setOnlyScheduled(v => !v)} aria-pressed={onlyScheduled}
               className={cx(CONTROL, controlTone(onlyScheduled), 'inline-flex items-center gap-2 px-3 whitespace-nowrap')}>

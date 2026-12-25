@@ -1,3 +1,4 @@
+import { HardHat as LcHardHat } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { Plus as PlusIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -134,7 +135,7 @@ export default function Folha() {
         if (e2) throw e2;
         done++;
       }
-      toast.success(`Folha de ${fmtCompetence(competence)} fechada: ${done} colaborador${done === 1 ? '' : 'es'} ✓ Salários em Contas a pagar.`);
+      toast.success(`Folha de ${fmtCompetence(competence)} fechada: ${done} colaborador${done === 1 ? '' : 'es'} Salários em Contas a pagar.`);
     } catch (err: unknown) {
       toast.error(`Parou no ${done + 1}º colaborador: ${(err as { message?: string })?.message ?? 'erro'}`);
     } finally {
@@ -164,7 +165,7 @@ export default function Folha() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-5">
+      <div className="ofc-os max-w-6xl mx-auto space-y-5">
         <PageHeader title="Folha"
           subtitle={<>Salário − faltas − vales. A comissão é paga à parte, nos dias 15 e 30: <Link to="/oficina/comissoes" className="font-semibold text-ofc-text underline underline-offset-2">Fechar comissões</Link></>}
           actions={<>
@@ -182,8 +183,8 @@ export default function Folha() {
 
         {prevOpen && prevOpen.competence !== competence && (
           <div className="card !py-3 border-l-4 border-l-pending-500 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <span>💼 A folha de <strong>{fmtCompetence(prevOpen.competence)}</strong> ainda não foi fechada ({prevOpen.count} colaborador{prevOpen.count === 1 ? '' : 'es'} com salário).</span>
-            <button className="text-xs font-semibold px-3 py-1.5 rounded-full border border-steel-200 bg-white hover:border-brand-300"
+            <span>A folha de <strong>{fmtCompetence(prevOpen.competence)}</strong> ainda não foi fechada ({prevOpen.count} colaborador{prevOpen.count === 1 ? '' : 'es'} com salário).</span>
+            <button className="text-xs font-semibold px-3 py-1.5 rounded-full border border-ofc-line bg-ofc-surface hover:border-ofc-primary/40"
               onClick={() => setCompetence(prevOpen.competence)}>Ir para esse mês →</button>
           </div>
         )}
@@ -191,34 +192,34 @@ export default function Folha() {
         {rows && rows.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <SumCard label={`Folha de ${fmtCompetence(competence)}`} value={status}
-              tone={status === 'Atrasada' ? 'text-alert-600' : status === 'Fechada' ? 'text-signal-700' : 'text-pending-700'}
+              tone={status === 'Atrasada' ? 'text-ofc-danger' : status === 'Fechada' ? 'text-ofc-success' : 'text-ofc-warning'}
               sub={summary.openCount ? `${summary.openCount} sem fechar` : 'todos fechados'} />
             <SumCard label="Líquido do mês" value={fmtBRL(summary.total)} sub="salário − faltas − vales" />
-            <SumCard label="Pago" value={fmtBRL(summary.paid)} tone="text-signal-700" />
+            <SumCard label="Pago" value={fmtBRL(summary.paid)} tone="text-ofc-success" />
             <SumCard label="A pagar" value={fmtBRL(summary.toPay)} sub={summary.overdue > 0 ? `${fmtBRL(summary.overdue)} vencido` : 'contas já geradas'}
-              tone={summary.overdue > 0 ? 'text-alert-600' : undefined} />
+              tone={summary.overdue > 0 ? 'text-ofc-danger' : undefined} />
           </div>
         )}
 
         {missingSalary.length > 0 && (
-          <div className="card !py-3 text-sm text-pending-800 bg-pending-50 border border-pending-200">
-            ⚠️ Sem salário no cadastro: {missingSalary.map((r, i) => (
+          <div className="card !py-3 text-sm text-ofc-warning bg-ofc-warning-soft border border-ofc-warning/30">
+            Sem salário no cadastro: {missingSalary.map((r, i) => (
               <span key={r.mechanicId}>{i > 0 && ', '}<Link to={`/oficina/equipe/${r.mechanicId}`} className="font-semibold underline">{r.name}</Link></span>
             ))}. Preencha na ficha do colaborador (aba Contratação).
           </div>
         )}
 
         {rows === null ? (
-          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-20 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-20 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : rows.length === 0 ? (
           <div className="card text-center py-12">
-            <div className="text-4xl mb-2">👷</div>
+            <LcHardHat className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
             <h2 className="text-lg font-bold">Nenhum colaborador cadastrado</h2>
             <Link to="/oficina/equipe" className="btn-primary mt-4 inline-flex">Cadastrar equipe</Link>
           </div>
         ) : (
           <div className="card !p-0 overflow-hidden">
-            <div className="hidden lg:grid grid-cols-[28px_1.6fr_1fr_1fr_1fr_0.8fr_1fr_1fr_1.1fr] gap-3 px-5 py-2 bg-steel-50 border-b border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider items-center">
+            <div className="hidden lg:grid grid-cols-[28px_1.6fr_1fr_1fr_1fr_0.8fr_1fr_1fr_1.1fr] gap-3 px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider items-center">
               <span />
               <span>Colaborador</span>
               <span className="text-right">Salário</span>
@@ -229,7 +230,7 @@ export default function Folha() {
               <span className="text-right">Descontos</span>
               <span className="text-right">Líquido</span>
             </div>
-            <ul className="divide-y divide-steel-100">
+            <ul className="divide-y divide-ofc-line">
               {rows.map(r => {
                 const e = edits[r.mechanicId];
                 const c = calc[r.mechanicId];
@@ -237,7 +238,7 @@ export default function Folha() {
                 const locked = !!closed || !!r.manual;
                 const vales = closed ? Number(closed.vales) + Number(closed.carry_in) : r.vales + r.carryIn;
                 return (
-                  <li key={r.mechanicId} className={`px-5 py-3 grid grid-cols-2 lg:grid-cols-[28px_1.6fr_1fr_1fr_1fr_0.8fr_1fr_1fr_1.1fr] gap-x-3 gap-y-2 items-center ${locked ? 'bg-steel-50/60' : ''}`}>
+                  <li key={r.mechanicId} className={`px-5 py-3 grid grid-cols-2 lg:grid-cols-[28px_1.6fr_1fr_1fr_1fr_0.8fr_1fr_1fr_1.1fr] gap-x-3 gap-y-2 items-center ${locked ? 'bg-ofc-muted/60' : ''}`}>
                     <span className="hidden lg:block">
                       {!locked && <input type="checkbox" checked={!!e?.include} onChange={ev => setEdit(r.mechanicId, { include: ev.target.checked })} />}
                     </span>
@@ -250,38 +251,38 @@ export default function Folha() {
                         {closed ? (
                           (() => {
                             const p = closed.payable_id ? paid[closed.payable_id] : null;
-                            if (p?.paid_at) return <span className="text-signal-700">✓ Paga em {fmtDate(p.paid_at.slice(0, 10))}</span>;
+                            if (p?.paid_at) return <span className="text-ofc-success">Paga em {fmtDate(p.paid_at.slice(0, 10))}</span>;
                             return (
-                              <span className={p?.due_date && p.due_date < todayISO() ? 'text-alert-600 font-semibold' : 'text-signal-700'}>
-                                ✓ Fechada{closed.payable_id ? ` · a pagar${p?.due_date ? ` em ${fmtDate(p.due_date)}` : ''}` : ' · nada a pagar'} · <button className="underline text-steel-500 font-normal" onClick={() => reopen(r)}>reabrir</button>
+                              <span className={p?.due_date && p.due_date < todayISO() ? 'text-ofc-danger font-semibold' : 'text-ofc-success'}>
+                                Fechada{closed.payable_id ? ` · a pagar${p?.due_date ? ` em ${fmtDate(p.due_date)}` : ''}` : ' · nada a pagar'} · <button className="underline text-ofc-text-3 font-normal" onClick={() => reopen(r)}>reabrir</button>
                               </span>
                             );
                           })()
                         ) : r.manual ? (
-                          <span className="text-steel-500">Salário já lançado à mão em Contas a pagar ({fmtBRL(r.manual.amount)})</span>
+                          <span className="text-ofc-text-3">Salário já lançado à mão em Contas a pagar ({fmtBRL(r.manual.amount)})</span>
                         ) : r.commissionRule ? (
-                          <span className="text-steel-400">comissão {r.commissionRule}</span>
-                        ) : <span className="text-steel-400">sem comissão</span>}
+                          <span className="text-ofc-text-3">comissão {r.commissionRule}</span>
+                        ) : <span className="text-ofc-text-3">sem comissão</span>}
                       </div>
                     </div>
                     <Cell label="Salário" value={fmtBRL(closed ? closed.base_salary : r.base)} muted={!closed && r.base <= 0} />
                     {closed && Number(closed.commission) > 0
-                      ? <Cell label="Comissão" value={`+ ${fmtBRL(closed.commission)}`} tone="text-signal-700" />
+                      ? <Cell label="Comissão" value={`+ ${fmtBRL(closed.commission)}`} tone="text-ofc-success" />
                       : <Cell label="Comissão" value="quinzenal" sub="dias 15 e 30" muted />}
-                    <button type="button" className="text-right rounded-lg hover:bg-brand-50 transition px-1 -mx-1"
+                    <button type="button" className="text-right rounded-lg hover:bg-ofc-primary-soft transition px-1 -mx-1"
                       onClick={() => setValesOf({ id: r.mechanicId, name: r.name, locked: !!closed })} title="Ver, corrigir ou excluir os vales do mês">
-                      <Cell label="Vales" value={`− ${fmtBRL(vales)}`} sub={!closed && r.carryIn > 0 ? `inclui ${fmtBRL(r.carryIn)} do mês anterior` : undefined} tone="text-alert-600" />
-                      <span className="block text-[10px] font-semibold text-brand-700 underline">ver / corrigir</span>
+                      <Cell label="Vales" value={`− ${fmtBRL(vales)}`} sub={!closed && r.carryIn > 0 ? `inclui ${fmtBRL(r.carryIn)} do mês anterior` : undefined} tone="text-ofc-danger" />
+                      <span className="block text-[10px] font-semibold text-ofc-info underline">ver / corrigir</span>
                     </button>
                     <div className="text-right">
-                      <span className="lg:hidden text-[10px] text-steel-400 uppercase block">Faltas (dias)</span>
+                      <span className="lg:hidden text-[10px] text-ofc-text-3 uppercase block">Faltas (dias)</span>
                       {locked ? <span className="text-sm">{closed ? Number(closed.absence_days) : '—'}</span> : (
                         <input className="input !py-1 !w-16 text-sm text-right ml-auto" inputMode="decimal" placeholder="0" value={e?.days ?? ''}
                           onChange={ev => setEdit(r.mechanicId, { days: ev.target.value })} />
                       )}
                     </div>
                     <div className="text-right">
-                      <span className="lg:hidden text-[10px] text-steel-400 uppercase block">Outros desc.</span>
+                      <span className="lg:hidden text-[10px] text-ofc-text-3 uppercase block">Outros desc.</span>
                       {locked ? <span className="text-sm">{closed ? fmtBRL(closed.other_discount) : '—'}</span> : (
                         <input className="input !py-1 !w-24 text-sm text-right ml-auto" inputMode="decimal" placeholder="0,00" value={e?.other ?? ''}
                           onChange={ev => setEdit(r.mechanicId, { other: ev.target.value })}
@@ -292,20 +293,20 @@ export default function Folha() {
                       ? Number(closed.absence_discount) + Number(closed.other_discount) + Number(closed.vales) + Number(closed.carry_in)
                       : c.deductions)}`} sub={!closed && c.absence > 0 ? `faltas ${fmtBRL(c.absence)}` : undefined} />
                     <div className="text-right">
-                      <span className="lg:hidden text-[10px] text-steel-400 uppercase block">Líquido</span>
+                      <span className="lg:hidden text-[10px] text-ofc-text-3 uppercase block">Líquido</span>
                       <div className="text-base font-bold">{fmtBRL(closed ? closed.net : c.net)}</div>
                       {(closed ? Number(closed.carry_out) : c.carryOut) > 0 && (
-                        <div className="text-[10px] text-pending-700">sobra {fmtBRL(closed ? closed.carry_out : c.carryOut)} p/ próximo mês</div>
+                        <div className="text-[10px] text-ofc-warning">sobra {fmtBRL(closed ? closed.carry_out : c.carryOut)} p/ próximo mês</div>
                       )}
                     </div>
                   </li>
                 );
               })}
             </ul>
-            <div className="px-5 py-4 bg-steel-50 border-t border-steel-100 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-sm text-steel-600">
+            <div className="px-5 py-4 bg-ofc-muted/60 border-t border-ofc-line flex flex-wrap items-center justify-between gap-3">
+              <div className="text-sm text-ofc-text-2">
                 {toClose.length ? (
-                  <><strong className="text-steel-900">{toClose.length}</strong> colaborador{toClose.length === 1 ? '' : 'es'} · líquido total <strong className="text-steel-900">{fmtBRL(totalNet)}</strong> · pagar em {fmtDate(due)}</>
+                  <><strong className="text-ofc-text">{toClose.length}</strong> colaborador{toClose.length === 1 ? '' : 'es'} · líquido total <strong className="text-ofc-text">{fmtBRL(totalNet)}</strong> · pagar em {fmtDate(due)}</>
                 ) : 'Marque quem entra no fechamento.'}
               </div>
               <button className="btn-primary" disabled={busy || !toClose.length} onClick={generate}>
@@ -315,7 +316,7 @@ export default function Folha() {
           </div>
         )}
 
-        <p className="text-xs text-steel-400 leading-relaxed">
+        <p className="text-xs text-ofc-text-3 leading-relaxed">
           Comissão: fechada à parte, por quinzena, em Fechar comissões. Faltas: salário ÷ 30 × dias.
           Vales: tirados no Caixa no mês. Se os descontos passam do que há para receber, a diferença é descontada no mês seguinte.
           Mês anterior: <button className="underline" onClick={() => setCompetence(addMonthsISO(`${competence}-01`, -1).slice(0, 7))}>{fmtCompetence(addMonthsISO(`${competence}-01`, -1).slice(0, 7))}</button>
@@ -337,9 +338,9 @@ export default function Folha() {
 function SumCard({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <div className="card !p-4">
-      <div className="text-[11px] text-steel-500">{label}</div>
-      <div className={`text-xl font-bold mt-0.5 ${tone ?? 'text-steel-900'}`}>{value}</div>
-      {sub && <div className="text-[11px] text-steel-400 mt-0.5">{sub}</div>}
+      <div className="text-[11px] text-ofc-text-3">{label}</div>
+      <div className={`text-xl font-bold mt-0.5 ${tone ?? 'text-ofc-text'}`}>{value}</div>
+      {sub && <div className="text-[11px] text-ofc-text-3 mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -347,9 +348,9 @@ function SumCard({ label, value, sub, tone }: { label: string; value: string; su
 function Cell({ label, value, sub, tone = '', muted }: { label: string; value: string; sub?: string; tone?: string; muted?: boolean }) {
   return (
     <div className="text-right">
-      <span className="lg:hidden text-[10px] text-steel-400 uppercase block">{label}</span>
-      <div className={`text-sm ${muted ? 'text-steel-400' : tone}`}>{value}</div>
-      {sub && <div className="text-[10px] text-steel-400">{sub}</div>}
+      <span className="lg:hidden text-[10px] text-ofc-text-3 uppercase block">{label}</span>
+      <div className={`text-sm ${muted ? 'text-ofc-text-3' : tone}`}>{value}</div>
+      {sub && <div className="text-[10px] text-ofc-text-3">{sub}</div>}
     </div>
   );
 }

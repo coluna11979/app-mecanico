@@ -1,3 +1,4 @@
+import { Contact as LcContact, X as LcX } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -13,8 +14,8 @@ import { PanelTour, TourHelpButton, useFirstVisitTour, type TourStep } from '@/c
 
 type Tab = 'clientes' | 'orcamentos' | 'servicos' | 'pecas';
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'clientes', label: '👤 Clientes' }, { key: 'orcamentos', label: '🧾 Orçamentos' },
-  { key: 'servicos', label: '🔧 Serviços' }, { key: 'pecas', label: '📦 Peças' },
+  { key: 'clientes', label: 'Clientes' }, { key: 'orcamentos', label: 'Orçamentos' },
+  { key: 'servicos', label: 'Serviços' }, { key: 'pecas', label: 'Peças' },
 ];
 
 /**
@@ -138,7 +139,7 @@ export default function PlataformaClientes() {
 
   return (
     <WorkshopLayout>
-      <div className="ofc-narrow max-w-6xl mx-auto space-y-4">
+      <div className="ofc-os ofc-narrow max-w-6xl mx-auto space-y-4">
         <PageHeader title="Meus cadastros" actions={tourKey && <TourHelpButton onClick={() => setTourOpen(true)} />} />
 
         {/* Abas: rolam de lado no celular */}
@@ -146,7 +147,7 @@ export default function PlataformaClientes() {
           {TABS.map(t => (
             <button key={t.key} type="button" onClick={() => goTab(t.key)} data-tour={`aba-${t.key}`}
               className={`shrink-0 h-10 px-4 rounded-full text-sm font-semibold border transition ${
-                tab === t.key ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-700 border-steel-200'}`}>
+                tab === t.key ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
               {t.label}
             </button>
           ))}
@@ -160,44 +161,44 @@ export default function PlataformaClientes() {
 
         {tab === 'clientes' && (<>
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-steel-500 min-w-0">
+          <p className="text-sm text-ofc-text-3 min-w-0">
             {list == null ? 'Carregando…' : `${list.length} ${list.length === 1 ? 'cliente' : 'clientes'} · busque por nome, telefone ou placa`}
           </p>
           <button type="button" onClick={() => setForm({ mode: 'new' })} data-tour="acao"
-            className="shrink-0 h-11 px-4 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.98] hover:bg-brand-600">
+            className="shrink-0 h-11 px-4 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold active:scale-[0.98] hover:bg-ofc-primary">
             ＋ Novo cliente
           </button>
         </div>
 
-        <input className="input" type="search" placeholder="🔍 Nome, telefone ou placa" value={q} onChange={e => setQ(e.target.value)} />
+        <input className="input" type="search" placeholder="Nome, telefone ou placa" value={q} onChange={e => setQ(e.target.value)} />
 
         {list != null && list.length === 0 ? (
-          <div className="rounded-2xl bg-white ring-1 ring-steel-200/70 text-center px-5 py-8">
-            <div className="text-3xl" aria-hidden>📇</div>
-            <div className="font-semibold text-steel-900 mt-2">Nenhum cliente ainda</div>
-            <p className="text-sm text-steel-600 mt-1">Cadastre o cliente e o carro uma vez. Depois é só tocar em "Chamar mecânico" que a demanda já vem com o carro.</p>
+          <div className="rounded-ofc-card bg-ofc-surface ring-1 ring-steel-200/70 text-center px-5 py-8">
+            <LcContact className="w-7 h-7 mx-auto text-ofc-text-2" aria-hidden />
+            <div className="font-semibold text-ofc-text mt-2">Nenhum cliente ainda</div>
+            <p className="text-sm text-ofc-text-2 mt-1">Cadastre o cliente e o carro uma vez. Depois é só tocar em "Chamar mecânico" que a demanda já vem com o carro.</p>
           </div>
         ) : (
-          <ul data-tour="lista" className="rounded-2xl bg-white ring-1 ring-steel-200/70 divide-y divide-steel-100 overflow-hidden">
+          <ul data-tour="lista" className="rounded-ofc-card bg-ofc-surface ring-1 ring-steel-200/70 divide-y divide-ofc-line overflow-hidden">
             {shown.map(c => (
               <li key={c.id}>
                 <button type="button" onClick={() => setOpenId(c.id)}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-steel-50 active:bg-steel-100 min-h-[60px]">
-                  <span className="h-10 w-10 shrink-0 rounded-full bg-brand-50 grid place-items-center text-sm font-bold text-brand-700">
+                  className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-ofc-muted/60 active:bg-ofc-muted min-h-[60px]">
+                  <span className="h-10 w-10 shrink-0 rounded-full bg-ofc-primary-soft grid place-items-center text-sm font-bold text-ofc-info">
                     {c.full_name.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase()).join('')}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-semibold text-steel-900 truncate">{c.full_name}</span>
-                    <span className="block text-xs text-steel-600 truncate">
-                      {[c.phone ? fmtPhone(c.phone) : null, c.vehicles.map(v => `🚗 ${[v.model, v.plate].filter(Boolean).join(' ')}`).join('  ') || null].filter(Boolean).join(' · ') || 'Sem telefone nem carro'}
+                    <span className="block font-semibold text-ofc-text truncate">{c.full_name}</span>
+                    <span className="block text-xs text-ofc-text-2 truncate">
+                      {[c.phone ? fmtPhone(c.phone) : null, c.vehicles.map(v => `${[v.model, v.plate].filter(Boolean).join(' ')}`).join('  ') || null].filter(Boolean).join(' · ') || 'Sem telefone nem carro'}
                     </span>
                   </span>
-                  <span className="text-steel-400 shrink-0" aria-hidden>›</span>
+                  <span className="text-ofc-text-3 shrink-0" aria-hidden>›</span>
                 </button>
               </li>
             ))}
             {list != null && shown.length === 0 && (
-              <li className="px-4 py-6 text-center text-sm text-steel-500">Nenhum cliente encontrado para "{q}".</li>
+              <li className="px-4 py-6 text-center text-sm text-ofc-text-3">Nenhum cliente encontrado para "{q}".</li>
             )}
           </ul>
         )}
@@ -237,67 +238,67 @@ function CustomerSheet({ c, onClose, onCall, onQuote, onEdit, onAddCar }: {
   const phone = onlyDigits(c.phone ?? '');
 
   return (
-    <div className="fixed inset-0 z-[60] bg-steel-900/70 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[60] bg-ofc-navy/70 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md bg-ofc-surface rounded-t-2xl sm:rounded-ofc-card shadow-ofc-pop max-h-[92vh] overflow-y-auto">
         <div className="p-5 space-y-4">
           <div className="flex items-start gap-3">
             <div className="flex-1 min-w-0">
-              <h2 className="text-xl font-bold text-steel-900 break-words">{c.full_name}</h2>
-              {c.phone && <div className="text-sm text-steel-600 mt-0.5">{fmtPhone(c.phone)}</div>}
+              <h2 className="text-xl font-bold text-ofc-text break-words">{c.full_name}</h2>
+              {c.phone && <div className="text-sm text-ofc-text-2 mt-0.5">{fmtPhone(c.phone)}</div>}
             </div>
-            <button type="button" onClick={onClose} aria-label="Fechar" className="h-10 w-10 shrink-0 rounded-full bg-steel-100 grid place-items-center text-steel-600">✕</button>
+            <button type="button" onClick={onClose} aria-label="Fechar" className="h-10 w-10 shrink-0 rounded-full bg-ofc-muted grid place-items-center text-ofc-text-2"><LcX className="w-4 h-4" aria-hidden /></button>
           </div>
 
           <div className="flex gap-2">
             {phone.length >= 10 && (
               <a href={`https://wa.me/55${phone}`} target="_blank" rel="noreferrer"
-                className="flex-1 h-11 rounded-xl border border-signal-300 text-signal-700 text-sm font-bold grid place-items-center">💬 WhatsApp</a>
+                className="flex-1 h-11 rounded-ofc border border-ofc-success/30 text-ofc-success text-sm font-bold grid place-items-center">WhatsApp</a>
             )}
-            <button type="button" onClick={onEdit} className="flex-1 h-11 rounded-xl border border-steel-200 text-steel-800 text-sm font-bold">✏️ Editar</button>
+            <button type="button" onClick={onEdit} className="flex-1 h-11 rounded-ofc border border-ofc-line text-ofc-text text-sm font-bold">Editar</button>
           </div>
           <button type="button" onClick={() => onQuote(c.vehicles.length === 1 ? c.vehicles[0] : null)}
-            className="w-full h-11 rounded-xl border border-brand-300 text-brand-700 text-sm font-bold">🧾 Novo orçamento</button>
+            className="w-full h-11 rounded-ofc border border-ofc-primary/40 text-ofc-info text-sm font-bold">Novo orçamento</button>
 
-          {c.notes && <p className="text-sm text-steel-700 bg-steel-50 rounded-xl px-3 py-2 whitespace-pre-line">{c.notes}</p>}
+          {c.notes && <p className="text-sm text-ofc-text-2 bg-ofc-muted/60 rounded-ofc px-3 py-2 whitespace-pre-line">{c.notes}</p>}
 
           <div>
-            <div className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1.5">Carros</div>
+            <div className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1.5">Carros</div>
             <div className="space-y-2">
               {c.vehicles.map(v => (
-                <div key={v.id} className="flex items-center gap-3 rounded-xl ring-1 ring-steel-200 px-3 py-2.5">
+                <div key={v.id} className="flex items-center gap-3 rounded-ofc ring-1 ring-steel-200 px-3 py-2.5">
                   <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-semibold text-steel-900 truncate">🚗 {[carName(v), v.color].filter(Boolean).join(' ')}</span>
-                    {v.plate && <span className="block text-xs text-steel-600">{v.plate}</span>}
+                    <span className="block text-sm font-semibold text-ofc-text truncate">{[carName(v), v.color].filter(Boolean).join(' ')}</span>
+                    {v.plate && <span className="block text-xs text-ofc-text-2">{v.plate}</span>}
                   </span>
                   <button type="button" onClick={() => onCall(c, v)}
-                    className="shrink-0 h-10 px-3 rounded-lg bg-brand-500 text-white text-xs font-bold active:scale-95">⚡ Chamar mecânico</button>
+                    className="shrink-0 h-10 px-3 rounded-lg bg-ofc-primary text-ofc-on-primary text-xs font-bold active:scale-95">Chamar mecânico</button>
                 </div>
               ))}
               {c.vehicles.length === 0 && (
                 <button type="button" onClick={() => onCall(c, null)}
-                  className="w-full h-11 rounded-xl bg-brand-500 text-white text-sm font-bold">⚡ Chamar mecânico</button>
+                  className="w-full h-11 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold">Chamar mecânico</button>
               )}
-              <button type="button" onClick={onAddCar} className="w-full h-10 rounded-xl border border-dashed border-steel-300 text-steel-700 text-sm font-semibold">＋ Adicionar carro</button>
+              <button type="button" onClick={onAddCar} className="w-full h-10 rounded-ofc border border-dashed border-ofc-line-strong text-ofc-text-2 text-sm font-semibold">＋ Adicionar carro</button>
             </div>
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1.5">Demandas feitas</div>
-            {jobs == null ? <div className="text-sm text-steel-500">Carregando…</div>
-              : jobs.length === 0 ? <div className="text-sm text-steel-500">Nenhuma ainda. As que você chamar por aqui aparecem nesta lista.</div>
+            <div className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1.5">Demandas feitas</div>
+            {jobs == null ? <div className="text-sm text-ofc-text-3">Carregando…</div>
+              : jobs.length === 0 ? <div className="text-sm text-ofc-text-3">Nenhuma ainda. As que você chamar por aqui aparecem nesta lista.</div>
               : (
-                <ul className="divide-y divide-steel-100 rounded-xl ring-1 ring-steel-200">
+                <ul className="divide-y divide-ofc-line rounded-ofc ring-1 ring-steel-200">
                   {jobs.map(j => {
                     const car = c.vehicles.find(v => v.id === j.vehicle_id);
                     return (
                       <li key={j.id} className="px-3 py-2.5 flex items-center justify-between gap-3">
                         <span className="min-w-0">
-                          <span className="block text-sm font-semibold text-steel-900 truncate">{j.title}</span>
-                          <span className="block text-xs text-steel-500">
+                          <span className="block text-sm font-semibold text-ofc-text truncate">{j.title}</span>
+                          <span className="block text-xs text-ofc-text-3">
                             {new Date(j.created_at).toLocaleDateString('pt-BR')} · {STATUS[j.status] ?? j.status}{car ? ` · ${car.model}` : ''}
                           </span>
                         </span>
-                        {j.price != null && <span className="shrink-0 text-sm font-bold text-steel-800">R$ {formatBRL(j.price, { decimals: 0 })}</span>}
+                        {j.price != null && <span className="shrink-0 text-sm font-bold text-ofc-text">R$ {formatBRL(j.price, { decimals: 0 })}</span>}
                       </li>
                     );
                   })}
@@ -359,10 +360,10 @@ function CustomerForm({ wid, mode, customer, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-steel-900/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
+    <div className="fixed inset-0 z-[60] bg-ofc-navy/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
       <form onSubmit={save} onClick={e => e.stopPropagation()}
-        className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-3">
-        <h2 className="text-lg font-bold text-steel-900">
+        className="w-full sm:max-w-md bg-ofc-surface rounded-t-2xl sm:rounded-ofc-card shadow-ofc-pop max-h-[92vh] overflow-y-auto p-5 space-y-3">
+        <h2 className="text-lg font-bold text-ofc-text">
           {mode === 'new' ? 'Novo cliente' : mode === 'edit' ? 'Editar cliente' : `Novo carro · ${customer?.full_name ?? ''}`}
         </h2>
         {mode !== 'car' && (
@@ -374,8 +375,8 @@ function CustomerForm({ wid, mode, customer, onClose, onSaved }: {
           </>
         )}
         {withCar && (
-          <div className="rounded-xl bg-steel-50 p-3 space-y-2">
-            <div className="text-xs font-semibold text-steel-500 uppercase tracking-wider">Carro {mode === 'new' && <span className="normal-case font-normal">(opcional)</span>}</div>
+          <div className="rounded-ofc bg-ofc-muted/60 p-3 space-y-2">
+            <div className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider">Carro {mode === 'new' && <span className="normal-case font-normal">(opcional)</span>}</div>
             <div className="grid grid-cols-2 gap-2">
               <input className="input" placeholder="Marca (VW)" value={car.make} onChange={setC('make')} />
               <input className="input" placeholder="Modelo (Gol)" value={car.model} onChange={setC('model')} />
@@ -389,7 +390,7 @@ function CustomerForm({ wid, mode, customer, onClose, onSaved }: {
           <div><label className="label">Observação</label>
             <textarea className="input resize-none" rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Opcional" /></div>
         )}
-        {err && <div className="text-sm text-alert-700 bg-alert-50 rounded-lg px-3 py-2">⚠️ {err}</div>}
+        {err && <div className="text-sm text-ofc-danger bg-ofc-danger-soft rounded-lg px-3 py-2">{err}</div>}
         <div className="flex gap-2 pt-1">
           <button type="button" onClick={onClose} disabled={busy} className="btn-ghost flex-1">Cancelar</button>
           <button type="submit" disabled={busy} className="btn-primary flex-1">{busy ? 'Salvando…' : 'Salvar'}</button>

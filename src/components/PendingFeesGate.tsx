@@ -1,3 +1,4 @@
+import { CircleCheck as LcCircleCheck, CreditCard as LcCreditCard, TriangleAlert as LcTriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getSetting } from '@/lib/settings';
@@ -57,13 +58,13 @@ export function PendingFeesBanner({ workshopId, onPaid }: Props) {
 
   return (
     <>
-      <div className="bg-gradient-to-r from-alert-50 to-pending-50 border-2 border-alert-300 rounded-2xl p-4 mb-6 flex items-start gap-3">
-        <div className="text-3xl shrink-0 animate-pulse">⚠️</div>
+      <div className="bg-gradient-to-r from-alert-50 to-pending-50 border-2 border-ofc-danger/30 rounded-ofc-card p-4 mb-6 flex items-start gap-3">
+        <LcTriangleAlert className="w-7 h-7 shrink-0 animate-pulse text-ofc-text-2" aria-hidden />
         <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-alert-700">
+          <h3 className="font-bold text-ofc-danger">
             Multa pendente: R$ {formatBRL(pending.total)}
           </h3>
-          <p className="text-sm text-steel-700 mt-1 leading-relaxed">
+          <p className="text-sm text-ofc-text-2 mt-1 leading-relaxed">
             Você tem {pending.count_jobs === 1 ? '1 cancelamento' : `${pending.count_jobs} cancelamentos`} com multa em aberto.
             Para publicar demandas ou contratar mecânicos, é necessário quitar.
           </p>
@@ -71,7 +72,7 @@ export function PendingFeesBanner({ workshopId, onPaid }: Props) {
             onClick={() => setOpen(true)}
             className="btn-primary text-sm mt-3"
           >
-            💳 Pagar multa agora
+            Pagar multa agora
           </button>
         </div>
       </div>
@@ -161,29 +162,29 @@ function NextpayFeeModal({ workshopId, pending, onClose, onPaid, passthrough, pe
   }, [workshopId, paid, onPaid]);
 
   return (
-    <div className="fixed inset-0 bg-steel-900/85 grid place-items-end sm:place-items-center p-0 sm:p-4 z-[60]" onClick={() => !paid && onClose()}>
-      <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-6 space-y-4 shadow-2xl max-h-[95vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-ofc-navy/85 grid place-items-end sm:place-items-center p-0 sm:p-4 z-[60]" onClick={() => !paid && onClose()}>
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-ofc-card p-6 space-y-4 shadow-ofc-pop max-h-[95vh] overflow-y-auto">
         <div className="flex items-start gap-3">
-          <span className="text-3xl shrink-0">💳</span>
+          <LcCreditCard className="w-7 h-7 shrink-0 text-ofc-text-2" aria-hidden />
           <div className="flex-1">
-            <h3 className="text-xl font-bold text-steel-900">Pagar multa de cancelamento</h3>
-            <p className="text-sm text-steel-600 mt-1">
+            <h3 className="text-xl font-bold text-ofc-text">Pagar multa de cancelamento</h3>
+            <p className="text-sm text-ofc-text-2 mt-1">
               {pending.count_jobs === 1 ? '1 cancelamento com multa em aberto' : `${pending.count_jobs} cancelamentos com multa em aberto`}
             </p>
           </div>
-          {!paid && <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-2xl leading-none" aria-label="Fechar">×</button>}
+          {!paid && <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text-2 text-2xl leading-none" aria-label="Fechar">×</button>}
         </div>
 
-        <div className="bg-alert-50 border border-alert-200 rounded-2xl px-4 py-3 text-center">
-          <div className="text-xs text-alert-600 uppercase tracking-widest font-bold">Total a pagar</div>
-          <div className="text-3xl font-bold font-display text-alert-700 mt-1">R$ {formatBRL(pending.total)}</div>
+        <div className="bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc-card px-4 py-3 text-center">
+          <div className="text-xs text-ofc-danger uppercase tracking-widest font-bold">Total a pagar</div>
+          <div className="text-3xl font-bold font-display text-ofc-danger mt-1">R$ {formatBRL(pending.total)}</div>
         </div>
 
         {paid ? (
-          <div className="bg-signal-500/10 rounded-2xl p-6 text-center">
-            <div className="text-5xl">✅</div>
-            <p className="text-lg font-bold text-signal-700 mt-2">Multa quitada!</p>
-            <p className="text-sm text-signal-600 mt-1">Agora você pode publicar novas demandas.</p>
+          <div className="bg-ofc-success/10 rounded-ofc-card p-6 text-center">
+            <LcCircleCheck className="w-10 h-10 mx-auto text-ofc-text-2" aria-hidden />
+            <p className="text-lg font-bold text-ofc-success mt-2">Multa quitada!</p>
+            <p className="text-sm text-ofc-success mt-1">Agora você pode publicar novas demandas.</p>
           </div>
         ) : (
           <>
@@ -289,13 +290,13 @@ function StripeFeeModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/85 grid place-items-center p-4 z-[60]" onClick={() => !processing && onClose()}>
-      <div onClick={e => e.stopPropagation()} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+    <div className="fixed inset-0 bg-ofc-navy/85 grid place-items-center p-4 z-[60]" onClick={() => !processing && onClose()}>
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface rounded-ofc-card max-w-md w-full p-6 space-y-4 shadow-ofc-pop">
         <div className="flex items-start gap-3">
-          <span className="text-3xl shrink-0">💳</span>
+          <LcCreditCard className="w-7 h-7 shrink-0 text-ofc-text-2" aria-hidden />
           <div className="flex-1">
-            <h3 className="text-xl font-bold text-steel-900">Pagar multa de cancelamento</h3>
-            <p className="text-sm text-steel-600 mt-1">
+            <h3 className="text-xl font-bold text-ofc-text">Pagar multa de cancelamento</h3>
+            <p className="text-sm text-ofc-text-2 mt-1">
               {pending.count_jobs === 1
                 ? '1 cancelamento com multa em aberto'
                 : `${pending.count_jobs} cancelamentos com multa em aberto`}
@@ -303,42 +304,42 @@ function StripeFeeModal({
           </div>
         </div>
 
-        <div className="bg-alert-50 border border-alert-200 rounded-2xl px-4 py-3 text-center">
-          <div className="text-xs text-alert-600 uppercase tracking-widest font-bold">Total a pagar</div>
-          <div className="text-3xl font-bold font-display text-alert-700 mt-1">
+        <div className="bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc-card px-4 py-3 text-center">
+          <div className="text-xs text-ofc-danger uppercase tracking-widest font-bold">Total a pagar</div>
+          <div className="text-3xl font-bold font-display text-ofc-danger mt-1">
             R$ {formatBRL(pending.total)}
           </div>
         </div>
 
         {success ? (
-          <div className="bg-signal-500/10 rounded-2xl p-6 text-center">
-            <div className="text-5xl">✅</div>
-            <p className="text-lg font-bold text-signal-700 mt-2">Multa quitada!</p>
-            <p className="text-sm text-signal-600 mt-1">Agora você pode publicar novas demandas.</p>
+          <div className="bg-ofc-success/10 rounded-ofc-card p-6 text-center">
+            <LcCircleCheck className="w-10 h-10 mx-auto text-ofc-text-2" aria-hidden />
+            <p className="text-lg font-bold text-ofc-success mt-2">Multa quitada!</p>
+            <p className="text-sm text-ofc-success mt-1">Agora você pode publicar novas demandas.</p>
           </div>
         ) : (
           <>
             <div>
-              <label className="text-xs font-bold text-steel-500 uppercase tracking-widest mb-2 block">
+              <label className="text-xs font-bold text-ofc-text-3 uppercase tracking-widest mb-2 block">
                 Dados do cartão
               </label>
               <div className="relative">
                 <div
                   ref={cardDivRef}
-                  className="border border-steel-300 rounded-xl px-4 py-3.5 bg-white min-h-[52px]"
+                  className="border border-ofc-line-strong rounded-ofc px-4 py-3.5 bg-ofc-surface min-h-[52px]"
                 />
                 {(loading || !cardElRef.current) && (
-                  <div className="absolute inset-0 bg-white/95 rounded-xl flex items-center justify-center gap-2 pointer-events-none">
-                    <div className="h-4 w-4 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
-                    <p className="text-sm text-steel-500">Preparando…</p>
+                  <div className="absolute inset-0 bg-ofc-surface/95 rounded-ofc flex items-center justify-center gap-2 pointer-events-none">
+                    <div className="h-4 w-4 rounded-full border-2 border-ofc-primary/40 border-t-transparent animate-spin" />
+                    <p className="text-sm text-ofc-text-3">Preparando…</p>
                   </div>
                 )}
               </div>
             </div>
 
             {error && (
-              <div className="text-sm text-alert-600 bg-alert-50 rounded-lg px-3 py-2">
-                ⚠️ {error}
+              <div className="text-sm text-ofc-danger bg-ofc-danger-soft rounded-lg px-3 py-2">
+                {error}
               </div>
             )}
 
@@ -359,8 +360,8 @@ function StripeFeeModal({
               </button>
             </div>
 
-            <p className="text-[11px] text-steel-400 text-center">
-              🔒 Pagamento seguro processado pela Stripe
+            <p className="text-[11px] text-ofc-text-3 text-center">
+              Pagamento seguro processado pela Stripe
             </p>
           </>
         )}

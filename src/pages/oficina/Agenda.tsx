@@ -106,7 +106,7 @@ export default function Agenda() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-4">
+      <div className="ofc-os max-w-6xl mx-auto space-y-4">
         <PageHeader title={mech ? 'Minha agenda' : 'Agenda'}
           subtitle={mech ? 'Serviços e check-ups atribuídos a você.'
             : 'Serviços e check-ups agendados. Confirme com o cliente pelo WhatsApp e marque quem não veio.'}
@@ -391,9 +391,9 @@ function ScheduleSettings({ wid, cfg, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl">
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-ofc-card shadow-ofc-pop">
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between">
           <h2 className="text-lg font-bold">Horário de atendimento</h2>
           <button type="button" onClick={onClose} aria-label="Fechar" className="h-11 w-11 sm:h-8 sm:w-8 rounded-ofc grid place-items-center text-ofc-text-3 hover:bg-ofc-muted"><X className="w-4 h-4" aria-hidden /></button>
         </div>
@@ -403,7 +403,7 @@ function ScheduleSettings({ wid, cfg, onClose, onSaved }: {
             <div className="flex gap-1.5">
               {WEEKDAY_SHORT.map((l, i) => (
                 <button key={i} type="button" onClick={() => setDays(d => d.includes(i) ? d.filter(x => x !== i) : [...d, i])}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold border ${days.includes(i) ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-500 border-steel-200'}`}>
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold border ${days.includes(i) ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-3 border-ofc-line'}`}>
                   {l}
                 </button>
               ))}
@@ -426,11 +426,11 @@ function ScheduleSettings({ wid, cfg, onClose, onSaved }: {
               <input type="number" min={1} max={50} className="input" value={cars} onChange={e => setCars(Math.max(1, Number(e.target.value) || 1))} />
             </div>
           </div>
-          <p className="text-[11px] text-steel-400">
+          <p className="text-[11px] text-ofc-text-3">
             Vale para a Agenda e para o link do check-up, onde o cliente escolhe o horário: só aparecem horários com vaga.
           </p>
         </div>
-        <div className="px-6 py-4 border-t border-steel-100 flex justify-end gap-2">
+        <div className="px-6 py-4 border-t border-ofc-line flex justify-end gap-2">
           <button className="btn-ghost" onClick={onClose} disabled={saving}>Cancelar</button>
           <button className="btn-primary" onClick={save} disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</button>
         </div>

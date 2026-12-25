@@ -394,62 +394,62 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
 
   const MatchRow = ({ r }: { r: Match }) => (
     <button type="button" onClick={() => choose(r)}
-      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-brand-50 transition">
-      {r.vehicle ? <LicensePlate plate={r.vehicle.plate} size="sm" /> : <span className="w-[70px] grid place-items-center text-steel-400"><User className="w-6 h-6" aria-hidden /></span>}
+      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-ofc-primary-soft transition">
+      {r.vehicle ? <LicensePlate plate={r.vehicle.plate} size="sm" /> : <span className="w-[70px] grid place-items-center text-ofc-text-3"><User className="w-6 h-6" aria-hidden /></span>}
       <div className="min-w-0 flex-1">
-        <div className="font-semibold text-sm text-steel-900 truncate">
+        <div className="font-semibold text-sm text-ofc-text truncate">
           {r.vehicle ? `${r.vehicle.make} ${r.vehicle.model}` : 'Sem carro cadastrado'}
         </div>
-        <div className="text-xs text-steel-500 truncate">{r.customer.full_name}{r.customer.phone ? ` · ${fmtPhone(r.customer.phone)}` : ''}</div>
+        <div className="text-xs text-ofc-text-3 truncate">{r.customer.full_name}{r.customer.phone ? ` · ${fmtPhone(r.customer.phone)}` : ''}</div>
       </div>
-      <span className="text-xs font-semibold text-brand-600 shrink-0">Escolher</span>
+      <span className="text-xs font-semibold text-ofc-info shrink-0">Escolher</span>
     </button>
   );
 
   const q = query.trim();
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <form onSubmit={save} onClick={e => e.stopPropagation()}
-        className="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl">
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
+        className="bg-ofc-surface w-full sm:max-w-xl rounded-t-3xl sm:rounded-ofc-card max-h-[94vh] flex flex-col shadow-ofc-pop">
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold">{preset?.free ? 'Check-up gratuito' : 'Nova OS'}</h2>
-            <p className="text-xs text-steel-500">Os valores você lança em seguida, na página da OS.</p>
+            <p className="text-xs text-ofc-text-3">Os valores você lança em seguida, na página da OS.</p>
           </div>
-          <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl"><X className="w-4 h-4" aria-hidden /></button>
+          <button type="button" onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text-2 text-xl"><X className="w-4 h-4" aria-hidden /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {/* ── 1. Cliente e carro ── */}
           <section>
-            <div className="text-sm font-bold text-steel-800 mb-2">1. Cliente e carro</div>
+            <div className="text-sm font-bold text-ofc-text mb-2">1. Cliente e carro</div>
 
             {!picked && !newCar && (
               <>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-steel-400"><Search className="w-4 h-4" aria-hidden /></span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ofc-text-3"><Search className="w-4 h-4" aria-hidden /></span>
                   <input ref={searchRef} className="input !pl-10 text-base" value={query} onChange={e => setQuery(e.target.value)}
                     placeholder="Buscar por placa, nome ou telefone" autoComplete="off" />
                 </div>
 
-                <div className="mt-2 border border-steel-200 rounded-xl overflow-hidden divide-y divide-steel-100">
+                <div className="mt-2 border border-ofc-line rounded-ofc overflow-hidden divide-y divide-ofc-line">
                   {q.length < 2 ? (
                     <>
                       {recent.length > 0 && (
-                        <div className="px-4 pt-2.5 pb-1 text-[10px] font-bold text-steel-400 uppercase tracking-widest bg-steel-50">Clientes recentes</div>
+                        <div className="px-4 pt-2.5 pb-1 text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest bg-ofc-muted/60">Clientes recentes</div>
                       )}
                       {recent.map(r => <MatchRow key={`${r.customer.id}-${r.vehicle?.id ?? 'x'}`} r={r} />)}
                     </>
                   ) : (
                     <>
-                      {searching && results.length === 0 && <div className="px-4 py-3 text-sm text-steel-400">Buscando…</div>}
-                      {!searching && results.length === 0 && <div className="px-4 py-3 text-sm text-steel-400">Nenhum cliente encontrado.</div>}
+                      {searching && results.length === 0 && <div className="px-4 py-3 text-sm text-ofc-text-3">Buscando…</div>}
+                      {!searching && results.length === 0 && <div className="px-4 py-3 text-sm text-ofc-text-3">Nenhum cliente encontrado.</div>}
                       {results.map(r => <MatchRow key={`${r.customer.id}-${r.vehicle?.id ?? 'x'}`} r={r} />)}
                     </>
                   )}
                   <button type="button" onClick={startNew}
-                    className="w-full px-4 py-3 text-left text-sm font-semibold text-brand-700 hover:bg-brand-50 transition">
+                    className="w-full px-4 py-3 text-left text-sm font-semibold text-ofc-info hover:bg-ofc-primary-soft transition">
                     Cliente novo{looksLikePlate(query) ? ` — cadastrar a placa ${plateNorm(query)}` : ' — cadastrar agora'}
                   </button>
                 </div>
@@ -458,18 +458,18 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
 
             {/* Selecionado */}
             {picked && (
-              <div className="border-2 border-signal-500 bg-signal-50 rounded-xl p-3">
+              <div className="border-2 border-ofc-success/30 bg-ofc-success-soft rounded-ofc p-3">
                 <div className="flex items-center gap-3">
-                  {picked.vehicle && !newCar ? <LicensePlate plate={picked.vehicle.plate} size="sm" /> : <span className="grid place-items-center text-steel-400"><User className="w-6 h-6" aria-hidden /></span>}
+                  {picked.vehicle && !newCar ? <LicensePlate plate={picked.vehicle.plate} size="sm" /> : <span className="grid place-items-center text-ofc-text-3"><User className="w-6 h-6" aria-hidden /></span>}
                   <div className="min-w-0 flex-1">
                     {picked.vehicle && !newCar && <div className="font-semibold text-sm">{picked.vehicle.make} {picked.vehicle.model}{picked.vehicle.year ? ` · ${picked.vehicle.year}` : ''}</div>}
-                    <div className="text-xs text-steel-600">{picked.customer.full_name}{picked.customer.phone ? ` · ${fmtPhone(picked.customer.phone)}` : ''}</div>
-                    {lastKm != null && !newCar && <div className="text-[11px] text-steel-500">Último KM registrado: {lastKm.toLocaleString('pt-BR')}</div>}
+                    <div className="text-xs text-ofc-text-2">{picked.customer.full_name}{picked.customer.phone ? ` · ${fmtPhone(picked.customer.phone)}` : ''}</div>
+                    {lastKm != null && !newCar && <div className="text-[11px] text-ofc-text-3">Último KM registrado: {lastKm.toLocaleString('pt-BR')}</div>}
                   </div>
-                  <button type="button" onClick={reset} className="text-xs text-steel-500 hover:text-steel-800 font-semibold">Trocar</button>
+                  <button type="button" onClick={reset} className="text-xs text-ofc-text-3 hover:text-ofc-text font-semibold">Trocar</button>
                 </div>
                 {!newCar && (
-                  <button type="button" onClick={() => setNewCar(true)} className="mt-2 text-xs text-brand-700 font-semibold hover:underline">
+                  <button type="button" onClick={() => setNewCar(true)} className="mt-2 text-xs text-ofc-info font-semibold hover:underline">
                     + Outro carro deste cliente
                   </button>
                 )}
@@ -478,10 +478,10 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
 
             {/* Cadastro rápido: carro (e cliente, se novo) */}
             {newCar && (
-              <div className="mt-3 bg-steel-50 rounded-xl p-4 space-y-3">
+              <div className="mt-3 bg-ofc-muted/60 rounded-ofc p-4 space-y-3">
                 {!picked && (
                   <>
-                    <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Cliente</div>
+                    <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Cliente</div>
                     <div className="grid grid-cols-2 gap-2">
                       <input className="input !py-2" placeholder="Nome *" value={person.name}
                         onChange={e => setPerson(p => ({ ...p, name: e.target.value }))} />
@@ -490,11 +490,11 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
                     </div>
                   </>
                 )}
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest pt-1">Carro</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest pt-1">Carro</div>
                 <input className="input !py-2 uppercase font-mono" placeholder="Placa" value={car.plate}
                   onChange={e => { setCar(c => ({ ...c, plate: e.target.value.toUpperCase() })); setDups([]); setIgnoreDups(false); }} />
                 {plateInfo && (
-                  <p className={`text-xs ${plateInfo.kind === 'warn' ? 'text-pending-700' : plateInfo.kind === 'ok' ? 'text-signal-700' : 'text-steel-500'}`}>
+                  <p className={`text-xs ${plateInfo.kind === 'warn' ? 'text-ofc-warning' : plateInfo.kind === 'ok' ? 'text-ofc-success' : 'text-ofc-text-3'}`}>
                     {plateInfo.text}
                   </p>
                 )}
@@ -506,22 +506,22 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
                   </select>
                 )}
                 {dups.length > 0 && !ignoreDups && (
-                  <div className="bg-pending-50 border border-pending-200 rounded-xl p-3 text-sm space-y-2">
-                    <div className="font-semibold text-pending-900">Esse cliente parece já estar cadastrado:</div>
+                  <div className="bg-ofc-warning-soft border border-ofc-warning/30 rounded-ofc p-3 text-sm space-y-2">
+                    <div className="font-semibold text-ofc-warning">Esse cliente parece já estar cadastrado:</div>
                     {dups.map(d => (
                       <div key={d.id} className="flex flex-wrap items-center justify-between gap-2">
-                        <span><strong>{d.full_name}</strong> <span className="text-xs text-steel-600">· {d.reason}</span></span>
+                        <span><strong>{d.full_name}</strong> <span className="text-xs text-ofc-text-2">· {d.reason}</span></span>
                         <button type="button" onClick={() => pickExisting(d.id)}
-                          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-signal-600 text-white hover:bg-signal-700">Usar este cliente</button>
+                          className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-ofc-success text-white hover:bg-ofc-success">Usar este cliente</button>
                       </div>
                     ))}
-                    <button type="button" onClick={() => { setIgnoreDups(true); setDups([]); }} className="text-xs text-steel-600 hover:underline">
+                    <button type="button" onClick={() => { setIgnoreDups(true); setDups([]); }} className="text-xs text-ofc-text-2 hover:underline">
                       Não é a mesma pessoa — cadastrar assim mesmo
                     </button>
                   </div>
                 )}
                 {!picked && (
-                  <button type="button" onClick={reset} className="text-xs text-steel-500 hover:underline">← Voltar e escolher um cliente cadastrado</button>
+                  <button type="button" onClick={reset} className="text-xs text-ofc-text-3 hover:underline">← Voltar e escolher um cliente cadastrado</button>
                 )}
               </div>
             )}
@@ -540,23 +540,23 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
                       placeholder="Ex.: 1000" />
                   </div>
                 </div>
-                <p className="mt-1.5 text-[11px] text-steel-500">Com a média, o sistema avisa quando o carro estiver perto da próxima troca de óleo.</p>
+                <p className="mt-1.5 text-[11px] text-ofc-text-3">Com a média, o sistema avisa quando o carro estiver perto da próxima troca de óleo.</p>
               </div>
             )}
           </section>
 
           {/* ── 2. Serviços ── */}
           <section>
-            <div className="text-sm font-bold text-steel-800">2. Quais serviços? <span className="font-medium text-steel-400">(opcional)</span></div>
-            <div className="text-xs text-steel-500 mb-2">Se ainda não sabe, deixe em branco: ao abrir a OS você escolhe o serviço e as peças pelo catálogo.</div>
+            <div className="text-sm font-bold text-ofc-text">2. Quais serviços? <span className="font-medium text-ofc-text-3">(opcional)</span></div>
+            <div className="text-xs text-ofc-text-3 mb-2">Se ainda não sabe, deixe em branco: ao abrir a OS você escolhe o serviço e as peças pelo catálogo.</div>
 
             {recs.length > 0 && (
-              <div className="mb-3 bg-pending-50 border border-pending-200 rounded-xl p-3">
-                <div className="text-[11px] font-bold text-pending-800 mb-1.5">Recomendado anteriormente para este cliente</div>
+              <div className="mb-3 bg-ofc-warning-soft border border-ofc-warning/30 rounded-ofc p-3">
+                <div className="text-[11px] font-bold text-ofc-warning mb-1.5">Recomendado anteriormente para este cliente</div>
                 <div className="flex flex-wrap gap-1.5">
                   {recs.map(r => (
                     <button type="button" key={r.id} onClick={() => addRecommendation(r)} disabled={services.includes(r.description)}
-                      className="text-xs px-3 py-1.5 rounded-full border border-pending-300 bg-white text-pending-800 hover:bg-pending-100 disabled:opacity-50">
+                      className="text-xs px-3 py-1.5 rounded-full border border-ofc-warning/30 bg-ofc-surface text-ofc-warning hover:bg-ofc-warning-soft disabled:opacity-50">
                       {services.includes(r.description) ? <Check className="inline w-3 h-3 mr-1" aria-hidden /> : '+ '}{r.description}
                     </button>
                   ))}
@@ -570,7 +570,7 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
                 return (
                   <button type="button" key={s.label} onClick={() => toggleService(s.label, s.category)}
                     className={`text-xs px-3 py-1.5 rounded-full border transition ${
-                      on ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-600 border-steel-200 hover:border-brand-300'}`}>
+                      on ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-primary/40'}`}>
                     {on && <Check className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{s.label}
                   </button>
                 );
@@ -580,13 +580,13 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
               <input className="input !py-2" placeholder="Outro serviço (ex.: Troca de correia dentada)" value={custom}
                 onChange={e => setCustom(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } }} />
-              <button type="button" onClick={addCustom} disabled={!custom.trim()} className="btn-ghost !py-2 border border-steel-200 shrink-0">+ Adicionar</button>
+              <button type="button" onClick={addCustom} disabled={!custom.trim()} className="btn-ghost !py-2 border border-ofc-line shrink-0">+ Adicionar</button>
             </div>
 
             {services.filter(s => !QUICK_SERVICES.some(q => q.label === s)).length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {services.filter(s => !QUICK_SERVICES.some(q => q.label === s)).map(s => (
-                  <span key={s} className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-brand-500 text-white">
+                  <span key={s} className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-ofc-primary text-ofc-on-primary">
                     {s}
                     <button type="button" onClick={() => toggleService(s)} className="opacity-80 hover:opacity-100"><X className="w-4 h-4" aria-hidden /></button>
                   </span>
@@ -600,22 +600,22 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
 
           {/* ── 3. Quem vai executar ── */}
           <section>
-            <div className="text-sm font-bold text-steel-800 mb-2">3. Quem vai executar?</div>
+            <div className="text-sm font-bold text-ofc-text mb-2">3. Quem vai executar?</div>
             <div className="grid grid-cols-2 gap-2 mb-3">
               <button type="button" onClick={() => setPlatform(false)}
-                className={`rounded-xl border-2 p-3 text-left transition ${!platform ? 'border-brand-500 bg-brand-50' : 'border-steel-200 hover:border-brand-300'}`}>
+                className={`rounded-ofc border-2 p-3 text-left transition ${!platform ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line hover:border-ofc-primary/40'}`}>
                 <div className="font-semibold text-sm">Equipe da oficina</div>
-                <div className="text-xs text-steel-500">Seus próprios colaboradores</div>
+                <div className="text-xs text-ofc-text-3">Seus próprios colaboradores</div>
               </button>
               <button type="button" onClick={() => setPlatform(true)}
-                className={`rounded-xl border-2 p-3 text-left transition ${platform ? 'border-brand-500 bg-brand-50' : 'border-steel-200 hover:border-brand-300'}`}>
+                className={`rounded-ofc border-2 p-3 text-left transition ${platform ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line hover:border-ofc-primary/40'}`}>
                 <div className="font-semibold text-sm">Mecânico da plataforma</div>
-                <div className="text-xs text-steel-500">Chamar um profissional de fora</div>
+                <div className="text-xs text-ofc-text-3">Chamar um profissional de fora</div>
               </button>
             </div>
 
             {platform && (
-              <div className="text-xs text-steel-600 bg-steel-50 rounded-xl px-3 py-2.5">
+              <div className="text-xs text-ofc-text-2 bg-ofc-muted/60 rounded-ofc px-3 py-2.5">
                 A OS é aberta com esses serviços. Depois de lançar os valores, toque em <strong>Chamar mecânico</strong> no Caixa:
                 os serviços e o valor sugerido para o mecânico já vêm preenchidos.
               </div>
@@ -624,10 +624,10 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
 
             {/* Sugestão: quem tem mais habilidade neste tipo de serviço */}
             {suggested && skill && (
-              <div className="mb-2.5 rounded-xl bg-signal-50 border border-signal-200 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="text-sm text-signal-900 min-w-0">
+              <div className="mb-2.5 rounded-ofc bg-ofc-success-soft border border-ofc-success/30 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm text-ofc-success min-w-0">
                   Para <strong>{category}</strong>, o mais indicado é <strong>{suggested.name}</strong>
-                  <span className="block text-[11px] text-signal-700">
+                  <span className="block text-[11px] text-ofc-success">
                     {suggested.level} · fez {suggested.count}×
                     {suggested.avgMin != null && ` · leva ~${fmtDur(suggested.avgMin)}`}
                     {suggested.vsShop != null && suggested.vsShop > 0 && ` · ${suggested.vsShop}% mais rápido que a média`}
@@ -636,31 +636,31 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
                   </span>
                 </div>
                 {mechId !== suggested.id ? (
-                  <button type="button" onClick={() => setMechId(suggested.id)} className="btn-primary text-xs !py-1.5 !bg-signal-600 shrink-0">
+                  <button type="button" onClick={() => setMechId(suggested.id)} className="btn-primary text-xs !py-1.5 !bg-ofc-success shrink-0">
                     Escolher {suggested.name.split(' ')[0]}
                   </button>
-                ) : <span className="text-xs font-semibold text-signal-700 shrink-0">Escolhido</span>}
+                ) : <span className="text-xs font-semibold text-ofc-success shrink-0">Escolhido</span>}
               </div>
             )}
 
             {mechs.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" onClick={() => setMechId('')}
-                  className={`text-xs px-3 py-1.5 rounded-full border transition ${!mechId ? 'bg-steel-800 text-white border-steel-800' : 'bg-white text-steel-600 border-steel-200'}`}>
+                  className={`text-xs px-3 py-1.5 rounded-full border transition ${!mechId ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                   Definir depois
                 </button>
                 {mechs.map(m => (
                   <button type="button" key={m.id} onClick={() => setMechId(m.id)}
-                    className={`text-xs px-3 py-1.5 rounded-full border transition ${mechId === m.id ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-600 border-steel-200 hover:border-brand-300'}`}>
+                    className={`text-xs px-3 py-1.5 rounded-full border transition ${mechId === m.id ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-primary/40'}`}>
                     {mechId === m.id && <Check className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{suggested?.id === m.id && <Star className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{m.name}{m.specialty ? ` · ${m.specialty}` : ''}
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="text-xs text-steel-500 bg-steel-50 rounded-xl px-3 py-2.5">
+              <div className="text-xs text-ofc-text-3 bg-ofc-muted/60 rounded-ofc px-3 py-2.5">
                 Nenhum colaborador cadastrado ainda.{' '}
                 {onManageTeam && (
-                  <button type="button" onClick={onManageTeam} className="text-brand-600 font-semibold hover:underline">Cadastrar colaboradores →</button>
+                  <button type="button" onClick={onManageTeam} className="text-ofc-info font-semibold hover:underline">Cadastrar colaboradores →</button>
                 )}
               </div>
             )}
@@ -673,11 +673,11 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
               <label className="label">Quando</label>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setSchedule(false)}
-                  className={`flex-1 text-sm font-semibold py-2.5 rounded-xl border-2 transition ${!schedule ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>
+                  className={`flex-1 text-sm font-semibold py-2.5 rounded-ofc border-2 transition ${!schedule ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>
                   Agora
                 </button>
                 <button type="button" onClick={() => setSchedule(true)}
-                  className={`flex-1 text-sm font-semibold py-2.5 rounded-xl border-2 transition ${schedule ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>
+                  className={`flex-1 text-sm font-semibold py-2.5 rounded-ofc border-2 transition ${schedule ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>
                   Agendar
                 </button>
               </div>
@@ -686,7 +686,7 @@ export default function NewOsModal({ workshopId, preset, onClose, onCreated, onM
           </section>
         </div>
 
-        <div className="px-6 py-4 border-t border-steel-100 flex gap-3 items-center">
+        <div className="px-6 py-4 border-t border-ofc-line flex gap-3 items-center">
           <button type="button" onClick={onClose} className="btn-ghost flex-1">Cancelar</button>
           <button className="btn-primary flex-[2]" disabled={saving || !canSave}
             title={!canSave ? 'Escolha o cliente e pelo menos um serviço' : undefined}>

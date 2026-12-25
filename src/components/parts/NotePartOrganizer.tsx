@@ -1,3 +1,4 @@
+import { Car as LcCar } from 'lucide-react';
 import { useState } from 'react';
 import VehiclePicker from '@/components/parts/VehiclePicker';
 import { PART_CATEGORIES, partCategory, type PartCategory } from '@/lib/parts';
@@ -23,28 +24,28 @@ export default function NotePartOrganizer({ isNew, autoCategory, category, onCat
   const shown = vehicles.slice(0, 3).map(carText).join(', ') + (vehicles.length > 3 ? ` +${vehicles.length - 3}` : '');
   return (
     <div className="col-span-12 -mt-1 text-xs space-y-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-steel-600">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-ofc-text-2">
         {isNew && (
           <label className="flex items-center gap-1.5">
-            <span>📂 Categoria</span>
+            <span>Categoria</span>
             <select className="input !py-1 !px-2 text-xs !w-auto" value={category} onChange={e => onCategory(e.target.value as PartCategory | '')}>
               <option value="">{autoCategory ? `Automática (${partCategory(autoCategory).label})` : 'Automática'}</option>
-              {PART_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.icon} {c.label}</option>)}
+              {PART_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
           </label>
         )}
         <span className="flex flex-wrap items-center gap-1.5">
-          <span>🚗</span>
+          <span><LcCar className="w-4 h-4" aria-hidden /></span>
           {vehicles.length
-            ? <strong className="text-steel-700 font-semibold">{shown}</strong>
-            : <span className="text-amber-700">sem carro definido — a peça não aparece na busca por carro</span>}
-          <button type="button" onClick={() => setOpen(o => !o)} className="font-semibold text-brand-700 hover:underline">
+            ? <strong className="text-ofc-text-2 font-semibold">{shown}</strong>
+            : <span className="text-ofc-warning">sem carro definido — a peça não aparece na busca por carro</span>}
+          <button type="button" onClick={() => setOpen(o => !o)} className="font-semibold text-ofc-info hover:underline">
             {open ? 'fechar' : vehicles.length ? 'editar' : 'adicionar carros'}
           </button>
         </span>
       </div>
       {open && (
-        <div className="rounded-xl border border-steel-200 bg-white p-3">
+        <div className="rounded-ofc border border-ofc-line bg-ofc-surface p-3">
           <VehiclePicker list={vehicles} onChange={onVehicles} extraBrands={NO_BRANDS} extraModels={NO_MODELS} />
         </div>
       )}

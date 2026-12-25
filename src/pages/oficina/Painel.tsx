@@ -1,3 +1,4 @@
+import { ChartColumn as LcChartColumn } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -125,15 +126,15 @@ export default function Painel() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-5">
+      <div className="ofc-os max-w-6xl mx-auto space-y-5">
         {/* Cabeçalho + período */}
         <PageHeader eyebrow="Painel de vendas" title={currentWorkshop?.business_name ?? '…'} subtitle={period.label}
           actions={<>
             {(serviceOptions.length > 0 || service) && (
               <label className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-steel-500">Serviço</span>
+                <span className="text-xs font-semibold text-ofc-text-3">Serviço</span>
                 <select value={service} onChange={e => setService(e.target.value)}
-                  className={`h-10 max-w-[240px] rounded-xl border px-3 text-sm font-semibold bg-white ${service ? 'border-brand-500 text-brand-700' : 'border-steel-200 text-steel-700'}`}>
+                  className={`h-10 max-w-[240px] rounded-ofc border px-3 text-sm font-semibold bg-ofc-surface ${service ? 'border-ofc-primary/40 text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>
                   <option value="">Todos os serviços</option>
                   {serviceOptions.map(n => <option key={n} value={n}>{n}</option>)}
                   {/* Escolhido antes, mas sem venda neste período: continua na lista */}
@@ -145,11 +146,11 @@ export default function Painel() {
           </>} />
 
         {service && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm">
-            <span className="text-brand-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-ofc border border-ofc-primary/40 bg-ofc-primary-soft px-4 py-2.5 text-sm">
+            <span className="text-ofc-info">
               Mostrando só <strong>{service}</strong>: o valor desse serviço em cada OS (peças + mão de obra dele).
             </span>
-            <button type="button" onClick={() => setService('')} className="min-h-[36px] text-xs font-bold text-brand-700 underline">
+            <button type="button" onClick={() => setService('')} className="min-h-[36px] text-xs font-bold text-ofc-info underline">
               Ver todos os serviços
             </button>
           </div>
@@ -159,18 +160,18 @@ export default function Painel() {
 
         {loading ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map(i => <div key={i} className="h-28 bg-white rounded-2xl animate-pulse" />)}
+            {[1, 2, 3, 4].map(i => <div key={i} className="h-28 bg-ofc-surface rounded-ofc-card animate-pulse" />)}
           </div>
         ) : os.length === 0 && firstBuys.length === 0 ? (
           <div className="card text-center py-14">
-            <div className="text-4xl mb-2">📊</div>
+            <LcChartColumn className="w-9 h-9 mb-2 mx-auto text-ofc-text-2" aria-hidden />
             <h2 className="text-lg font-bold">Suas vendas aparecem aqui</h2>
-            <p className="text-sm text-steel-500 mt-1 max-w-md mx-auto">
+            <p className="text-sm text-ofc-text-3 mt-1 max-w-md mx-auto">
               Assim que você abrir e concluir ordens de serviço, o painel mostra faturamento, ticket médio, orçamentos e o que mais vende.
             </p>
             <div className="flex gap-2 justify-center mt-5">
               <Link to="/oficina/os" className="btn-primary">+ Abrir uma OS</Link>
-              <Link to="/oficina/importar" className="btn-ghost border border-steel-200">📷 Importar orçamentos antigos</Link>
+              <Link to="/oficina/importar" className="btn-ghost border border-ofc-line">Importar orçamentos antigos</Link>
             </div>
           </div>
         ) : (
@@ -195,46 +196,46 @@ export default function Painel() {
             {/* Peças × mão de obra + gráfico */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div className="card">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-1">De onde veio o faturamento</div>
-                <p className="text-[11px] text-steel-400 mb-3">Por tipo de serviço executado (peças + mão de obra de cada serviço). Clique num serviço para ver só ele.</p>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-1">De onde veio o faturamento</div>
+                <p className="text-[11px] text-ofc-text-3 mb-3">Por tipo de serviço executado (peças + mão de obra de cada serviço). Clique num serviço para ver só ele.</p>
                 {revenueRows.length === 0 ? (
-                  <p className="text-sm text-steel-400">Sem serviços no período.</p>
+                  <p className="text-sm text-ofc-text-3">Sem serviços no período.</p>
                 ) : revenueRows.map(r => {
                   // "Outros serviços (n)" junta vários: abre a lista; não dá para filtrar por ele
                   if (r.children?.length) return <OthersServices key={r.name} row={r} total={m.services.total} />;
                   const pickable = m.services.rows.some(x => x.name === r.name);
                   const on = service === r.name;
                   const row = <Split arrow={pickable} label={r.name} value={r.revenue} total={m.services.total}
-                    color={on ? 'bg-brand-600' : r.identified ? 'bg-brand-500' : 'bg-steel-300'} />;
+                    color={on ? 'bg-ofc-primary' : r.identified ? 'bg-ofc-primary' : 'bg-steel-300'} />;
                   return pickable ? (
                     <button key={r.name} type="button" onClick={() => setService(on ? '' : r.name)} aria-pressed={on}
-                      className={`block w-full text-left rounded-lg -mx-2 px-2 pt-1.5 pb-0.5 mb-1 transition ${on ? 'bg-brand-50 ring-1 ring-brand-300' : 'hover:bg-steel-50'}`}>
+                      className={`block w-full text-left rounded-lg -mx-2 px-2 pt-1.5 pb-0.5 mb-1 transition ${on ? 'bg-ofc-primary-soft ring-1 ring-brand-300' : 'hover:bg-ofc-muted/60'}`}>
                       {row}
                     </button>
                   ) : <div key={r.name}>{row}</div>;
                 })}
                 {selected && selected.parts + selected.labor > 0 && (
-                  <div className="mt-4 pt-3 border-t border-steel-100">
-                    <div className="text-xs font-semibold text-steel-700 mb-1">Dentro de {selected.name}</div>
+                  <div className="mt-4 pt-3 border-t border-ofc-line">
+                    <div className="text-xs font-semibold text-ofc-text-2 mb-1">Dentro de {selected.name}</div>
                     <PartsLaborBar partsPct={Math.round((selected.parts / (selected.parts + selected.labor)) * 100)} />
                   </div>
                 )}
                 {!service && m.services.total > 0 && (
                   <>
                     <PartsLaborBar partsPct={partsShare} />
-                    <p className="text-[11px] text-steel-400 mt-3">Soma dos itens lançados nas OS; pode diferir do faturamento por descontos ou OS sem itens.</p>
+                    <p className="text-[11px] text-ofc-text-3 mt-3">Soma dos itens lançados nas OS; pode diferir do faturamento por descontos ou OS sem itens.</p>
                   </>
                 )}
               </div>
               <div className="card lg:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">
+                  <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">
                     {tab === 'servico' ? 'Faturamento por serviço' : `Faturamento por ${m.series.length > 62 ? 'mês' : 'dia'}`}
                   </div>
-                  <div className="flex gap-1 bg-steel-100 rounded-lg p-0.5" role="tablist">
+                  <div className="flex gap-1 bg-ofc-muted rounded-lg p-0.5" role="tablist">
                     {([['servico', 'Por serviço'], ['tempo', m.series.length > 62 ? 'Por mês' : 'Por dia']] as const).map(([k, l]) => (
                       <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setChartTab(k)}
-                        className={`h-8 px-3 rounded-md text-xs font-semibold transition ${tab === k ? 'bg-white shadow text-steel-900' : 'text-steel-500 hover:text-steel-700'}`}>
+                        className={`h-8 px-3 rounded-md text-xs font-semibold transition ${tab === k ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'}`}>
                         {l}
                       </button>
                     ))}
@@ -245,21 +246,21 @@ export default function Painel() {
                     pickable={n => m.services.rows.some(x => x.name === n)}
                     onPick={n => setService(service === n ? '' : n)} />
                 ) : m.series.length <= 1 ? (
-                  <div className="text-sm text-steel-500 py-6 text-center">
+                  <div className="text-sm text-ofc-text-3 py-6 text-center">
                     Num dia só não há barras para comparar.{' '}
-                    <button type="button" onClick={() => setChartTab('servico')} className="font-semibold text-brand-600 underline">Ver por serviço</button>
+                    <button type="button" onClick={() => setChartTab('servico')} className="font-semibold text-ofc-info underline">Ver por serviço</button>
                   </div>
                 ) : (
                   <div className="flex items-end gap-1 h-40">
                     {m.series.map((s, i) => (
                       <div key={i} className="flex-1 flex flex-col items-center justify-end h-full group relative min-w-0">
-                        <div className="absolute -top-1 -translate-y-full hidden group-hover:block bg-steel-900 text-white text-[10px] rounded px-1.5 py-0.5 whitespace-nowrap z-10">
+                        <div className="absolute -top-1 -translate-y-full hidden group-hover:block bg-ofc-navy text-white text-[10px] rounded px-1.5 py-0.5 whitespace-nowrap z-10">
                           {s.label}: {fmtBRL(s.value)}
                         </div>
-                        <div className={`w-full rounded-t ${s.value ? 'bg-brand-500' : 'bg-steel-100'}`}
+                        <div className={`w-full rounded-t ${s.value ? 'bg-ofc-primary' : 'bg-ofc-muted'}`}
                           style={{ height: `${Math.max(s.value ? 4 : 2, (s.value / maxBar) * 100)}%` }} />
                         {(m.series.length <= 15 || i % Math.ceil(m.series.length / 10) === 0) && (
-                          <div className="text-[9px] text-steel-400 mt-1 truncate w-full text-center">{s.label}</div>
+                          <div className="text-[9px] text-ofc-text-3 mt-1 truncate w-full text-center">{s.label}</div>
                         )}
                       </div>
                     ))}
@@ -272,19 +273,19 @@ export default function Painel() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="card">
                 <div className="flex items-center justify-between mb-3">
-                  <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">💰 Vendas de hoje{service ? ` · ${service}` : ''}</div>
+                  <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Vendas de hoje{service ? ` · ${service}` : ''}</div>
                   <div className="text-sm font-bold">{fmtBRL(m.todaySales.revenue)}</div>
                 </div>
                 {m.todaySales.count === 0 ? (
-                  <p className="text-sm text-steel-400">Nenhuma OS concluída hoje ainda.</p>
+                  <p className="text-sm text-ofc-text-3">Nenhuma OS concluída hoje ainda.</p>
                 ) : (
-                  <ul className="divide-y divide-steel-100">
+                  <ul className="divide-y divide-ofc-line">
                     {m.todaySales.sales.map(o => (
                       <li key={o.id}>
-                        <Link to={`/oficina/os/${o.id}`} className="flex items-center justify-between gap-3 py-2 hover:bg-steel-50 -mx-2 px-2 rounded-lg">
+                        <Link to={`/oficina/os/${o.id}`} className="flex items-center justify-between gap-3 py-2 hover:bg-ofc-muted/60 -mx-2 px-2 rounded-lg">
                           <div className="min-w-0">
                             <div className="text-sm font-semibold truncate">OS {osNumber(o)} · {o.title}</div>
-                            <div className="text-xs text-steel-500 truncate">
+                            <div className="text-xs text-ofc-text-3 truncate">
                               {o.customer?.full_name ?? 'Sem cliente'}{o.vehicle ? ` · ${o.vehicle.make} ${o.vehicle.model}` : ''}
                             </div>
                           </div>
@@ -297,25 +298,25 @@ export default function Painel() {
               </div>
 
               <div className="card">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">🧭 Funil de orçamentos agora</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-3">Funil de orçamentos agora</div>
                 <div className="space-y-2">
                   {m.funnel.map(s => (
-                    <Link key={s.key} to="/oficina/os" className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 bg-steel-50 hover:bg-steel-100">
-                      <span className="text-sm text-steel-700">{s.label}</span>
-                      <span className="text-sm"><strong>{s.count}</strong> <span className="text-steel-500">· {fmtBRL(s.value)}</span></span>
+                    <Link key={s.key} to="/oficina/os" className="flex items-center justify-between gap-3 rounded-ofc px-3 py-2 bg-ofc-muted/60 hover:bg-ofc-muted">
+                      <span className="text-sm text-ofc-text-2">{s.label}</span>
+                      <span className="text-sm"><strong>{s.count}</strong> <span className="text-ofc-text-3">· {fmtBRL(s.value)}</span></span>
                     </Link>
                   ))}
                 </div>
                 {m.funnel[1].value > 0 && (
-                  <p className="text-xs text-pending-800 bg-pending-50 rounded-lg px-3 py-2 mt-3">
-                    💡 {fmtBRL(m.funnel[1].value)} esperando o cliente aprovar. Vale um lembrete!
+                  <p className="text-xs text-ofc-warning bg-ofc-warning-soft rounded-lg px-3 py-2 mt-3">
+                    {fmtBRL(m.funnel[1].value)} esperando o cliente aprovar. Vale um lembrete!
                   </p>
                 )}
-                <div className="mt-3 pt-3 border-t border-steel-100 text-sm flex justify-between">
-                  <span className="text-steel-600">Orçamentos aprovados no período</span>
+                <div className="mt-3 pt-3 border-t border-ofc-line text-sm flex justify-between">
+                  <span className="text-ofc-text-2">Orçamentos aprovados no período</span>
                   <span className="font-bold">
                     {m.approval.rate == null ? '—' : `${Math.round(m.approval.rate)}%`}
-                    <span className="text-xs font-normal text-steel-500"> ({m.approval.approved} de {m.approval.approved + m.approval.declined})</span>
+                    <span className="text-xs font-normal text-ofc-text-3"> ({m.approval.approved} de {m.approval.approved + m.approval.declined})</span>
                   </span>
                 </div>
               </div>
@@ -325,17 +326,17 @@ export default function Painel() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="md:col-span-2">
                 <ServiceRanking rows={m.services.rows.slice(0, 8)} />
-                <p className="text-[11px] text-steel-400 mt-2 px-1">
+                <p className="text-[11px] text-ofc-text-3 mt-2 px-1">
                   Peças e mão de obra entram no serviço que executaram (ex.: disco + pastilha + mão de obra = 1 serviço de freios).
                   {m.services.unmatchedItems > 0 && ` ${m.services.unmatchedItems} ${m.services.unmatchedItems === 1 ? 'item' : 'itens'} sem serviço identificado.`}
                 </p>
               </div>
               <div className="card">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">👥 Clientes atendidos</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-3">Clientes atendidos</div>
                 <div className="text-3xl font-bold font-display">{m.customers.served}</div>
                 <div className="mt-2 space-y-1 text-sm">
-                  <div className="flex justify-between"><span className="text-steel-600">🆕 Novos</span><strong>{m.customers.novos}</strong></div>
-                  <div className="flex justify-between"><span className="text-steel-600">🔁 Voltaram</span><strong>{m.customers.voltaram}</strong></div>
+                  <div className="flex justify-between"><span className="text-ofc-text-2">🆕 Novos</span><strong>{m.customers.novos}</strong></div>
+                  <div className="flex justify-between"><span className="text-ofc-text-2">Voltaram</span><strong>{m.customers.voltaram}</strong></div>
                 </div>
               </div>
             </div>
@@ -351,9 +352,9 @@ export default function Painel() {
             )}
 
             {/* Onde foram parar as outras seções */}
-            <p className="text-[11px] text-steel-400">
-              Desempenho e comissões da equipe estão em <Link to="/oficina/desempenho" className="text-brand-600 hover:underline">Equipe → Desempenho</Link> e <Link to="/oficina/comissoes" className="text-brand-600 hover:underline">Comissões</Link>.
-              O resumo dos mecânicos da plataforma está no <Link to="/oficina/plataforma/painel" className="text-brand-600 hover:underline">Painel da Plataforma</Link>.
+            <p className="text-[11px] text-ofc-text-3">
+              Desempenho e comissões da equipe estão em <Link to="/oficina/desempenho" className="text-ofc-info hover:underline">Equipe → Desempenho</Link> e <Link to="/oficina/comissoes" className="text-ofc-info hover:underline">Comissões</Link>.
+              O resumo dos mecânicos da plataforma está no <Link to="/oficina/plataforma/painel" className="text-ofc-info hover:underline">Painel da Plataforma</Link>.
             </p>
           </>
         )}
@@ -366,20 +367,20 @@ function Kpi({ label, value, delta, note, highlight = false }: {
   label: string; value: string; delta?: number | null; note?: string; highlight?: boolean;
 }) {
   return (
-    <div className={`card ${highlight ? '!bg-steel-900 text-white' : ''}`}>
-      <div className={`text-[10px] font-bold uppercase tracking-widest ${highlight ? 'text-steel-400' : 'text-steel-500'}`}>{label}</div>
+    <div className={`card ${highlight ? '!bg-ofc-navy text-white' : ''}`}>
+      <div className={`text-[10px] font-bold uppercase tracking-widest ${highlight ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>{label}</div>
       <div className="text-2xl lg:text-3xl font-bold font-display mt-1">{value}</div>
       {delta !== undefined && (
         <div className="text-xs mt-1">
-          {delta == null ? <span className="text-steel-400">sem base de comparação</span> : (
-            <span className={delta >= 0 ? 'text-signal-500 font-semibold' : 'text-alert-500 font-semibold'}>
+          {delta == null ? <span className="text-ofc-text-3">sem base de comparação</span> : (
+            <span className={delta >= 0 ? 'text-ofc-success font-semibold' : 'text-ofc-danger font-semibold'}>
               {delta >= 0 ? '▲' : '▼'} {Math.abs(Math.round(delta))}%
             </span>
           )}
-          {note && delta != null && <span className="text-steel-400"> {note}</span>}
+          {note && delta != null && <span className="text-ofc-text-3"> {note}</span>}
         </div>
       )}
-      {delta === undefined && note && <div className="text-xs mt-1 text-steel-400">{note}</div>}
+      {delta === undefined && note && <div className="text-xs mt-1 text-ofc-text-3">{note}</div>}
     </div>
   );
 }
@@ -389,14 +390,14 @@ function Split({ label, value, total, color, arrow }: { label: string; value: nu
   return (
     <div className="mb-3.5 last:mb-0">
       <div className="flex items-start justify-between gap-3">
-        <span className="text-sm text-steel-700 leading-snug min-w-0 break-words">{arrow && <span className="inline-block text-steel-400 text-xs mr-1.5">▶</span>}{label}</span>
+        <span className="text-sm text-ofc-text-2 leading-snug min-w-0 break-words">{arrow && <span className="inline-block text-ofc-text-3 text-xs mr-1.5">▶</span>}{label}</span>
         <span className="text-sm font-bold shrink-0 tabular-nums">{fmtBRL(value)}</span>
       </div>
       <div className="flex items-center gap-2 mt-1.5">
-        <div className="h-2 rounded-full bg-steel-100 overflow-hidden flex-1">
+        <div className="h-2 rounded-full bg-ofc-muted overflow-hidden flex-1">
           <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
         </div>
-        <span className="text-[11px] font-semibold text-steel-500 w-9 text-right tabular-nums">{Math.round(pct)}%</span>
+        <span className="text-[11px] font-semibold text-ofc-text-3 w-9 text-right tabular-nums">{Math.round(pct)}%</span>
       </div>
     </div>
   );
@@ -406,31 +407,31 @@ function ServiceRanking({ rows }: { rows: { name: string; orders: number; revenu
   const max = Math.max(1, ...rows.map(r => r.orders));
   return (
     <div className="card">
-      <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-1">🔧 Serviços mais executados</div>
-      <p className="text-[11px] text-steel-400 mb-4">Quantos serviços foram feitos no período, do que mais saiu para o que menos saiu</p>
-      {rows.length === 0 ? <p className="text-sm text-steel-400">Sem dados no período.</p> : (
+      <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-1">Serviços mais executados</div>
+      <p className="text-[11px] text-ofc-text-3 mb-4">Quantos serviços foram feitos no período, do que mais saiu para o que menos saiu</p>
+      {rows.length === 0 ? <p className="text-sm text-ofc-text-3">Sem dados no período.</p> : (
         <ol className="space-y-4">
           {rows.map((t, i) => (
             <li key={t.name} className="flex items-start gap-3">
-              <span className="shrink-0 w-6 h-6 rounded-full bg-steel-100 text-steel-600 text-xs font-bold grid place-items-center mt-0.5">{i + 1}</span>
+              <span className="shrink-0 w-6 h-6 rounded-full bg-ofc-muted text-ofc-text-2 text-xs font-bold grid place-items-center mt-0.5">{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-sm font-semibold text-steel-800 leading-snug break-words">{t.name}</span>
+                  <span className="text-sm font-semibold text-ofc-text leading-snug break-words">{t.name}</span>
                   <span className="shrink-0 text-right leading-none">
                     <span className="text-lg font-bold font-display tabular-nums">{t.orders}</span>
-                    <span className="block text-[10px] text-steel-400 mt-0.5">{t.orders === 1 ? 'serviço' : 'serviços'}</span>
+                    <span className="block text-[10px] text-ofc-text-3 mt-0.5">{t.orders === 1 ? 'serviço' : 'serviços'}</span>
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full bg-steel-100 mt-2 overflow-hidden">
-                  <div className={`h-full rounded-full ${t.identified ? 'bg-brand-500' : 'bg-steel-300'}`} style={{ width: `${(t.orders / max) * 100}%` }} />
+                <div className="h-1.5 rounded-full bg-ofc-muted mt-2 overflow-hidden">
+                  <div className={`h-full rounded-full ${t.identified ? 'bg-ofc-primary' : 'bg-steel-300'}`} style={{ width: `${(t.orders / max) * 100}%` }} />
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs">
-                  <strong className="text-steel-700 tabular-nums">{fmtBRL(t.revenue)}</strong>
-                  {refMinutesOf(t.name) != null && <span className="text-steel-400 whitespace-nowrap" title="Tempo de referência de mercado (estimativa), não é o tempo medido da equipe">⏱ ref. {fmtHours(refMinutesOf(t.name)!)}</span>}
+                  <strong className="text-ofc-text-2 tabular-nums">{fmtBRL(t.revenue)}</strong>
+                  {refMinutesOf(t.name) != null && <span className="text-ofc-text-3 whitespace-nowrap" title="Tempo de referência de mercado (estimativa), não é o tempo medido da equipe">⏱ ref. {fmtHours(refMinutesOf(t.name)!)}</span>}
                   {t.parts > 0 && t.labor > 0 && (
                     <>
-                      <span className="text-steel-400 whitespace-nowrap">peças {fmtBRL(t.parts)}</span>
-                      <span className="text-steel-400 whitespace-nowrap">mão de obra {fmtBRL(t.labor)}</span>
+                      <span className="text-ofc-text-3 whitespace-nowrap">peças {fmtBRL(t.parts)}</span>
+                      <span className="text-ofc-text-3 whitespace-nowrap">mão de obra {fmtBRL(t.labor)}</span>
                     </>
                   )}
                 </div>
@@ -444,8 +445,8 @@ function ServiceRanking({ rows }: { rows: { name: string; orders: number; revenu
 }
 
 const ABC_STYLE: Record<AbcClass, { badge: string; bar: string; title: string; hint: string }> = {
-  A: { badge: 'bg-brand-500 text-white',  bar: 'bg-brand-500', title: 'Classe A', hint: 'até 80% do faturamento: o que sustenta a oficina' },
-  B: { badge: 'bg-pending-500 text-white', bar: 'bg-pending-500', title: 'Classe B', hint: 'de 80% a 95%: importantes, dá para crescer' },
+  A: { badge: 'bg-ofc-primary text-ofc-on-primary',  bar: 'bg-ofc-primary', title: 'Classe A', hint: 'até 80% do faturamento: o que sustenta a oficina' },
+  B: { badge: 'bg-ofc-warning text-white', bar: 'bg-ofc-warning', title: 'Classe B', hint: 'de 80% a 95%: importantes, dá para crescer' },
   C: { badge: 'bg-steel-400 text-white',  bar: 'bg-steel-300', title: 'Classe C', hint: 'os últimos 5%: pouco peso no faturamento' },
 };
 
@@ -454,21 +455,21 @@ function AbcCard({ abc, selected, onPick }: {
 }) {
   return (
     <div className="card">
-      <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-1">Curva ABC dos serviços</div>
-      <p className="text-[11px] text-steel-400 mb-4">
+      <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-1">Curva ABC dos serviços</div>
+      <p className="text-[11px] text-ofc-text-3 mb-4">
         Serviços do maior para o menor faturamento no período. Clique num serviço para ver só ele no painel.
       </p>
 
       {/* Resumo por classe */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
         {abc.groups.map(g => (
-          <div key={g.cls} className="rounded-xl bg-steel-50 border border-steel-200 px-3 py-2.5">
+          <div key={g.cls} className="rounded-ofc bg-ofc-muted/60 border border-ofc-line px-3 py-2.5">
             <div className="flex items-center gap-2">
               <span className={`h-6 w-6 rounded-md grid place-items-center text-xs font-bold ${ABC_STYLE[g.cls].badge}`}>{g.cls}</span>
-              <span className="text-sm font-bold text-steel-900">{g.count} {g.count === 1 ? 'serviço' : 'serviços'}</span>
+              <span className="text-sm font-bold text-ofc-text">{g.count} {g.count === 1 ? 'serviço' : 'serviços'}</span>
               <span className="ml-auto text-sm font-bold tabular-nums">{Math.round(g.share)}%</span>
             </div>
-            <div className="text-xs text-steel-500 mt-1 leading-snug">{fmtBRL(g.revenue)} · {ABC_STYLE[g.cls].hint}</div>
+            <div className="text-xs text-ofc-text-3 mt-1 leading-snug">{fmtBRL(g.revenue)} · {ABC_STYLE[g.cls].hint}</div>
           </div>
         ))}
       </div>
@@ -477,7 +478,7 @@ function AbcCard({ abc, selected, onPick }: {
       <div className="overflow-x-auto -mx-1">
         <table className="w-full text-sm min-w-[560px]">
           <thead>
-            <tr className="text-[10px] uppercase tracking-wider text-steel-500 text-left">
+            <tr className="text-[10px] uppercase tracking-wider text-ofc-text-3 text-left">
               <th className="font-bold py-2 px-1 w-8">#</th>
               <th className="font-bold py-2 px-1">Serviço</th>
               <th className="font-bold py-2 px-1 text-right">Qtd.</th>
@@ -487,23 +488,23 @@ function AbcCard({ abc, selected, onPick }: {
               <th className="font-bold py-2 px-1 text-center">Classe</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-steel-100">
+          <tbody className="divide-y divide-ofc-line">
             {abc.rows.map((r: AbcRow, i) => {
               const on = selected === r.name;
               return (
                 <tr key={r.name} onClick={() => onPick(r.name)} aria-selected={on}
-                  className={`cursor-pointer transition ${on ? 'bg-brand-50' : 'hover:bg-steel-50'}`}>
-                  <td className="py-2.5 px-1 text-steel-400 tabular-nums">{i + 1}</td>
-                  <td className="py-2.5 px-1 font-semibold text-steel-800">{r.name}</td>
-                  <td className="py-2.5 px-1 text-right tabular-nums text-steel-600">{r.orders}</td>
+                  className={`cursor-pointer transition ${on ? 'bg-ofc-primary-soft' : 'hover:bg-ofc-muted/60'}`}>
+                  <td className="py-2.5 px-1 text-ofc-text-3 tabular-nums">{i + 1}</td>
+                  <td className="py-2.5 px-1 font-semibold text-ofc-text">{r.name}</td>
+                  <td className="py-2.5 px-1 text-right tabular-nums text-ofc-text-2">{r.orders}</td>
                   <td className="py-2.5 px-1 text-right tabular-nums font-bold">{fmtBRL(r.revenue)}</td>
-                  <td className="py-2.5 px-1 text-right tabular-nums text-steel-600">{r.share.toFixed(1).replace('.', ',')}%</td>
+                  <td className="py-2.5 px-1 text-right tabular-nums text-ofc-text-2">{r.share.toFixed(1).replace('.', ',')}%</td>
                   <td className="py-2.5 px-1">
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 flex-1 rounded-full bg-steel-100 overflow-hidden">
+                      <div className="h-1.5 flex-1 rounded-full bg-ofc-muted overflow-hidden">
                         <div className={`h-full rounded-full ${ABC_STYLE[r.cls].bar}`} style={{ width: `${r.cumulative}%` }} />
                       </div>
-                      <span className="text-xs tabular-nums text-steel-500 w-10 text-right">{Math.round(r.cumulative)}%</span>
+                      <span className="text-xs tabular-nums text-ofc-text-3 w-10 text-right">{Math.round(r.cumulative)}%</span>
                     </div>
                   </td>
                   <td className="py-2.5 px-1 text-center">
@@ -515,7 +516,7 @@ function AbcCard({ abc, selected, onPick }: {
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-steel-400 mt-3">
+      <p className="text-[11px] text-ofc-text-3 mt-3">
         Faturamento = peças + mão de obra de cada serviço. "Serviço não identificado" fica fora da curva.
       </p>
     </div>
@@ -536,8 +537,8 @@ function ServiceSalesCard({ service, sales }: { service: string; sales: ServiceS
     <div className="card">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
         <div>
-          <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Vendas de {service}</div>
-          <p className="text-[11px] text-steel-400 mt-0.5">
+          <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Vendas de {service}</div>
+          <p className="text-[11px] text-ofc-text-3 mt-0.5">
             Valor só dos itens de {service.toLowerCase()} em cada OS. Ao lado, o total da OS.
           </p>
         </div>
@@ -546,13 +547,13 @@ function ServiceSalesCard({ service, sales }: { service: string; sales: ServiceS
           className="input !h-10 !py-2 !text-sm max-w-[260px]" />
       </div>
       {list.length === 0 ? (
-        <p className="text-sm text-steel-400 py-4 text-center">{n ? 'Nenhuma venda com essa busca.' : 'Nenhuma venda desse serviço no período.'}</p>
+        <p className="text-sm text-ofc-text-3 py-4 text-center">{n ? 'Nenhuma venda com essa busca.' : 'Nenhuma venda desse serviço no período.'}</p>
       ) : (
         <>
           <div className="overflow-x-auto -mx-1">
             <table className="w-full text-sm min-w-[560px]">
               <thead>
-                <tr className="text-[10px] uppercase tracking-wider text-steel-500 text-left">
+                <tr className="text-[10px] uppercase tracking-wider text-ofc-text-3 text-left">
                   <th className="font-bold py-2 px-1">Data</th>
                   <th className="font-bold py-2 px-1">OS</th>
                   <th className="font-bold py-2 px-1">Cliente · carro</th>
@@ -560,28 +561,28 @@ function ServiceSalesCard({ service, sales }: { service: string; sales: ServiceS
                   <th className="font-bold py-2 px-1 text-right">Total da OS</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-steel-100">
+              <tbody className="divide-y divide-ofc-line">
                 {list.slice(0, shown).map(o => (
-                  <tr key={o.id} className="hover:bg-steel-50">
-                    <td className="py-2.5 px-1 text-steel-600 tabular-nums whitespace-nowrap">
+                  <tr key={o.id} className="hover:bg-ofc-muted/60">
+                    <td className="py-2.5 px-1 text-ofc-text-2 tabular-nums whitespace-nowrap">
                       {o.completed_at ? new Date(o.completed_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '—'}
                     </td>
                     <td className="py-2.5 px-1">
-                      <Link to={`/oficina/os/${o.id}`} className="font-semibold text-brand-600 hover:underline whitespace-nowrap">{osNumber(o)}</Link>
+                      <Link to={`/oficina/os/${o.id}`} className="font-semibold text-ofc-info hover:underline whitespace-nowrap">{osNumber(o)}</Link>
                     </td>
-                    <td className="py-2.5 px-1 text-steel-700 min-w-0">
+                    <td className="py-2.5 px-1 text-ofc-text-2 min-w-0">
                       <span className="block truncate max-w-[260px]">
                         {o.customer?.full_name ?? 'Sem cliente'}{o.vehicle ? ` · ${o.vehicle.model ?? ''}${o.vehicle.plate ? ` ${o.vehicle.plate}` : ''}` : ''}
                       </span>
                     </td>
                     <td className="py-2.5 px-1 text-right font-bold tabular-nums">{fmtBRL(o.price)}</td>
-                    <td className="py-2.5 px-1 text-right text-steel-500 tabular-nums">{fmtBRL(o.os_price)}</td>
+                    <td className="py-2.5 px-1 text-right text-ofc-text-3 tabular-nums">{fmtBRL(o.os_price)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-steel-200">
-                  <td colSpan={3} className="py-2.5 px-1 text-xs font-semibold text-steel-600">
+                <tr className="border-t-2 border-ofc-line">
+                  <td colSpan={3} className="py-2.5 px-1 text-xs font-semibold text-ofc-text-2">
                     {list.length} {list.length === 1 ? 'venda' : 'vendas'}{n ? ' na busca' : ' no período'}
                   </td>
                   <td className="py-2.5 px-1 text-right font-bold tabular-nums">{fmtBRL(total)}</td>
@@ -592,7 +593,7 @@ function ServiceSalesCard({ service, sales }: { service: string; sales: ServiceS
           </div>
           {list.length > shown && (
             <button type="button" onClick={() => setShown(v => v + 20)}
-              className="w-full mt-2 pt-3 border-t border-steel-100 min-h-[40px] text-sm font-semibold text-brand-600">
+              className="w-full mt-2 pt-3 border-t border-ofc-line min-h-[40px] text-sm font-semibold text-ofc-info">
               Mostrar mais ({list.length - shown} restantes)
             </button>
           )}
@@ -614,7 +615,7 @@ function ServiceDonut({ rows, total, selected, pickable, onPick }: {
 }) {
   const [hover, setHover] = useState<string | null>(null);
   const slices = rows.filter(r => r.revenue > 0);
-  if (!slices.length || total <= 0) return <p className="text-sm text-steel-400 py-6 text-center">Sem serviços no período.</p>;
+  if (!slices.length || total <= 0) return <p className="text-sm text-ofc-text-3 py-6 text-center">Sem serviços no período.</p>;
 
   const R = 84, STROKE = 28, C = 2 * Math.PI * R;
   const gap = slices.length > 1 ? 2 : 0;
@@ -649,13 +650,13 @@ function ServiceDonut({ rows, total, selected, pickable, onPick }: {
         <div className="absolute inset-0 grid place-items-center text-center pointer-events-none px-10">
           {focused ? (
             <div>
-              <div className="font-display text-xl font-bold tabular-nums text-steel-900">{Math.round((focused.revenue / total) * 100)}%</div>
-              <div className="text-[11px] text-steel-500 leading-tight line-clamp-2">{focused.name}</div>
+              <div className="font-display text-xl font-bold tabular-nums text-ofc-text">{Math.round((focused.revenue / total) * 100)}%</div>
+              <div className="text-[11px] text-ofc-text-3 leading-tight line-clamp-2">{focused.name}</div>
             </div>
           ) : (
             <div>
-              <div className="font-display text-lg font-bold tabular-nums text-steel-900 whitespace-nowrap">{fmtBRL(total)}</div>
-              <div className="text-[11px] text-steel-500">em serviços</div>
+              <div className="font-display text-lg font-bold tabular-nums text-ofc-text whitespace-nowrap">{fmtBRL(total)}</div>
+              <div className="text-[11px] text-ofc-text-3">em serviços</div>
             </div>
           )}
         </div>
@@ -669,11 +670,11 @@ function ServiceDonut({ rows, total, selected, pickable, onPick }: {
             <li key={a.name}>
               <button type="button" disabled={!can} onClick={() => onPick(a.name)} aria-pressed={on}
                 onMouseEnter={() => setHover(a.name)} onMouseLeave={() => setHover(null)}
-                className={`w-full flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition disabled:cursor-default ${on ? 'bg-brand-50 ring-1 ring-brand-300' : can ? 'hover:bg-steel-50' : ''}`}>
+                className={`w-full flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition disabled:cursor-default ${on ? 'bg-ofc-primary-soft ring-1 ring-brand-300' : can ? 'hover:bg-ofc-muted/60' : ''}`}>
                 <span className="h-3 w-3 rounded-sm shrink-0" style={{ background: a.color }} />
-                <span className="flex-1 min-w-0 truncate text-sm text-steel-700">{a.name}</span>
+                <span className="flex-1 min-w-0 truncate text-sm text-ofc-text-2">{a.name}</span>
                 <span className="text-sm font-bold tabular-nums shrink-0">{fmtBRL(a.revenue)}</span>
-                <span className="text-xs text-steel-500 tabular-nums w-10 text-right shrink-0">{Math.round((a.revenue / total) * 100)}%</span>
+                <span className="text-xs text-ofc-text-3 tabular-nums w-10 text-right shrink-0">{Math.round((a.revenue / total) * 100)}%</span>
               </button>
             </li>
           );
@@ -684,8 +685,8 @@ function ServiceDonut({ rows, total, selected, pickable, onPick }: {
 }
 
 /** Cor da margem %: verde boa, âmbar média, vermelha baixa */
-const marginTone = (pct: number) => pct >= 50 ? 'text-emerald-700' : pct >= 30 ? 'text-amber-600' : 'text-red-600';
-const marginBar = (pct: number) => pct >= 50 ? 'bg-emerald-500' : pct >= 30 ? 'bg-amber-400' : 'bg-red-500';
+const marginTone = (pct: number) => pct >= 50 ? 'text-emerald-700' : pct >= 30 ? 'text-ofc-warning' : 'text-red-600';
+const marginBar = (pct: number) => pct >= 50 ? 'bg-emerald-500' : pct >= 30 ? 'bg-ofc-warning' : 'bg-red-500';
 const pct1 = (n: number) => `${n.toFixed(1).replace('.', ',')}%`;
 
 /** Margem por categoria: quanto sobra de cada serviço depois de pagar as peças */
@@ -697,30 +698,30 @@ function MarginCard({ data, selected, onPick }: {
   return (
     <div className="card">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-        <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Margem por categoria</div>
-        <div className="flex gap-1 bg-steel-100 rounded-lg p-0.5" role="tablist">
+        <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Margem por categoria</div>
+        <div className="flex gap-1 bg-ofc-muted rounded-lg p-0.5" role="tablist">
           {([['margin', 'Maior margem R$'], ['pct', 'Maior margem %']] as const).map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={order === k} onClick={() => setOrder(k)}
-              className={`h-8 px-3 rounded-md text-xs font-semibold transition ${order === k ? 'bg-white shadow text-steel-900' : 'text-steel-500 hover:text-steel-700'}`}>
+              className={`h-8 px-3 rounded-md text-xs font-semibold transition ${order === k ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'}`}>
               {l}
             </button>
           ))}
         </div>
       </div>
-      <p className="text-[11px] text-steel-400 mb-4">
+      <p className="text-[11px] text-ofc-text-3 mb-4">
         Margem = venda do serviço − custo de compra das peças. Clique num serviço para ver só ele no painel.
       </p>
 
       {/* Resumo */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
         {[
-          ['Venda', fmtBRL(data.revenue), 'text-steel-900'],
-          ['Custo das peças', fmtBRL(data.cost), 'text-steel-900'],
-          ['Margem', fmtBRL(data.margin), 'text-steel-900'],
+          ['Venda', fmtBRL(data.revenue), 'text-ofc-text'],
+          ['Custo das peças', fmtBRL(data.cost), 'text-ofc-text'],
+          ['Margem', fmtBRL(data.margin), 'text-ofc-text'],
           ['Margem %', pct1(data.pct), marginTone(data.pct)],
         ].map(([l, v, c]) => (
-          <div key={l} className="rounded-xl bg-steel-50 border border-steel-200 px-3 py-2.5">
-            <div className="text-[11px] text-steel-500">{l}</div>
+          <div key={l} className="rounded-ofc bg-ofc-muted/60 border border-ofc-line px-3 py-2.5">
+            <div className="text-[11px] text-ofc-text-3">{l}</div>
             <div className={`text-base font-bold tabular-nums ${c}`}>{v}</div>
           </div>
         ))}
@@ -729,7 +730,7 @@ function MarginCard({ data, selected, onPick }: {
       <div className="overflow-x-auto -mx-1">
         <table className="w-full text-sm min-w-[620px]">
           <thead>
-            <tr className="text-[10px] uppercase tracking-wider text-steel-500 text-left">
+            <tr className="text-[10px] uppercase tracking-wider text-ofc-text-3 text-left">
               <th className="font-bold py-2 px-1">Serviço</th>
               <th className="font-bold py-2 px-1 text-right">Qtd.</th>
               <th className="font-bold py-2 px-1 text-right">Venda</th>
@@ -738,27 +739,27 @@ function MarginCard({ data, selected, onPick }: {
               <th className="font-bold py-2 px-1 w-[20%]">Margem %</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-steel-100">
+          <tbody className="divide-y divide-ofc-line">
             {rows.map((r: MarginRow) => {
               const on = selected === r.name;
               return (
                 <tr key={r.name} onClick={() => onPick(r.name)} aria-selected={on}
-                  className={`cursor-pointer transition ${on ? 'bg-brand-50' : 'hover:bg-steel-50'}`}>
-                  <td className="py-2.5 px-1 font-semibold text-steel-800">
+                  className={`cursor-pointer transition ${on ? 'bg-ofc-primary-soft' : 'hover:bg-ofc-muted/60'}`}>
+                  <td className="py-2.5 px-1 font-semibold text-ofc-text">
                     {r.name}
                     {r.noCost > 0 && (
-                      <span className="ml-1.5 text-[10px] font-semibold text-amber-600" title="Peças vendidas sem custo de compra cadastrado: a margem fica maior do que a real">
-                        ⚠ {r.noCost} sem custo
+                      <span className="ml-1.5 text-[10px] font-semibold text-ofc-warning" title="Peças vendidas sem custo de compra cadastrado: a margem fica maior do que a real">
+                        {r.noCost} sem custo
                       </span>
                     )}
                   </td>
-                  <td className="py-2.5 px-1 text-right tabular-nums text-steel-600">{r.orders}</td>
+                  <td className="py-2.5 px-1 text-right tabular-nums text-ofc-text-2">{r.orders}</td>
                   <td className="py-2.5 px-1 text-right tabular-nums">{fmtBRL(r.revenue)}</td>
-                  <td className="py-2.5 px-1 text-right tabular-nums text-steel-500">{r.cost ? fmtBRL(r.cost) : '—'}</td>
+                  <td className="py-2.5 px-1 text-right tabular-nums text-ofc-text-3">{r.cost ? fmtBRL(r.cost) : '—'}</td>
                   <td className="py-2.5 px-1 text-right tabular-nums font-bold">{fmtBRL(r.margin)}</td>
                   <td className="py-2.5 px-1">
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 flex-1 rounded-full bg-steel-100 overflow-hidden">
+                      <div className="h-1.5 flex-1 rounded-full bg-ofc-muted overflow-hidden">
                         <div className={`h-full rounded-full ${marginBar(r.pct)}`} style={{ width: `${Math.max(0, Math.min(100, r.pct))}%` }} />
                       </div>
                       <span className={`text-xs font-semibold tabular-nums w-12 text-right ${marginTone(r.pct)}`}>{pct1(r.pct)}</span>
@@ -770,7 +771,7 @@ function MarginCard({ data, selected, onPick }: {
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-steel-400 mt-3">
+      <p className="text-[11px] text-ofc-text-3 mt-3">
         Serviço só de mão de obra (ex.: alinhamento) aparece com 100%: não desconta comissão, salário nem despesas da loja.
         {data.noCost > 0 && ` ${data.noCost} ${data.noCost === 1 ? 'peça vendida está' : 'peças vendidas estão'} sem custo cadastrado.`}
       </p>

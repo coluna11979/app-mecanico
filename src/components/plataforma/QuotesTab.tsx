@@ -1,3 +1,5 @@
+import { Package as LcPackage, Wrench as LcWrench } from 'lucide-react';
+import { Receipt as LcReceipt, X as LcX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -36,10 +38,10 @@ const onlyDigits = (s: string) => s.replace(/\D/g, '');
 const carText = (v: QuoteCustomer['vehicles'][number]) => [[v.make, v.model, v.year].filter(Boolean).join(' '), v.plate].filter(Boolean).join(' · ');
 
 function statusOf(q: Quote): { label: string; cls: string } {
-  if (q.quote_status === 'declined') return { label: 'Não aprovado', cls: 'bg-steel-100 text-steel-600' };
-  if (q.status === 'approved') return { label: 'Aprovado', cls: 'bg-signal-50 text-signal-700' };
-  if (q.status === 'awaiting_approval') return { label: 'Aguardando cliente', cls: 'bg-pending-50 text-pending-700' };
-  return { label: 'Encerrado', cls: 'bg-steel-100 text-steel-600' };
+  if (q.quote_status === 'declined') return { label: 'Não aprovado', cls: 'bg-ofc-muted text-ofc-text-2' };
+  if (q.status === 'approved') return { label: 'Aprovado', cls: 'bg-ofc-success-soft text-ofc-success' };
+  if (q.status === 'awaiting_approval') return { label: 'Aguardando cliente', cls: 'bg-ofc-warning-soft text-ofc-warning' };
+  return { label: 'Encerrado', cls: 'bg-ofc-muted text-ofc-text-2' };
 }
 
 export default function QuotesTab({ wid, customers, startWith, onStarted }: {
@@ -73,32 +75,32 @@ export default function QuotesTab({ wid, customers, startWith, onStarted }: {
   return (
     <div className="space-y-3">
       <button type="button" onClick={() => setEditor({ customerId: null, vehicleId: null })} data-tour="acao"
-        className="w-full h-12 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.99]">＋ Novo orçamento</button>
+        className="w-full h-12 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold active:scale-[0.99]">＋ Novo orçamento</button>
 
       {list != null && list.length === 0 ? (
-        <div className="rounded-2xl bg-white ring-1 ring-steel-200/70 text-center px-5 py-8">
-          <div className="text-3xl" aria-hidden>🧾</div>
-          <div className="font-semibold text-steel-900 mt-2">Nenhum orçamento ainda</div>
-          <p className="text-sm text-steel-600 mt-1">Monte com os serviços e peças salvos, mande pelo WhatsApp e, aprovado, chame o mecânico num toque.</p>
+        <div className="rounded-ofc-card bg-ofc-surface ring-1 ring-steel-200/70 text-center px-5 py-8">
+          <LcReceipt className="w-7 h-7 mx-auto text-ofc-text-2" aria-hidden />
+          <div className="font-semibold text-ofc-text mt-2">Nenhum orçamento ainda</div>
+          <p className="text-sm text-ofc-text-2 mt-1">Monte com os serviços e peças salvos, mande pelo WhatsApp e, aprovado, chame o mecânico num toque.</p>
         </div>
       ) : (
-        <ul data-tour="lista" className="rounded-2xl bg-white ring-1 ring-steel-200/70 divide-y divide-steel-100 overflow-hidden">
+        <ul data-tour="lista" className="rounded-ofc-card bg-ofc-surface ring-1 ring-steel-200/70 divide-y divide-ofc-line overflow-hidden">
           {(list ?? []).map(q => {
             const c = q.customer_id ? byId.get(q.customer_id) : null;
             const v = c?.vehicles.find(x => x.id === q.vehicle_id);
             const st = statusOf(q);
             return (
               <li key={q.id}>
-                <button type="button" onClick={() => setOpenId(q.id)} className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-steel-50 min-h-[60px]">
+                <button type="button" onClick={() => setOpenId(q.id)} className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-ofc-muted/60 min-h-[60px]">
                   <span className="flex-1 min-w-0">
-                    <span className="block font-semibold text-steel-900 truncate">{c?.full_name ?? 'Sem cliente'}{v ? ` · ${v.model}` : ''}</span>
-                    <span className="block text-xs text-steel-600 truncate">nº {num(q.number, q.id)} · {new Date(q.created_at).toLocaleDateString('pt-BR')} · {q.title}</span>
+                    <span className="block font-semibold text-ofc-text truncate">{c?.full_name ?? 'Sem cliente'}{v ? ` · ${v.model}` : ''}</span>
+                    <span className="block text-xs text-ofc-text-2 truncate">nº {num(q.number, q.id)} · {new Date(q.created_at).toLocaleDateString('pt-BR')} · {q.title}</span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block font-bold text-steel-900">{brl(Number(q.price))}</span>
+                    <span className="block font-bold text-ofc-text">{brl(Number(q.price))}</span>
                     <span className={`inline-block mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span>
                     {q.items.some(i => i.kind === 'labor' && i.stacked_at && !i.platform_job_id) && (
-                      <span className="block text-[11px] font-semibold text-brand-700 mt-0.5">📚 Empilhado</span>
+                      <span className="block text-[11px] font-semibold text-ofc-info mt-0.5">Empilhado</span>
                     )}
                   </span>
                 </button>
@@ -144,7 +146,7 @@ function QuoteSheet({ wid, q, customer, onClose, onChanged, onEdit }: {
     const { error } = await markPlatformItems(wid, [q.id], free.map(i => i.id), { stack: true });
     setBusy(false);
     if (error) return toast.error('Não foi possível empilhar: ' + error.message);
-    toast.success(`${free.length === 1 ? 'Serviço empilhado' : `${free.length} serviços empilhados`} 📚 — veja em Demandas › Empilhados`);
+    toast.success(`${free.length === 1 ? 'Serviço empilhado' : `${free.length} serviços empilhados`} — veja em Demandas › Empilhados`);
     onChanged();
   }
 
@@ -169,7 +171,7 @@ function QuoteSheet({ wid, q, customer, onClose, onChanged, onEdit }: {
     const { error } = await supabase.from('service_orders').update(patch).eq('id', q.id).eq('workshop_id', wid);
     setBusy(false);
     if (error) return toast.error('Não foi possível atualizar: ' + error.message);
-    toast.success(approved ? 'Orçamento aprovado ✅' : 'Marcado como não aprovado');
+    toast.success(approved ? 'Orçamento aprovado' : 'Marcado como não aprovado');
     onChanged();
   }
 
@@ -196,62 +198,62 @@ function QuoteSheet({ wid, q, customer, onClose, onChanged, onEdit }: {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-steel-900/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
-      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
+    <div className="fixed inset-0 z-[60] bg-ofc-navy/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
+      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-md bg-ofc-surface rounded-t-2xl sm:rounded-ofc-card shadow-ofc-pop max-h-[92vh] overflow-y-auto p-5 space-y-4">
         <div className="flex items-start gap-3">
           <div className="flex-1 min-w-0">
-            <div className="text-xs text-steel-500">Orçamento nº {num(q.number, q.id)} · {new Date(q.created_at).toLocaleDateString('pt-BR')}</div>
-            <h2 className="text-lg font-bold text-steel-900 break-words">{customer?.full_name ?? 'Sem cliente'}</h2>
-            {car && <div className="text-sm text-steel-600">🚗 {carText(car)}</div>}
+            <div className="text-xs text-ofc-text-3">Orçamento nº {num(q.number, q.id)} · {new Date(q.created_at).toLocaleDateString('pt-BR')}</div>
+            <h2 className="text-lg font-bold text-ofc-text break-words">{customer?.full_name ?? 'Sem cliente'}</h2>
+            {car && <div className="text-sm text-ofc-text-2">{carText(car)}</div>}
           </div>
           <div className="shrink-0 flex flex-col items-end gap-1.5">
             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span>
             {q.status !== 'cancelled' && (
-              <button type="button" onClick={onEdit} className="h-9 px-3 rounded-lg border border-steel-200 text-xs font-bold text-steel-700">✏️ Editar</button>
+              <button type="button" onClick={onEdit} className="h-9 px-3 rounded-lg border border-ofc-line text-xs font-bold text-ofc-text-2">Editar</button>
             )}
           </div>
         </div>
 
-        <ul className="rounded-xl ring-1 ring-steel-200 divide-y divide-steel-100">
+        <ul className="rounded-ofc ring-1 ring-steel-200 divide-y divide-ofc-line">
           {items.map(i => (
             <li key={i.id} className="px-3 py-2 flex items-center justify-between gap-3 text-sm">
               <span className="min-w-0">
-                <span className="text-steel-500 mr-1">{i.kind === 'labor' ? '🔧' : '📦'}</span>
-                {Number(i.quantity) !== 1 && <span className="text-steel-500">{String(Number(i.quantity)).replace('.', ',')}x </span>}
-                <span className="text-steel-900">{i.description}</span>
+                <span className="text-ofc-text-3 mr-1">{i.kind === 'labor' ? <LcWrench className="w-3.5 h-3.5 inline" aria-hidden /> : <LcPackage className="w-3.5 h-3.5 inline" aria-hidden />}</span>
+                {Number(i.quantity) !== 1 && <span className="text-ofc-text-3">{String(Number(i.quantity)).replace('.', ',')}x </span>}
+                <span className="text-ofc-text">{i.description}</span>
               </span>
               <span className="shrink-0 font-semibold">{brl(Number(i.quantity) * Number(i.unit_price))}</span>
             </li>
           ))}
-          <li className="px-3 py-2.5 flex justify-between font-bold text-steel-900"><span>Total</span><span>{brl(Number(q.price))}</span></li>
+          <li className="px-3 py-2.5 flex justify-between font-bold text-ofc-text"><span>Total</span><span>{brl(Number(q.price))}</span></li>
         </ul>
 
         <div className="space-y-2">
           {phone.length >= 10 ? (
             <a href={`https://wa.me/55${phone}?text=${encodeURIComponent(whatsappText())}`} target="_blank" rel="noreferrer"
-              className="w-full h-12 rounded-xl bg-signal-500 text-white text-sm font-bold grid place-items-center">💬 Enviar no WhatsApp</a>
+              className="w-full h-12 rounded-ofc bg-ofc-success text-white text-sm font-bold grid place-items-center">Enviar no WhatsApp</a>
           ) : (
             <button type="button" onClick={() => { navigator.clipboard?.writeText(whatsappText()); toast.success('Orçamento copiado: cole na conversa'); }}
-              className="w-full h-12 rounded-xl border border-signal-300 text-signal-700 text-sm font-bold">📋 Copiar texto do orçamento</button>
+              className="w-full h-12 rounded-ofc border border-ofc-success/30 text-ofc-success text-sm font-bold">Copiar texto do orçamento</button>
           )}
           {q.status === 'awaiting_approval' && (
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" disabled={busy} onClick={() => setStatus(true)} className="h-11 rounded-xl border-2 border-signal-500 text-signal-700 text-sm font-bold">✅ Aprovado</button>
-              <button type="button" disabled={busy} onClick={() => setStatus(false)} className="h-11 rounded-xl border border-steel-200 text-steel-700 text-sm font-bold">✕ Não aprovado</button>
+              <button type="button" disabled={busy} onClick={() => setStatus(true)} className="h-11 rounded-ofc border-2 border-ofc-success/30 text-ofc-success text-sm font-bold">Aprovado</button>
+              <button type="button" disabled={busy} onClick={() => setStatus(false)} className="h-11 rounded-ofc border border-ofc-line text-ofc-text-2 text-sm font-bold">Não aprovado</button>
             </div>
           )}
           {q.status !== 'cancelled' && free.length > 0 && (
             <div className="grid grid-cols-[1fr_1.4fr] gap-2">
               <button type="button" disabled={busy || stacked} onClick={stack}
-                className="h-12 rounded-xl border-2 border-brand-300 text-brand-700 text-sm font-bold disabled:opacity-60">
-                {stacked ? '📚 Empilhado' : '📚 Empilhar'}
+                className="h-12 rounded-ofc border-2 border-ofc-primary/40 text-ofc-info text-sm font-bold disabled:opacity-60">
+                {stacked ? 'Empilhado' : 'Empilhar'}
               </button>
               <button type="button" disabled={busy} onClick={callMechanic}
-                className="h-12 rounded-xl bg-brand-500 text-white text-sm font-bold">⚡ Chamar mecânico</button>
+                className="h-12 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold">Chamar mecânico</button>
             </div>
           )}
-          {stacked && <p className="text-xs text-steel-500 text-center">Está nos Empilhados (Demandas): junte com outros e chame um mecânico só.</p>}
-          <button type="button" onClick={onClose} className="w-full h-10 text-sm font-semibold text-steel-600">Fechar</button>
+          {stacked && <p className="text-xs text-ofc-text-3 text-center">Está nos Empilhados (Demandas): junte com outros e chame um mecânico só.</p>}
+          <button type="button" onClick={onClose} className="w-full h-10 text-sm font-semibold text-ofc-text-2">Fechar</button>
         </div>
       </div>
     </div>
@@ -367,10 +369,10 @@ function QuoteEditor({ wid, customers, initial, quote, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-steel-900/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
-      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col">
+    <div className="fixed inset-0 z-[60] bg-ofc-navy/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
+      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-lg bg-ofc-surface rounded-t-2xl sm:rounded-ofc-card shadow-ofc-pop max-h-[94vh] flex flex-col">
         <div className="p-5 pb-3 space-y-3 overflow-y-auto">
-          <h2 className="text-lg font-bold text-steel-900">{quote ? `Editar orçamento nº ${num(quote.number, quote.id)}` : 'Novo orçamento'}</h2>
+          <h2 className="text-lg font-bold text-ofc-text">{quote ? `Editar orçamento nº ${num(quote.number, quote.id)}` : 'Novo orçamento'}</h2>
 
           <div className="grid grid-cols-2 gap-2">
             <select className="input" value={customerId} onChange={e => setCustomerId(e.target.value)}>
@@ -387,20 +389,20 @@ function QuoteEditor({ wid, customers, initial, quote, onClose, onSaved }: {
           {lines.length > 0 && (
             <ul className="space-y-2">
               {lines.map(l => (
-                <li key={l.key} className="rounded-xl ring-1 ring-steel-200 p-2.5">
+                <li key={l.key} className="rounded-ofc ring-1 ring-steel-200 p-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="shrink-0" aria-hidden>{l.kind === 'labor' ? '🔧' : '📦'}</span>
+                    <span className="shrink-0" aria-hidden>{l.kind === 'labor' ? <LcWrench className="w-4 h-4" aria-hidden /> : <LcPackage className="w-4 h-4" aria-hidden />}</span>
                     <input className="input !py-1.5 text-sm flex-1" value={l.description} disabled={l.locked} onChange={e => upd(l.key, { description: e.target.value })} />
                     {!l.locked && (
                       <button type="button" onClick={() => setLines(ls => ls.filter(x => x.key !== l.key))} aria-label="Remover item"
-                        className="h-9 w-9 shrink-0 rounded-lg text-steel-400 hover:text-alert-600">✕</button>
+                        className="h-9 w-9 shrink-0 rounded-lg text-ofc-text-3 hover:text-ofc-danger"><LcX className="w-4 h-4" aria-hidden /></button>
                     )}
                   </div>
-                  {l.locked && <div className="mt-1 text-[11px] text-steel-500">⚡ Já foi para um mecânico: não dá para mudar</div>}
+                  {l.locked && <div className="mt-1 text-[11px] text-ofc-text-3">Já foi para um mecânico: não dá para mudar</div>}
                   <div className="mt-2 grid grid-cols-[70px_1fr_auto] gap-2 items-center">
                     <input className="input !py-1.5 text-sm" inputMode="decimal" value={l.qty} disabled={l.locked} onChange={e => upd(l.key, { qty: e.target.value })} aria-label="Quantidade" />
                     <input className="input !py-1.5 text-sm" inputMode="decimal" placeholder="Valor (R$)" value={l.price} disabled={l.locked} onChange={e => upd(l.key, { price: e.target.value })} aria-label="Valor unitário" />
-                    <span className="text-sm font-semibold text-steel-800 min-w-[80px] text-right">{brl(parseMoney(l.qty || '0') * parseMoney(l.price || '0'))}</span>
+                    <span className="text-sm font-semibold text-ofc-text min-w-[80px] text-right">{brl(parseMoney(l.qty || '0') * parseMoney(l.price || '0'))}</span>
                   </div>
                 </li>
               ))}
@@ -408,12 +410,12 @@ function QuoteEditor({ wid, customers, initial, quote, onClose, onSaved }: {
           )}
 
           {/* Adicionar: serviços / peças salvos */}
-          <div className="rounded-xl bg-steel-50 p-3 space-y-2">
-            <div className="grid grid-cols-2 gap-1 bg-white rounded-lg p-1 ring-1 ring-steel-200">
+          <div className="rounded-ofc bg-ofc-muted/60 p-3 space-y-2">
+            <div className="grid grid-cols-2 gap-1 bg-ofc-surface rounded-lg p-1 ring-1 ring-steel-200">
               {(['labor', 'part'] as const).map(k => (
                 <button key={k} type="button" onClick={() => { setPick(k); setQ(''); }}
-                  className={`h-9 rounded-md text-sm font-semibold ${pick === k ? 'bg-steel-900 text-white' : 'text-steel-600'}`}>
-                  {k === 'labor' ? '🔧 Serviços' : '📦 Peças'}
+                  className={`h-9 rounded-md text-sm font-semibold ${pick === k ? 'bg-ofc-navy text-white' : 'text-ofc-text-2'}`}>
+                  {k === 'labor' ? 'Serviços' : 'Peças'}
                 </button>
               ))}
             </div>
@@ -421,16 +423,16 @@ function QuoteEditor({ wid, customers, initial, quote, onClose, onSaved }: {
             <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
               {catalog.slice(0, 30).map(i => (
                 <button key={i.id} type="button" onClick={() => add(i)}
-                  className="min-h-[36px] rounded-full border border-steel-200 bg-white px-3 text-xs font-semibold text-steel-800 hover:border-brand-300">
+                  className="min-h-[36px] rounded-full border border-ofc-line bg-ofc-surface px-3 text-xs font-semibold text-ofc-text hover:border-ofc-primary/40">
                   ＋ {catalogLabel(i)}{i.price > 0 ? ` · ${brl(i.price)}` : ''}
                 </button>
               ))}
               {q.trim() && (
                 <button type="button" onClick={() => add(null)}
-                  className="min-h-[36px] rounded-full border border-dashed border-brand-300 bg-white px-3 text-xs font-semibold text-brand-700">＋ Adicionar "{q.trim()}"</button>
+                  className="min-h-[36px] rounded-full border border-dashed border-ofc-primary/40 bg-ofc-surface px-3 text-xs font-semibold text-ofc-info">＋ Adicionar "{q.trim()}"</button>
               )}
               {!catalog.length && !q.trim() && (
-                <span className="text-xs text-steel-500">
+                <span className="text-xs text-ofc-text-3">
                   {pick === 'labor' ? 'Nenhum serviço salvo: digite acima ou salve na aba Serviços.' : 'Nenhuma peça salva: digite acima ou salve na aba Peças.'}
                 </span>
               )}
@@ -438,10 +440,10 @@ function QuoteEditor({ wid, customers, initial, quote, onClose, onSaved }: {
           </div>
         </div>
 
-        <div className="border-t border-steel-100 p-4 flex items-center gap-3">
+        <div className="border-t border-ofc-line p-4 flex items-center gap-3">
           <div className="flex-1 min-w-0">
-            <div className="text-xs text-steel-500">Total</div>
-            <div className="text-xl font-bold text-steel-900">{brl(total)}</div>
+            <div className="text-xs text-ofc-text-3">Total</div>
+            <div className="text-xl font-bold text-ofc-text">{brl(total)}</div>
           </div>
           <button type="button" onClick={onClose} disabled={busy} className="btn-ghost">Cancelar</button>
           <button type="button" onClick={save} disabled={busy} className="btn-primary">{busy ? 'Salvando…' : 'Salvar'}</button>

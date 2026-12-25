@@ -179,7 +179,7 @@ export default function ClienteFicha() {
                   {customer.contact_opt_out && <span className={cx(TAG, 'bg-ofc-danger-soft text-ofc-danger')}>Não quer receber mensagens</span>}
                   {customer.source === 'paper_import' && <span className={cx(TAG, 'bg-ofc-muted text-ofc-text-2')}>Importado do papel</span>}
                 </div>
-                <div className="text-sm text-steel-600 mt-2 flex flex-wrap gap-x-4 gap-y-0.5">
+                <div className="text-sm text-ofc-text-2 mt-2 flex flex-wrap gap-x-4 gap-y-0.5">
                   {customer.phone && <span className="inline-flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" aria-hidden />{fmtPhone(customer.phone)}</span>}
                   {customer.email && <span className="inline-flex items-center gap-1.5 min-w-0"><Mail className="w-3.5 h-3.5 shrink-0" aria-hidden /><span className="truncate">{customer.email}</span></span>}
                   {customer.cpf && <span>CPF {customer.cpf}</span>}
@@ -257,22 +257,22 @@ export default function ClienteFicha() {
               )}
             </div>
             {shownOs.length === 0 ? (
-              <div className="card text-center py-10 text-sm text-steel-500">
+              <div className="card text-center py-10 text-sm text-ofc-text-3">
                 Nenhuma OS ainda. <Link to={newOsUrl(carFilter === 'all' ? null : carFilter)} className="text-ofc-text font-semibold underline">Abrir a primeira</Link>
               </div>
             ) : (
-              <div className="card !p-0 divide-y divide-steel-100">
+              <div className="card !p-0 divide-y divide-ofc-line">
                 {shownOs.map(o => {
                   const car = vehicles.find(v => v.id === o.vehicle_id);
                   const declined = o.quote_status === 'declined';
                   return (
-                    <Link key={o.id} to={`/oficina/os/${o.id}`} className={`flex items-center justify-between gap-3 px-4 py-3 hover:bg-steel-50 ${declined ? 'bg-pending-50/40' : ''}`}>
+                    <Link key={o.id} to={`/oficina/os/${o.id}`} className={`flex items-center justify-between gap-3 px-4 py-3 hover:bg-ofc-muted/60 ${declined ? 'bg-ofc-warning-soft' : ''}`}>
                       <div className="min-w-0">
                         <div className="text-sm font-semibold truncate">
-                          <span className="font-mono text-steel-500 mr-1.5">nº {osNumber(o)}</span>{o.title}
-                          {o.rework_of_id && <span className="ml-1.5 badge bg-alert-50 text-alert-700 text-[10px]">retorno</span>}
+                          <span className="font-mono text-ofc-text-3 mr-1.5">nº {osNumber(o)}</span>{o.title}
+                          {o.rework_of_id && <span className="ml-1.5 badge bg-ofc-danger-soft text-ofc-danger text-[10px]">retorno</span>}
                         </div>
-                        <div className="text-xs text-steel-500 truncate">
+                        <div className="text-xs text-ofc-text-3 truncate">
                           {new Date(o.completed_at ?? o.created_at).toLocaleDateString('pt-BR')}
                           {car && ` · ${car.model} ${car.plate}`}
                           {o.km_reading != null && ` · ${o.km_reading.toLocaleString('pt-BR')} km`}
@@ -280,7 +280,7 @@ export default function ClienteFicha() {
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className={`text-sm font-bold ${declined ? 'text-pending-700 line-through decoration-1' : ''}`}>{fmtBRL(o.price)}</div>
+                        <div className={`text-sm font-bold ${declined ? 'text-ofc-warning line-through decoration-1' : ''}`}>{fmtBRL(o.price)}</div>
                         <StatusChip status={osStatusKey(o)} />
                       </div>
                     </Link>
@@ -295,19 +295,19 @@ export default function ClienteFicha() {
             {/* Onde gasta */}
             {hasOs && cats.length > 0 && (
               <div className="card">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">Onde ele gasta</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-3">Onde ele gasta</div>
                 <div className="space-y-2">
                   {cats.slice(0, 6).map(c => (
                     <div key={c.category}>
                       <div className="flex justify-between text-sm"><span>{c.category}</span><strong>{fmtBRL(c.value)}</strong></div>
-                      <div className="h-1.5 rounded-full bg-steel-100 mt-1 overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-ofc-muted mt-1 overflow-hidden">
                         <div className="h-full bg-ofc-navy rounded-full" style={{ width: `${(c.value / catMax) * 100}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
                 {(hab.mechanicId || hab.weekday) && (
-                  <p className="text-xs text-steel-500 mt-3">
+                  <p className="text-xs text-ofc-text-3 mt-3">
                     {hab.mechanicId && mechNames[hab.mechanicId] && <>Costuma ser atendido por <strong>{mechNames[hab.mechanicId]}</strong>. </>}
                     {hab.weekday && <>Costuma vir às <strong>{hab.weekday}s</strong>.</>}
                   </p>
@@ -318,22 +318,22 @@ export default function ClienteFicha() {
             {/* Carros */}
             <div className="card">
               <div className="flex items-center justify-between mb-3">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Carros ({vehicles.length})</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Carros ({vehicles.length})</div>
                 <button onClick={() => setVehForm({ vehicle: null })} className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 text-xs font-semibold text-ofc-text hover:underline"><PlusIcon className="w-3.5 h-3.5" aria-hidden />Carro</button>
               </div>
-              {vehicles.length === 0 ? <p className="text-sm text-steel-400">Nenhum carro cadastrado.</p> : (
+              {vehicles.length === 0 ? <p className="text-sm text-ofc-text-3">Nenhum carro cadastrado.</p> : (
                 <div className="space-y-3">
                   {vehicles.map(v => {
                     const count = os.filter(o => o.vehicle_id === v.id).length;
                     const u = vehicleUsage(os, v.id, Date.now(), v.monthly_km);
                     const age = v.year ? new Date().getFullYear() - v.year : null;
                     return (
-                      <div key={v.id} className="rounded-xl border border-steel-100 p-3">
+                      <div key={v.id} className="rounded-ofc border border-ofc-line p-3">
                         <div className="flex items-center gap-3">
                           <Plate plate={v.plate} />
                           <div className="min-w-0 text-sm">
                             <div className="font-semibold truncate">{v.make} {v.model}</div>
-                            <div className="text-xs text-steel-500">{[v.year && `${v.year}${age != null ? ` (${age} anos)` : ''}`, v.color].filter(Boolean).join(' · ') || '—'}</div>
+                            <div className="text-xs text-ofc-text-3">{[v.year && `${v.year}${age != null ? ` (${age} anos)` : ''}`, v.color].filter(Boolean).join(' · ') || '—'}</div>
                           </div>
                         </div>
                         {hasOs && <div className="grid grid-cols-2 gap-2 mt-3 text-xs">
@@ -343,12 +343,12 @@ export default function ClienteFicha() {
                           <Info label="Próxima troca" value={u.nextOilDays == null ? '—' : u.nextOilDays < 0 ? `vencida há ${-u.nextOilDays} dias` : `em ~${Math.max(1, Math.round(u.nextOilDays / 30))} ${Math.round(u.nextOilDays / 30) <= 1 ? 'mês' : 'meses'}`}
                             warn={u.nextOilDays != null && u.nextOilDays < 30} />
                         </div>}
-                        {v.notes && <p className="text-xs text-steel-500 italic mt-2">{v.notes}</p>}
+                        {v.notes && <p className="text-xs text-ofc-text-3 italic mt-2">{v.notes}</p>}
                         <div className="flex flex-wrap items-center gap-3 mt-2 text-xs">
-                          {hasOs && <span className="text-steel-400">{count} OS</span>}
+                          {hasOs && <span className="text-ofc-text-3">{count} OS</span>}
                           {hasOs && <Link to={newOsUrl(v.id)} className="font-semibold text-ofc-text hover:underline">Nova OS</Link>}
-                          <button onClick={() => setVehForm({ vehicle: v })} className="text-steel-600 hover:underline">Editar</button>
-                          <button onClick={() => removeVehicle(v)} className="text-steel-400 hover:text-alert-600">Excluir</button>
+                          <button onClick={() => setVehForm({ vehicle: v })} className="text-ofc-text-2 hover:underline">Editar</button>
+                          <button onClick={() => removeVehicle(v)} className="text-ofc-text-3 hover:text-ofc-danger">Excluir</button>
                         </div>
                       </div>
                     );
@@ -363,7 +363,7 @@ export default function ClienteFicha() {
             )}
           </div>
         </div>
-        {hasOs && <p className="text-[11px] text-steel-400">
+        {hasOs && <p className="text-[11px] text-ofc-text-3">
           Previsões pelo histórico do cliente: próxima visita = última visita + intervalo médio entre visitas; próxima troca de óleo = 6 meses ou 10 mil km
           (o que vier antes, pelo km que ele roda). Valores de oportunidade são estimativas.
         </p>}
@@ -384,9 +384,9 @@ export default function ClienteFicha() {
 function Mini({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'good' | 'warn' }) {
   return (
     <div className="bg-ofc-surface px-3 py-3">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">{label}</div>
+      <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">{label}</div>
       <div className="text-lg font-bold font-display mt-0.5">{value}</div>
-      {sub && <div className={`text-[11px] ${tone === 'warn' ? 'text-pending-700 font-semibold' : tone === 'good' ? 'text-signal-700' : 'text-steel-500'}`}>{sub}</div>}
+      {sub && <div className={`text-[11px] ${tone === 'warn' ? 'text-ofc-warning font-semibold' : tone === 'good' ? 'text-ofc-success' : 'text-ofc-text-3'}`}>{sub}</div>}
     </div>
   );
 }
@@ -394,8 +394,8 @@ function Mini({ label, value, sub, tone }: { label: string; value: string; sub?:
 function Info({ label, value, warn = false }: { label: string; value: string; warn?: boolean }) {
   return (
     <div>
-      <div className="text-steel-400">{label}</div>
-      <div className={`font-semibold ${warn ? 'text-pending-700' : 'text-steel-800'}`}>{value}</div>
+      <div className="text-ofc-text-3">{label}</div>
+      <div className={`font-semibold ${warn ? 'text-ofc-warning' : 'text-ofc-text'}`}>{value}</div>
     </div>
   );
 }
@@ -403,7 +403,7 @@ function Info({ label, value, warn = false }: { label: string; value: string; wa
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      className={`text-xs px-3 py-1.5 rounded-full border transition ${on ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+      className={`text-xs px-3 py-1.5 rounded-full border transition ${on ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
       {children}
     </button>
   );

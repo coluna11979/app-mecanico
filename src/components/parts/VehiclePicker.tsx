@@ -1,3 +1,5 @@
+import { Check as LcCheck } from 'lucide-react';
+import { X as LcX } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { VEHICLE_CATALOG, vehicleYears } from '@/lib/vehicleCatalog';
 import { ANY_MODEL, fmtYears, isAnyModel, norm, type VehicleDraft } from '@/lib/partVehicles';
@@ -82,53 +84,53 @@ export default function VehiclePicker({ list, onChange, extraBrands, extraModels
       {list.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {list.map((v, i) => (
-            <li key={i} className="flex items-center gap-1 text-xs bg-steel-100 rounded-full pl-3 pr-1 py-1">
-              <span><strong className="font-semibold">{isAnyModel(v.model) ? `${v.brand} · todos os modelos` : `${v.brand} ${v.model}`}</strong> <span className="text-steel-500">· {fmtYears(v)}</span></span>
+            <li key={i} className="flex items-center gap-1 text-xs bg-ofc-muted rounded-full pl-3 pr-1 py-1">
+              <span><strong className="font-semibold">{isAnyModel(v.model) ? `${v.brand} · todos os modelos` : `${v.brand} ${v.model}`}</strong> <span className="text-ofc-text-3">· {fmtYears(v)}</span></span>
               <button type="button" aria-label={`Remover ${v.brand} ${v.model}`} onClick={() => onChange(list.filter((_, j) => j !== i))}
-                className="h-6 w-6 rounded-full grid place-items-center text-steel-500 hover:bg-steel-200">✕</button>
+                className="h-6 w-6 rounded-full grid place-items-center text-ofc-text-3 hover:bg-ofc-line"><LcX className="w-4 h-4" aria-hidden /></button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-steel-400">Nenhum carro ainda. Busque abaixo e clique nos que usam esta peça.</p>
+        <p className="text-xs text-ofc-text-3">Nenhum carro ainda. Busque abaixo e clique nos que usam esta peça.</p>
       )}
 
       <div className="flex gap-2">
         {([[false, 'Por modelo'], [true, 'Só pela marca']] as const).map(([k, l]) => (
           <button key={l} type="button" onClick={() => { setByBrand(k); setQ(''); }}
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${byBrand === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>{l}</button>
+            className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${byBrand === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>{l}</button>
         ))}
       </div>
 
       <div ref={box} className="relative">
-        <input className="input !py-2.5 text-sm" placeholder={byBrand ? '🔍 Buscar marca: toyota, fiat, honda…' : '🔍 Buscar carro: corolla, gol, hb20, toyota…'}
+        <input className="input !py-2.5 text-sm" placeholder={byBrand ? 'Buscar marca: toyota, fiat, honda…' : 'Buscar carro: corolla, gol, hb20, toyota…'}
           value={q} onFocus={() => setOpen(true)} onChange={e => { setQ(e.target.value); setOpen(true); }} />
         {open && (byBrand || q.trim()) && (
-          <div className="absolute z-30 left-0 right-0 mt-1 rounded-xl border border-steel-200 bg-white shadow-lg max-h-64 overflow-y-auto py-1">
+          <div className="absolute z-30 left-0 right-0 mt-1 rounded-ofc border border-ofc-line bg-ofc-surface shadow-ofc-pop max-h-64 overflow-y-auto py-1">
             {hits.map(v => {
               const on = has(v.brand, v.model);
               return (
                 <button key={`${v.brand}|${v.model}`} type="button" onClick={() => toggle(v.brand, v.model)}
-                  className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-steel-50">
-                  <span className={`h-5 w-5 rounded-md border grid place-items-center text-[11px] shrink-0 ${on ? 'bg-signal-600 border-signal-600 text-white' : 'border-steel-300 text-transparent'}`}>✓</span>
-                  <span className="text-sm text-steel-800">{byBrand
-                    ? <><strong className="font-semibold">{v.brand}</strong> <span className="text-steel-500">todos os modelos</span></>
-                    : <><strong className="font-semibold">{v.model}</strong> <span className="text-steel-500">{v.brand}</span></>}</span>
+                  className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-ofc-muted/60">
+                  <span className={`h-5 w-5 rounded-md border grid place-items-center text-[11px] shrink-0 ${on ? 'bg-ofc-success border-ofc-success/30 text-white' : 'border-ofc-line-strong text-transparent'}`}><LcCheck className="w-3.5 h-3.5" aria-hidden /></span>
+                  <span className="text-sm text-ofc-text">{byBrand
+                    ? <><strong className="font-semibold">{v.brand}</strong> <span className="text-ofc-text-3">todos os modelos</span></>
+                    : <><strong className="font-semibold">{v.model}</strong> <span className="text-ofc-text-3">{v.brand}</span></>}</span>
                 </button>
               );
             })}
             {hits.length === 0 && (
-              <div className="px-3 py-3 text-sm text-steel-500">
+              <div className="px-3 py-3 text-sm text-ofc-text-3">
                 Não achei “{q.trim()}”.{' '}
-                <button type="button" className="font-semibold text-brand-700 hover:underline" onClick={() => { setManual(true); setOpen(false); setMModel(q.trim()); }}>Digitar marca e modelo</button>
+                <button type="button" className="font-semibold text-ofc-info hover:underline" onClick={() => { setManual(true); setOpen(false); setMModel(q.trim()); }}>Digitar marca e modelo</button>
               </div>
             )}
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs text-steel-600">
-        <span>Anos <span className="text-steel-400">(opcional, vale para os próximos que adicionar)</span>:</span>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-ofc-text-2">
+        <span>Anos <span className="text-ofc-text-3">(opcional, vale para os próximos que adicionar)</span>:</span>
         <select className="input !py-1.5 !px-2 text-xs !w-auto" value={from} onChange={e => setFrom(e.target.value)}>
           <option value="">de —</option>
           {years.map(y => <option key={y} value={y}>{y}</option>)}
@@ -137,8 +139,8 @@ export default function VehiclePicker({ list, onChange, extraBrands, extraModels
           <option value="">até —</option>
           {years.map(y => <option key={y} value={y}>{y}</option>)}
         </select>
-        {(from || to) && <button type="button" className="text-steel-500 hover:underline" onClick={() => { setFrom(''); setTo(''); }}>limpar</button>}
-        {yearsBad && <span className="text-alert-600 font-semibold">O ano final é menor que o inicial</span>}
+        {(from || to) && <button type="button" className="text-ofc-text-3 hover:underline" onClick={() => { setFrom(''); setTo(''); }}>limpar</button>}
+        {yearsBad && <span className="text-ofc-danger font-semibold">O ano final é menor que o inicial</span>}
       </div>
 
       {manual ? (
@@ -146,11 +148,11 @@ export default function VehiclePicker({ list, onChange, extraBrands, extraModels
           <input className="input !py-1.5 text-sm !w-36" placeholder="Marca" value={mBrand} onChange={e => setMBrand(e.target.value)} />
           <input className="input !py-1.5 text-sm !w-44" placeholder="Modelo" value={mModel} onChange={e => setMModel(e.target.value)} />
           <button type="button" onClick={addManual} disabled={!mBrand.trim() || !mModel.trim() || yearsBad}
-            className="btn-ghost border border-steel-200 text-sm !py-1.5 disabled:opacity-40">＋ Adicionar</button>
-          <button type="button" onClick={() => setManual(false)} className="text-xs text-steel-500 hover:underline">fechar</button>
+            className="btn-ghost border border-ofc-line text-sm !py-1.5 disabled:opacity-40">+ Adicionar</button>
+          <button type="button" onClick={() => setManual(false)} className="text-xs text-ofc-text-3 hover:underline">fechar</button>
         </div>
       ) : (
-        <button type="button" onClick={() => setManual(true)} className="text-xs text-steel-500 hover:text-brand-700 hover:underline">Carro que não está na lista? Digitar marca e modelo</button>
+        <button type="button" onClick={() => setManual(true)} className="text-xs text-ofc-text-3 hover:text-ofc-info hover:underline">Carro que não está na lista? Digitar marca e modelo</button>
       )}
     </div>
   );

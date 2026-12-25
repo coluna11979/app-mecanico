@@ -1,3 +1,4 @@
+import { Check as LcCheck, Store as LcStore, TriangleAlert as LcTriangleAlert } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { FormEvent, useEffect, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -178,8 +179,8 @@ export default function WorkshopProfile() {
 
   if (loading) return (
     <WorkshopLayout>
-      <div className="flex items-center gap-3 text-steel-500 py-10">
-        <div className="h-5 w-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+      <div className="flex items-center gap-3 text-ofc-text-3 py-10">
+        <div className="h-5 w-5 rounded-full border-2 border-ofc-primary/40 border-t-transparent animate-spin" />
         Carregando perfil…
       </div>
     </WorkshopLayout>
@@ -188,14 +189,14 @@ export default function WorkshopProfile() {
   if (!shop) return (
     <WorkshopLayout>
       <div className="card max-w-md text-center py-10">
-        <div className="text-4xl mb-3">🏪</div>
+        <LcStore className="w-8 h-8 mx-auto mb-3 text-ofc-text-3" aria-hidden />
         <h2 className="text-xl font-bold">
           {workshops.length === 0 ? 'Nenhuma oficina cadastrada' : 'Selecione uma oficina'}
         </h2>
-        <p className="text-sm text-steel-500 mt-2">
+        <p className="text-sm text-ofc-text-3 mt-2">
           {workshops.length === 0
             ? 'Parece que você ainda não tem nenhuma oficina vinculada à sua conta.'
-            : 'Escolha qual oficina você quer editar usando o seletor 🏪 no topo do menu.'}
+            : 'Escolha qual oficina você quer editar usando o seletor de oficina no topo do menu.'}
         </p>
         <div className="mt-5 flex gap-2 justify-center">
           <button onClick={retryLoad} disabled={retrying} className="btn-ghost text-sm">
@@ -211,10 +212,10 @@ export default function WorkshopProfile() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto">
+      <div className="ofc-os max-w-6xl mx-auto">
       <div className="mb-5"><PageHeader title="Perfil da oficina" subtitle="Gerencie as informações da sua oficina." /></div>
 
-      <div className="max-w-2xl space-y-6">
+      <div className="ofc-os max-w-2xl space-y-6">
 
         {/* Hero card */}
         <div className="card flex items-center gap-5">
@@ -227,12 +228,12 @@ export default function WorkshopProfile() {
           />
           <div className="flex-1 min-w-0">
             <h2 className="text-xl font-bold truncate">{shop.business_name}</h2>
-            <div className="text-sm text-steel-500 mt-0.5">{shop.cnpj}</div>
+            <div className="text-sm text-ofc-text-3 mt-0.5">{shop.cnpj}</div>
             <div className="flex items-center gap-3 mt-2">
-              <span className="text-xs font-semibold text-steel-600 bg-steel-100 px-2.5 py-1 rounded-full">
-                ★ {shop.rating.toFixed(1)}
+              <span className="text-xs font-semibold text-ofc-text-2 bg-ofc-muted px-2.5 py-1 rounded-full">
+                {shop.rating.toFixed(1)}
               </span>
-              <span className="text-xs font-semibold text-steel-600 bg-steel-100 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-semibold text-ofc-text-2 bg-ofc-muted px-2.5 py-1 rounded-full">
                 {shop.total_jobs} jobs concluídos
               </span>
             </div>
@@ -241,7 +242,7 @@ export default function WorkshopProfile() {
 
         {/* Form */}
         <form onSubmit={save} className="card space-y-5">
-          <h3 className="font-bold text-steel-800">Informações da oficina</h3>
+          <h3 className="font-bold text-ofc-text">Informações da oficina</h3>
 
           <div>
             <label className="label">Nome fantasia / Razão social</label>
@@ -250,7 +251,7 @@ export default function WorkshopProfile() {
 
           <div>
             <label className="label">CNPJ</label>
-            <input className="input bg-steel-100 cursor-not-allowed" value={shop.cnpj} disabled
+            <input className="input bg-ofc-muted cursor-not-allowed" value={shop.cnpj} disabled
               title="O CNPJ não pode ser alterado" />
           </div>
 
@@ -267,13 +268,13 @@ export default function WorkshopProfile() {
               />
               {cepLoading && (
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <div className="h-4 w-4 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                  <div className="h-4 w-4 rounded-full border-2 border-ofc-primary/40 border-t-transparent animate-spin" />
                 </div>
               )}
             </div>
             {cepError && <p className="text-xs text-red-500 mt-1">{cepError}</p>}
             {!cepError && cep.replace(/\D/g, '').length === 8 && !cepLoading && (
-              <p className="text-xs text-signal-600 mt-1">✓ Endereço preenchido automaticamente</p>
+              <p className="text-xs text-ofc-success mt-1">Endereço preenchido automaticamente</p>
             )}
           </div>
 
@@ -294,7 +295,7 @@ export default function WorkshopProfile() {
             <label className="label">Bairro *</label>
             <input className="input" value={shop.neighborhood ?? ''} onChange={set('neighborhood')}
               placeholder="Ex.: Bela Vista" />
-            <p className="text-xs text-steel-500 mt-1">
+            <p className="text-xs text-ofc-text-3 mt-1">
               Número e bairro são importantes pra o mapa achar sua oficina com precisão.
             </p>
           </div>
@@ -326,26 +327,26 @@ export default function WorkshopProfile() {
                 className="btn-primary !py-1.5 !px-3 text-xs disabled:opacity-60 flex items-center gap-1.5">
                 {geoLoading
                   ? <><div className="h-3 w-3 rounded-full border border-white border-t-transparent animate-spin" /> Localizando…</>
-                  : <>📍 Localizar endereço no mapa</>
+                  : <>Localizar endereço no mapa</>
                 }
               </button>
             </div>
 
-            <div className="bg-steel-50 border border-steel-200 rounded-xl p-4 space-y-3">
-              <p className="text-xs text-steel-500">
+            <div className="bg-ofc-muted/60 border border-ofc-line rounded-ofc p-4 space-y-3">
+              <p className="text-xs text-ofc-text-3">
                 A localização é usada para que os mecânicos vejam sua oficina no mapa e recebam estimativa de chegada.
                 Clique em <strong>"Localizar endereço no mapa"</strong> para converter automaticamente o endereço cadastrado acima em coordenadas. Ou preencha manualmente abaixo.
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="text-xs text-steel-400 mb-1 font-medium">Latitude</div>
+                  <div className="text-xs text-ofc-text-3 mb-1 font-medium">Latitude</div>
                   <input className="input font-mono text-sm" type="number" step="any"
                     placeholder="-23.5505"
                     value={shop.lat ?? ''}
                     onChange={e => setShop({ ...shop, lat: e.target.value ? Number(e.target.value) : null })} />
                 </div>
                 <div>
-                  <div className="text-xs text-steel-400 mb-1 font-medium">Longitude</div>
+                  <div className="text-xs text-ofc-text-3 mb-1 font-medium">Longitude</div>
                   <input className="input font-mono text-sm" type="number" step="any"
                     placeholder="-46.6333"
                     value={shop.lng ?? ''}
@@ -355,13 +356,13 @@ export default function WorkshopProfile() {
             </div>
 
             {shop.lat && shop.lng ? (
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-signal-600 font-semibold">
-                <span>✓</span>
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-ofc-success font-semibold">
+                <LcCheck className="w-4 h-4 shrink-0" aria-hidden />
                 <span>Localização configurada · os mecânicos conseguem te encontrar no mapa</span>
               </div>
             ) : (
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-pending-600 font-semibold">
-                <span>⚠️</span>
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-ofc-warning font-semibold">
+                <LcTriangleAlert className="w-4 h-4 shrink-0" aria-hidden />
                 <span>Sem localização — use o botão acima para definir automaticamente</span>
               </div>
             )}
@@ -369,12 +370,12 @@ export default function WorkshopProfile() {
 
           {/* Feedback */}
           {msg && (
-            <div className={`text-sm font-semibold px-4 py-2.5 rounded-xl ${
+            <div className={`text-sm font-semibold px-4 py-2.5 rounded-ofc ${
               msg.ok
-                ? 'bg-signal-500/10 text-signal-700 border border-signal-200'
-                : 'bg-alert-500/10 text-alert-700 border border-alert-200'
+                ? 'bg-ofc-success/10 text-ofc-success border border-ofc-success/30'
+                : 'bg-ofc-danger/10 text-ofc-danger border border-ofc-danger/30'
             }`}>
-              {msg.ok ? '✓ ' : '✕ '}{msg.text}
+              {msg.text}
             </div>
           )}
 

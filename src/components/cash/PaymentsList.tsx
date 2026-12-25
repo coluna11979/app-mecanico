@@ -104,7 +104,7 @@ export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum re
     else { boxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast.info('Toque em Corrigir no pagamento que quer mudar.'); }
   }, [openFix]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (rows === null) return empty === null ? null : <div className="space-y-2">{[1, 2].map(i => <div key={i} className="h-14 bg-white rounded-ofc-card animate-pulse" />)}</div>;
+  if (rows === null) return empty === null ? null : <div className="space-y-2">{[1, 2].map(i => <div key={i} className="h-14 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>;
   if (rows.length === 0) {
     if (empty === null) return null;
     return <div>{title && <h2 className="text-sm font-bold text-ofc-text mb-2">{title}</h2>}<div className="card text-center py-8 text-sm text-ofc-text-3">{empty}</div></div>;
@@ -156,7 +156,7 @@ export default function PaymentsList({ filter, showOs = true, empty = 'Nenhum re
               <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); setFixing(p); }}
                 className="btn-secondary text-xs !px-2.5 !py-1.5 shrink-0 whitespace-nowrap" title="Trocar a forma de pagamento sem reabrir a OS">Corrigir</button>
             )}
-            {showOs && os && <span className="text-steel-300 shrink-0">›</span>}
+            {showOs && os && <span className="text-ofc-text-3 shrink-0">›</span>}
           </>
         );
         return showOs && os ? (
@@ -230,7 +230,7 @@ function FixPaymentModal({ payment, wid, sid, onClose, onDone }: {
 
   return (
     <div className="fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-ofc-card w-full max-w-md max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+      <div className="bg-ofc-surface rounded-ofc-card w-full max-w-md max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">Corrigir pagamento</h2>

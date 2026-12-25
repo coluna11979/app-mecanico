@@ -174,16 +174,16 @@ export default function ConsultaTecnica() {
 
   return (
     <WorkshopLayout>
-      <div className="ofc-narrow max-w-6xl mx-auto space-y-4">
+      <div className="ofc-os ofc-narrow max-w-6xl mx-auto space-y-4">
         <PageHeader title="Consulta de óleo e filtros"
           subtitle={`${canPlate ? 'Digite a placa' : 'Escolha o modelo'} e veja qual óleo, quantos litros e quais filtros o carro usa.`} />
 
         {plateInfo?.name ? (
-          <div className="rounded-xl bg-signal-50 border border-signal-200 px-3 py-2 text-sm">
+          <div className="rounded-ofc bg-ofc-success-soft border border-ofc-success/30 px-3 py-2 text-sm">
             Placa <strong className="font-mono">{plateInfo.plate}</strong>: <strong>{plateInfo.name}</strong>
           </div>
         ) : car && (
-          <div className="rounded-xl bg-steel-50 border border-steel-200 px-3 py-2 text-sm">
+          <div className="rounded-ofc bg-ofc-muted/60 border border-ofc-line px-3 py-2 text-sm">
             Carro do cliente: <strong>{car.make} {car.model}{car.year ? ` ${car.year}` : ''}</strong> · {car.plate}
           </div>
         )}
@@ -201,12 +201,12 @@ export default function ConsultaTecnica() {
                   {plateBusy ? 'Buscando…' : 'Consultar'}
                 </button>
               </div>
-              {plateInfo?.msg && <p className="text-sm text-pending-700">{plateInfo.msg}</p>}
+              {plateInfo?.msg && <p className="text-sm text-ofc-warning">{plateInfo.msg}</p>}
             </form>}
 
             <form onSubmit={submit} className="card space-y-3">
-              <div className="text-sm font-semibold text-steel-600">{canPlate ? 'Ou busque pelo modelo' : 'Busque pelo modelo'}</div>
-              {!canPlate && plateInfo?.msg && <p className="text-sm text-pending-700">{plateInfo.msg}</p>}
+              <div className="text-sm font-semibold text-ofc-text-2">{canPlate ? 'Ou busque pelo modelo' : 'Busque pelo modelo'}</div>
+              {!canPlate && plateInfo?.msg && <p className="text-sm text-ofc-warning">{plateInfo.msg}</p>}
               <div className="grid grid-cols-1 sm:grid-cols-[10rem_1fr_9rem] gap-3">
                 <div>
                   <label className="label" htmlFor="ct-make">Marca</label>
@@ -220,9 +220,9 @@ export default function ConsultaTecnica() {
                   <input id="ct-model" className="input" autoComplete="off" placeholder="Ex.: Onix, Gol, HB20"
                     value={model} onChange={e => { setModel(e.target.value); setShowHints(true); }} onFocus={() => setShowHints(true)} />
                   {hints.length > 0 && (
-                    <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-steel-200 rounded-xl shadow-lg divide-y divide-steel-100 overflow-hidden">
+                    <div className="absolute z-10 left-0 right-0 mt-1 bg-ofc-surface border border-ofc-line rounded-ofc shadow-ofc-pop divide-y divide-ofc-line overflow-hidden">
                       {hints.map(h => (
-                        <button key={h} type="button" className="w-full text-left px-3 py-3 text-sm hover:bg-steel-50"
+                        <button key={h} type="button" className="w-full text-left px-3 py-3 text-sm hover:bg-ofc-muted/60"
                           onClick={() => { setModel(h); run(h, year); }}>{h}</button>
                       ))}
                     </div>
@@ -236,7 +236,7 @@ export default function ConsultaTecnica() {
                   </select>
                 </div>
               </div>
-              <button className="btn-ghost border border-steel-200 w-full sm:w-auto min-h-[44px]" disabled={searching || (!model.trim() && !make)}>
+              <button className="btn-ghost border border-ofc-line w-full sm:w-auto min-h-[44px]" disabled={searching || (!model.trim() && !make)}>
                 {searching ? 'Buscando…' : make && !model.trim() ? `Ver modelos ${make}` : 'Buscar pelo modelo'}
               </button>
             </form>
@@ -244,7 +244,7 @@ export default function ConsultaTecnica() {
             {results && results.length === 0 && (
               <div className="card">
                 <div className="font-semibold">Ainda não temos a ficha de “{searched}”{year && !plateInfo?.name ? ` ${year}` : ''}.</div>
-                <p className="text-sm text-steel-500 mt-1">
+                <p className="text-sm text-ofc-text-3 mt-1">
                   Sua busca ficou registrada e esse modelo entrou na nossa fila de cadastro. Enquanto isso, confira o manual do proprietário.
                 </p>
               </div>
@@ -252,15 +252,15 @@ export default function ConsultaTecnica() {
 
             {results && results.length > 1 && (
               <div className="space-y-2">
-                <div className="text-sm font-semibold text-steel-600">Qual é a versão?</div>
+                <div className="text-sm font-semibold text-ofc-text-2">Qual é a versão?</div>
                 {results.map(v => (
                   <button key={v.id} onClick={() => open(v)}
-                    className="card w-full text-left min-h-[56px] hover:border-brand-400 transition flex items-center justify-between gap-3">
+                    className="card w-full text-left min-h-[56px] hover:border-ofc-primary/40 transition flex items-center justify-between gap-3">
                     <span className="min-w-0">
                       <strong className="block">{vehicleName(v)}</strong>
-                      <span className="block text-sm text-steel-500">{vehicleDetail(v) || 'Todas as versões'}</span>
+                      <span className="block text-sm text-ofc-text-3">{vehicleDetail(v) || 'Todas as versões'}</span>
                     </span>
-                    <span className="text-brand-600 font-semibold text-sm shrink-0">Abrir</span>
+                    <span className="text-ofc-info font-semibold text-sm shrink-0">Abrir</span>
                   </button>
                 ))}
               </div>
@@ -330,7 +330,7 @@ function Sheet({ wid, vehicleId, onBack }: { wid: string; vehicleId: string; onB
     return (
       <div className="card">
         <div className="font-semibold">Ficha não encontrada.</div>
-        <button onClick={onBack} className="btn-ghost mt-3 border border-steel-200 min-h-[44px]">Fazer outra consulta</button>
+        <button onClick={onBack} className="btn-ghost mt-3 border border-ofc-line min-h-[44px]">Fazer outra consulta</button>
       </div>
     );
   }
@@ -347,35 +347,35 @@ function Sheet({ wid, vehicleId, onBack }: { wid: string; vehicleId: string; onB
 
   return (
     <div className="space-y-4">
-      <button onClick={onBack} className="text-sm font-semibold text-brand-700 min-h-[44px]">← Outra consulta</button>
+      <button onClick={onBack} className="text-sm font-semibold text-ofc-info min-h-[44px]">← Outra consulta</button>
 
       <div className="card">
-        <div className="text-xs font-bold uppercase tracking-widest text-steel-500">{vehicleDetail(vehicle) || 'Todas as versões'}</div>
+        <div className="text-xs font-bold uppercase tracking-widest text-ofc-text-3">{vehicleDetail(vehicle) || 'Todas as versões'}</div>
         <h2 className="text-xl font-bold mt-0.5">{vehicleName(vehicle)}</h2>
         {motor && (
           <p className="text-lg mt-3 leading-snug">
-            Óleo do motor: <strong className="text-brand-700">{[motor.viscosity, motor.spec].filter(Boolean).join(' · ')}</strong>
-            {motor.capacity_liters != null && <> — <strong className="text-brand-700">{fmtLiters(motor.capacity_liters)}</strong></>}
+            Óleo do motor: <strong className="text-ofc-info">{[motor.viscosity, motor.spec].filter(Boolean).join(' · ')}</strong>
+            {motor.capacity_liters != null && <> — <strong className="text-ofc-info">{fmtLiters(motor.capacity_liters)}</strong></>}
           </p>
         )}
-        {vehicle.notes && <p className="text-sm text-steel-600 mt-2">{vehicle.notes}</p>}
-        <p className="text-xs text-steel-500 mt-3">Confira sempre o manual do proprietário: a recomendação da montadora vem primeiro.</p>
+        {vehicle.notes && <p className="text-sm text-ofc-text-2 mt-2">{vehicle.notes}</p>}
+        <p className="text-xs text-ofc-text-3 mt-3">Confira sempre o manual do proprietário: a recomendação da montadora vem primeiro.</p>
         {draftCount > 0 ? (
-          <div className="mt-3 rounded-xl bg-pending-50 border border-pending-200 px-3 py-2 space-y-2">
-            <p className="text-sm text-pending-700"><strong>Ficha em rascunho</strong> ({draftCount} {draftCount === 1 ? 'linha' : 'linhas'} ainda sem conferência). Confira óleo, litros e filtros com o manual do carro e aprove.</p>
-            <button onClick={approve} disabled={approving} className="btn-primary text-sm min-h-[44px] !bg-signal-600">{approving ? 'Aprovando…' : 'Conferi, aprovar ficha'}</button>
+          <div className="mt-3 rounded-ofc bg-ofc-warning-soft border border-ofc-warning/30 px-3 py-2 space-y-2">
+            <p className="text-sm text-ofc-warning"><strong>Ficha em rascunho</strong> ({draftCount} {draftCount === 1 ? 'linha' : 'linhas'} ainda sem conferência). Confira óleo, litros e filtros com o manual do carro e aprove.</p>
+            <button onClick={approve} disabled={approving} className="btn-primary text-sm min-h-[44px] !bg-ofc-success">{approving ? 'Aprovando…' : 'Conferi, aprovar ficha'}</button>
           </div>
-        ) : (fluids.length + filters.length) > 0 && <p className="mt-3 text-xs font-semibold text-signal-700">✓ Ficha verificada</p>}
+        ) : (fluids.length + filters.length) > 0 && <p className="mt-3 text-xs font-semibold text-ofc-success">Ficha verificada</p>}
       </div>
 
       {tabs.length === 0 ? (
-        <div className="card text-sm text-steel-500">Esta ficha ainda está sendo conferida.</div>
+        <div className="card text-sm text-ofc-text-3">Esta ficha ainda está sendo conferida.</div>
       ) : (
         <>
-          <div role="tablist" className="flex gap-5 border-b border-steel-200 overflow-x-auto">
+          <div role="tablist" className="flex gap-5 border-b border-ofc-line overflow-x-auto">
             {tabs.map(([k, l]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                className={`text-sm font-bold uppercase tracking-wide whitespace-nowrap min-h-[44px] border-b-2 -mb-px transition ${tab === k ? 'border-brand-500 text-brand-600' : 'border-transparent text-steel-700 hover:text-steel-900'}`}>
+                className={`text-sm font-bold uppercase tracking-wide whitespace-nowrap min-h-[44px] border-b-2 -mb-px transition ${tab === k ? 'border-ofc-primary/40 text-ofc-info' : 'border-transparent text-ofc-text-2 hover:text-ofc-text'}`}>
                 {l}
               </button>
             ))}
@@ -384,14 +384,14 @@ function Sheet({ wid, vehicleId, onBack }: { wid: string; vehicleId: string; onB
           {!filterTab && fluidTab(tab === 'cambio' || tab === 'outros' ? tab : 'motor').map(s => (
             <div key={s.id} className="card space-y-3">
               <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-steel-500">{systemLabel(s.system)}</div>
+                <div className="text-xs font-bold uppercase tracking-widest text-ofc-text-3">{systemLabel(s.system)}</div>
                 <div className="text-lg font-bold">{[s.viscosity, s.spec].filter(Boolean).join(' · ') || '—'}</div>
               </div>
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 {s.capacity_liters != null && <Fact label="Capacidade" value={fmtLiters(s.capacity_liters)} />}
                 {fmtInterval(s) && <Fact label="Troca a cada" value={fmtInterval(s)} />}
               </dl>
-              {s.notes && <p className="text-sm text-steel-600">{s.notes}</p>}
+              {s.notes && <p className="text-sm text-ofc-text-2">{s.notes}</p>}
               <Source url={s.source_url} />
               <Stock matches={partsForFluid(parts, s)} margins={margins}
                 onRegister={() => setQuick(`Óleo ${[s.viscosity, s.spec].filter(Boolean).join(' ')}`.trim())} />
@@ -405,10 +405,10 @@ function Sheet({ wid, vehicleId, onBack }: { wid: string; vehicleId: string; onB
             return (
               <div key={k.value} className="card space-y-3">
                 <div className="text-lg font-bold">{filterLabel(k.value)}</div>
-                <ul className="divide-y divide-steel-100">
+                <ul className="divide-y divide-ofc-line">
                   {rows.map(f => (
                     <li key={f.id} className="py-2 flex items-center justify-between gap-3 text-sm">
-                      <span className="text-steel-600">{f.brand}{f.notes ? ` · ${f.notes}` : ''}</span>
+                      <span className="text-ofc-text-2">{f.brand}{f.notes ? ` · ${f.notes}` : ''}</span>
                       <strong className="font-mono">{f.code}</strong>
                     </li>
                   ))}
@@ -436,7 +436,7 @@ function Sheet({ wid, vehicleId, onBack }: { wid: string; vehicleId: string; onB
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs text-steel-500">{label}</dt>
+      <dt className="text-xs text-ofc-text-3">{label}</dt>
       <dd className="font-semibold">{value}</dd>
     </div>
   );
@@ -447,27 +447,27 @@ function Source({ url }: { url: string | null }) {
   let host = url;
   try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { /* texto livre */ }
   return /^https?:\/\//.test(url)
-    ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-700 underline">Fonte: {host}</a>
-    : <span className="text-xs text-steel-500">Fonte: {url}</span>;
+    ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-ofc-info underline">Fonte: {host}</a>
+    : <span className="text-xs text-ofc-text-3">Fonte: {url}</span>;
 }
 
 /** O que a oficina tem no estoque que serve aqui, com o preço de venda */
 function Stock({ matches, margins, onRegister }: { matches: StockPart[]; margins: Margins; onRegister: () => void }) {
   return (
-    <div className="rounded-xl bg-steel-50 border border-steel-100 p-3">
-      <div className="text-xs font-bold uppercase tracking-widest text-steel-500 mb-1.5">No seu estoque</div>
+    <div className="rounded-ofc bg-ofc-muted/60 border border-ofc-line p-3">
+      <div className="text-xs font-bold uppercase tracking-widest text-ofc-text-3 mb-1.5">No seu estoque</div>
       {matches.length === 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm text-steel-600">Nenhuma peça cadastrada que sirva aqui.</span>
-          <button onClick={onRegister} className="btn-ghost border border-steel-200 text-sm min-h-[44px]">Cadastrar peça</button>
+          <span className="text-sm text-ofc-text-2">Nenhuma peça cadastrada que sirva aqui.</span>
+          <button onClick={onRegister} className="btn-ghost border border-ofc-line text-sm min-h-[44px]">Cadastrar peça</button>
         </div>
       ) : (
-        <ul className="divide-y divide-steel-200">
+        <ul className="divide-y divide-ofc-line">
           {matches.slice(0, 6).map(p => (
             <li key={p.id} className="py-2 flex items-center justify-between gap-3 text-sm">
               <span className="min-w-0">
                 <span className="block truncate font-medium">{p.name}</span>
-                <span className={`block text-xs ${Number(p.stock_qty) > 0 ? 'text-signal-700' : 'text-alert-600'}`}>
+                <span className={`block text-xs ${Number(p.stock_qty) > 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
                   {Number(p.stock_qty) > 0 ? `${fmtQty(p.stock_qty)} ${p.unit} em estoque` : 'Sem estoque'}
                 </span>
               </span>
@@ -498,7 +498,7 @@ function Feedback({ wid, vehicleId }: { wid: string; vehicleId: string }) {
   }
 
   if (!open) {
-    return <button onClick={() => setOpen(true)} className="text-sm text-steel-500 underline min-h-[44px]">Achou alguma informação errada?</button>;
+    return <button onClick={() => setOpen(true)} className="text-sm text-ofc-text-3 underline min-h-[44px]">Achou alguma informação errada?</button>;
   }
   return (
     <div className="card space-y-2">

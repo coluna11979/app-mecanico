@@ -1,3 +1,4 @@
+import { X as LcX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -285,7 +286,7 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
   const whoMissing = needWho && (laborRows.length ? laborRows.some(r => !whoOf(r)) : !osWho);
 
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(s => ({ ...s, [k]: e.target.value }));
-  const cls = (path: string) => `input !py-2 text-sm ${isUnsure(path) ? '!border-pending-500 !bg-pending-50' : ''}`;
+  const cls = (path: string) => `input !py-2 text-sm ${isUnsure(path) ? '!border-ofc-warning/30 !bg-ofc-warning-soft' : ''}`;
 
   const linking = useExisting && !!matchCustomer;
   /** Nome no cadastro: com o veículo da nota, quando identificado */
@@ -505,7 +506,7 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
           extracted: { ...x, data: f.data || null, total: finalTotal, servico_resumo: f.titulo.trim() },
         }).eq('id', imp.id);
 
-        toast.success(`Nota atualizada ✓ — OS nº ${String(editOs.number ?? '').padStart(4, '0')}`);
+        toast.success(`Nota atualizada — OS nº ${String(editOs.number ?? '').padStart(4, '0')}`);
         onDone();
         return;
       }
@@ -586,8 +587,8 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
       }).eq('id', imp.id);
 
       toast.success(done
-        ? `Importado ✓ — OS nº ${String(os.number ?? '').padStart(4, '0')}`
-        : 'Importado ✓ — orçamento não aprovado salvo para você retomar o contato');
+        ? `Importado — OS nº ${String(os.number ?? '').padStart(4, '0')}`
+        : 'Importado — orçamento não aprovado salvo para você retomar o contato');
       onDone();
     } catch (e: any) {
       console.error('[ImportReview] erro:', e);
@@ -600,98 +601,98 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/70 flex items-stretch sm:items-center justify-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-ofc-navy/70 flex items-stretch sm:items-center justify-center sm:p-4" onClick={onClose}>
       <div onClick={e => e.stopPropagation()}
-        className="bg-white w-full max-w-6xl sm:rounded-2xl shadow-2xl flex flex-col max-h-screen sm:max-h-[94vh]">
-        <div className="px-5 py-3 border-b border-steel-100 flex items-center justify-between">
+        className="bg-ofc-surface w-full max-w-6xl sm:rounded-ofc-card shadow-ofc-pop flex flex-col max-h-screen sm:max-h-[94vh]">
+        <div className="px-5 py-3 border-b border-ofc-line flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold">{editOs ? `Editar nota · OS nº ${String(editOs.number ?? '').padStart(4, '0')}` : 'Conferir nota'}</h2>
-            <p className="text-xs text-steel-500">Confira com a foto e corrija o que precisar. Campos em <span className="bg-pending-50 border border-pending-500 px-1 rounded">amarelo</span> a IA leu com dúvida.</p>
+            <p className="text-xs text-ofc-text-3">Confira com a foto e corrija o que precisar. Campos em <span className="bg-ofc-warning-soft border border-ofc-warning/30 px-1 rounded">amarelo</span> a IA leu com dúvida.</p>
           </div>
-          <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl">✕</button>
+          <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text-2 text-xl"><LcX className="w-4 h-4" aria-hidden /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto grid lg:grid-cols-2 gap-0">
           {/* Foto */}
-          <div className="bg-steel-900 lg:sticky lg:top-0 lg:h-[calc(94vh-120px)] flex items-center justify-center p-3">
+          <div className="bg-ofc-navy lg:sticky lg:top-0 lg:h-[calc(94vh-120px)] flex items-center justify-center p-3">
             {imageUrl && isPdf ? (
-              <iframe src={imageUrl} title="Nota original" className="w-full h-[45vh] lg:h-full rounded-lg bg-white" />
+              <iframe src={imageUrl} title="Nota original" className="w-full h-[45vh] lg:h-full rounded-lg bg-ofc-surface" />
             ) : imageUrl ? (
               <img src={imageUrl} alt="Orçamento original" onClick={() => setZoom(z => !z)}
                 className={`max-h-[45vh] lg:max-h-full object-contain cursor-zoom-in rounded-lg ${zoom ? 'lg:scale-150 lg:cursor-zoom-out' : ''} transition-transform`} />
-            ) : <div className="text-steel-400 text-sm">Carregando arquivo…</div>}
+            ) : <div className="text-ofc-text-3 text-sm">Carregando arquivo…</div>}
           </div>
 
           {/* Dados */}
           <div className="p-5 space-y-5">
             {dupes.length > 0 && (
-              <div className="text-sm bg-alert-50 border border-alert-200 text-alert-800 rounded-xl px-3 py-2.5">
-                <strong>⚠️ Esta nota já foi importada.</strong> A nota nº {x?.numero_documento} já está no sistema
+              <div className="text-sm bg-ofc-danger-soft border border-ofc-danger/30 text-ofc-danger rounded-ofc px-3 py-2.5">
+                <strong>Esta nota já foi importada.</strong> A nota nº {x?.numero_documento} já está no sistema
                 {dupes.map((d, i) => (
                   <span key={i}>{i ? ',' : ':'} OS nº {String(d.number ?? '').padStart(4, '0')}
                     {d.date && ` de ${new Date(`${d.date}T12:00:00`).toLocaleDateString('pt-BR')}`}{d.total != null && ` (${fmtBRL(d.total)})`}</span>
                 ))}.
-                <span className="block text-xs mt-1">Se for a mesma nota, clique em “Depois” e descarte esta foto. Para corrigir a outra, use ✏️ Editar na aba Importados.</span>
+                <span className="block text-xs mt-1">Se for a mesma nota, clique em “Depois” e descarte esta foto. Para corrigir a outra, use Editar na aba Importados.</span>
               </div>
             )}
 
             {/* Data da nota (a leitura às vezes erra o dia/mês) */}
             <section className="space-y-1.5">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">📅 Data da nota</div>
-              <input className={`${cls('data')} ${futureDate ? '!border-alert-500 !bg-alert-50' : ''} !text-base font-semibold`} type="date" max={todayYmd}
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Data da nota</div>
+              <input className={`${cls('data')} ${futureDate ? '!border-ofc-danger/30 !bg-ofc-danger-soft' : ''} !text-base font-semibold`} type="date" max={todayYmd}
                 value={f.data} onChange={set('data')} />
               {futureDate && (
-                <div className="text-xs bg-alert-50 border border-alert-200 text-alert-700 rounded-lg px-3 py-2">
-                  ⚠️ A data da nota ({new Date(`${f.data}T12:00:00`).toLocaleDateString('pt-BR')}) é depois de hoje — a leitura pode ter errado. Confira no papel e corrija.
+                <div className="text-xs bg-ofc-danger-soft border border-ofc-danger/30 text-ofc-danger rounded-lg px-3 py-2">
+                  A data da nota ({new Date(`${f.data}T12:00:00`).toLocaleDateString('pt-BR')}) é depois de hoje — a leitura pode ter errado. Confira no papel e corrija.
                 </div>
               )}
               {f.data && f.data.slice(0, 4) !== todayYmd.slice(0, 4) && (
-                <div className="text-xs bg-alert-50 border border-alert-200 text-alert-700 rounded-lg px-3 py-2">
-                  ⚠️ Ano {f.data.slice(0, 4)}: confira se a leitura não trocou o ano (ex.: 2006 no lugar de {todayYmd.slice(0, 4)}).
+                <div className="text-xs bg-ofc-danger-soft border border-ofc-danger/30 text-ofc-danger rounded-lg px-3 py-2">
+                  Ano {f.data.slice(0, 4)}: confira se a leitura não trocou o ano (ex.: 2006 no lugar de {todayYmd.slice(0, 4)}).
                 </div>
               )}
               {oldDate && (
-                <div className="text-xs bg-pending-50 border border-pending-200 text-pending-800 rounded-lg px-3 py-2">
-                  ⚠️ Data de mais de 3 meses atrás ({new Date(`${f.data}T12:00:00`).toLocaleDateString('pt-BR')}) — confira no papel se a leitura não trocou o mês.
+                <div className="text-xs bg-ofc-warning-soft border border-ofc-warning/30 text-ofc-warning rounded-lg px-3 py-2">
+                  Data de mais de 3 meses atrás ({new Date(`${f.data}T12:00:00`).toLocaleDateString('pt-BR')}) — confira no papel se a leitura não trocou o mês.
                 </div>
               )}
-              {!f.data && <div className="text-xs text-pending-800">Sem data: a nota entra com a data de hoje. Se estiver no papel, preencha.</div>}
+              {!f.data && <div className="text-xs text-ofc-warning">Sem data: a nota entra com a data de hoje. Se estiver no papel, preencha.</div>}
             </section>
 
             {editOs && (
-              <div className="text-xs bg-brand-50 border border-brand-100 text-brand-800 rounded-lg px-3 py-2">
+              <div className="text-xs bg-ofc-primary-soft border border-ofc-primary/40 text-ofc-info rounded-lg px-3 py-2">
                 Editando a OS nº {String(editOs.number ?? '').padStart(4, '0')}. O que você salvar aqui passa a valer: itens, valores, cliente, carro, data, quem fez e pagamento.
                 {editOs.payments.some(p => p.register?.status === 'closed') && <> O recebimento está num caixa já fechado: se mudar forma ou valor, ele é corrigido nesse mesmo caixa.</>}
-                {closedCommission && <strong className="block mt-1 text-pending-800">⚠️ A comissão da {closedCommission} já foi fechada. Mudanças aqui não alteram o que já foi pago.</strong>}
+                {closedCommission && <strong className="block mt-1 text-ofc-warning">A comissão da {closedCommission} já foi fechada. Mudanças aqui não alteram o que já foi pago.</strong>}
               </div>
             )}
 
             {/* Foi feito? */}
             {!editOs && <section className="space-y-2">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Esse serviço foi feito?</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Esse serviço foi feito?</div>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setDone(true)}
-                  className={`rounded-xl border-2 p-3 text-left transition ${done ? 'border-signal-500 bg-signal-50' : 'border-steel-200'}`}>
-                  <div className="font-semibold text-sm">✅ Sim, foi feito</div>
-                  <div className="text-xs text-steel-500">Entra no histórico como serviço concluído</div>
+                  className={`rounded-ofc border-2 p-3 text-left transition ${done ? 'border-ofc-success/30 bg-ofc-success-soft' : 'border-ofc-line'}`}>
+                  <div className="font-semibold text-sm">Sim, foi feito</div>
+                  <div className="text-xs text-ofc-text-3">Entra no histórico como serviço concluído</div>
                 </button>
                 <button type="button" onClick={() => setDone(false)}
-                  className={`rounded-xl border-2 p-3 text-left transition ${!done ? 'border-pending-500 bg-pending-50' : 'border-steel-200'}`}>
-                  <div className="font-semibold text-sm">📝 Ficou só no orçamento</div>
-                  <div className="text-xs text-steel-500">Cliente não aprovou — vira oportunidade de contato</div>
+                  className={`rounded-ofc border-2 p-3 text-left transition ${!done ? 'border-ofc-warning/30 bg-ofc-warning-soft' : 'border-ofc-line'}`}>
+                  <div className="font-semibold text-sm">Ficou só no orçamento</div>
+                  <div className="text-xs text-ofc-text-3">Cliente não aprovou — vira oportunidade de contato</div>
                 </button>
               </div>
             </section>}
 
             {/* Cliente */}
             <section className="space-y-2">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Cliente</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Cliente</div>
               {matchCustomer && (
-                <label className="flex items-start gap-2 text-sm bg-signal-50 border border-signal-200 rounded-xl px-3 py-2 cursor-pointer">
+                <label className="flex items-start gap-2 text-sm bg-ofc-success-soft border border-ofc-success/30 rounded-ofc px-3 py-2 cursor-pointer">
                   <input type="checkbox" className="mt-0.5" checked={useExisting} onChange={e => setUseExisting(e.target.checked)} />
                   <span>
                     <strong>Já cadastrado:</strong> {matchCustomer.full_name}{matchCustomer.phone ? ` · ${fmtPhone(matchCustomer.phone)}` : ''}
-                    <span className="block text-xs text-steel-500">Usar este cadastro (reconhecido pela {matchVehicle ? 'placa' : 'telefone'}). Desmarque para criar outro.</span>
+                    <span className="block text-xs text-ofc-text-3">Usar este cadastro (reconhecido pela {matchVehicle ? 'placa' : 'telefone'}). Desmarque para criar outro.</span>
                   </span>
                 </label>
               )}
@@ -707,7 +708,7 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
 
             {/* Veículo */}
             <section className="space-y-2">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Veículo</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Veículo</div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <input className={`${cls('veiculo.placa')} uppercase font-mono`} placeholder="Placa" value={f.placa} onChange={set('placa')} />
                 <input className={cls('veiculo.marca')} placeholder="Marca" value={f.marca} onChange={set('marca')} />
@@ -720,7 +721,7 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
 
             {/* Serviço */}
             <section className="space-y-2">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Serviço</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Serviço</div>
               <ServiceTitleInput workshopId={imp.workshop_id} className={cls('servico_resumo')} value={f.titulo}
                 onChange={v => setF(s => ({ ...s, titulo: v }))} />
               <textarea className={cls('observacoes')} rows={2} placeholder="Observações" value={f.obs} onChange={set('obs')} />
@@ -730,18 +731,18 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
             <section className="space-y-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Recomendado para o futuro</div>
-                  <div className="text-[11px] text-steel-400">Serviços que a oficina indicou fazer depois — viram oportunidade de contato.</div>
+                  <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Recomendado para o futuro</div>
+                  <div className="text-[11px] text-ofc-text-3">Serviços que a oficina indicou fazer depois — viram oportunidade de contato.</div>
                 </div>
                 <button type="button" onClick={() => setRecs(r => [...r, ''])}
-                  className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-steel-100 hover:bg-steel-200 shrink-0">+ Recomendação</button>
+                  className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-ofc-muted hover:bg-ofc-line shrink-0">+ Recomendação</button>
               </div>
               {recs.map((r, i) => (
                 <div key={i} className="flex gap-1.5">
                   <input className={`${cls(`recomendacoes[${i}]`)} flex-1`} placeholder="Ex.: Avaliar bieletas na próxima revisão" value={r}
                     onChange={e => setRecs(list => list.map((v, j) => j === i ? e.target.value : v))} />
                   <button type="button" onClick={() => setRecs(list => list.filter((_, j) => j !== i))}
-                    className="h-9 w-9 rounded-lg bg-steel-100 hover:bg-alert-100 text-steel-500 hover:text-alert-600 text-xs shrink-0">✕</button>
+                    className="h-9 w-9 rounded-lg bg-ofc-muted hover:bg-ofc-danger-soft text-ofc-text-3 hover:text-ofc-danger text-xs shrink-0"><LcX className="w-4 h-4" aria-hidden /></button>
                 </div>
               ))}
             </section>
@@ -749,31 +750,31 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
             {/* Itens */}
             <section className="space-y-2">
               <div className="flex items-center justify-between">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Peças e serviços</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Peças e serviços</div>
                 <div className="flex gap-1.5">
                   <button type="button" onClick={() => setItems(s => [...s, { key: ++seq, tipo: 'part', descricao: '', quantidade: '1', valor: '', who: '' }])}
-                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-steel-100 hover:bg-steel-200">+ Peça</button>
+                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-ofc-muted hover:bg-ofc-line">+ Peça</button>
                   <button type="button" onClick={() => setItems(s => [...s, { key: ++seq, tipo: 'labor', stype: 'servico', descricao: '', quantidade: '1', valor: '', who: '' }])}
-                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100">+ Serviço</button>
+                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-ofc-primary-soft text-ofc-info hover:bg-ofc-primary-soft">+ Serviço</button>
                 </div>
               </div>
               {items.some(r => r.tipo === 'part') && (
-                <label className="flex items-start gap-2 text-xs bg-steel-50 rounded-lg px-3 py-2 cursor-pointer">
+                <label className="flex items-start gap-2 text-xs bg-ofc-muted/60 rounded-lg px-3 py-2 cursor-pointer">
                   <input type="checkbox" className="mt-0.5" checked={toCatalog} onChange={e => setToCatalog(e.target.checked)} />
                   <span>
                     <strong>Salvar as peças no cadastro</strong> (Peças e estoque) com o preço desta nota; o custo sai pela margem da loja
                     (100% → metade do preço). Peça com o mesmo nome já cadastrada é reaproveitada. Dá para mudar depois.
                     {vehicleLabel
-                      ? <span className="block mt-1 text-steel-600">Veículo identificado: entram como <strong>“{catalogName(items.find(r => r.tipo === 'part')?.descricao || 'Peça')}”</strong>.</span>
-                      : <span className="block mt-1 text-steel-500">Sem veículo na nota: entram com o nome como está.</span>}
+                      ? <span className="block mt-1 text-ofc-text-2">Veículo identificado: entram como <strong>“{catalogName(items.find(r => r.tipo === 'part')?.descricao || 'Peça')}”</strong>.</span>
+                      : <span className="block mt-1 text-ofc-text-3">Sem veículo na nota: entram com o nome como está.</span>}
                   </span>
                 </label>
               )}
               {items.map((r, idx) => (
                 /* Duas linhas por item: o painel de conferência ocupa só metade da tela */
-                <div key={r.key} className="grid grid-cols-12 gap-1.5 items-center pb-2 border-b border-steel-100 last:border-0">
+                <div key={r.key} className="grid grid-cols-12 gap-1.5 items-center pb-2 border-b border-ofc-line last:border-0">
                   {/* Cada lançamento é 1 item, como num cupom */}
-                  <div className="col-span-12 text-[10px] font-bold text-steel-400 uppercase tracking-wider">Item {idx + 1}</div>
+                  <div className="col-span-12 text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">Item {idx + 1}</div>
                   <select className="input !py-2 !px-2 text-xs col-span-3" value={r.tipo === 'part' ? 'part' : r.stype ?? 'mao_de_obra'}
                     onChange={e => setItems(s => s.map(i => i.key === r.key
                       ? e.target.value === 'part' ? { ...i, tipo: 'part' as const, stype: undefined } : { ...i, tipo: 'labor' as const, stype: e.target.value as 'servico' | 'mao_de_obra' }
@@ -790,36 +791,36 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
                     <input className={`${cls(`itens[${idx}].descricao`)} col-span-9`} placeholder="Descrição" value={r.descricao}
                       onChange={e => setItems(s => s.map(i => i.key === r.key ? { ...i, descricao: e.target.value } : i))} />
                   )}
-                  <label className="col-span-3 text-[10px] text-steel-400 uppercase">
+                  <label className="col-span-3 text-[10px] text-ofc-text-3 uppercase">
                     Qtd
                     <input className={`${cls(`itens[${idx}].quantidade`)} text-right mt-0.5`} inputMode="decimal" value={r.quantidade}
                       onChange={e => setItems(s => s.map(i => i.key === r.key ? { ...i, quantidade: e.target.value } : i))} />
                   </label>
-                  <label className="col-span-4 text-[10px] text-steel-400 uppercase">
+                  <label className="col-span-4 text-[10px] text-ofc-text-3 uppercase">
                     Valor unit.
                     <input className={`${cls(`itens[${idx}].valor_unitario`)} text-right mt-0.5`} inputMode="decimal" placeholder="0,00" value={r.valor}
                       onChange={e => setItems(s => s.map(i => i.key === r.key ? { ...i, valor: e.target.value } : i))} />
                   </label>
                   <div className="col-span-4 text-right self-end pb-2">
-                    <div className="text-[10px] text-steel-400 uppercase">Total</div>
+                    <div className="text-[10px] text-ofc-text-3 uppercase">Total</div>
                     <div className="text-sm font-bold whitespace-nowrap">{fmtBRL(rowTotal(r))}</div>
                   </div>
                   <button type="button" onClick={() => setItems(s => s.filter(i => i.key !== r.key))} title="Remover item"
-                    className="col-span-1 self-end mb-0.5 h-9 rounded-lg bg-steel-100 hover:bg-alert-100 text-steel-500 hover:text-alert-600 text-xs">✕</button>
+                    className="col-span-1 self-end mb-0.5 h-9 rounded-lg bg-ofc-muted hover:bg-ofc-danger-soft text-ofc-text-3 hover:text-ofc-danger text-xs"><LcX className="w-4 h-4" aria-hidden /></button>
                   {r.tipo === 'part' && (
                     <>
-                      <label className="col-span-4 text-[10px] text-steel-400 uppercase">
+                      <label className="col-span-4 text-[10px] text-ofc-text-3 uppercase">
                         Custo unit. <span className="normal-case">(quanto pagou)</span>
                         <input className="input !py-2 text-sm text-right mt-0.5" inputMode="decimal" placeholder="opcional" value={r.custo ?? ''}
                           onChange={e => setItems(s => s.map(i => i.key === r.key ? { ...i, custo: e.target.value } : i))} />
                       </label>
-                      <div className="col-span-8 self-end pb-2 text-[11px] text-steel-500">
+                      <div className="col-span-8 self-end pb-2 text-[11px] text-ofc-text-3">
                         {(() => {
                           const c = parseMoney(r.custo || '0'), v = parseMoney(r.valor || '0'), q = parseMoney(r.quantidade || '1');
                           if (!(c > 0)) return 'Sem custo informado: o sistema estima pela margem da loja.';
                           if (!(v > 0)) return null;
                           const lucro = (v - c) * (Number.isFinite(q) ? q : 1);
-                          return <>Lucro nesta peça: <strong className={lucro < 0 ? 'text-alert-600' : 'text-signal-700'}>{fmtBRL(lucro)}</strong>{v > 0 ? ` (${Math.round(((v - c) / v) * 100)}%)` : ''}</>;
+                          return <>Lucro nesta peça: <strong className={lucro < 0 ? 'text-ofc-danger' : 'text-ofc-success'}>{fmtBRL(lucro)}</strong>{v > 0 ? ` (${Math.round(((v - c) / v) * 100)}%)` : ''}</>;
                         })()}
                       </div>
                     </>
@@ -827,17 +828,17 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
                 </div>
               ))}
               <div className="flex justify-end items-center gap-3 pt-2 text-sm">
-                <span className="text-steel-500">Desconto</span>
+                <span className="text-ofc-text-3">Desconto</span>
                 <input className="input !py-1.5 w-28 text-right text-sm" inputMode="decimal" placeholder="0,00" value={f.desconto} onChange={set('desconto')} />
               </div>
               <div className="flex justify-end items-baseline gap-3">
-                {items.length > 0 && <span className="text-xs text-steel-400 mr-auto">{items.length} {items.length === 1 ? 'item' : 'itens'}</span>}
-                <span className="text-sm text-steel-500">Total</span>
+                {items.length > 0 && <span className="text-xs text-ofc-text-3 mr-auto">{items.length} {items.length === 1 ? 'item' : 'itens'}</span>}
+                <span className="text-sm text-ofc-text-3">Total</span>
                 <span className="text-2xl font-bold font-display">{fmtBRL(items.length ? total : (aiTotal ?? 0))}</span>
               </div>
               {totalMismatch && (
-                <div className="text-xs bg-pending-50 border border-pending-200 text-pending-800 rounded-lg px-3 py-2">
-                  ⚠️ No papel o total está {fmtBRL(aiTotal)}, mas a soma dos itens dá {fmtBRL(total)}. Confira os valores.
+                <div className="text-xs bg-ofc-warning-soft border border-ofc-warning/30 text-ofc-warning rounded-lg px-3 py-2">
+                  No papel o total está {fmtBRL(aiTotal)}, mas a soma dos itens dá {fmtBRL(total)}. Confira os valores.
                 </div>
               )}
             </section>
@@ -846,33 +847,33 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
             {showWho && (
               <section className="space-y-2">
                 <div>
-                  <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">
-                    Quem fez o serviço {needWho ? <span className="text-alert-600">*</span> : <span className="normal-case font-normal text-steel-400">(opcional)</span>}
+                  <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">
+                    Quem fez o serviço {needWho ? <span className="text-ofc-danger">*</span> : <span className="normal-case font-normal text-ofc-text-3">(opcional)</span>}
                   </div>
-                  <div className="text-[11px] text-steel-400">
+                  <div className="text-[11px] text-ofc-text-3">
                     {onlyParts
                       ? 'Nota só com peças: informe quem instalou, se alguém instalou. Peça sem serviço não tem comissão pela regra — use “Alterar ou digitar valor” se ele ganha algo.'
                       : 'A comissão entra no mês da nota. Peça vai junto com o serviço logo acima dela.'}
                   </div>
                 </div>
-                <select className={`input !py-2 text-sm ${!osWho && whoMissing ? '!border-pending-500 !bg-pending-50' : ''}`}
+                <select className={`input !py-2 text-sm ${!osWho && whoMissing ? '!border-ofc-warning/30 !bg-ofc-warning-soft' : ''}`}
                   value={osWho} onChange={e => setOsWho(e.target.value)}>
                   <option value="">{laborRows.length > 1 ? 'Responsável pela nota (vale para todos os serviços)…' : 'Selecione…'}</option>
                   {team.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                  <option value={PLATFORM}>🌐 Mecânico da plataforma</option>
+                  <option value={PLATFORM}>Mecânico da plataforma</option>
                 </select>
-                {x?.mecanico && !osWho && <div className="text-[11px] text-pending-700">Na nota está escrito “{x.mecanico}” — escolha quem é da equipe.</div>}
+                {x?.mecanico && !osWho && <div className="text-[11px] text-ofc-warning">Na nota está escrito “{x.mecanico}” — escolha quem é da equipe.</div>}
                 {laborRows.length > 1 && (
                   <div className="space-y-1.5 pt-1">
-                    <div className="text-[11px] text-steel-500">Serviço feito por outra pessoa? Troque só nele:</div>
+                    <div className="text-[11px] text-ofc-text-3">Serviço feito por outra pessoa? Troque só nele:</div>
                     {laborRows.map(r => (
                       <div key={r.key} className="flex items-center gap-2">
-                        <div className="flex-1 min-w-0 text-sm truncate">{r.descricao || 'Serviço'} <span className="text-steel-400 text-xs">· {fmtBRL(rowTotal(r))}</span></div>
-                        <select className={`input !py-1.5 text-sm !w-44 shrink-0 ${!whoOf(r) ? '!border-pending-500' : ''}`} value={r.who}
+                        <div className="flex-1 min-w-0 text-sm truncate">{r.descricao || 'Serviço'} <span className="text-ofc-text-3 text-xs">· {fmtBRL(rowTotal(r))}</span></div>
+                        <select className={`input !py-1.5 text-sm !w-44 shrink-0 ${!whoOf(r) ? '!border-ofc-warning/30' : ''}`} value={r.who}
                           onChange={e => setItems(s => s.map(i => i.key === r.key ? { ...i, who: e.target.value } : i))}>
                           <option value="">{osWho ? `Mesmo (${osWho === PLATFORM ? 'plataforma' : team.find(t => t.id === osWho)?.name ?? ''})` : 'Selecione…'}</option>
                           {team.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                          <option value={PLATFORM}>🌐 Plataforma</option>
+                          <option value={PLATFORM}>Plataforma</option>
                         </select>
                       </div>
                     ))}
@@ -884,7 +885,7 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
             {/* Comissões — pela regra, com opção de alterar */}
             {done && team.length > 0 && (
               <section>
-                <OsCommission c={comm} team={team} className="rounded-xl border border-steel-200 px-3 py-3" />
+                <OsCommission c={comm} team={team} className="rounded-ofc border border-ofc-line px-3 py-3" />
 
               </section>
             )}
@@ -892,30 +893,30 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
             {/* Pagamento — entra no Financeiro com a data da nota */}
             {done && finalTotal > 0 && (
               <section className="space-y-2">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Pagamento</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Pagamento</div>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => setPaid(true)}
-                    className={`rounded-xl border-2 p-2.5 text-left transition ${paid ? 'border-signal-500 bg-signal-50' : 'border-steel-200'}`}>
-                    <div className="font-semibold text-sm">💰 Foi pago</div>
-                    <div className="text-[11px] text-steel-500">
+                    className={`rounded-ofc border-2 p-2.5 text-left transition ${paid ? 'border-ofc-success/30 bg-ofc-success-soft' : 'border-ofc-line'}`}>
+                    <div className="font-semibold text-sm">Foi pago</div>
+                    <div className="text-[11px] text-ofc-text-3">
                       {!f.data || f.data === todayYmd ? 'Nota de hoje: entra no caixa aberto (conta na gaveta)' : `Entra como recebido em ${new Date(`${f.data}T12:00:00`).toLocaleDateString('pt-BR')}, fora do caixa`}
                     </div>
                   </button>
                   <button type="button" onClick={() => setPaid(false)}
-                    className={`rounded-xl border-2 p-2.5 text-left transition ${!paid ? 'border-pending-500 bg-pending-50' : 'border-steel-200'}`}>
+                    className={`rounded-ofc border-2 p-2.5 text-left transition ${!paid ? 'border-ofc-warning/30 bg-ofc-warning-soft' : 'border-ofc-line'}`}>
                     <div className="font-semibold text-sm">⏳ Ficou em aberto</div>
-                    <div className="text-[11px] text-steel-500">Recebe depois pelo Caixa</div>
+                    <div className="text-[11px] text-ofc-text-3">Recebe depois pelo Caixa</div>
                   </button>
                 </div>
                 {paid && (
                   <>
                     {payRows.map(p => (
                       <div key={p.key} className="flex gap-1.5 items-center">
-                        <select className={`input !py-2 text-sm flex-1 min-w-0 ${!p.method || isUnsure('pagamentos') ? '!border-pending-500 !bg-pending-50' : ''}`}
+                        <select className={`input !py-2 text-sm flex-1 min-w-0 ${!p.method || isUnsure('pagamentos') ? '!border-ofc-warning/30 !bg-ofc-warning-soft' : ''}`}
                           value={p.method} onChange={e => setPay(p.key, { method: e.target.value as PayMethod, installments: 1 })}>
                           <option value="">Forma de pagamento…</option>
                           {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].label}</option>)}
-                          <option value="depois">🕒 Pagar depois (F)</option>
+                          <option value="depois">Pagar depois (F)</option>
                         </select>
                         {p.method === 'credito' && (
                           <select className="input !py-2 text-sm !w-16 shrink-0 !px-2" value={p.installments} onChange={e => setPay(p.key, { installments: Number(e.target.value) })}>
@@ -927,58 +928,58 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
                           onChange={e => setPay(p.key, { amount: e.target.value })} />
                         {pays.length > 1 && (
                           <button type="button" onClick={() => setPays(ps => ps.filter(x2 => x2.key !== p.key))}
-                            className="h-9 w-9 rounded-lg bg-steel-100 hover:bg-alert-100 text-steel-500 hover:text-alert-600 text-xs shrink-0">✕</button>
+                            className="h-9 w-9 rounded-lg bg-ofc-muted hover:bg-ofc-danger-soft text-ofc-text-3 hover:text-ofc-danger text-xs shrink-0"><LcX className="w-4 h-4" aria-hidden /></button>
                         )}
                       </div>
                     ))}
                     <div className="flex items-center justify-between">
-                      <button type="button" onClick={addPay} className="text-xs font-semibold text-brand-600">+ Outra forma</button>
-                      <span className={`text-xs font-semibold ${Math.abs(payMissing) < 0.005 ? 'text-signal-700' : payMissing > 0 ? 'text-pending-800' : 'text-alert-600'}`}>
-                        {Math.abs(payMissing) < 0.005 ? '✓ Valor fechado' : payMissing > 0 ? `Falta ${fmtBRL(payMissing)}` : `Passou ${fmtBRL(-payMissing)}`}
+                      <button type="button" onClick={addPay} className="text-xs font-semibold text-ofc-info">+ Outra forma</button>
+                      <span className={`text-xs font-semibold ${Math.abs(payMissing) < 0.005 ? 'text-ofc-success' : payMissing > 0 ? 'text-ofc-warning' : 'text-ofc-danger'}`}>
+                        {Math.abs(payMissing) < 0.005 ? 'Valor fechado' : payMissing > 0 ? `Falta ${fmtBRL(payMissing)}` : `Passou ${fmtBRL(-payMissing)}`}
                       </span>
                     </div>
                     {laterAmt > 0 && (
-                      <div className="rounded-xl border-2 border-brand-300 bg-brand-50/40 p-2.5 space-y-2">
-                        <div className="text-xs font-semibold">🕒 {fmtBRL(laterAmt)} para pagar depois (F)</div>
+                      <div className="rounded-ofc border-2 border-ofc-primary/40 bg-ofc-primary-soft p-2.5 space-y-2">
+                        <div className="text-xs font-semibold">{fmtBRL(laterAmt)} para pagar depois (F)</div>
                         <div className="grid grid-cols-2 gap-1.5">
                           <button type="button" onClick={() => setLaterPaid(false)}
-                            className={`px-2 py-1.5 rounded-lg border text-xs font-semibold ${!laterPaid ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-600'}`}>
+                            className={`px-2 py-1.5 rounded-lg border text-xs font-semibold ${!laterPaid ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>
                             ⏳ Ainda vai pagar
                           </button>
                           <button type="button" onClick={() => { setLaterPaid(true); if (!laterPaidDate) setLaterPaidDate(f.data || todayYmd); }}
-                            className={`px-2 py-1.5 rounded-lg border text-xs font-semibold ${laterPaid ? 'bg-signal-600 text-white border-signal-600' : 'bg-white border-steel-200 text-steel-600'}`}>
-                            ✅ O cliente já pagou
+                            className={`px-2 py-1.5 rounded-lg border text-xs font-semibold ${laterPaid ? 'bg-ofc-success text-white border-ofc-success/30' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>
+                            O cliente já pagou
                           </button>
                         </div>
                         {laterPaid ? (
                           <div className="grid grid-cols-2 gap-2">
-                            <label className="text-[11px] text-steel-500">Pagou com *
-                              <select className={`input !py-2 text-sm mt-0.5 ${laterPaidMethod ? '' : '!border-pending-500 !bg-pending-50'}`} value={laterPaidMethod}
+                            <label className="text-[11px] text-ofc-text-3">Pagou com *
+                              <select className={`input !py-2 text-sm mt-0.5 ${laterPaidMethod ? '' : '!border-ofc-warning/30 !bg-ofc-warning-soft'}`} value={laterPaidMethod}
                                 onChange={e => setLaterPaidMethod(e.target.value as PayMethod)}>
                                 <option value="">Forma…</option>
                                 {RECEIVE_METHODS.map(m => <option key={m} value={m}>{METHODS[m].label}</option>)}
                               </select>
                             </label>
-                            <label className="text-[11px] text-steel-500">Pagou em
+                            <label className="text-[11px] text-ofc-text-3">Pagou em
                               <input type="date" className="input !py-2 text-sm mt-0.5" max={todayYmd} value={laterPaidDate} onChange={e => setLaterPaidDate(e.target.value)} />
                             </label>
-                            <div className="col-span-2 text-[11px] text-steel-500">Entra como recebido nessa data (fora do caixa, se não for hoje). Não fica em “a receber”.</div>
+                            <div className="col-span-2 text-[11px] text-ofc-text-3">Entra como recebido nessa data (fora do caixa, se não for hoje). Não fica em “a receber”.</div>
                           </div>
                         ) : (
                         <div className="grid grid-cols-2 gap-2">
-                          <label className="text-[11px] text-steel-500">Vai pagar até *
+                          <label className="text-[11px] text-ofc-text-3">Vai pagar até *
                             <input type="date" className="input !py-2 text-sm mt-0.5" value={laterDue} onChange={e => setLaterDue(e.target.value)} />
                           </label>
-                          <label className="text-[11px] text-steel-500">Observação
+                          <label className="text-[11px] text-ofc-text-3">Observação
                             <input className="input !py-2 text-sm mt-0.5" placeholder="Ex.: paga dia 10" value={laterNote} onChange={e => setLaterNote(e.target.value)} />
                           </label>
                         </div>
                         )}
-                        {!laterPaid && <div className="text-[11px] text-steel-500">Fica em Caixa → Pagar depois e no Financeiro → OS a receber.</div>}
+                        {!laterPaid && <div className="text-[11px] text-ofc-text-3">Fica em Caixa → Pagar depois e no Financeiro → OS a receber.</div>}
                       </div>
                     )}
                     {ops.length > 0 && (
-                      <label className="block text-[11px] text-steel-500">
+                      <label className="block text-[11px] text-ofc-text-3">
                         Quem recebeu
                         <select className="input !py-2 text-sm mt-0.5" value={receivedBy} onChange={e => setReceivedBy(e.target.value)}>
                           {ops.map(o => <option key={o.id} value={o.id}>{o.name}{o.is_owner ? ' (dono)' : ''}</option>)}
@@ -992,10 +993,10 @@ export default function ImportReview({ imp, imageUrl, isPdf, onClose, onDone, ed
           </div>
         </div>
 
-        <div className="px-5 py-3 border-t border-steel-100 flex gap-3 justify-end">
+        <div className="px-5 py-3 border-t border-ofc-line flex gap-3 justify-end">
           <button onClick={onClose} className="btn-ghost" disabled={saving}>Depois</button>
           <button onClick={confirm} className="btn-primary" disabled={saving || !canSave}>
-            {editOs ? (saving ? 'Salvando…' : '✓ Salvar alterações') : (saving ? 'Importando…' : '✓ Confirmar e importar')}
+            {editOs ? (saving ? 'Salvando…' : 'Salvar alterações') : (saving ? 'Importando…' : 'Confirmar e importar')}
           </button>
         </div>
       </div>

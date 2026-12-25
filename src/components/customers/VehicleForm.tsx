@@ -44,11 +44,11 @@ export default function VehicleForm({ workshopId, customerId, customerName, vehi
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 grid place-items-center p-4 z-50" onClick={onClose}>
+    <div className="fixed inset-0 bg-ofc-navy/60 grid place-items-center p-4 z-50" onClick={onClose}>
       <form onSubmit={submit} onClick={e => e.stopPropagation()} className="card max-w-md w-full space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">{editing ? 'Editar carro' : `Novo carro — ${customerName.split(' ')[0]}`}</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="text-steel-400 hover:text-steel-700"><X className="w-5 h-5" aria-hidden /></button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="text-ofc-text-3 hover:text-ofc-text-2"><X className="w-5 h-5" aria-hidden /></button>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div><label className="label">Placa *</label>

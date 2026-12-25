@@ -23,7 +23,7 @@ export function DemandPreview({ d }: { d: DemandPreviewData }) {
       <ol className="mt-5 space-y-5">
         {rows.map(r => (
           <li key={r.label} className="flex gap-3">
-            <span className={`h-9 w-9 shrink-0 rounded-lg grid place-items-center transition-colors duration-300 ${r.value ? 'bg-brand-500 text-white' : 'bg-[#1A222C] text-[#8A94A1]'}`}>
+            <span className={`h-9 w-9 shrink-0 rounded-lg grid place-items-center transition-colors duration-300 ${r.value ? 'bg-ofc-primary text-ofc-on-primary' : 'bg-[#1A222C] text-[#8A94A1]'}`}>
               {r.value ? <IconCheck className="w-4 h-4" /> : <r.icon className="w-4 h-4" />}
             </span>
             <div className="min-w-0">
@@ -43,13 +43,13 @@ export function DemandPreview({ d }: { d: DemandPreviewData }) {
 }
 
 function Reach({ children, className }: { children: ReactNode; className: string }) {
-  return <div className={`flex items-center gap-2 text-[13px] font-medium text-[#C6CDD6] ${className}`}><span className="h-2 w-2 rounded-full bg-signal-500 animate-pulse-soft" aria-hidden />{children}</div>;
+  return <div className={`flex items-center gap-2 text-[13px] font-medium text-[#C6CDD6] ${className}`}><span className="h-2 w-2 rounded-full bg-ofc-success animate-pulse-soft" aria-hidden />{children}</div>;
 }
 
 /** Celular: o que já foi escolhido, em uma linha, no passo do valor */
 export const DemandStrip = ({ service, vehicle }: { service: string; vehicle: string }) => (
-  <div className="md:hidden flex items-center gap-3 rounded-xl bg-[#0B1117] px-3.5 py-3 text-white">
-    <IconWrench className="w-5 h-5 shrink-0 text-brand-400" />
+  <div className="md:hidden flex items-center gap-3 rounded-ofc bg-[#0B1117] px-3.5 py-3 text-white">
+    <IconWrench className="w-5 h-5 shrink-0 text-ofc-info" />
     <div className="min-w-0">
       <div className="text-sm font-semibold truncate">{service}</div>
       {vehicle && <div className="text-xs text-[#C6CDD6] truncate">{vehicle}</div>}

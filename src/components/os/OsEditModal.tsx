@@ -107,18 +107,18 @@ export default function OsEditModal({ os, workshopId, onClose, onSaved }: Props)
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <form onSubmit={save} onClick={e => e.stopPropagation()}
-        className="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl">
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
+        className="bg-ofc-surface w-full sm:max-w-2xl rounded-t-3xl sm:rounded-ofc-card max-h-[92vh] flex flex-col shadow-ofc-pop">
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between">
           <h2 className="text-xl font-bold">Editar OS</h2>
-          <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl"><X className="w-4 h-4" aria-hidden /></button>
+          <button type="button" onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text-2 text-xl"><X className="w-4 h-4" aria-hidden /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {/* Serviço */}
           <section className="space-y-3">
-            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Serviço</div>
+            <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Serviço</div>
             <div>
               <label className="label">Título *</label>
               <input className="input" value={form.title} onChange={set('title')} required />
@@ -148,7 +148,7 @@ export default function OsEditModal({ os, workshopId, onClose, onSaved }: Props)
 
           {/* Cliente e veículo */}
           <section className="space-y-3">
-            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Cliente e veículo</div>
+            <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Cliente e veículo</div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
                 <label className="label">Cliente</label>
@@ -165,23 +165,23 @@ export default function OsEditModal({ os, workshopId, onClose, onSaved }: Props)
                   {vehicles.map(v => <option key={v.id} value={v.id}>{v.plate} · {v.make} {v.model}</option>)}
                 </select>
                 {form.customer_id && !newCar && (
-                  <button type="button" onClick={() => setNewCar(true)} className="mt-1.5 text-sm font-semibold text-brand-600 hover:underline">
+                  <button type="button" onClick={() => setNewCar(true)} className="mt-1.5 text-sm font-semibold text-ofc-info hover:underline">
                     Cadastrar carro novo
                   </button>
                 )}
               </div>
             </div>
             {newCar && form.customer_id && (
-              <div className="rounded-xl bg-steel-50 p-3 space-y-2">
+              <div className="rounded-ofc bg-ofc-muted/60 p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Carro novo deste cliente</div>
+                  <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Carro novo deste cliente</div>
                   <button type="button" onClick={() => { setNewCar(false); setCar({ plate: '', make: '', model: '', year: '' }); }}
-                    className="text-xs text-steel-500 hover:text-steel-800 underline">cancelar</button>
+                    className="text-xs text-ofc-text-3 hover:text-ofc-text underline">cancelar</button>
                 </div>
                 <input className="input !py-2 uppercase font-mono" placeholder="Placa" value={car.plate}
                   onChange={e => setCar(c => ({ ...c, plate: e.target.value.toUpperCase() }))} />
                 <CarFields value={car} onChange={v => setCar(c => ({ ...c, ...v }))} />
-                <p className="text-[11px] text-steel-500">Salva junto com a OS e já fica vinculado a ela.</p>
+                <p className="text-[11px] text-ofc-text-3">Salva junto com a OS e já fica vinculado a ela.</p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-3">
@@ -198,19 +198,19 @@ export default function OsEditModal({ os, workshopId, onClose, onSaved }: Props)
 
           {/* Agenda e notas */}
           <section className="space-y-3">
-            <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Agenda e notas</div>
+            <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Agenda e notas</div>
             <div>
               <label className="label">Agendada para</label>
               <input className="input" type="datetime-local" value={form.scheduled_at} onChange={set('scheduled_at')} />
             </div>
             <div>
-              <label className="label">Notas internas <span className="normal-case text-steel-400">(não aparecem na impressão)</span></label>
+              <label className="label">Notas internas <span className="normal-case text-ofc-text-3">(não aparecem na impressão)</span></label>
               <textarea className="input" rows={2} value={form.notes} onChange={set('notes')} />
             </div>
           </section>
         </div>
 
-        <div className="px-6 py-4 border-t border-steel-100 flex gap-3">
+        <div className="px-6 py-4 border-t border-ofc-line flex gap-3">
           <button type="button" onClick={onClose} className="btn-ghost flex-1">Cancelar</button>
           <button className="btn-primary flex-1" disabled={saving}>{saving ? 'Salvando…' : 'Salvar alterações'}</button>
         </div>

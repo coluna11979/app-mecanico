@@ -71,13 +71,13 @@ export default function AddItemModal({ osId, workshopId, position, team, osMecha
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-ofc-surface rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 mb-1">
           <h2 className="text-xl font-bold">Incluir novo item</h2>
-          <button onClick={onClose} className="h-10 w-10 -mt-2 -mr-2 text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
+          <button onClick={onClose} className="h-10 w-10 -mt-2 -mr-2 text-ofc-text-3 hover:text-ofc-text-2 text-xl leading-none" aria-label="Fechar">×</button>
         </div>
-        <p className="text-sm text-steel-500 mb-4">Serviço extra durante o trabalho. Avise o cliente do novo valor.</p>
+        <p className="text-sm text-ofc-text-3 mb-4">Serviço extra durante o trabalho. Avise o cliente do novo valor.</p>
 
         <label className="label">O que é *</label>
         <input className="input" list={`add-item-sugg-${osId}`} autoFocus value={desc} onChange={e => onDesc(e.target.value)}
@@ -94,7 +94,7 @@ export default function AddItemModal({ osId, workshopId, position, team, osMecha
           <div>
             <label className="label">Valor</label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
               <input className="input !pl-9" inputMode="decimal" placeholder="0,00" value={price} onChange={e => setPrice(e.target.value)}
                 onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) setPrice(moneyInput(v)); }} />
             </div>
@@ -108,7 +108,7 @@ export default function AddItemModal({ osId, workshopId, position, team, osMecha
         </select>
 
         <div className="flex items-center justify-between mt-4 text-sm">
-          <span className="text-steel-500">Total do item</span>
+          <span className="text-ofc-text-3">Total do item</span>
           <strong className="text-lg">{fmtBRL(total)}</strong>
         </div>
 

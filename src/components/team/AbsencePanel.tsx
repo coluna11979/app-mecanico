@@ -1,3 +1,4 @@
+import { Calendar as LcCalendar, TriangleAlert as LcTriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -75,7 +76,7 @@ export default function AbsencePanel({ workshopId, mechanicId, status, userId, o
       const { error } = await supabase.from('workshop_mechanic_absences').update({ returned_on: returnOn }).eq('id', open.id);
       if (error) throw error;
       await setMechStatus('active');
-      toast.success('Bem-vindo de volta! Retorno registrado ✓');
+      toast.success('Bem-vindo de volta! Retorno registrado');
       setMode('none');
       load();
     } catch (e: any) {
@@ -109,42 +110,42 @@ export default function AbsencePanel({ workshopId, mechanicId, status, userId, o
   const rs = open ? returnStatus(open) : null;
 
   return (
-    <div className={`card mb-4 ${status === 'away' ? '!bg-pending-50 border border-pending-200' : ''}`}>
+    <div className={`card mb-4 ${status === 'away' ? '!bg-ofc-warning-soft border border-ofc-warning/30' : ''}`}>
       {/* Situação atual */}
       {status === 'away' ? (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest text-pending-800">Afastado</div>
+            <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-warning">Afastado</div>
             {open ? (
               <>
-                <div className="font-bold text-steel-900 mt-0.5">{ABSENCE_REASONS[open.reason].icon} {ABSENCE_REASONS[open.reason].label}</div>
-                <div className="text-sm text-steel-700 mt-0.5">
+                <div className="font-bold text-ofc-text mt-0.5">{(() => { const A = ABSENCE_REASONS[open.reason].icon; return <A className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />; })()}{ABSENCE_REASONS[open.reason].label}</div>
+                <div className="text-sm text-ofc-text-2 mt-0.5">
                   Desde <strong>{fmtDay(open.started_on)}</strong> ({absenceDays(open)} dia{absenceDays(open) === 1 ? '' : 's'})
                   {' · '}Previsão de retorno: <strong>{fmtDay(open.expected_return)}</strong>
                 </div>
-                {rs && <div className={`text-xs font-semibold mt-1 ${rs.late ? 'text-alert-700' : 'text-pending-800'}`}>{rs.late ? '⚠️ ' : '📅 '}{rs.text}</div>}
-                {open.notes && <div className="text-xs text-steel-600 mt-1">📝 {open.notes}</div>}
+                {rs && <div className={`text-xs font-semibold mt-1 ${rs.late ? 'text-ofc-danger' : 'text-ofc-warning'}`}>{rs.late ? <LcTriangleAlert className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden /> : <LcCalendar className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />}{rs.text}</div>}
+                {open.notes && <div className="text-xs text-ofc-text-2 mt-1">{open.notes}</div>}
               </>
             ) : (
-              <div className="text-sm text-steel-700 mt-0.5">Marcado como afastado, mas sem datas registradas.</div>
+              <div className="text-sm text-ofc-text-2 mt-0.5">Marcado como afastado, mas sem datas registradas.</div>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => { setReturnOn(isoToday()); setMode(mode === 'return' ? 'none' : 'return'); }}
-              className="btn-primary text-sm !py-2 !bg-signal-600">✅ Registrar retorno</button>
+              className="btn-primary text-sm !py-2 !bg-ofc-success">Registrar retorno</button>
             {open && (
               <button type="button" onClick={() => {
                 setForm({ reason: open.reason, started_on: open.started_on, expected_return: open.expected_return ?? '', notes: open.notes ?? '' });
                 setMode(mode === 'edit' ? 'none' : 'edit');
-              }} className="btn-ghost text-sm !py-2 border border-steel-200 bg-white">✏️ Editar</button>
+              }} className="btn-ghost text-sm !py-2 border border-ofc-line bg-ofc-surface">Editar</button>
             )}
           </div>
         </div>
       ) : status === 'active' ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Afastamentos</div>
-            <div className="text-sm text-steel-600">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Afastamentos</div>
+            <div className="text-sm text-ofc-text-2">
               {past.length
                 ? `${past.length} afastamento${past.length === 1 ? '' : 's'} registrado${past.length === 1 ? '' : 's'} · último: ${ABSENCE_REASONS[past[0].reason].label.toLowerCase()} (${fmtDay(past[0].started_on)} a ${fmtDay(past[0].returned_on)})`
                 : 'Férias, atestado, INSS, licença… registre para acompanhar no relatório da equipe.'}
@@ -153,37 +154,37 @@ export default function AbsencePanel({ workshopId, mechanicId, status, userId, o
           <button type="button" onClick={() => {
             setForm({ reason: 'vacation', started_on: isoToday(), expected_return: '', notes: '' });
             setMode(mode === 'new' ? 'none' : 'new');
-          }} className="btn-ghost text-sm !py-2 border border-pending-300 text-pending-800">🏖️ Registrar afastamento</button>
+          }} className="btn-ghost text-sm !py-2 border border-ofc-warning/30 text-ofc-warning">Registrar afastamento</button>
         </div>
       ) : (
-        <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Histórico de afastamentos</div>
+        <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Histórico de afastamentos</div>
       )}
 
       {/* Registrar retorno */}
       {mode === 'return' && (
-        <div className="mt-3 bg-white border border-signal-200 rounded-xl p-3 flex flex-wrap items-end gap-3">
+        <div className="mt-3 bg-ofc-surface border border-ofc-success/30 rounded-ofc p-3 flex flex-wrap items-end gap-3">
           <div>
             <div className="label !mb-1">Data do retorno</div>
             <input type="date" className="input !py-1.5 !w-auto" value={returnOn} min={open?.started_on} onChange={e => setReturnOn(e.target.value)} />
           </div>
           {open && returnOn >= open.started_on && (
-            <div className="text-xs text-steel-600 pb-2">Total: <strong>{absenceDays({ started_on: open.started_on, returned_on: returnOn })} dias</strong> afastado</div>
+            <div className="text-xs text-ofc-text-2 pb-2">Total: <strong>{absenceDays({ started_on: open.started_on, returned_on: returnOn })} dias</strong> afastado</div>
           )}
-          <button type="button" onClick={registerReturn} disabled={busy} className="btn-primary text-sm !py-2 !bg-signal-600">Confirmar retorno</button>
+          <button type="button" onClick={registerReturn} disabled={busy} className="btn-primary text-sm !py-2 !bg-ofc-success">Confirmar retorno</button>
           <button type="button" onClick={() => setMode('none')} className="btn-ghost text-sm !py-2">Cancelar</button>
         </div>
       )}
 
       {/* Registrar / editar afastamento */}
       {(mode === 'new' || mode === 'edit') && (
-        <div className="mt-3 bg-white border border-pending-200 rounded-xl p-3 space-y-3">
+        <div className="mt-3 bg-ofc-surface border border-ofc-warning/30 rounded-ofc p-3 space-y-3">
           <div>
             <div className="label !mb-1">Motivo</div>
             <div className="flex flex-wrap gap-1.5">
               {(Object.keys(ABSENCE_REASONS) as AbsenceReason[]).map(r => (
                 <button type="button" key={r} onClick={() => setForm(f => ({ ...f, reason: r }))}
-                  className={`text-xs px-3 py-1.5 rounded-full border transition ${form.reason === r ? 'bg-pending-600 text-white border-pending-600' : 'bg-white text-steel-600 border-steel-200 hover:border-pending-300'}`}>
-                  {ABSENCE_REASONS[r].icon} {ABSENCE_REASONS[r].label}
+                  className={`text-xs px-3 py-1.5 rounded-full border transition ${form.reason === r ? 'bg-ofc-warning text-white border-ofc-warning/30' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-warning/30'}`}>
+                  {(() => { const A = ABSENCE_REASONS[r].icon; return <A className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />; })()}{ABSENCE_REASONS[r].label}
                 </button>
               ))}
             </div>
@@ -200,9 +201,9 @@ export default function AbsencePanel({ workshopId, mechanicId, status, userId, o
               <div className="flex gap-2 mt-1 text-xs">
                 {[7, 15, 30].map(n => (
                   <button type="button" key={n} onClick={() => setForm(f => ({ ...f, expected_return: addDays(f.started_on, n) }))}
-                    className="text-brand-600 hover:underline">+{n} dias</button>
+                    className="text-ofc-info hover:underline">+{n} dias</button>
                 ))}
-                <button type="button" onClick={() => setForm(f => ({ ...f, expected_return: '' }))} className="text-steel-500 hover:underline">sem previsão</button>
+                <button type="button" onClick={() => setForm(f => ({ ...f, expected_return: '' }))} className="text-ofc-text-3 hover:underline">sem previsão</button>
               </div>
             </div>
           </div>
@@ -211,7 +212,7 @@ export default function AbsencePanel({ workshopId, mechanicId, status, userId, o
             <input className="input" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
               placeholder={form.reason === 'medical' ? 'Ex.: atestado de 5 dias — CID não é necessário' : 'Opcional'} />
           </div>
-          <p className="text-[11px] text-steel-500">🔒 Só o dono da oficina vê os afastamentos. Enquanto afastado, o colaborador não aparece para escolher em novas OS.</p>
+          <p className="text-[11px] text-ofc-text-3">Só o dono da oficina vê os afastamentos. Enquanto afastado, o colaborador não aparece para escolher em novas OS.</p>
           <div className="flex gap-2">
             <button type="button" onClick={mode === 'new' ? register : saveEdit} disabled={busy || !form.started_on}
               className="btn-primary text-sm !py-2">{busy ? 'Salvando…' : mode === 'new' ? 'Registrar afastamento' : 'Salvar alterações'}</button>
@@ -222,23 +223,23 @@ export default function AbsencePanel({ workshopId, mechanicId, status, userId, o
 
       {/* Histórico */}
       {past.length > 0 && (
-        <div className="mt-3 pt-3 border-t border-steel-200/70">
-          <button type="button" onClick={() => setShowHistory(v => !v)} className="text-xs font-semibold text-steel-600 hover:text-steel-900">
+        <div className="mt-3 pt-3 border-t border-ofc-line/70">
+          <button type="button" onClick={() => setShowHistory(v => !v)} className="text-xs font-semibold text-ofc-text-2 hover:text-ofc-text">
             {showHistory ? '▾' : '▸'} Histórico ({past.length}) · {past.reduce((a, x) => a + absenceDays(x), 0)} dias no total
           </button>
           {showHistory && (
             <ul className="mt-2 space-y-1.5">
               {past.map(a => (
-                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 text-sm bg-white rounded-lg px-3 py-2 border border-steel-100">
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 text-sm bg-ofc-surface rounded-lg px-3 py-2 border border-ofc-line">
                   <span>
-                    {ABSENCE_REASONS[a.reason].icon} <strong>{ABSENCE_REASONS[a.reason].label}</strong>
-                    <span className="text-steel-500"> · {fmtDay(a.started_on)} → {fmtDay(a.returned_on)} · {absenceDays(a)} dias</span>
+                    {(() => { const A = ABSENCE_REASONS[a.reason].icon; return <A className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />; })()}<strong>{ABSENCE_REASONS[a.reason].label}</strong>
+                    <span className="text-ofc-text-3"> · {fmtDay(a.started_on)} → {fmtDay(a.returned_on)} · {absenceDays(a)} dias</span>
                     {a.expected_return && a.returned_on && a.returned_on > a.expected_return && (
-                      <span className="text-xs text-alert-600"> · voltou {Math.round((new Date(`${a.returned_on}T00:00:00`).getTime() - new Date(`${a.expected_return}T00:00:00`).getTime()) / 86400000)} dia(s) depois do previsto</span>
+                      <span className="text-xs text-ofc-danger"> · voltou {Math.round((new Date(`${a.returned_on}T00:00:00`).getTime() - new Date(`${a.expected_return}T00:00:00`).getTime()) / 86400000)} dia(s) depois do previsto</span>
                     )}
-                    {a.notes && <span className="block text-xs text-steel-500">📝 {a.notes}</span>}
+                    {a.notes && <span className="block text-xs text-ofc-text-3">{a.notes}</span>}
                   </span>
-                  <button type="button" onClick={() => remove(a)} className="text-xs text-steel-400 hover:text-alert-600">Excluir</button>
+                  <button type="button" onClick={() => remove(a)} className="text-xs text-ofc-text-3 hover:text-ofc-danger">Excluir</button>
                 </li>
               ))}
             </ul>

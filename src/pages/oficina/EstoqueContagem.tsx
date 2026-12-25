@@ -70,7 +70,7 @@ export default function EstoqueContagem() {
 
   async function save() {
     if (invalid.length) return toast.error(`${invalid.length} peça(s) com quantidade inválida`);
-    if (!changes.length) { setCounts({}); return toast.success('Contagem conferida: tudo bate com o sistema ✓'); }
+    if (!changes.length) { setCounts({}); return toast.success('Contagem conferida: tudo bate com o sistema'); }
     if (!confirm(`Salvar a contagem? ${changes.length} peça(s) vão ter o estoque ajustado. Cada ajuste fica no histórico da peça.`)) return;
     const note = `Contagem de estoque ${new Date().toLocaleDateString('pt-BR')}`;
     setSaving({ done: 0, total: changes.length });
@@ -87,22 +87,22 @@ export default function EstoqueContagem() {
     const failedIds = new Set(changes.filter(p => !savedIds.has(p.id)).map(p => p.id));
     setCounts(c => Object.fromEntries(Object.entries(c).filter(([id]) => failedIds.has(id))));
     if (failed.length) toast.error(`Não foi possível ajustar: ${failed.slice(0, 3).join(', ')}${failed.length > 3 ? '…' : ''}`);
-    else toast.success(`Contagem salva ✓ ${changes.length} peça(s) ajustada(s)`);
+    else toast.success(`Contagem salva ${changes.length} peça(s) ajustada(s)`);
   }
 
-  if (!access.pecas) return <WorkshopLayout><div className="max-w-md mx-auto card text-center py-12 text-sm text-steel-500">Contagem de estoque pede a permissão “Peças e estoque”.</div></WorkshopLayout>;
+  if (!access.pecas) return <WorkshopLayout><div className="max-w-md mx-auto card text-center py-12 text-sm text-ofc-text-3">Contagem de estoque pede a permissão “Peças e estoque”.</div></WorkshopLayout>;
 
   const usedSuppliers = suppliers.filter(s => (parts ?? []).some(p => p.supplier_id === s.id));
   const usedCats = PART_CATEGORIES.filter(c => (parts ?? []).some(p => p.category === c.value));
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-4 pb-28">
+      <div className="ofc-os max-w-6xl mx-auto space-y-4 pb-28">
         <StockTabs title="Contagem de estoque" subtitle="Digite quanto tem na prateleira. Peça em branco não muda. Ao salvar, cada diferença vira um ajuste no histórico."
-          actions={<Link to="/oficina/pecas" className="btn-ghost border border-steel-200 text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Peças</Link>} />
+          actions={<Link to="/oficina/pecas" className="btn-ghost border border-ofc-line text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Peças</Link>} />
 
         <div className="flex flex-col sm:flex-row gap-2">
-          <input className="input flex-1" placeholder="🔍 Buscar peça, código ou marca" value={q} onChange={e => setQ(e.target.value)} />
+          <input className="input flex-1 sm:min-w-[260px]" placeholder="Buscar peça, código ou marca" value={q} onChange={e => setQ(e.target.value)} />
           <div className="flex gap-2">
             <select className="input !py-2 flex-1 sm:!w-auto text-sm" value={scope} onChange={e => setScope(e.target.value as typeof scope)}>
               <option value="todas">Todas as peças</option>
@@ -113,11 +113,11 @@ export default function EstoqueContagem() {
             {usedCats.length > 1 && (
               <select className="input !py-2 flex-1 sm:!w-auto text-sm" value={cat} onChange={e => setCat(e.target.value as PartCategory | '')}>
                 <option value="">Todas as categorias</option>
-                {usedCats.map(c => <option key={c.value} value={c.value}>{c.icon} {c.label}</option>)}
+                {usedCats.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
             )}
             {usedSuppliers.length > 0 && (
-              <select className="input !py-2 flex-1 sm:!w-auto text-sm hidden md:block" value={supplierF} onChange={e => setSupplierF(e.target.value)}>
+              <select className="input !py-2 flex-1 sm:!w-auto sm:max-w-[220px] text-sm hidden md:block" value={supplierF} onChange={e => setSupplierF(e.target.value)}>
                 <option value="">Todos os fornecedores</option>
                 {usedSuppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
@@ -126,45 +126,45 @@ export default function EstoqueContagem() {
         </div>
 
         {parts === null ? (
-          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-14 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-14 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : list.length === 0 ? (
-          <div className="card text-center py-8 text-sm text-steel-500">Nenhuma peça com esses filtros.</div>
+          <div className="card text-center py-8 text-sm text-ofc-text-3">Nenhuma peça com esses filtros.</div>
         ) : (
           <div className="card !p-0">
-            <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_90px_120px_80px] gap-3 px-5 py-2 bg-steel-50 border-b border-steel-100 rounded-t-2xl text-[10px] font-bold text-steel-500 uppercase tracking-wider">
+            <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_90px_120px_80px] gap-3 px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line rounded-t-2xl text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">
               <div>Peça</div><div className="text-right">No sistema</div><div className="text-right">Contei</div><div className="text-right">Diferença</div>
             </div>
-            <ul className="divide-y divide-steel-100">
+            <ul className="divide-y divide-ofc-line">
               {list.slice(0, limit).map(p => {
                 const v = valOf(p.id);
                 const diff = v != null && !Number.isNaN(v) ? v - Number(p.stock_qty) : null;
                 return (
-                  <li key={p.id} className={`grid grid-cols-[minmax(0,1fr)_110px] sm:grid-cols-[minmax(0,1fr)_90px_120px_80px] gap-3 px-4 sm:px-5 py-2.5 items-center ${v != null ? 'bg-signal-50/40' : ''}`}>
+                  <li key={p.id} className={`grid grid-cols-[minmax(0,1fr)_110px] sm:grid-cols-[minmax(0,1fr)_90px_120px_80px] gap-3 px-4 sm:px-5 py-2.5 items-center ${v != null ? 'bg-ofc-success-soft' : ''}`}>
                     <div className="min-w-0">
                       <div className="text-sm font-semibold truncate">{p.name}</div>
-                      <div className="text-[11px] text-steel-500 truncate">
+                      <div className="text-[11px] text-ofc-text-3 truncate">
                         {[p.code, partCategory(p.category).label].filter(Boolean).join(' · ')}
                         <span className="sm:hidden"> · sistema {fmtQty(p.stock_qty)} {p.unit}</span>
                         {diff != null && Math.abs(diff) > 0.0005 && (
-                          <span className={`sm:hidden font-semibold ${diff > 0 ? 'text-signal-700' : 'text-alert-600'}`}> ({diff > 0 ? '+' : ''}{fmtQty(diff)})</span>
+                          <span className={`sm:hidden font-semibold ${diff > 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}> ({diff > 0 ? '+' : ''}{fmtQty(diff)})</span>
                         )}
                       </div>
                     </div>
-                    <div className="hidden sm:block text-right text-sm text-steel-600">{fmtQty(p.stock_qty)} <span className="text-xs text-steel-400">{p.unit}</span></div>
+                    <div className="hidden sm:block text-right text-sm text-ofc-text-2">{fmtQty(p.stock_qty)} <span className="text-xs text-ofc-text-3">{p.unit}</span></div>
                     <input inputMode="decimal" placeholder="—" value={counts[p.id] ?? ''}
                       onChange={e => setCounts(c => ({ ...c, [p.id]: e.target.value }))}
-                      className={`input !py-2 text-right text-base font-semibold ${Number.isNaN(v) ? '!border-alert-500' : ''}`} />
+                      className={`input !py-2 text-right text-base font-semibold ${Number.isNaN(v) ? '!border-ofc-danger/30' : ''}`} />
                     <div className="hidden sm:block text-right text-sm font-semibold">
-                      {diff == null ? <span className="text-steel-300">—</span>
-                        : Math.abs(diff) < 0.0005 ? <span className="text-signal-700">ok</span>
-                        : <span className={diff > 0 ? 'text-signal-700' : 'text-alert-600'}>{diff > 0 ? '+' : ''}{fmtQty(diff)}</span>}
+                      {diff == null ? <span className="text-ofc-text-3">—</span>
+                        : Math.abs(diff) < 0.0005 ? <span className="text-ofc-success">ok</span>
+                        : <span className={diff > 0 ? 'text-ofc-success' : 'text-ofc-danger'}>{diff > 0 ? '+' : ''}{fmtQty(diff)}</span>}
                     </div>
                   </li>
                 );
               })}
             </ul>
             {list.length > limit && (
-              <button onClick={() => setLimit(l => l + PAGE)} className="w-full py-3 text-sm font-semibold text-brand-700 border-t border-steel-100 hover:bg-steel-50">
+              <button onClick={() => setLimit(l => l + PAGE)} className="w-full py-3 text-sm font-semibold text-ofc-info border-t border-ofc-line hover:bg-ofc-muted/60">
                 Mostrar mais ({list.length - limit} restantes)
               </button>
             )}
@@ -173,12 +173,12 @@ export default function EstoqueContagem() {
       </div>
 
       {/* Barra de salvar (fixa) */}
-      <div className="fixed bottom-[60px] lg:bottom-0 inset-x-0 lg:left-64 z-30 border-t border-steel-200 bg-white/95 backdrop-blur px-4 py-3">
+      <div className="fixed bottom-[60px] lg:bottom-0 inset-x-0 lg:left-64 z-30 border-t border-ofc-line bg-ofc-surface/95 backdrop-blur px-4 py-3">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm">
-            <strong>{typed.length}</strong> contada{typed.length === 1 ? '' : 's'} · <strong className={changes.length ? 'text-pending-700' : ''}>{changes.length}</strong> com diferença
-            {invalid.length > 0 && <span className="text-alert-600"> · {invalid.length} inválida{invalid.length === 1 ? '' : 's'}</span>}
-            <span className="block text-[11px] text-steel-400">O que você digitou fica guardado neste aparelho até salvar.</span>
+            <strong>{typed.length}</strong> contada{typed.length === 1 ? '' : 's'} · <strong className={changes.length ? 'text-ofc-warning' : ''}>{changes.length}</strong> com diferença
+            {invalid.length > 0 && <span className="text-ofc-danger"> · {invalid.length} inválida{invalid.length === 1 ? '' : 's'}</span>}
+            <span className="block text-[11px] text-ofc-text-3">O que você digitou fica guardado neste aparelho até salvar.</span>
           </div>
           <div className="flex gap-2">
             {typed.length > 0 && !saving && (

@@ -1,3 +1,4 @@
+import { Check as LcCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -194,35 +195,35 @@ export default function StackBoard({ wid, reloadKey, onGenerate }: { wid: string
   const shown = cards.slice(0, limit);
 
   return (
-    <section className="mb-3 rounded-xl bg-white border border-steel-200 overflow-hidden">
+    <section className="mb-3 rounded-ofc bg-ofc-surface border border-ofc-line overflow-hidden">
       {/* Resumo: um toque abre a lista */}
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="w-full flex items-center gap-3 px-4 py-3.5 text-left active:bg-steel-50">
-        <IconLayers className="w-5 h-5 shrink-0 text-steel-400" />
+        className="w-full flex items-center gap-3 px-4 py-3.5 text-left active:bg-ofc-muted/60">
+        <IconLayers className="w-5 h-5 shrink-0 text-ofc-text-3" />
         <span className="flex-1 min-w-0">
           <span className="flex items-center gap-2">
-            <span className="font-semibold text-steel-900">Empilhados</span>
-            <span className="text-xs font-semibold text-steel-500 tabular-nums">{cards.length}</span>
-            <span className="ml-auto font-display font-bold text-steel-900 tabular-nums">{brl(allTotal)}</span>
+            <span className="font-semibold text-ofc-text">Empilhados</span>
+            <span className="text-xs font-semibold text-ofc-text-3 tabular-nums">{cards.length}</span>
+            <span className="ml-auto font-display font-bold text-ofc-text tabular-nums">{brl(allTotal)}</span>
           </span>
-          <span className="block text-xs text-steel-500 mt-0.5 truncate">
+          <span className="block text-xs text-ofc-text-3 mt-0.5 truncate">
             {open ? 'Envie um, ou marque vários para um mecânico fazer junto' : 'Junte vários para um mecânico só e pague menos'}
           </span>
         </span>
-        <IconChevronDown className={`w-4 h-4 text-steel-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <IconChevronDown className={`w-4 h-4 text-ofc-text-3 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        <div className="border-t border-steel-100">
-          <div className="flex items-center justify-between px-4 py-2 bg-steel-50">
+        <div className="border-t border-ofc-line">
+          <div className="flex items-center justify-between px-4 py-2 bg-ofc-muted/60">
             <button type="button" onClick={() => setPicked(allPicked ? new Set() : new Set(cards.map(c => c.key)))}
-              className="text-xs font-semibold text-brand-700 min-h-[36px]">
+              className="text-xs font-semibold text-ofc-info min-h-[36px]">
               {allPicked ? 'Desmarcar todos' : 'Selecionar todos'}
             </button>
-            <span className="text-xs text-steel-500">{picked.size} de {cards.length} marcados</span>
+            <span className="text-xs text-ofc-text-3">{picked.size} de {cards.length} marcados</span>
           </div>
 
-          <ul className="divide-y divide-steel-100">
+          <ul className="divide-y divide-ofc-line">
             {shown.map(c => {
               const on = picked.has(c.key);
               const name = c.kind === 'os'
@@ -230,26 +231,26 @@ export default function StackBoard({ wid, reloadKey, onGenerate }: { wid: string
                 : c.title;
               const sub = [brl(c.labor), ...(c.kind === 'os'
                 ? [`${osWord} nº ${osNum(c.number, c.osId!)}`, c.car, c.parts.length ? `+ ${c.parts.length} ${c.parts.length === 1 ? 'peça' : 'peças'}` : '']
-                : [c.car ? `🚗 ${c.car}` : '', c.free!.hours ? `~${String(c.free!.hours).replace('.', ',')}h` : ''])].filter(Boolean).join(' · ');
+                : [c.car ? `${c.car}` : '', c.free!.hours ? `~${String(c.free!.hours).replace('.', ',')}h` : ''])].filter(Boolean).join(' · ');
               return (
-                <li key={c.key} className={`flex items-center gap-3 px-4 py-3 ${on ? 'bg-brand-50/60' : ''}`}>
+                <li key={c.key} className={`flex items-center gap-3 px-4 py-3 ${on ? 'bg-ofc-primary-soft' : ''}`}>
                   <button type="button" onClick={() => toggle(c.key)} aria-pressed={on}
                     className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-[44px]">
                     <span className={`h-6 w-6 shrink-0 rounded-md border-2 grid place-items-center text-sm font-bold transition ${
-                      on ? 'bg-brand-500 border-brand-500 text-white' : 'border-steel-300 bg-white'}`} aria-hidden>{on ? '✓' : ''}</span>
+                      on ? 'bg-ofc-primary border-ofc-primary/40 text-ofc-on-primary' : 'border-ofc-line-strong bg-ofc-surface'}`} aria-hidden>{on && <LcCheck className="w-3.5 h-3.5" aria-hidden />}</span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-steel-900 truncate">{name}</span>
-                      <span className="block text-xs text-steel-600 truncate">{sub}</span>
+                      <span className="block text-sm font-semibold text-ofc-text truncate">{name}</span>
+                      <span className="block text-xs text-ofc-text-2 truncate">{sub}</span>
                     </span>
                   </button>
                   <button type="button" onClick={() => generate([c])}
-                    className="h-10 px-3 shrink-0 rounded-lg border border-brand-300 bg-white text-brand-700 text-xs font-bold active:scale-95 hover:bg-brand-50">
+                    className="h-10 px-3 shrink-0 rounded-lg border border-ofc-primary/40 bg-ofc-surface text-ofc-info text-xs font-bold active:scale-95 hover:bg-ofc-primary-soft">
                     Enviar
                   </button>
                   <button type="button" onClick={() => setMenu(c)} disabled={busy}
                     title="Equipe própria ou cancelar"
                     aria-label={`O que fazer com ${name}`}
-                    className="h-10 w-10 shrink-0 rounded-lg grid place-items-center text-lg font-bold text-steel-500 hover:text-steel-800 hover:bg-steel-100 disabled:opacity-40">⋯</button>
+                    className="h-10 w-10 shrink-0 rounded-lg grid place-items-center text-lg font-bold text-ofc-text-3 hover:text-ofc-text hover:bg-ofc-muted disabled:opacity-40">⋯</button>
                 </li>
               );
             })}
@@ -257,26 +258,26 @@ export default function StackBoard({ wid, reloadKey, onGenerate }: { wid: string
 
           {cards.length > limit && (
             <button type="button" onClick={() => setLimit(l => l + 10)}
-              className="w-full h-11 text-sm font-semibold text-steel-700 border-t border-steel-100 hover:bg-steel-50">
+              className="w-full h-11 text-sm font-semibold text-ofc-text-2 border-t border-ofc-line hover:bg-ofc-muted/60">
               Ver mais {cards.length - limit}
             </button>
           )}
 
           {/* Barra no fim da lista (não fica por cima das linhas): junta os marcados numa demanda só */}
           {inSearch.length > 0 && (
-            <div className="border-t border-brand-200 bg-brand-50/60 px-4 py-3">
+            <div className="border-t border-ofc-primary/40 bg-ofc-primary-soft px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-steel-900">
+                  <div className="text-sm font-bold text-ofc-text">
                     {searchItems.length} {searchItems.length === 1 ? 'serviço' : 'serviços'} · {brl(total)}
                   </div>
-                  <div className="text-[11px] text-steel-600 leading-tight">
+                  <div className="text-[11px] text-ofc-text-2 leading-tight">
                     {searchItems.length > 1 ? 'um mecânico faz todos · ' : ''}você revisa antes de publicar
                   </div>
                 </div>
                 <button type="button" onClick={() => generate()}
-                  className="shrink-0 h-12 px-4 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.98] hover:bg-brand-600">
-                  📤 Enviar para demanda
+                  className="shrink-0 h-12 px-4 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold active:scale-[0.98] hover:bg-ofc-primary">
+                  Enviar para demanda
                 </button>
               </div>
             </div>
@@ -286,32 +287,32 @@ export default function StackBoard({ wid, reloadKey, onGenerate }: { wid: string
 
       {/* O que fazer com um serviço da pilha */}
       {menu && (
-        <div className="fixed inset-0 z-[60] bg-steel-900/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && setMenu(null)}>
-          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-sm bg-white rounded-t-2xl sm:rounded-2xl p-4 pb-6 space-y-2 shadow-2xl">
+        <div className="fixed inset-0 z-[60] bg-ofc-navy/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && setMenu(null)}>
+          <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-sm bg-ofc-surface rounded-t-2xl sm:rounded-ofc-card p-4 pb-6 space-y-2 shadow-ofc-pop">
             <div className="px-1 pb-1">
-              <div className="text-base font-bold text-steel-900 leading-tight">
+              <div className="text-base font-bold text-ofc-text leading-tight">
                 {menu.kind === 'os' ? (menu.items.length === 1 ? menu.items[0].description : `${menu.items[0].description} + ${menu.items.length - 1}`) : menu.title}
               </div>
-              <div className="text-xs text-steel-600 mt-0.5">
+              <div className="text-xs text-ofc-text-2 mt-0.5">
                 {[brl(menu.labor), menu.kind === 'os' ? `${osWord} nº ${osNum(menu.number, menu.osId!)}` : '', menu.car].filter(Boolean).join(' · ')}
               </div>
             </div>
             {([
-              ['continua', '📚 Continuar empilhado', 'fica guardado para chamar depois'],
-              ['equipe', '👷 Equipe própria', menu.kind === 'os' ? 'volta para a OS e a equipe da loja faz' : 'sai da pilha: a equipe da loja faz'],
-              ...(menu.kind === 'free' ? [['cancelado', '🗑️ Cancelar serviço', 'não vai mais ser feito'] as const] : []),
+              ['continua', 'Continuar empilhado', 'fica guardado para chamar depois'],
+              ['equipe', 'Equipe própria', menu.kind === 'os' ? 'volta para a OS e a equipe da loja faz' : 'sai da pilha: a equipe da loja faz'],
+              ...(menu.kind === 'free' ? [['cancelado', 'Cancelar serviço', 'não vai mais ser feito'] as const] : []),
             ] as const).map(([k, l, d]) => (
               <button key={k} type="button" disabled={busy}
                 onClick={() => (k === 'continua' ? setMenu(null) : unstack(menu, k))}
-                className={`w-full min-h-[56px] rounded-xl border px-3 py-2 text-left transition active:scale-[0.99] disabled:opacity-50 ${
-                  k === 'cancelado' ? 'border-alert-200 hover:bg-alert-50' : 'border-steel-200 hover:bg-steel-50'}`}>
-                <span className={`block text-sm font-semibold ${k === 'cancelado' ? 'text-alert-700' : 'text-steel-900'}`}>{l}</span>
-                <span className="block text-xs text-steel-600">{d}</span>
+                className={`w-full min-h-[56px] rounded-ofc border px-3 py-2 text-left transition active:scale-[0.99] disabled:opacity-50 ${
+                  k === 'cancelado' ? 'border-ofc-danger/30 hover:bg-ofc-danger-soft' : 'border-ofc-line hover:bg-ofc-muted/60'}`}>
+                <span className={`block text-sm font-semibold ${k === 'cancelado' ? 'text-ofc-danger' : 'text-ofc-text'}`}>{l}</span>
+                <span className="block text-xs text-ofc-text-2">{d}</span>
               </button>
             ))}
             {menu.kind === 'os' && (
-              <p className="text-xs text-steel-500 px-1 pt-1">
-                Para cancelar um serviço {canOs ? 'da OS' : 'do orçamento'}, <Link to={canOs ? `/oficina/os/${menu.osId}` : '/oficina/plataforma/clientes?aba=orcamentos'} className="font-semibold text-brand-600 underline">abra {canOs ? 'a OS' : 'o orçamento'} nº {osNum(menu.number, menu.osId!)}</Link>.
+              <p className="text-xs text-ofc-text-3 px-1 pt-1">
+                Para cancelar um serviço {canOs ? 'da OS' : 'do orçamento'}, <Link to={canOs ? `/oficina/os/${menu.osId}` : '/oficina/plataforma/clientes?aba=orcamentos'} className="font-semibold text-ofc-info underline">abra {canOs ? 'a OS' : 'o orçamento'} nº {osNum(menu.number, menu.osId!)}</Link>.
               </p>
             )}
           </div>

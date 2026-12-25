@@ -618,7 +618,7 @@ export default function WorkshopDashboard() {
     if (error) return setFormError('Não foi possível empilhar: ' + error.message);
     localStorage.removeItem(draftKey(shop.id));
     localStorage.removeItem(jobDraftOriginKey(shop.id));
-    toast.success('Serviço empilhado 📚 — junte com outros em Empilhados e publique tudo para um mecânico só');
+    toast.success('Serviço empilhado — junte com outros em Empilhados e publique tudo para um mecânico só');
     setStackVer(v => v + 1);
     resetModal();
   }
@@ -711,7 +711,7 @@ export default function WorkshopDashboard() {
 
       {/* Computador: largura máxima e duas colunas (trabalho à esquerda, pedidos e mecânicos à direita).
           Celular: uma coluna só, na mesma ordem de antes. */}
-      <div className="max-w-6xl mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_290px] xl:grid-cols-[minmax(0,1fr)_320px] lg:gap-5 lg:items-start">
+      <div className="ofc-os max-w-6xl mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_290px] xl:grid-cols-[minmax(0,1fr)_320px] lg:gap-5 lg:items-start">
       <div className="min-w-0">
 
       {/* Conteúdo do admin (banners, dicas, benefícios): posições em Marketing → Banners */}
@@ -734,17 +734,17 @@ export default function WorkshopDashboard() {
       {declinedInvites.length > 0 && (
         <section className="mb-6 space-y-2">
           {declinedInvites.map(j => (
-            <div key={j.id} className="rounded-2xl border border-alert-200 bg-alert-500/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div key={j.id} className="rounded-ofc-card border border-ofc-danger/30 bg-ofc-danger/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-steel-900 leading-snug">
+                <div className="font-bold text-ofc-text leading-snug">
                   {firstName(inviteName(j))} {j.cancellation_reason?.startsWith('Mecânico desistiu') ? 'desistiu do' : 'recusou o'} convite
                 </div>
-                <div className="text-sm text-steel-600 mt-0.5 break-words">
+                <div className="text-sm text-ofc-text-2 mt-0.5 break-words">
                   “{j.title}” foi cancelada sem multa. Escolha outro mecânico ou publique para todos.
                 </div>
               </div>
               <Link to="/oficina/buscar"
-                className="shrink-0 inline-flex items-center justify-center h-11 px-4 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.99]">
+                className="shrink-0 inline-flex items-center justify-center h-11 px-4 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold active:scale-[0.99]">
                 Escolher outro mecânico
               </Link>
             </div>
@@ -755,16 +755,16 @@ export default function WorkshopDashboard() {
       {/* 🔔 Confirmações pendentes — ação prioritária */}
       {pendingConfirm.length > 0 && (
         <section className="mb-6">
-          <div className="bg-white border border-brand-300 rounded-xl p-4 sm:p-5">
+          <div className="bg-ofc-surface border border-ofc-primary/40 rounded-ofc p-4 sm:p-5">
             <div className="flex items-start gap-3 mb-3">
-              <IconBell className="w-5 h-5 mt-0.5 shrink-0 text-brand-600" />
+              <IconBell className="w-5 h-5 mt-0.5 shrink-0 text-ofc-info" />
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-steel-900 text-base leading-tight">
+                <h3 className="font-semibold text-ofc-text text-base leading-tight">
                   {pendingConfirm.length === 1
                     ? '1 serviço aguardando confirmação'
                     : `${pendingConfirm.length} serviços aguardando confirmação`}
                 </h3>
-                <p className="text-sm text-steel-600 mt-1">
+                <p className="text-sm text-ofc-text-2 mt-1">
                   O mecânico finalizou — confirme a conclusão para fechar o ciclo.
                 </p>
               </div>
@@ -774,17 +774,17 @@ export default function WorkshopDashboard() {
                 <Link
                   key={j.id}
                   to={`/oficina/job/${j.id}/tracking`}
-                  className="flex items-center justify-between gap-3 bg-white rounded-xl px-3 py-2.5 hover:bg-steel-50 transition border border-brand-100"
+                  className="flex items-center justify-between gap-3 bg-ofc-surface rounded-ofc px-3 py-2.5 hover:bg-ofc-muted/60 transition border border-ofc-primary/40"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-steel-900 truncate">{j.title}</div>
-                    <div className="text-xs text-steel-500 mt-0.5">
+                    <div className="font-semibold text-ofc-text truncate">{j.title}</div>
+                    <div className="text-xs text-ofc-text-3 mt-0.5">
                       R$ {formatBRL(j.price ?? 0)} fechado
                       {j.actual_hours != null && ` · ${j.actual_hours}h reais`}
                       {j.completed_at && ` · finalizado ${new Date(j.completed_at).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
                     </div>
                   </div>
-                  <span className="bg-brand-500 text-white text-xs font-bold rounded-lg px-3 py-1.5 shrink-0">
+                  <span className="bg-ofc-primary text-ofc-on-primary text-xs font-bold rounded-lg px-3 py-1.5 shrink-0">
                     Confirmar
                   </span>
                 </Link>
@@ -797,19 +797,19 @@ export default function WorkshopDashboard() {
       {/* ⭐ Avaliações pendentes — opcional, sem urgência */}
       {pendingRate.length > 0 && (
         <section className="mb-6">
-          <div className="bg-white border border-steel-200 rounded-xl p-4 sm:p-5">
+          <div className="bg-ofc-surface border border-ofc-line rounded-ofc p-4 sm:p-5">
             <div className="flex items-start gap-3 mb-3">
-              <IconStar className="w-5 h-5 mt-0.5 shrink-0 text-steel-400" />
+              <IconStar className="w-5 h-5 mt-0.5 shrink-0 text-ofc-text-3" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-bold text-steel-800 text-base leading-tight">
+                  <h3 className="font-bold text-ofc-text text-base leading-tight">
                     Avaliações pendentes
                   </h3>
-                  <span className="text-[10px] text-steel-500 uppercase tracking-wider font-bold bg-white px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] text-ofc-text-3 uppercase tracking-wider font-bold bg-ofc-surface px-2 py-0.5 rounded-full">
                     opcional
                   </span>
                 </div>
-                <p className="text-xs text-steel-500 mt-1">
+                <p className="text-xs text-ofc-text-3 mt-1">
                   Quando tiver um tempo, avalie os mecânicos. Ajuda a manter a qualidade da plataforma.
                 </p>
               </div>
@@ -820,21 +820,21 @@ export default function WorkshopDashboard() {
                   key={j.id}
                   type="button"
                   onClick={() => setRatingJob(j)}
-                  className="w-full text-left flex items-center justify-between gap-3 bg-white rounded-xl px-3 py-2.5 min-h-[52px] hover:bg-steel-50 transition border border-steel-100"
+                  className="w-full text-left flex items-center justify-between gap-3 bg-ofc-surface rounded-ofc px-3 py-2.5 min-h-[52px] hover:bg-ofc-muted/60 transition border border-ofc-line"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-steel-900 truncate text-sm">{j.title}</div>
-                    <div className="text-[11px] text-steel-500 mt-0.5">
+                    <div className="font-semibold text-ofc-text truncate text-sm">{j.title}</div>
+                    <div className="text-[11px] text-ofc-text-3 mt-0.5">
                       Concluído {j.workshop_confirmed_at && new Date(j.workshop_confirmed_at).toLocaleDateString('pt-BR')}
                     </div>
                   </div>
-                  <span className="text-steel-700 text-xs font-semibold shrink-0 inline-flex items-center gap-1">
-                    <IconStar className="w-3.5 h-3.5 text-amber-500" />Avaliar
+                  <span className="text-ofc-text-2 text-xs font-semibold shrink-0 inline-flex items-center gap-1">
+                    <IconStar className="w-3.5 h-3.5 text-ofc-warning" />Avaliar
                   </span>
                 </button>
               ))}
               {pendingRate.length > 3 && (
-                <div className="text-[11px] text-steel-400 text-center pt-1">
+                <div className="text-[11px] text-ofc-text-3 text-center pt-1">
                   +{pendingRate.length - 3} outros…
                 </div>
               )}
@@ -854,18 +854,18 @@ export default function WorkshopDashboard() {
         const waitingShown = waitingOpen ? waiting : waiting.slice(0, WAITING_FEW);
 
         const renderCard = (j: Job) => (
-          <div key={j.id} className={`rounded-2xl bg-white border p-4 min-w-0 transition-shadow duration-700 ${
-            justAccepted.has(j.id) ? 'border-signal-500 ring-4 ring-signal-500/25'
-            : awaitingPayment(j) ? 'border-brand-500 ring-1 ring-brand-500' : 'border-steel-200'}`}>
+          <div key={j.id} className={`rounded-ofc-card bg-ofc-surface border p-4 min-w-0 transition-shadow duration-700 ${
+            justAccepted.has(j.id) ? 'border-ofc-success/30 ring-4 ring-signal-500/25'
+            : awaitingPayment(j) ? 'border-ofc-primary/40 ring-1 ring-brand-500' : 'border-ofc-line'}`}>
             {justAccepted.has(j.id) && (
-              <div role="status" className="mb-3 flex items-center gap-2 rounded-xl bg-signal-50 px-3 py-2.5 text-sm font-bold text-signal-800 animate-rise">
+              <div role="status" className="mb-3 flex items-center gap-2 rounded-ofc bg-ofc-success-soft px-3 py-2.5 text-sm font-bold text-ofc-success animate-rise">
                 <IconCheck className="w-4 h-4 shrink-0" />{firstName((j.mechanic_id && acceptedBy[j.mechanic_id]?.name) || 'Um mecânico')} aceitou a sua demanda
               </div>
             )}
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <div className="font-semibold text-steel-900 leading-snug line-clamp-2 break-words">{j.title}</div>
-                <div className="text-[13px] text-steel-500 mt-0.5">
+                <div className="font-semibold text-ofc-text leading-snug line-clamp-2 break-words">{j.title}</div>
+                <div className="text-[13px] text-ofc-text-3 mt-0.5">
                   {isPendingInvite(j)
                     ? `Convite enviado para ${inviteName(j)} — aguardando ele aceitar`
                     : statusLabel(j)}
@@ -873,7 +873,7 @@ export default function WorkshopDashboard() {
               </div>
               <div className="text-right shrink-0">
                 <div className="font-display text-lg font-bold tabular-nums leading-tight">R$ {formatBRL(j.price, { decimals: 0 })}</div>
-                <div className="text-[11px] text-steel-400 tabular-nums">
+                <div className="text-[11px] text-ofc-text-3 tabular-nums">
                   {pricingLabel(j)}
                 </div>
               </div>
@@ -885,47 +885,47 @@ export default function WorkshopDashboard() {
             )}
             <ArrivalInfo j={j} />
             {inviteWaitingTooLong(j) && (
-              <div className="mt-2 text-[12px] text-pending-700 bg-pending-50 border border-pending-200 rounded-lg px-2.5 py-2 leading-snug">
+              <div className="mt-2 text-[12px] text-ofc-warning bg-ofc-warning-soft border border-ofc-warning/30 rounded-lg px-2.5 py-2 leading-snug">
                 {firstName(inviteName(j))} ainda não respondeu. Você pode cancelar sem multa e{' '}
                 <Link to="/oficina/buscar" className="font-bold underline">chamar outro mecânico</Link>.
               </div>
             )}
             {waitingNoAccept(j) && (
-              <div className="mt-2 flex items-center justify-between gap-3 text-[12px] text-pending-800 bg-pending-50 border border-pending-200 rounded-lg px-2.5 py-2 leading-snug">
+              <div className="mt-2 flex items-center justify-between gap-3 text-[12px] text-ofc-warning bg-ofc-warning-soft border border-ofc-warning/30 rounded-lg px-2.5 py-2 leading-snug">
                 <span className="flex items-start gap-1.5"><IconClock className="w-3.5 h-3.5 mt-0.5 shrink-0" /><span>Aberta há <strong>{waitedLabel(j)}</strong>. Aumentar o valor costuma trazer o aceite.</span></span>
                 <button type="button" onClick={() => openEditModal(j)}
-                  className="shrink-0 h-11 px-3 rounded-lg bg-brand-500 text-white text-xs font-bold active:scale-95">Aumentar valor</button>
+                  className="shrink-0 h-11 px-3 rounded-lg bg-ofc-primary text-ofc-on-primary text-xs font-bold active:scale-95">Aumentar valor</button>
               </div>
             )}
             {j.scheduled_at && (
-              <div className="text-xs text-steel-500 mt-1.5 flex items-center gap-1.5"><IconCalendar className="w-3.5 h-3.5" />{formatScheduled(j.scheduled_at)}</div>
+              <div className="text-xs text-ofc-text-3 mt-1.5 flex items-center gap-1.5"><IconCalendar className="w-3.5 h-3.5" />{formatScheduled(j.scheduled_at)}</div>
             )}
 
             {/* Ações: a principal ocupa o espaço; editar só enquanto ninguém aceitou; cancelar sempre */}
-            <div className="mt-3 pt-3 border-t border-steel-100 flex items-center gap-3">
+            <div className="mt-3 pt-3 border-t border-ofc-line flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 {awaitingPayment(j) ? (
                   <Link to={`/oficina/job/${j.id}/tracking`}
-                    className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-11 px-4 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.99]">
-                    💳 Pagar agora · R$ {formatBRL(j.price, { decimals: 0 })}
+                    className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-11 px-4 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold active:scale-[0.99]">
+                    Pagar agora · R$ {formatBRL(j.price, { decimals: 0 })}
                   </Link>
                 ) : j.mechanic_id && j.en_route_at ? (
                   <Link to={`/oficina/job/${j.id}/tracking`}
-                    className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-11 px-4 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.99]">
+                    className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-11 px-4 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold active:scale-[0.99]">
                     <IconMap className="w-4 h-4" />Ver no mapa
                   </Link>
                 ) : j.mechanic_id ? (
-                  <span className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-signal-50 text-signal-700 text-xs font-bold"><IconCheck className="w-3.5 h-3.5" />Aceito</span>
+                  <span className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-ofc-success-soft text-ofc-success text-xs font-bold"><IconCheck className="w-3.5 h-3.5" />Aceito</span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-pending-50 text-pending-700 text-xs font-bold max-w-full">
-                    <span className="h-1.5 w-1.5 rounded-full bg-pending-500 animate-pulse-soft shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-ofc-warning-soft text-ofc-warning text-xs font-bold max-w-full">
+                    <span className="h-1.5 w-1.5 rounded-full bg-ofc-warning animate-pulse-soft shrink-0" />
                     <span className="truncate">{isPendingInvite(j) ? `Aguardando ${firstName(inviteName(j))} aceitar` : 'Aguardando aceite'}</span>
                   </span>
                 )}
               </div>
               {j.status === 'open' && !j.mechanic_id && (
                 <button type="button" onClick={() => openEditModal(j)}
-                  className="shrink-0 h-11 px-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 active:text-brand-700">
+                  className="shrink-0 h-11 px-2 inline-flex items-center gap-1 text-xs font-semibold text-ofc-info active:text-ofc-info">
                   <IconPencil className="w-3.5 h-3.5" />Editar
                 </button>
               )}
@@ -940,11 +940,11 @@ export default function WorkshopDashboard() {
           return (
             <section id="minhas-solicitacoes" data-tour="solicitacoes" className="mb-6 scroll-mt-4">
               {firstTime ? <HowItWorks /> : (
-                <div className="rounded-2xl bg-white border border-steel-200 px-4 py-4 flex items-center gap-3">
-                  <IconClipboardCheck className="w-6 h-6 shrink-0 text-steel-400" />
+                <div className="rounded-ofc-card bg-ofc-surface border border-ofc-line px-4 py-4 flex items-center gap-3">
+                  <IconClipboardCheck className="w-6 h-6 shrink-0 text-ofc-text-3" />
                   <div className="min-w-0">
-                    <div className="font-semibold text-steel-900">Nenhuma demanda em andamento</div>
-                    <p className="text-sm text-steel-600 mt-0.5">Quando você publicar, o aceite, a chegada e o serviço aparecem aqui ao vivo.</p>
+                    <div className="font-semibold text-ofc-text">Nenhuma demanda em andamento</div>
+                    <p className="text-sm text-ofc-text-2 mt-0.5">Quando você publicar, o aceite, a chegada e o serviço aparecem aqui ao vivo.</p>
                   </div>
                 </div>
               )}
@@ -956,13 +956,13 @@ export default function WorkshopDashboard() {
         return (
           <section id="minhas-solicitacoes" data-tour="solicitacoes" className="mb-6 scroll-mt-4">
             <div className="flex items-center gap-2 mb-2.5">
-              <h2 className="text-lg font-bold text-steel-900">Acontecendo agora</h2>
-              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-steel-200 text-steel-700">{active.length}</span>
+              <h2 className="text-lg font-bold text-ofc-text">Acontecendo agora</h2>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-ofc-line text-ofc-text-2">{active.length}</span>
             </div>
             <div className={`grid gap-3 ${cards.length > 1 ? 'md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2' : ''}`}>{cards.map(renderCard)}</div>
             {waiting.length > WAITING_FEW && (
               <button type="button" onClick={toggleWaiting} aria-expanded={waitingOpen}
-                className="mt-2 w-full h-11 inline-flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-brand-600 hover:bg-brand-50 transition">
+                className="mt-2 w-full h-11 inline-flex items-center justify-center gap-1.5 rounded-ofc text-sm font-semibold text-ofc-info hover:bg-ofc-primary-soft transition">
                 {waitingOpen ? 'Mostrar menos' : `Ver mais ${waiting.length - WAITING_FEW} aguardando aceite`}
                 <IconChevronDown className={`w-4 h-4 transition-transform ${waitingOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -1028,7 +1028,7 @@ export default function WorkshopDashboard() {
 
       {/* ── Modal nova demanda ── */}
       {modal && (
-        <div className="fixed inset-0 bg-steel-900/70 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={resetModal}>
+        <div className="fixed inset-0 bg-ofc-navy/70 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={resetModal}>
           <form
             onClick={e => e.stopPropagation()}
             onSubmit={e => {
@@ -1036,7 +1036,7 @@ export default function WorkshopDashboard() {
               if (!editingId && Date.now() < submitLockUntil.current) { e.preventDefault(); return; }
               createJob(e);
             }}
-            className={`bg-white w-full sm:rounded-2xl sm:shadow-2xl rounded-t-3xl max-h-[92vh] flex overflow-hidden ${editingId ? 'sm:max-w-lg' : 'sm:max-w-lg md:max-w-[880px] md:h-[min(92vh,720px)]'}`}
+            className={`bg-ofc-surface w-full sm:rounded-ofc-card sm:shadow-ofc-pop rounded-t-3xl max-h-[92vh] flex overflow-hidden ${editingId ? 'sm:max-w-lg' : 'sm:max-w-lg md:max-w-[880px] md:h-[min(92vh,720px)]'}`}
           >
             {!editingId && (
               <DemandPreview d={{
@@ -1050,25 +1050,25 @@ export default function WorkshopDashboard() {
             <div className="flex-1 min-w-0 flex flex-col">
             {/* Sheet handle (mobile) */}
             <div className="flex justify-center pt-3 pb-1 sm:hidden">
-              <div className="w-10 h-1 bg-steel-200 rounded-full" />
+              <div className="w-10 h-1 bg-ofc-line rounded-full" />
             </div>
 
             {/* Scrollable content */}
             <div ref={formBody} className="flex-1 overflow-y-auto px-5 pb-2 pt-4 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-brand-600">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-ofc-info">
                     {editingId ? 'Editar demanda' : inviteTo ? `Convite para ${inviteTo}` : 'Nova demanda'}
                   </div>
-                  <h2 className="text-xl font-bold tracking-tight text-steel-900 mt-0.5">
+                  <h2 className="text-xl font-bold tracking-tight text-ofc-text mt-0.5">
                     {editingId ? 'Ajuste os detalhes' : FORM_STEPS[step - 1].title}
                   </h2>
-                  <p className="text-sm text-steel-500 mt-0.5 leading-snug">
+                  <p className="text-sm text-ofc-text-3 mt-0.5 leading-snug">
                     {editingId ? 'Dá para alterar enquanto nenhum mecânico aceitou.' : FORM_STEPS[step - 1].sub}
                   </p>
                 </div>
                 <button type="button" onClick={resetModal} aria-label="Fechar"
-                  className="shrink-0 -mr-1.5 h-11 w-11 rounded-full grid place-items-center text-steel-500 hover:bg-steel-100 active:bg-steel-200">
+                  className="shrink-0 -mr-1.5 h-11 w-11 rounded-full grid place-items-center text-ofc-text-3 hover:bg-ofc-muted active:bg-ofc-line">
                   <IconX className="w-5 h-5" />
                 </button>
               </div>
@@ -1080,8 +1080,8 @@ export default function WorkshopDashboard() {
                     const n = i + 1, done = n < step, on = n === step;
                     return (
                       <li key={s.short} className="min-w-0">
-                        <span className={`block h-1 rounded-full ${n <= step ? 'bg-brand-500' : 'bg-steel-200'}`} />
-                        <span className={`mt-1.5 flex items-center gap-1 text-xs font-semibold truncate ${on ? 'text-steel-900' : done ? 'text-brand-600' : 'text-steel-400'}`}>
+                        <span className={`block h-1 rounded-full ${n <= step ? 'bg-ofc-primary' : 'bg-ofc-line'}`} />
+                        <span className={`mt-1.5 flex items-center gap-1 text-xs font-semibold truncate ${on ? 'text-ofc-text' : done ? 'text-ofc-info' : 'text-ofc-text-3'}`}>
                           {done && <IconCheck className="w-3.5 h-3.5 shrink-0" />}{s.short}
                         </span>
                       </li>
@@ -1092,12 +1092,12 @@ export default function WorkshopDashboard() {
 
               {showStep(1) && <>
               {draftRestored && !editingId && (
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-steel-50 ring-1 ring-steel-200 px-3 py-2.5 text-sm">
-                  <span className="flex items-center gap-2 min-w-0 text-steel-700">
-                    <IconFileText className="w-4 h-4 shrink-0 text-steel-500" />
-                    <span className="min-w-0">{draftOrigin ? <>Preenchido com <strong className="text-steel-900">{draftOrigin}</strong>. Revise e publique.</> : 'Rascunho do último acesso restaurado.'}</span>
+                <div className="flex items-center justify-between gap-3 rounded-ofc bg-ofc-muted/60 ring-1 ring-steel-200 px-3 py-2.5 text-sm">
+                  <span className="flex items-center gap-2 min-w-0 text-ofc-text-2">
+                    <IconFileText className="w-4 h-4 shrink-0 text-ofc-text-3" />
+                    <span className="min-w-0">{draftOrigin ? <>Preenchido com <strong className="text-ofc-text">{draftOrigin}</strong>. Revise e publique.</> : 'Rascunho do último acesso restaurado.'}</span>
                   </span>
-                  <button type="button" onClick={discardDraft} className="shrink-0 min-h-[36px] text-xs font-semibold text-steel-600 underline">
+                  <button type="button" onClick={discardDraft} className="shrink-0 min-h-[36px] text-xs font-semibold text-ofc-text-2 underline">
                     Descartar
                   </button>
                 </div>
@@ -1116,9 +1116,9 @@ export default function WorkshopDashboard() {
                             const next = { ...f, title: s.title, description: s.description, pricing: 'fixed' as const, max_hours: String(s.hours) };
                             persistDraft(next); return next;
                           })}
-                          className={`min-w-0 min-h-[72px] flex flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-2 text-center active:scale-[0.97] transition ${
-                            on ? 'border-brand-500 bg-brand-500 text-white' : 'border-steel-200 bg-white text-steel-800 hover:border-brand-300 hover:bg-brand-50'}`}>
-                          <s.icon className={`w-5 h-5 ${on ? 'text-white' : 'text-brand-600'}`} />
+                          className={`min-w-0 min-h-[72px] flex flex-col items-center justify-center gap-1.5 rounded-ofc border px-1 py-2 text-center active:scale-[0.97] transition ${
+                            on ? 'border-ofc-primary/40 bg-ofc-primary text-ofc-on-primary' : 'border-ofc-line bg-ofc-surface text-ofc-text hover:border-ofc-primary/40 hover:bg-ofc-primary-soft'}`}>
+                          <s.icon className={`w-5 h-5 ${on ? 'text-white' : 'text-ofc-info'}`} />
                           <span className="text-[11.5px] sm:text-xs font-semibold leading-tight">{s.label}</span>
                         </button>
                       );
@@ -1135,7 +1135,7 @@ export default function WorkshopDashboard() {
                 <div>
                   <label className="label" htmlFor="job-vehicle">Veículo</label>
                   <VehiclePicker value={form.vehicle ?? ''} workshopId={currentWorkshop?.id} canLookup={canLookupPlate}
-                    icon={<IconCar className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-steel-400 pointer-events-none" />}
+                    icon={<IconCar className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-ofc-text-3 pointer-events-none" />}
                     onChange={val => setForm(f => { const next = { ...f, vehicle: val }; persistDraft(next); return next; })} />
                 </div>
               )}
@@ -1143,7 +1143,7 @@ export default function WorkshopDashboard() {
               {/* Descrição */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <label className="label !mb-0" htmlFor="job-details">Detalhes <span className="normal-case tracking-normal font-normal text-steel-500">· opcional</span></label>
+                  <label className="label !mb-0" htmlFor="job-details">Detalhes <span className="normal-case tracking-normal font-normal text-ofc-text-3">· opcional</span></label>
                   <MicButton label="Falar" onText={t => setForm(f => {
                     const next = { ...f, description: f.description.trim() ? `${f.description.trim()}\n${t}` : t };
                     persistDraft(next); return next;
@@ -1161,12 +1161,12 @@ export default function WorkshopDashboard() {
                 {!editingId && <div className="mb-4 md:mb-0"><DemandStrip service={form.title.trim()} vehicle={form.vehicle?.trim() ?? ''} /></div>}
                 {(editingId || hourOpt || form.pricing === 'hour') && <>
                 <div className="label">Forma de pagamento</div>
-                <div className="flex gap-1 bg-steel-100 rounded-xl p-1 mb-4">
+                <div className="flex gap-1 bg-ofc-muted rounded-ofc p-1 mb-4">
                   {([['fixed', 'Pelo serviço'], ['hour', 'Por hora']] as const).map(([k, l]) => (
                     <button key={k} type="button"
                       onClick={() => setForm(f => { const next = { ...f, pricing: k }; persistDraft(next); return next; })}
                       className={`flex-1 min-h-[40px] rounded-lg py-2 text-sm font-semibold transition ${
-                        (form.pricing ?? 'hour') === k ? 'bg-white shadow text-steel-900' : 'text-steel-500 hover:text-steel-700'}`}>
+                        (form.pricing ?? 'hour') === k ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'}`}>
                       {l}
                     </button>
                   ))}
@@ -1179,19 +1179,19 @@ export default function WorkshopDashboard() {
                       <div>
                         <label className="label" htmlFor="job-price">{fixed ? 'Valor do serviço' : 'Valor por hora'}</label>
                         <div className="relative">
-                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-steel-500 text-sm font-semibold">R$</span>
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm font-semibold">R$</span>
                           <input id="job-price" className="input !pl-11 font-display !text-lg font-bold tabular-nums" type="number" inputMode="decimal"
                             min={1} step={fixed ? 0.01 : 1} required placeholder={fixed ? '150' : '60'}
                             value={fixed ? form.total ?? '' : form.price_per_hour} onChange={set(fixed ? 'total' : 'price_per_hour')} />
                         </div>
                       </div>
                       <div>
-                        <label className="label" htmlFor="job-hours">Tempo{fixed && <span className="normal-case tracking-normal font-normal text-steel-400"> · opcional</span>}</label>
+                        <label className="label" htmlFor="job-hours">Tempo{fixed && <span className="normal-case tracking-normal font-normal text-ofc-text-3"> · opcional</span>}</label>
                         <div className="relative">
                           <input id="job-hours" className="input !pr-9 !text-lg tabular-nums" type="number" inputMode="decimal"
                             min={0.5} max={fixed ? 99 : 24} step={0.5} required={!fixed} placeholder={fixed ? '—' : '2'}
                             value={form.max_hours} onChange={set('max_hours')} />
-                          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-steel-500 text-sm">h</span>
+                          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">h</span>
                         </div>
                       </div>
                     </div>
@@ -1200,15 +1200,15 @@ export default function WorkshopDashboard() {
 
                 {/* Referências de preço: estimativa pelos disponíveis e faixa do estado (por hora) */}
                 {((suggested && !editingId) || (marketRate && form.pricing !== 'fixed')) && (
-                  <div className="mt-3 rounded-xl ring-1 ring-steel-200 divide-y divide-steel-100">
+                  <div className="mt-3 rounded-ofc ring-1 ring-steel-200 divide-y divide-ofc-line">
                     {suggested && !editingId && (
                       <div className="flex items-center gap-3 px-3 py-2.5">
-                        <IconTrendingUp className="w-4 h-4 shrink-0 text-steel-500" />
+                        <IconTrendingUp className="w-4 h-4 shrink-0 text-ofc-text-3" />
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm text-steel-700">
-                            Sugerido <strong className="text-steel-900 tabular-nums">R$ {formatBRL(suggested, { decimals: 0 })}{form.pricing === 'fixed' ? '' : '/h'}</strong>
+                          <div className="text-sm text-ofc-text-2">
+                            Sugerido <strong className="text-ofc-text tabular-nums">R$ {formatBRL(suggested, { decimals: 0 })}{form.pricing === 'fixed' ? '' : '/h'}</strong>
                           </div>
-                          <div className="text-xs text-steel-500 leading-snug">
+                          <div className="text-xs text-ofc-text-3 leading-snug">
                             {form.pricing === 'fixed'
                               ? `${String(estHours).replace('.', ',')}h × R$ ${Math.round(rateNow!)}/h, valor do meio entre ${mechanics.length} ${mechanics.length === 1 ? 'disponível' : 'disponíveis'}`
                               : `valor do meio entre ${mechanics.length} ${mechanics.length === 1 ? 'mecânico disponível' : 'mecânicos disponíveis'}`}
@@ -1220,7 +1220,7 @@ export default function WorkshopDashboard() {
                               const next = f.pricing === 'fixed' ? { ...f, total: String(suggested) } : { ...f, price_per_hour: String(suggested) };
                               persistDraft(next); return next;
                             })}
-                            className="shrink-0 h-9 px-3 rounded-lg ring-1 ring-steel-300 text-steel-800 text-xs font-bold hover:bg-steel-50 active:scale-95">
+                            className="shrink-0 h-9 px-3 rounded-lg ring-1 ring-steel-300 text-ofc-text text-xs font-bold hover:bg-ofc-muted/60 active:scale-95">
                             Usar
                           </button>
                         )}
@@ -1228,9 +1228,9 @@ export default function WorkshopDashboard() {
                     )}
                     {marketRate && form.pricing !== 'fixed' && (
                       <div className="flex items-center gap-3 px-3 py-2.5">
-                        <IconInfo className="w-4 h-4 shrink-0 text-signal-600" />
-                        <div className="text-xs text-steel-600 leading-snug">
-                          <strong className="text-steel-800">Mercado em {currentWorkshop?.state}: R$ {Math.round(marketRate.low)}–{Math.round(marketRate.high)}/h</strong>
+                        <IconInfo className="w-4 h-4 shrink-0 text-ofc-success" />
+                        <div className="text-xs text-ofc-text-2 leading-snug">
+                          <strong className="text-ofc-text">Mercado em {currentWorkshop?.state}: R$ {Math.round(marketRate.low)}–{Math.round(marketRate.high)}/h</strong>
                           {' '}({marketRate.count} {marketRate.count === 1 ? 'referência' : 'referências'}). Dentro dessa faixa o aceite costuma ser mais rápido.
                         </div>
                       </div>
@@ -1239,43 +1239,43 @@ export default function WorkshopDashboard() {
                 )}
 
                 {/* Total que a oficina paga + o que "valor fechado" quer dizer */}
-                <div className={`mt-3 rounded-xl px-4 py-3 ${estimated > 0 ? 'bg-steel-900 text-white' : 'bg-steel-50 ring-1 ring-steel-200'}`}>
+                <div className={`mt-3 rounded-ofc px-4 py-3 ${estimated > 0 ? 'bg-ofc-navy text-white' : 'bg-ofc-muted/60 ring-1 ring-steel-200'}`}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className={`text-sm font-semibold ${estimated > 0 ? 'text-steel-200' : 'text-steel-600'}`}>Valor fechado</span>
-                    <span className={`font-display text-xl font-bold tabular-nums ${estimated > 0 ? '' : 'text-steel-300'}`}>
+                    <span className={`text-sm font-semibold ${estimated > 0 ? 'text-steel-200' : 'text-ofc-text-2'}`}>Valor fechado</span>
+                    <span className={`font-display text-xl font-bold tabular-nums ${estimated > 0 ? '' : 'text-ofc-text-3'}`}>
                       R$ {estimated > 0 ? formatBRL(estimated) : '0,00'}
                     </span>
                   </div>
-                  <p className={`text-xs mt-1 leading-snug ${estimated > 0 ? 'text-steel-300' : 'text-steel-500'}`}>
+                  <p className={`text-xs mt-1 leading-snug ${estimated > 0 ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>
                     {form.pricing === 'fixed'
                       ? 'Você paga esse valor, não importa quanto tempo o serviço leve.'
                       : 'Valor/hora × tempo previsto, mesmo se terminar antes ou levar mais.'}
                   </p>
                 </div>
                 {!editingId && !hourOpt && form.pricing !== 'hour' && (
-                  <button type="button" onClick={() => setHourOpt(true)} className="mt-1 text-xs font-semibold text-brand-600 min-h-[40px]">
+                  <button type="button" onClick={() => setHourOpt(true)} className="mt-1 text-xs font-semibold text-ofc-info min-h-[40px]">
                     Prefere pagar por hora?
                   </button>
                 )}
 
                 {/* Quanto vai cobrar do cliente (só a oficina "Só mecânicos"; só ela vê) */}
                 {platformOnly && !editingId && (
-                  <div className="mt-3 rounded-xl ring-1 ring-steel-200 p-3">
+                  <div className="mt-3 rounded-ofc ring-1 ring-steel-200 p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <label className="text-sm font-semibold text-steel-800" htmlFor="customer-charge">Quanto você vai cobrar do cliente?</label>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-steel-500 bg-steel-100 rounded-full px-2 py-0.5">só você vê</span>
+                      <label className="text-sm font-semibold text-ofc-text" htmlFor="customer-charge">Quanto você vai cobrar do cliente?</label>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-ofc-text-3 bg-ofc-muted rounded-full px-2 py-0.5">só você vê</span>
                     </div>
                     <div className="relative mt-2">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
                       <input id="customer-charge" className="input !pl-9" type="number" inputMode="decimal" min={0} step={0.01}
                         placeholder="opcional" value={form.customer_charge ?? ''} onChange={set('customer_charge')} />
                     </div>
                     {(() => {
                       const c = chargeOf(form);
-                      if (c == null || !(estimated > 0)) return <p className="text-xs text-steel-600 mt-1.5">Opcional. Com ele o Painel mostra quanto você ganha em cada serviço. O mecânico não vê.</p>;
+                      if (c == null || !(estimated > 0)) return <p className="text-xs text-ofc-text-2 mt-1.5">Opcional. Com ele o Painel mostra quanto você ganha em cada serviço. O mecânico não vê.</p>;
                       const left = c - estimated;
                       return (
-                        <p className={`text-xs font-semibold mt-1.5 ${left >= 0 ? 'text-signal-700' : 'text-alert-600'}`}>
+                        <p className={`text-xs font-semibold mt-1.5 ${left >= 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
                           Fica R$ {formatBRL(left)} com você ({c > 0 ? Math.round((left / c) * 100) : 0}% do cobrado)
                         </p>
                       );
@@ -1300,7 +1300,7 @@ export default function WorkshopDashboard() {
                             setPickDate(false);
                             setForm(f => { const next = { ...f, scheduled_at: o.value! }; persistDraft(next); return next; });
                           }}
-                          className={`min-h-[48px] flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold text-left transition active:scale-[0.98] ${on ? 'border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-500' : 'border-steel-200 text-steel-700 hover:border-steel-300'}`}>
+                          className={`min-h-[48px] flex items-center gap-2 rounded-ofc border px-3 py-2 text-sm font-semibold text-left transition active:scale-[0.98] ${on ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info ring-1 ring-brand-500' : 'border-ofc-line text-ofc-text-2 hover:border-ofc-line-strong'}`}>
                           {o.value === '' ? <IconZap className="w-4 h-4 shrink-0" /> : o.value === null ? <IconCalendar className="w-4 h-4 shrink-0" /> : <IconClock className="w-4 h-4 shrink-0" />}
                           {o.label}
                         </button>
@@ -1328,10 +1328,10 @@ export default function WorkshopDashboard() {
                         <button key={o.k} type="button" disabled={o.off} aria-pressed={on}
                           title={o.off ? 'Marque a estrela de um mecânico em "Um mecânico" ou em Buscar profissionais' : undefined}
                           onClick={() => { setMode(o.k); if (o.k !== 'direct') setPickedMechanic(''); }}
-                          className={`min-h-[84px] rounded-xl border p-2.5 text-left transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${on ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-steel-200 hover:border-steel-300'}`}>
-                          <o.icon className={`w-5 h-5 mb-1.5 ${on ? 'text-brand-600' : 'text-steel-500'}`} />
-                          <div className="font-semibold text-sm leading-tight text-steel-900">{o.title}</div>
-                          <div className="text-[11px] text-steel-500 mt-0.5 leading-snug">{o.sub}</div>
+                          className={`min-h-[84px] rounded-ofc border p-2.5 text-left transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${on ? 'border-ofc-primary/40 bg-ofc-primary-soft ring-1 ring-brand-500' : 'border-ofc-line hover:border-ofc-line-strong'}`}>
+                          <o.icon className={`w-5 h-5 mb-1.5 ${on ? 'text-ofc-info' : 'text-ofc-text-3'}`} />
+                          <div className="font-semibold text-sm leading-tight text-ofc-text">{o.title}</div>
+                          <div className="text-[11px] text-ofc-text-3 mt-0.5 leading-snug">{o.sub}</div>
                         </button>
                       );
                     })}
@@ -1344,46 +1344,46 @@ export default function WorkshopDashboard() {
                 <div>
                   <label className="label" htmlFor="mech-search">Escolha o mecânico</label>
                   <div className="relative mb-2">
-                    <IconSearch className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-steel-400" />
+                    <IconSearch className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-ofc-text-3" />
                     <input id="mech-search" className="input !pl-11" placeholder="Buscar por nome…" autoComplete="off"
                       value={mechSearch} onChange={e => setMechSearch(e.target.value)} />
                   </div>
                   {pickedMechanic && !filteredMechanics.some(m => m.id === pickedMechanic) && (
-                    <div className="mb-2 rounded-xl border border-brand-500 ring-1 ring-brand-500 bg-brand-50 p-3 flex items-center gap-2">
-                      <IconCheck className="w-4 h-4 text-brand-600 shrink-0" />
+                    <div className="mb-2 rounded-ofc border border-ofc-primary/40 ring-1 ring-brand-500 bg-ofc-primary-soft p-3 flex items-center gap-2">
+                      <IconCheck className="w-4 h-4 text-ofc-info shrink-0" />
                       <div className="min-w-0">
                         <div className="font-semibold text-sm truncate">{inviteNames[pickedMechanic] ?? favMechanics.find(m => m.id === pickedMechanic)?.name ?? 'Mecânico escolhido'}</div>
-                        <div className="text-xs text-steel-600">recebe o convite direto</div>
+                        <div className="text-xs text-ofc-text-2">recebe o convite direto</div>
                       </div>
                     </div>
                   )}
                   <div className="space-y-2 max-h-56 overflow-y-auto">
                     {filteredMechanics.length === 0 ? (
-                      <div className="text-sm text-steel-500 text-center py-4">
+                      <div className="text-sm text-ofc-text-3 text-center py-4">
                         {mechSearch ? 'Ninguém com esse nome entre os disponíveis' : 'Nenhum mecânico disponível no momento'}
                       </div>
                     ) : filteredMechanics.map(m => (
-                      <div key={m.id} className={`rounded-xl border transition ${
-                        pickedMechanic === m.id ? 'border-brand-500 ring-1 ring-brand-500 bg-brand-50' : 'border-steel-200'
+                      <div key={m.id} className={`rounded-ofc border transition ${
+                        pickedMechanic === m.id ? 'border-ofc-primary/40 ring-1 ring-brand-500 bg-ofc-primary-soft' : 'border-ofc-line'
                       }`}>
                         <div className="w-full flex items-center gap-2 p-3">
                           <button type="button"
                             onClick={() => setPickedMechanic(m.id)}
                             className="flex-1 min-w-0 flex items-center gap-3 text-left active:scale-[0.99]">
                             {m.avatar
-                              ? <img src={m.avatar} alt="" loading="lazy" className="h-10 w-10 rounded-full object-cover bg-steel-100 shrink-0" />
-                              : <span className="h-10 w-10 rounded-full bg-brand-50 grid place-items-center text-brand-700 text-sm font-bold shrink-0">{initialsOf(m.name)}</span>}
+                              ? <img src={m.avatar} alt="" loading="lazy" className="h-10 w-10 rounded-full object-cover bg-ofc-muted shrink-0" />
+                              : <span className="h-10 w-10 rounded-full bg-ofc-primary-soft grid place-items-center text-ofc-info text-sm font-bold shrink-0">{initialsOf(m.name)}</span>}
                             <div className="flex-1 min-w-0">
-                              <div className="font-semibold text-steel-900 truncate">{m.name}</div>
-                              <div className="text-xs text-steel-500 flex items-center gap-1 flex-wrap">
+                              <div className="font-semibold text-ofc-text truncate">{m.name}</div>
+                              <div className="text-xs text-ofc-text-3 flex items-center gap-1 flex-wrap">
                                 {Number(m.rating) > 0
-                                  ? <><IconStar filled className="w-3 h-3 text-amber-500" />{Number(m.rating).toFixed(1).replace('.', ',')}</>
+                                  ? <><IconStar filled className="w-3 h-3 text-ofc-warning" />{Number(m.rating).toFixed(1).replace('.', ',')}</>
                                   : 'Novo'}
                                 <span aria-hidden>·</span>{m.total_jobs} {m.total_jobs === 1 ? 'serviço' : 'serviços'}
                                 {Number(m.hourly_rate) > 0 && <><span aria-hidden>·</span>R$ {formatBRL(Number(m.hourly_rate), { decimals: 0 })}/h</>}
                               </div>
                             </div>
-                            {pickedMechanic === m.id && <IconCheck className="w-5 h-5 text-brand-600 shrink-0" />}
+                            {pickedMechanic === m.id && <IconCheck className="w-5 h-5 text-ofc-info shrink-0" />}
                           </button>
                           <button
                             type="button"
@@ -1392,8 +1392,8 @@ export default function WorkshopDashboard() {
                             aria-pressed={favorites.has(m.id)}
                             className={`h-10 w-10 rounded-full grid place-items-center shrink-0 transition active:scale-90 ${
                               favorites.has(m.id)
-                                ? 'text-amber-500 hover:bg-amber-50'
-                                : 'text-steel-400 hover:text-amber-500 hover:bg-steel-50'
+                                ? 'text-ofc-warning hover:bg-ofc-warning-soft'
+                                : 'text-ofc-text-3 hover:text-ofc-warning hover:bg-ofc-muted/60'
                             }`}
                           >
                             <IconStar filled={favorites.has(m.id)} className="w-5 h-5" />
@@ -1402,11 +1402,11 @@ export default function WorkshopDashboard() {
                         <button type="button"
                           onClick={() => setReviewsOpen(reviewsOpen === m.id ? null : m.id)}
                           aria-expanded={reviewsOpen === m.id}
-                          className="w-full min-h-[36px] text-xs text-steel-600 hover:text-steel-900 font-semibold border-t border-steel-100 py-1.5">
+                          className="w-full min-h-[36px] text-xs text-ofc-text-2 hover:text-ofc-text font-semibold border-t border-ofc-line py-1.5">
                           {reviewsOpen === m.id ? 'Ocultar avaliações' : 'Ver avaliações'}
                         </button>
                         {reviewsOpen === m.id && (
-                          <div className="px-3 pb-3 bg-steel-50 border-t border-steel-100">
+                          <div className="px-3 pb-3 bg-ofc-muted/60 border-t border-ofc-line">
                             <div className="pt-2">
                               <MechanicReviews mechanicId={m.id} />
                             </div>
@@ -1441,13 +1441,13 @@ export default function WorkshopDashboard() {
                     : picked ? `Convite para ${picked}` : 'Escolha o mecânico acima'],
                 ];
                 return (
-                  <div className="md:hidden rounded-xl bg-steel-50 ring-1 ring-steel-200 p-3.5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-steel-500 mb-2">Resumo da demanda</div>
+                  <div className="md:hidden rounded-ofc bg-ofc-muted/60 ring-1 ring-steel-200 p-3.5">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-ofc-text-3 mb-2">Resumo da demanda</div>
                     <dl className="space-y-1.5 text-sm">
                       {rows.map(([k, v]) => (
                         <div key={k} className="flex gap-3">
-                          <dt className="w-24 shrink-0 text-steel-500">{k}</dt>
-                          <dd className="flex-1 min-w-0 font-semibold text-steel-900 break-words">{v}</dd>
+                          <dt className="w-24 shrink-0 text-ofc-text-3">{k}</dt>
+                          <dd className="flex-1 min-w-0 font-semibold text-ofc-text break-words">{v}</dd>
                         </div>
                       ))}
                     </dl>
@@ -1458,9 +1458,9 @@ export default function WorkshopDashboard() {
             </div>
 
             {/* Sticky footer */}
-            <div className="px-5 py-4 border-t border-steel-100 bg-white rounded-b-3xl sm:rounded-b-2xl space-y-3">
+            <div className="px-5 py-4 border-t border-ofc-line bg-ofc-surface rounded-b-3xl sm:rounded-b-2xl space-y-3">
               {formError && (
-                <div role="alert" className="bg-alert-500/10 border border-alert-300 text-alert-700 text-sm font-semibold rounded-xl px-4 py-2.5 flex items-center gap-2">
+                <div role="alert" className="bg-ofc-danger/10 border border-ofc-danger/30 text-ofc-danger text-sm font-semibold rounded-ofc px-4 py-2.5 flex items-center gap-2">
                   <IconAlert className="w-4 h-4 shrink-0" /><span>{formError}</span>
                 </div>
               )}
@@ -1468,11 +1468,11 @@ export default function WorkshopDashboard() {
               {/* A partir do passo 2: já tem serviço e valor, e a data não importa para empilhar */}
               {!editingId && step >= 2 && mode !== 'direct' && !form.service_order_id && !form.stacked_service_ids?.length && (
                 <button type="button" onClick={stackService} disabled={saving}
-                  className="w-full min-h-[48px] flex items-center gap-3 rounded-xl border border-dashed border-steel-300 bg-white px-3.5 py-2 text-left hover:bg-steel-50 disabled:opacity-50">
-                  <IconLayers className="w-5 h-5 text-steel-500 shrink-0" />
+                  className="w-full min-h-[48px] flex items-center gap-3 rounded-ofc border border-dashed border-ofc-line-strong bg-ofc-surface px-3.5 py-2 text-left hover:bg-ofc-muted/60 disabled:opacity-50">
+                  <IconLayers className="w-5 h-5 text-ofc-text-3 shrink-0" />
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-steel-800">Empilhar e juntar com outros serviços</span>
-                    <span className="block text-[11px] text-steel-500 leading-snug">Um mecânico faz vários numa demanda só e sai mais barato</span>
+                    <span className="block text-sm font-semibold text-ofc-text">Empilhar e juntar com outros serviços</span>
+                    <span className="block text-[11px] text-ofc-text-3 leading-snug">Um mecânico faz vários numa demanda só e sai mais barato</span>
                   </span>
                 </button>
               )}
@@ -1516,11 +1516,11 @@ const initialsOf = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(p 
 type ActiveGroup = 'payment' | 'service' | 'enroute' | 'scheduled' | 'waiting';
 
 const ACTIVE_GROUPS: { key: ActiveGroup; title: string; icon: typeof IconWrench; badge: string }[] = [
-  { key: 'payment',   title: 'Aguardando pagamento', icon: IconClock,   badge: 'bg-alert-500/15 text-alert-700'     },
-  { key: 'service',   title: 'Em serviço',         icon: IconWrench,    badge: 'bg-signal-500/15 text-signal-700'   },
-  { key: 'enroute',   title: 'Mecânico a caminho', icon: IconCar,       badge: 'bg-brand-500/15 text-brand-700'     },
-  { key: 'scheduled', title: 'Agendados',          icon: IconCalendar,  badge: 'bg-pending-500/15 text-pending-700' },
-  { key: 'waiting',   title: 'Aguardando aceite',  icon: IconMegaphone, badge: 'bg-steel-200 text-steel-700'        },
+  { key: 'payment',   title: 'Aguardando pagamento', icon: IconClock,   badge: 'bg-ofc-danger/15 text-ofc-danger'     },
+  { key: 'service',   title: 'Em serviço',         icon: IconWrench,    badge: 'bg-ofc-success/15 text-ofc-success'   },
+  { key: 'enroute',   title: 'Mecânico a caminho', icon: IconCar,       badge: 'bg-ofc-primary/15 text-ofc-info'     },
+  { key: 'scheduled', title: 'Agendados',          icon: IconCalendar,  badge: 'bg-ofc-warning/15 text-ofc-warning' },
+  { key: 'waiting',   title: 'Aguardando aceite',  icon: IconMegaphone, badge: 'bg-ofc-line text-ofc-text-2'        },
 ];
 
 /** Quantas demandas sem aceite aparecem antes do "Ver mais" */
@@ -1554,7 +1554,7 @@ function ArrivalInfo({ j }: { j: Job }) {
 
   if (isArrivalLate(j)) {
     return (
-      <div className="mt-1.5 text-[11px] font-semibold text-alert-700 bg-alert-500/10 border border-alert-200 px-2 py-1 rounded-lg">
+      <div className="mt-1.5 text-[11px] font-semibold text-ofc-danger bg-ofc-danger/10 border border-ofc-danger/30 px-2 py-1 rounded-lg">
         Atrasado: o prazo era {formatDeadline(deadline)}. Você pode cancelar sem multa.
       </div>
     );
@@ -1562,8 +1562,8 @@ function ArrivalInfo({ j }: { j: Job }) {
   // Agendado para daqui a mais de 1 dia: o prazo ainda não é relevante
   if (deadline.getTime() - Date.now() > 24 * 60 * 60 * 1000) return null;
   return (
-    <div className="mt-1 text-[11px] text-steel-500">
-      Prazo de chegada: <strong className="text-steel-700">{formatDeadline(deadline)}</strong>
+    <div className="mt-1 text-[11px] text-ofc-text-3">
+      Prazo de chegada: <strong className="text-ofc-text-2">{formatDeadline(deadline)}</strong>
     </div>
   );
 }
@@ -1614,19 +1614,19 @@ function HistorySection({ history, workshopId, names, onRepeat }: {
       <button
         type="button"
         onClick={toggle}
-        className="w-full rounded-xl bg-white border border-steel-200 px-4 py-3.5 flex items-center gap-3 text-left hover:bg-steel-50 transition"
+        className="w-full rounded-ofc bg-ofc-surface border border-ofc-line px-4 py-3.5 flex items-center gap-3 text-left hover:bg-ofc-muted/60 transition"
         aria-expanded={open}
       >
-        <IconArchive className="w-5 h-5 shrink-0 text-steel-400" />
+        <IconArchive className="w-5 h-5 shrink-0 text-ofc-text-3" />
         <div className="flex-1 min-w-0">
-          <div className="font-semibold text-steel-900">Histórico</div>
-          <div className="text-xs text-steel-500 mt-0.5">
+          <div className="font-semibold text-ofc-text">Histórico</div>
+          <div className="text-xs text-ofc-text-3 mt-0.5">
             {history.length === 0
               ? 'Sem histórico ainda'
               : `${completed.length} concluído${completed.length !== 1 ? 's' : ''} · ${cancelled.length} cancelado${cancelled.length !== 1 ? 's' : ''}`}
           </div>
         </div>
-        <IconChevronDown className={`w-4 h-4 text-steel-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <IconChevronDown className={`w-4 h-4 text-ofc-text-3 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && history.length > 0 && (
@@ -1639,8 +1639,8 @@ function HistorySection({ history, workshopId, names, onRepeat }: {
                 onClick={() => { setTab(t.key); setShown(HIST_PAGE); }}
                 className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${
                   tab === t.key
-                    ? 'bg-brand-500 text-white border-brand-500'
-                    : 'bg-white text-steel-600 border-steel-200 hover:border-brand-300'
+                    ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40'
+                    : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-primary/40'
                 }`}
               >
                 {t.label} <span className="opacity-80">({t.count})</span>
@@ -1649,11 +1649,11 @@ function HistorySection({ history, workshopId, names, onRepeat }: {
           </div>
 
           {list.length === 0 ? (
-            <div className="text-center text-steel-500 text-sm py-6">
+            <div className="text-center text-ofc-text-3 text-sm py-6">
               {tab === 'completed' ? 'Nenhum serviço concluído ainda.' : 'Nenhum cancelamento.'}
             </div>
           ) : (
-            <div className="divide-y divide-steel-100">
+            <div className="divide-y divide-ofc-line">
               {visible.map(j => <HistoryRow key={j.id} j={j} mechName={j.mechanic_id ? names[j.mechanic_id] : undefined} onRepeat={onRepeat} />)}
             </div>
           )}
@@ -1662,7 +1662,7 @@ function HistorySection({ history, workshopId, names, onRepeat }: {
             <button
               type="button"
               onClick={() => setShown(s => s + HIST_PAGE)}
-              className="w-full mt-2 pt-3 border-t border-steel-100 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              className="w-full mt-2 pt-3 border-t border-ofc-line text-sm font-semibold text-ofc-info hover:text-ofc-info"
             >
               Mostrar mais ({list.length - shown} restantes)
             </button>
@@ -1680,14 +1680,14 @@ function HistoryRow({ j, mechName, onRepeat }: { j: Job; mechName?: string; onRe
   return (
     <div className="py-3 flex justify-between items-center gap-3">
       <div className="min-w-0">
-        <div className={`font-semibold truncate ${isCancelled ? 'text-steel-500' : ''}`}>{j.title}</div>
-        <div className="text-xs text-steel-500">
+        <div className={`font-semibold truncate ${isCancelled ? 'text-ofc-text-3' : ''}`}>{j.title}</div>
+        <div className="text-xs text-ofc-text-3">
           {date ? new Date(date).toLocaleDateString('pt-BR') : '—'}
         </div>
         {isCancelled && j.audience === 'invite' && j.cancelled_by === 'mechanic' && (
-          <div className="text-xs text-alert-600">Convite recusado pelo mecânico</div>
+          <div className="text-xs text-ofc-danger">Convite recusado pelo mecânico</div>
         )}
-        <div className="text-xs text-steel-400">
+        <div className="text-xs text-ofc-text-3">
           Pacote: {pricingLabel(j)}
           {j.actual_hours != null && <span> · {j.actual_hours}h reais</span>}
         </div>
@@ -1695,12 +1695,12 @@ function HistoryRow({ j, mechName, onRepeat }: { j: Job; mechName?: string; onRe
         {onRepeat && (
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => onRepeat(j)}
-              className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg border border-brand-300 bg-white text-brand-700 text-xs font-bold active:scale-95 hover:bg-brand-50">
+              className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg border border-ofc-primary/40 bg-ofc-surface text-ofc-info text-xs font-bold active:scale-95 hover:bg-ofc-primary-soft">
               <IconRepeat className="w-3.5 h-3.5" />Repetir
             </button>
             {!isCancelled && j.mechanic_id && (
               <button type="button" onClick={() => onRepeat(j, true)}
-                className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg border border-steel-200 bg-white text-steel-800 text-xs font-bold active:scale-95 hover:bg-steel-50 max-w-full truncate">
+                className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg border border-ofc-line bg-ofc-surface text-ofc-text text-xs font-bold active:scale-95 hover:bg-ofc-muted/60 max-w-full truncate">
                 <IconTarget className="w-3.5 h-3.5 shrink-0" />Chamar {mechName ? firstName(mechName) : 'o mesmo mecânico'}
               </button>
             )}
@@ -1710,15 +1710,15 @@ function HistoryRow({ j, mechName, onRepeat }: { j: Job; mechName?: string; onRe
       <div className="text-right shrink-0">
         {isCancelled ? (
           <>
-            <div className="font-display text-steel-400 line-through">R$ {formatBRL(j.price)}</div>
-            <div className={`text-xs ${fee > 0 ? 'text-alert-600 font-semibold' : 'text-steel-500'}`}>
+            <div className="font-display text-ofc-text-3 line-through">R$ {formatBRL(j.price)}</div>
+            <div className={`text-xs ${fee > 0 ? 'text-ofc-danger font-semibold' : 'text-ofc-text-3'}`}>
               {fee > 0 ? `multa R$ ${formatBRL(fee)}` : 'sem cobrança'}
             </div>
           </>
         ) : (
           <>
             <div className="font-bold font-display">R$ {formatBRL(j.price)}</div>
-            <div className="text-xs text-steel-500">fechado</div>
+            <div className="text-xs text-ofc-text-3">fechado</div>
           </>
         )}
       </div>
@@ -1729,8 +1729,8 @@ function HistoryRow({ j, mechName, onRepeat }: { j: Job; mechName?: string; onRe
 function KPI({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="min-w-0 px-3 py-3 text-center flex flex-col-reverse">
-      <dt className="text-[11px] font-medium text-steel-500 truncate">{label}</dt>
-      <dd className="font-display text-xl lg:text-2xl font-bold tabular-nums text-steel-900 truncate">{value}</dd>
+      <dt className="text-[11px] font-medium text-ofc-text-3 truncate">{label}</dt>
+      <dd className="font-display text-xl lg:text-2xl font-bold tabular-nums text-ofc-text truncate">{value}</dd>
     </div>
   );
 }

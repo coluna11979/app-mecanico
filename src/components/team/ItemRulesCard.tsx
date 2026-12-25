@@ -55,7 +55,7 @@ export default function ItemRulesCard({ wid }: { wid: string }) {
     const { error } = rows.length ? await supabase.from('commission_item_rules').insert(rows) : { error: null };
     setBusy(false);
     if (error) return toast.error('Não foi possível salvar: ' + error.message);
-    toast.success('Regra salva ✓');
+    toast.success('Regra salva');
     setForm({ keyword: '', mechanic: '', kind: 'percent', amount: '', percent: '10', per: '1' });
     load();
   }
@@ -75,33 +75,33 @@ export default function ItemRulesCard({ wid }: { wid: string }) {
     <div className="card">
       <button type="button" onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-3 text-left">
         <div>
-          <div className="font-bold text-steel-900">⚙️ Regras por item</div>
-          <div className="text-xs text-steel-500">Itens que não dão comissão e exceções em valor fixo ou % (ex.: alinhamento, pneu, cambagem).</div>
+          <div className="font-bold text-ofc-text">Regras por item</div>
+          <div className="text-xs text-ofc-text-3">Itens que não dão comissão e exceções em valor fixo ou % (ex.: alinhamento, pneu, cambagem).</div>
         </div>
-        <span className="text-xs font-semibold text-brand-600 shrink-0">{open ? 'Fechar' : `Ver (${byKeyword.length})`}</span>
+        <span className="text-xs font-semibold text-ofc-info shrink-0">{open ? 'Fechar' : `Ver (${byKeyword.length})`}</span>
       </button>
 
       {open && (
         <div className="mt-4 space-y-4">
-          {rules === null ? <div className="h-16 bg-steel-50 rounded-xl animate-pulse" /> : byKeyword.length === 0 ? (
-            <p className="text-sm text-steel-400">Nenhuma regra: todos os itens seguem {RULE.service}% serviço + peças e {RULE.labor}% mão de obra.</p>
+          {rules === null ? <div className="h-16 bg-ofc-muted/60 rounded-ofc animate-pulse" /> : byKeyword.length === 0 ? (
+            <p className="text-sm text-ofc-text-3">Nenhuma regra: todos os itens seguem {RULE.service}% serviço + peças e {RULE.labor}% mão de obra.</p>
           ) : (
-            <ul className="divide-y divide-steel-100 border border-steel-100 rounded-xl overflow-hidden">
+            <ul className="divide-y divide-ofc-line border border-ofc-line rounded-ofc overflow-hidden">
               {byKeyword.map(([k, list]) => {
                 const base = list.find(r => !r.mechanic_id) ?? list[0];
                 const fixedOnes = list.filter(r => r.mechanic_id && (r.amount > 0 || r.percent > 0));
                 return (
                   <li key={k} className="px-3 py-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="text-sm"><strong>“{base.keyword}”</strong> <span className="text-steel-500">— não dá comissão para ninguém</span></div>
-                      <button onClick={() => remove(base)} className="text-xs text-steel-400 hover:text-alert-600">remover</button>
+                      <div className="text-sm"><strong>“{base.keyword}”</strong> <span className="text-ofc-text-3">— não dá comissão para ninguém</span></div>
+                      <button onClick={() => remove(base)} className="text-xs text-ofc-text-3 hover:text-ofc-danger">remover</button>
                     </div>
                     {fixedOnes.map(r => (
-                      <div key={r.id} className="flex items-center justify-between gap-2 text-xs text-steel-600 mt-1 pl-3">
+                      <div key={r.id} className="flex items-center justify-between gap-2 text-xs text-ofc-text-2 mt-1 pl-3">
                         <span>↳ exceto <strong>{name(r.mechanic_id)}</strong>: {r.percent > 0
                           ? `${r.percent.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% do valor do item`
                           : `${fmtBRL(r.amount)}${r.per_units > 1 ? ` a cada ${r.per_units}` : ' por unidade'}`}</span>
-                        <button onClick={() => remove(r)} className="text-steel-400 hover:text-alert-600">remover</button>
+                        <button onClick={() => remove(r)} className="text-ofc-text-3 hover:text-ofc-danger">remover</button>
                       </div>
                     ))}
                   </li>
@@ -110,16 +110,16 @@ export default function ItemRulesCard({ wid }: { wid: string }) {
             </ul>
           )}
 
-          <div className="rounded-xl bg-steel-50 p-3 space-y-2">
-            <div className="text-xs font-semibold text-steel-700">+ Nova regra</div>
+          <div className="rounded-ofc bg-ofc-muted/60 p-3 space-y-2">
+            <div className="text-xs font-semibold text-ofc-text-2">+ Nova regra</div>
             <div className="grid sm:grid-cols-2 gap-2">
-              <div className="text-[11px] text-steel-500">Serviço ou palavra no nome do item *
+              <div className="text-[11px] text-ofc-text-3">Serviço ou palavra no nome do item *
                 <div className="mt-0.5">
                   <ServiceTitleInput workshopId={wid} className="input !py-2 text-sm w-full" placeholder="Busque na tabela de serviços ou escreva (ex.: alinhamento)"
                     value={form.keyword} onChange={v => setForm(f => ({ ...f, keyword: v }))} />
                 </div>
               </div>
-              <label className="text-[11px] text-steel-500">Quem ganha nesse item (opcional)
+              <label className="text-[11px] text-ofc-text-3">Quem ganha nesse item (opcional)
                 <select className="input !py-2 text-sm mt-0.5" value={form.mechanic} onChange={e => setForm(f => ({ ...f, mechanic: e.target.value }))}>
                   <option value="">Ninguém — só tira da comissão</option>
                   {team.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -130,30 +130,30 @@ export default function ItemRulesCard({ wid }: { wid: string }) {
               <div className="flex gap-1.5">
                 {([['percent', '% do valor do item'], ['fixed', 'Valor fixo (R$)']] as const).map(([k, label]) => (
                   <button key={k} type="button" onClick={() => setForm(f => ({ ...f, kind: k }))}
-                    className={`flex-1 text-xs font-semibold px-3 py-2 rounded-lg border transition ${form.kind === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>{label}</button>
+                    className={`flex-1 text-xs font-semibold px-3 py-2 rounded-lg border transition ${form.kind === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>{label}</button>
                 ))}
               </div>
             )}
             {form.mechanic && form.kind === 'percent' && (
-              <label className="text-[11px] text-steel-500 block">% do valor do item *
+              <label className="text-[11px] text-ofc-text-3 block">% do valor do item *
                 <input className="input !py-2 text-sm mt-0.5 text-right" inputMode="decimal" placeholder="10" value={form.percent}
                   onChange={e => setForm(f => ({ ...f, percent: e.target.value }))} />
               </label>
             )}
             {form.mechanic && form.kind === 'fixed' && (
               <div className="grid grid-cols-2 gap-2">
-                <label className="text-[11px] text-steel-500">Valor fixo (R$) *
+                <label className="text-[11px] text-ofc-text-3">Valor fixo (R$) *
                   <input className="input !py-2 text-sm mt-0.5 text-right" inputMode="decimal" placeholder="0,00" value={form.amount}
                     onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
                     onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) setForm(f => ({ ...f, amount: moneyInput(v) })); }} />
                 </label>
-                <label className="text-[11px] text-steel-500">A cada quantos
+                <label className="text-[11px] text-ofc-text-3">A cada quantos
                   <input className="input !py-2 text-sm mt-0.5 text-right" inputMode="numeric" value={form.per}
                     onChange={e => setForm(f => ({ ...f, per: e.target.value.replace(/\D/g, '') }))} />
                 </label>
               </div>
             )}
-            <p className="text-[11px] text-steel-500">
+            <p className="text-[11px] text-ofc-text-3">
               O item é reconhecido pela palavra no nome dele na OS ou na nota. Use o nome completo quando a palavra puder confundir
               (ex.: “bico de ar”, para não pegar “limpeza de bicos”).
             </p>

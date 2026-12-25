@@ -59,11 +59,11 @@ export default function AbsenceReport({ absences, mechanics }: { absences: Absen
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs text-steel-500">{fmtDay(from)} a {fmtDay(to)}</div>
+        <div className="text-xs text-ofc-text-3">{fmtDay(from)} a {fmtDay(to)}</div>
         <div className="flex flex-wrap gap-1.5">
           {PERIODS.map(p => (
             <button key={p.key} onClick={() => setPeriod(p.key)}
-              className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${period === p.key ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+              className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${period === p.key ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
               {p.label}
             </button>
           ))}
@@ -80,17 +80,17 @@ export default function AbsenceReport({ absences, mechanics }: { absences: Absen
       {/* Afastados agora */}
       {r.open.length > 0 && (
         <div className="card">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500 mb-2">Fora da oficina agora</div>
-          <ul className="divide-y divide-steel-100">
+          <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3 mb-2">Fora da oficina agora</div>
+          <ul className="divide-y divide-ofc-line">
             {r.open.sort((a, b) => (a.expected_return ?? '9999').localeCompare(b.expected_return ?? '9999')).map(a => {
               const rs = returnStatus(a);
               return (
                 <li key={a.id} className="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span>
-                    <Link to={`/oficina/equipe/${a.mechanic_id}`} className="font-semibold hover:text-brand-600">{name(a.mechanic_id)}</Link>
-                    <span className="text-steel-500"> · {ABSENCE_REASONS[a.reason].icon} {ABSENCE_REASONS[a.reason].label} · desde {fmtDay(a.started_on)} ({absenceDays(a)} dias)</span>
+                    <Link to={`/oficina/equipe/${a.mechanic_id}`} className="font-semibold hover:text-ofc-info">{name(a.mechanic_id)}</Link>
+                    <span className="text-ofc-text-3"> · {(() => { const A = ABSENCE_REASONS[a.reason].icon; return <A className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />; })()}{ABSENCE_REASONS[a.reason].label} · desde {fmtDay(a.started_on)} ({absenceDays(a)} dias)</span>
                   </span>
-                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${rs?.late ? 'bg-alert-50 text-alert-700' : 'bg-pending-50 text-pending-800'}`}>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${rs?.late ? 'bg-ofc-danger-soft text-ofc-danger' : 'bg-ofc-warning-soft text-ofc-warning'}`}>
                     {a.expected_return ? `previsão ${fmtDay(a.expected_return)}${rs ? ` · ${rs.text}` : ''}` : 'sem previsão de retorno'}
                   </span>
                 </li>
@@ -103,22 +103,22 @@ export default function AbsenceReport({ absences, mechanics }: { absences: Absen
       <div className="grid lg:grid-cols-3 gap-4">
         {/* Por colaborador */}
         <div className="card lg:col-span-2 !p-0 overflow-x-auto">
-          <div className="px-4 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">Dias afastados por colaborador</div>
+          <div className="px-4 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Dias afastados por colaborador</div>
           {r.people.length === 0 ? (
-            <p className="px-4 pb-4 text-sm text-steel-400">Nenhum afastamento no período.</p>
+            <p className="px-4 pb-4 text-sm text-ofc-text-3">Nenhum afastamento no período.</p>
           ) : (
             <table className="w-full text-sm">
-              <thead className="bg-steel-50 border-y border-steel-100 text-[10px] uppercase tracking-wider text-steel-500">
+              <thead className="bg-ofc-muted/60 border-y border-ofc-line text-[10px] uppercase tracking-wider text-ofc-text-3">
                 <tr><th className="text-left px-4 py-2">Colaborador</th><th className="text-right px-4 py-2">Dias</th><th className="text-right px-4 py-2">Afastamentos</th><th className="text-left px-4 py-2">Motivos</th></tr>
               </thead>
-              <tbody className="divide-y divide-steel-100">
+              <tbody className="divide-y divide-ofc-line">
                 {r.people.map(p => (
                   <tr key={p.id}>
-                    <td className="px-4 py-2.5"><Link to={`/oficina/equipe/${p.id}`} className="font-semibold hover:text-brand-600">{name(p.id)}</Link></td>
+                    <td className="px-4 py-2.5"><Link to={`/oficina/equipe/${p.id}`} className="font-semibold hover:text-ofc-info">{name(p.id)}</Link></td>
                     <td className="px-4 py-2.5 text-right font-bold">{p.days}</td>
                     <td className="px-4 py-2.5 text-right">{p.count}</td>
-                    <td className="px-4 py-2.5 text-xs text-steel-600">
-                      {[...p.reasons.entries()].map(([k, d]) => `${ABSENCE_REASONS[k].icon} ${ABSENCE_REASONS[k].label} (${d}d)`).join(' · ')}
+                    <td className="px-4 py-2.5 text-xs text-ofc-text-2">
+                      {[...p.reasons.entries()].map(([k, d]) => `${ABSENCE_REASONS[k].label} (${d}d)`).join(' · ')}
                     </td>
                   </tr>
                 ))}
@@ -129,14 +129,14 @@ export default function AbsenceReport({ absences, mechanics }: { absences: Absen
 
         {/* Por motivo */}
         <div className="card">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500 mb-3">Por motivo</div>
-          {r.reasons.length === 0 ? <p className="text-sm text-steel-400">—</p> : (
+          <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3 mb-3">Por motivo</div>
+          {r.reasons.length === 0 ? <p className="text-sm text-ofc-text-3">—</p> : (
             <div className="space-y-2.5">
               {r.reasons.map(([k, d]) => (
                 <div key={k}>
-                  <div className="flex justify-between text-sm"><span>{ABSENCE_REASONS[k].icon} {ABSENCE_REASONS[k].label}</span><strong>{d} dias</strong></div>
-                  <div className="h-1.5 rounded-full bg-steel-100 mt-1 overflow-hidden">
-                    <div className="h-full bg-pending-500 rounded-full" style={{ width: `${(d / Math.max(1, r.totalDays)) * 100}%` }} />
+                  <div className="flex justify-between text-sm"><span>{(() => { const A = ABSENCE_REASONS[k].icon; return <A className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />; })()}{ABSENCE_REASONS[k].label}</span><strong>{d} dias</strong></div>
+                  <div className="h-1.5 rounded-full bg-ofc-muted mt-1 overflow-hidden">
+                    <div className="h-full bg-ofc-warning rounded-full" style={{ width: `${(d / Math.max(1, r.totalDays)) * 100}%` }} />
                   </div>
                 </div>
               ))}
@@ -148,28 +148,28 @@ export default function AbsenceReport({ absences, mechanics }: { absences: Absen
       {/* Lista do período */}
       {r.inPeriod.length > 0 && (
         <div className="card !p-0 overflow-x-auto">
-          <div className="px-4 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">Afastamentos no período</div>
+          <div className="px-4 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Afastamentos no período</div>
           <table className="w-full text-sm">
-            <thead className="bg-steel-50 border-y border-steel-100 text-[10px] uppercase tracking-wider text-steel-500">
+            <thead className="bg-ofc-muted/60 border-y border-ofc-line text-[10px] uppercase tracking-wider text-ofc-text-3">
               <tr>
                 <th className="text-left px-4 py-2">Colaborador</th><th className="text-left px-4 py-2">Motivo</th>
                 <th className="text-left px-4 py-2">Afastamento</th><th className="text-left px-4 py-2">Previsão</th>
                 <th className="text-left px-4 py-2">Retorno</th><th className="text-right px-4 py-2">Dias</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-steel-100">
+            <tbody className="divide-y divide-ofc-line">
               {r.inPeriod.map(({ a }) => {
                 const lateDays = a.returned_on && a.expected_return && a.returned_on > a.expected_return
                   ? Math.round((new Date(`${a.returned_on}T00:00:00`).getTime() - new Date(`${a.expected_return}T00:00:00`).getTime()) / 86400000) : 0;
                 return (
                   <tr key={a.id}>
                     <td className="px-4 py-2.5 font-semibold">{name(a.mechanic_id)}</td>
-                    <td className="px-4 py-2.5">{ABSENCE_REASONS[a.reason].icon} {ABSENCE_REASONS[a.reason].label}</td>
+                    <td className="px-4 py-2.5">{(() => { const A = ABSENCE_REASONS[a.reason].icon; return <A className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />; })()}{ABSENCE_REASONS[a.reason].label}</td>
                     <td className="px-4 py-2.5">{fmtDay(a.started_on)}</td>
                     <td className="px-4 py-2.5">{fmtDay(a.expected_return)}</td>
                     <td className="px-4 py-2.5">
-                      {a.returned_on ? fmtDay(a.returned_on) : <span className="text-pending-800 font-semibold">afastado</span>}
-                      {lateDays > 0 && <span className="block text-[10px] text-alert-600">{lateDays} dia(s) após o previsto</span>}
+                      {a.returned_on ? fmtDay(a.returned_on) : <span className="text-ofc-warning font-semibold">afastado</span>}
+                      {lateDays > 0 && <span className="block text-[10px] text-ofc-danger">{lateDays} dia(s) após o previsto</span>}
                     </td>
                     <td className="px-4 py-2.5 text-right font-bold">{absenceDays(a)}</td>
                   </tr>
@@ -179,7 +179,7 @@ export default function AbsenceReport({ absences, mechanics }: { absences: Absen
           </table>
         </div>
       )}
-      <p className="text-[11px] text-steel-400">Dias corridos. O dia da saída conta; o dia do retorno não. "Dias no período" conta só os dias que caem dentro das datas escolhidas.</p>
+      <p className="text-[11px] text-ofc-text-3">Dias corridos. O dia da saída conta; o dia do retorno não. "Dias no período" conta só os dias que caem dentro das datas escolhidas.</p>
     </div>
   );
 }
@@ -187,8 +187,8 @@ export default function AbsenceReport({ absences, mechanics }: { absences: Absen
 function Stat({ label, value, alert = false }: { label: string; value: number; alert?: boolean }) {
   return (
     <div className="card">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">{label}</div>
-      <div className={`text-2xl font-bold mt-1 ${alert ? 'text-alert-600' : 'text-steel-900'}`}>{value}</div>
+      <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">{label}</div>
+      <div className={`text-2xl font-bold mt-1 ${alert ? 'text-ofc-danger' : 'text-ofc-text'}`}>{value}</div>
     </div>
   );
 }

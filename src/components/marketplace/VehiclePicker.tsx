@@ -91,24 +91,24 @@ export default function VehiclePicker({ value, onChange, icon, workshopId, canLo
     <div className="space-y-2">
       {/* Placa no formato Mercosul */}
       <div className="flex items-stretch gap-2 flex-wrap">
-        <div className="w-[190px] shrink-0 rounded-xl border-2 border-steel-800 bg-white overflow-hidden focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/25 transition">
+        <div className="w-[190px] shrink-0 rounded-ofc border-2 border-ofc-navy bg-ofc-surface overflow-hidden focus-within:border-ofc-primary/40 focus-within:ring-2 focus-within:ring-brand-500/25 transition">
           <div className="bg-[#1D3F94] text-white text-[10px] font-bold text-center leading-[16px]" aria-hidden>BRASIL</div>
-          <input className="w-full h-11 px-2 bg-transparent text-center font-display text-xl font-bold uppercase text-steel-900 outline-none placeholder:text-steel-300"
+          <input className="w-full h-11 px-2 bg-transparent text-center font-display text-xl font-bold uppercase text-ofc-text outline-none placeholder:text-ofc-text-3"
             placeholder="ABC1D23" autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-label="Placa (opcional)"
             value={v.plate} onChange={e => typePlate(e.target.value)} />
         </div>
         <div className="flex-1 min-w-[130px] flex items-center text-[13px] leading-snug" aria-live="polite">
           {plateState?.kind === 'ask' ? (
             <button type="button" onClick={() => query(plate, true)}
-              className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-xl border border-brand-300 bg-white text-brand-700 text-sm font-bold hover:bg-brand-50 active:scale-[0.98] transition">
+              className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-ofc border border-ofc-primary/40 bg-ofc-surface text-ofc-info text-sm font-bold hover:bg-ofc-primary-soft active:scale-[0.98] transition">
               <IconSearch className="w-4 h-4" />Buscar carro
             </button>
           ) : plateState?.kind === 'found' ? (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-signal-700 animate-rise"><IconCheck className="w-4 h-4 shrink-0" />{plateState.text}</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-ofc-success animate-rise"><IconCheck className="w-4 h-4 shrink-0" />{plateState.text}</span>
           ) : plateState ? (
-            <span className={plateState.kind === 'miss' ? 'text-pending-700' : 'text-steel-600 animate-pulse'}>{plateState.text}</span>
+            <span className={plateState.kind === 'miss' ? 'text-ofc-warning' : 'text-ofc-text-2 animate-pulse'}>{plateState.text}</span>
           ) : (
-            <span className="text-steel-500">{canLookup ? 'Digite a placa e o carro aparece sozinho.' : 'Opcional. Se o carro já é de um cliente seu, ele aparece sozinho.'}</span>
+            <span className="text-ofc-text-3">{canLookup ? 'Digite a placa e o carro aparece sozinho.' : 'Opcional. Se o carro já é de um cliente seu, ele aparece sozinho.'}</span>
           )}
         </div>
       </div>
@@ -120,16 +120,16 @@ export default function VehiclePicker({ value, onChange, icon, workshopId, canLo
             onFocus={() => { setRecent(recentModels()); setFocus(true); }} onBlur={() => { setTimeout(() => setFocus(false), 150); if (v.model.trim()) rememberModel(v.model); }} />
           {/* Abre para baixo, por cima do resto do formulário */}
           {suggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border border-steel-200 bg-white shadow-xl overflow-hidden">
-              {!typed && <div className="px-4 pt-2.5 pb-1 text-[11px] font-bold uppercase tracking-widest text-steel-400">Recentes</div>}
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-ofc border border-ofc-line bg-ofc-surface shadow-ofc-pop overflow-hidden">
+              {!typed && <div className="px-4 pt-2.5 pb-1 text-[11px] font-bold uppercase tracking-widest text-ofc-text-3">Recentes</div>}
               {suggestions.map(m => (
                 // onMouseDown: escolhe antes do blur do campo esconder a lista
                 <button key={m} type="button" onMouseDown={e => { e.preventDefault(); pick(m); }}
-                  className="w-full min-h-[48px] px-4 flex items-center gap-3 text-left border-t first:border-t-0 border-steel-100 hover:bg-steel-50 active:bg-brand-50">
-                  <span className="h-8 w-8 shrink-0 rounded-full bg-steel-100 text-steel-500 grid place-items-center" aria-hidden>
+                  className="w-full min-h-[48px] px-4 flex items-center gap-3 text-left border-t first:border-t-0 border-ofc-line hover:bg-ofc-muted/60 active:bg-ofc-primary-soft">
+                  <span className="h-8 w-8 shrink-0 rounded-full bg-ofc-muted text-ofc-text-3 grid place-items-center" aria-hidden>
                     <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2"/></svg>
                   </span>
-                  <span className="text-sm font-semibold text-steel-900 truncate">{m}</span>
+                  <span className="text-sm font-semibold text-ofc-text truncate">{m}</span>
                 </button>
               ))}
             </div>

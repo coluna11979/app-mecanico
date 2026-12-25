@@ -26,10 +26,10 @@ const fmtD = (s: string) => new Date(`${s.slice(0, 10)}T12:00:00`).toLocaleDateS
 type Sum = { items: number; units: number; value: number };
 function SumCard({ title, tone, s, hint }: { title: string; tone: string; s: Sum; hint?: string }) {
   return (
-    <div className={`rounded-2xl border p-4 ${tone}`}>
-      <div className="text-[11px] font-bold uppercase tracking-wider text-steel-500">{title}</div>
+    <div className={`rounded-ofc-card border p-4 ${tone}`}>
+      <div className="text-[11px] font-bold uppercase tracking-wider text-ofc-text-3">{title}</div>
       <div className="text-2xl font-bold mt-1">{fmtBRL(s.value)}</div>
-      <div className="text-xs text-steel-500 mt-0.5">{hint ?? `${fmtQty(s.units)} unidade(s) · ${s.items} peça(s) diferentes`}</div>
+      <div className="text-xs text-ofc-text-3 mt-0.5">{hint ?? `${fmtQty(s.units)} unidade(s) · ${s.items} peça(s) diferentes`}</div>
     </div>
   );
 }
@@ -57,7 +57,7 @@ function EditTransferModal({ row, partName, unit, storeName, isOut, onClose, onS
     });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success('Transferência atualizada ✓');
+    toast.success('Transferência atualizada');
     onSaved();
   }
 
@@ -69,10 +69,10 @@ function EditTransferModal({ row, partName, unit, storeName, isOut, onClose, onS
       </>}>
       <div>
         <div className="text-sm font-semibold">{partName}</div>
-        <div className="text-xs text-steel-500">{fmtQty(row.qty)} {unit} {isOut ? 'enviada(s) para' : 'recebida(s) de'} {storeName} · {fmtD(row.created_at)}</div>
+        <div className="text-xs text-ofc-text-3">{fmtQty(row.qty)} {unit} {isOut ? 'enviada(s) para' : 'recebida(s) de'} {storeName} · {fmtD(row.created_at)}</div>
       </div>
       {locked && (
-        <div className="rounded-xl bg-pending-50 border border-pending-100 px-3 py-2 text-xs text-pending-800">
+        <div className="rounded-ofc bg-ofc-warning-soft border border-ofc-warning/30 px-3 py-2 text-xs text-ofc-warning">
           Esta transferência já foi paga em Contas a pagar. Desfaça o pagamento lá para poder editar.
         </div>
       )}
@@ -82,19 +82,19 @@ function EditTransferModal({ row, partName, unit, storeName, isOut, onClose, onS
           <div className="grid grid-cols-2 gap-2">
             {SETTLEMENTS.map(x => (
               <button key={x.value} type="button" onClick={() => setHow(x.value)}
-                className={`text-left rounded-xl border px-3 py-2 transition ${how === x.value ? 'border-steel-900 bg-steel-50 ring-1 ring-steel-900' : 'border-steel-200 bg-white'}`}>
-                <div className="text-sm font-semibold">{x.icon} {x.label}</div>
+                className={`text-left rounded-ofc border px-3 py-2 transition ${how === x.value ? 'border-ofc-navy bg-ofc-muted/60 ring-1 ring-steel-900' : 'border-ofc-line bg-ofc-surface'}`}>
+                <div className="text-sm font-semibold"><x.icon className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />{x.label}</div>
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-steel-500 mt-1.5">{cfg.hint}</p>
+          <p className="text-[11px] text-ofc-text-3 mt-1.5">{cfg.hint}</p>
         </div>
         {how !== 'sem_cobranca' && (
           <div>
             <label className="label">Preço do repasse (por {unit})</label>
             <input className="input text-right" inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} />
-            <div className="rounded-xl bg-steel-50 border border-steel-100 px-3 py-2 text-sm flex justify-between mt-2">
-              <span className="text-steel-600">{fmtQty(row.qty)} × {fmtBRL(Number.isFinite(unitPrice) ? unitPrice : 0)}</span><strong>{fmtBRL(total)}</strong>
+            <div className="rounded-ofc bg-ofc-muted/60 border border-ofc-line px-3 py-2 text-sm flex justify-between mt-2">
+              <span className="text-ofc-text-2">{fmtQty(row.qty)} × {fmtBRL(Number.isFinite(unitPrice) ? unitPrice : 0)}</span><strong>{fmtBRL(total)}</strong>
             </div>
           </div>
         )}
@@ -109,7 +109,7 @@ function EditTransferModal({ row, partName, unit, storeName, isOut, onClose, onS
           <input className="input" value={note} onChange={e => setNote(e.target.value)} placeholder="Ex.: pedido do balcão da outra loja" />
         </div>
       </fieldset>
-      <p className="text-[11px] text-steel-400">Aqui só muda a parte financeira. O estoque e a quantidade não mudam: para corrigir a quantidade, faça uma transferência de volta.</p>
+      <p className="text-[11px] text-ofc-text-3">Aqui só muda a parte financeira. O estoque e a quantidade não mudam: para corrigir a quantidade, faça uma transferência de volta.</p>
     </Sheet>
   );
 }
@@ -191,7 +191,7 @@ export default function TransferenciasEstoque() {
     const { error } = await supabase.rpc('stock_transfer_settle', { p_ids: [...picked], p_how: how, p_date: howDate });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success('Acerto registrado ✓');
+    toast.success('Acerto registrado');
     load();
   }
   async function unsettle(id: string) {
@@ -202,13 +202,13 @@ export default function TransferenciasEstoque() {
   }
 
   function status(r: Row) {
-    if (r.settlement === 'sem_cobranca') return { text: 'Sem cobrança', cls: 'bg-steel-100 text-steel-600' };
-    if (r.settled_at) return { text: r.settlement === 'conta_a_pagar' ? 'Paga' : r.settlement === 'troca' ? 'Devolvida' : 'Acertada', cls: 'bg-signal-50 text-signal-700' };
+    if (r.settlement === 'sem_cobranca') return { text: 'Sem cobrança', cls: 'bg-ofc-muted text-ofc-text-2' };
+    if (r.settled_at) return { text: r.settlement === 'conta_a_pagar' ? 'Paga' : r.settlement === 'troca' ? 'Devolvida' : 'Acertada', cls: 'bg-ofc-success-soft text-ofc-success' };
     if (r.settlement === 'conta_a_pagar' && r.due_date) {
       const late = r.due_date < iso(new Date());
-      return { text: `${late ? 'Venceu' : 'Vence'} ${fmtD(r.due_date)}`, cls: late ? 'bg-alert-50 text-alert-700' : 'bg-pending-50 text-pending-800' };
+      return { text: `${late ? 'Venceu' : 'Vence'} ${fmtD(r.due_date)}`, cls: late ? 'bg-ofc-danger-soft text-ofc-danger' : 'bg-ofc-warning-soft text-ofc-warning' };
     }
-    return { text: r.settlement === 'troca' ? 'Aguardando peça' : 'Em aberto', cls: 'bg-pending-50 text-pending-800' };
+    return { text: r.settlement === 'troca' ? 'Aguardando peça' : 'Em aberto', cls: 'bg-ofc-warning-soft text-ofc-warning' };
   }
 
   function exportCsv() {
@@ -231,14 +231,14 @@ export default function TransferenciasEstoque() {
   const preset = (d: number) => { setFrom(iso(new Date(Date.now() - d * 86400000))); setTo(iso(new Date())); };
   const activePreset = PRESETS.find(p => to === iso(new Date()) && from === iso(new Date(Date.now() - p.d * 86400000)))?.d;
 
-  if (!access.pecas) return <WorkshopLayout><div className="max-w-md mx-auto card text-center py-12 text-sm text-steel-500">Pede a permissão “Peças e estoque”.</div></WorkshopLayout>;
+  if (!access.pecas) return <WorkshopLayout><div className="max-w-md mx-auto card text-center py-12 text-sm text-ofc-text-3">Pede a permissão “Peças e estoque”.</div></WorkshopLayout>;
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-4 pb-24">
+      <div className="ofc-os max-w-6xl mx-auto space-y-4 pb-24">
         <StockTabs title="Transferências entre lojas" subtitle={`O que ${currentWorkshop?.business_name ?? 'esta loja'} enviou e recebeu das outras lojas, e o que falta acertar.`}
           actions={<>
-            <Link to="/oficina/pecas" className="btn-ghost border border-steel-200 text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Peças</Link>
+            <Link to="/oficina/pecas" className="btn-ghost border border-ofc-line text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Peças</Link>
             <button className="btn-primary text-sm !py-2" onClick={exportCsv} disabled={!list.length}><DownloadIcon className="w-4 h-4" aria-hidden />Baixar planilha</button>
           </>} />
 
@@ -247,15 +247,15 @@ export default function TransferenciasEstoque() {
           <div className="flex flex-wrap items-center gap-2">
             {PRESETS.map(p => (
               <button key={p.d} onClick={() => preset(p.d)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${activePreset === p.d ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>{p.l}</button>
+                className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${activePreset === p.d ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>{p.l}</button>
             ))}
-            <span className="flex items-center gap-1.5 text-xs text-steel-500 sm:ml-auto">
+            <span className="flex items-center gap-1.5 text-xs text-ofc-text-3 sm:ml-auto">
               de <input type="date" className="input !py-1.5 !w-auto text-sm" value={from} max={to} onChange={e => e.target.value && setFrom(e.target.value)} />
               até <input type="date" className="input !py-1.5 !w-auto text-sm" value={to} min={from} onChange={e => e.target.value && setTo(e.target.value)} />
             </span>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
-            <input className="input flex-1" placeholder="🔍 Buscar peça ou código" value={q} onChange={e => setQ(e.target.value)} />
+            <input className="input flex-1" placeholder="Buscar peça ou código" value={q} onChange={e => setQ(e.target.value)} />
             <select className="input !py-2 sm:!w-auto text-sm" value={dir} onChange={e => setDir(e.target.value as typeof dir)}>
               <option value="todas">Enviadas e recebidas</option>
               <option value="out">Só enviadas</option>
@@ -276,27 +276,27 @@ export default function TransferenciasEstoque() {
         </div>
 
         {rows === null ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">{[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">{[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : (
           <>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <SumCard title="Enviadas" tone="bg-white border-steel-200" s={sent} />
-              <SumCard title="Recebidas" tone="bg-white border-steel-200" s={got} />
-              <SumCard title="A receber" tone="bg-signal-50/60 border-signal-100" s={toReceive} hint={`${toReceive.items} peça(s) enviadas ainda sem acerto`} />
-              <SumCard title="A pagar" tone="bg-alert-50/60 border-alert-100" s={toPay} hint={`${toPay.items} peça(s) recebidas ainda sem acerto`} />
+              <SumCard title="Enviadas" tone="bg-ofc-surface border-ofc-line" s={sent} />
+              <SumCard title="Recebidas" tone="bg-ofc-surface border-ofc-line" s={got} />
+              <SumCard title="A receber" tone="bg-ofc-success-soft border-ofc-success/30" s={toReceive} hint={`${toReceive.items} peça(s) enviadas ainda sem acerto`} />
+              <SumCard title="A pagar" tone="bg-ofc-danger-soft border-ofc-danger/30" s={toPay} hint={`${toPay.items} peça(s) recebidas ainda sem acerto`} />
             </div>
 
             {byStore.length > 0 && (
               <div className="card !p-0 overflow-hidden">
-                <div className="px-5 py-2 bg-steel-50 border-b border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider">Por loja</div>
-                <ul className="divide-y divide-steel-100 text-sm">
+                <div className="px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">Por loja</div>
+                <ul className="divide-y divide-ofc-line text-sm">
                   {byStore.map(([name, v]) => {
                     const net = v.recv - v.pay;
                     return (
                       <li key={name} className="px-5 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                         <strong>{name}</strong>
-                        <span className="text-steel-600 text-xs sm:text-sm">enviou {fmtBRL(v.sent)} · recebeu {fmtBRL(v.got)}</span>
-                        <span className={`font-semibold ${net > 0 ? 'text-signal-700' : net < 0 ? 'text-alert-600' : 'text-steel-400'}`}>
+                        <span className="text-ofc-text-2 text-xs sm:text-sm">enviou {fmtBRL(v.sent)} · recebeu {fmtBRL(v.got)}</span>
+                        <span className={`font-semibold ${net > 0 ? 'text-ofc-success' : net < 0 ? 'text-ofc-danger' : 'text-ofc-text-3'}`}>
                           {net > 0 ? `${name} deve ${fmtBRL(net)}` : net < 0 ? `Deve ${fmtBRL(-net)} para ${name}` : 'Nada em aberto'}
                         </span>
                       </li>
@@ -307,35 +307,35 @@ export default function TransferenciasEstoque() {
             )}
 
             {list.length === 0 ? (
-              <div className="card text-center py-10 text-sm text-steel-500">Nenhuma transferência neste período.</div>
+              <div className="card text-center py-10 text-sm text-ofc-text-3">Nenhuma transferência neste período.</div>
             ) : (
               <div className="card !p-0 overflow-hidden">
-                <div className="hidden md:grid grid-cols-[28px_100px_minmax(0,1fr)_100px_130px_80px_100px_150px] gap-3 px-5 py-2 bg-steel-50 border-b border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider">
+                <div className="hidden md:grid grid-cols-[28px_100px_minmax(0,1fr)_100px_130px_80px_100px_150px] gap-3 px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">
                   <div /><div>Data</div><div>Peça</div><div>Movimento</div><div>Loja</div><div className="text-right">Qtd.</div><div className="text-right">Valor</div><div>Acerto</div>
                 </div>
-                <ul className="divide-y divide-steel-100">
+                <ul className="divide-y divide-ofc-line">
                   {list.map(r => {
                     const out = isOut(r), d = new Date(r.created_at), p = partOf(r), st = status(r), hw = howLabel(r);
                     return (
-                      <li key={r.id} className={`grid grid-cols-[28px_1fr] md:grid-cols-[28px_100px_minmax(0,1fr)_100px_130px_80px_100px_150px] gap-x-3 gap-y-1 px-5 py-2.5 items-center text-sm ${picked.has(r.id) ? 'bg-signal-50/40' : ''}`}>
+                      <li key={r.id} className={`grid grid-cols-[28px_1fr] md:grid-cols-[28px_100px_minmax(0,1fr)_100px_130px_80px_100px_150px] gap-x-3 gap-y-1 px-5 py-2.5 items-center text-sm ${picked.has(r.id) ? 'bg-ofc-success-soft' : ''}`}>
                         <div>{pickable(r) && <input type="checkbox" className="h-4 w-4" checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label="Selecionar para o acerto" />}</div>
-                        <div className="text-xs text-steel-500">{d.toLocaleDateString('pt-BR')}<span className="text-steel-400"> {d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span></div>
+                        <div className="text-xs text-ofc-text-3">{d.toLocaleDateString('pt-BR')}<span className="text-ofc-text-3"> {d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span></div>
                         <div className="col-start-2 md:col-start-auto min-w-0">
                           <div className="font-semibold truncate">{p?.name ?? 'Peça removida'}</div>
-                          <div className="text-[11px] text-steel-500 truncate">{[p?.code, p && partCategory(p.category).label, r.note].filter(Boolean).join(' · ')}</div>
+                          <div className="text-[11px] text-ofc-text-3 truncate">{[p?.code, p && partCategory(p.category).label, r.note].filter(Boolean).join(' · ')}</div>
                         </div>
-                        <div className="col-start-2 md:col-start-auto"><span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${out ? 'bg-alert-50 text-alert-700' : 'bg-signal-50 text-signal-700'}`}>{out ? '↑ Enviada' : '↓ Recebida'}</span></div>
-                        <div className="col-start-2 md:col-start-auto text-steel-600 truncate">{out ? 'para ' : 'de '}{otherName(r)}</div>
-                        <div className={`col-start-2 md:col-start-auto md:text-right font-semibold ${out ? 'text-alert-600' : 'text-signal-700'}`}>{out ? '−' : '+'}{fmtQty(r.qty)} {p?.unit}</div>
-                        <div className="col-start-2 md:col-start-auto md:text-right text-steel-700">{priced(r) ? fmtBRL(Number(r.total)) : <span className="text-steel-300">—</span>}</div>
+                        <div className="col-start-2 md:col-start-auto"><span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${out ? 'bg-ofc-danger-soft text-ofc-danger' : 'bg-ofc-success-soft text-ofc-success'}`}>{out ? '↑ Enviada' : '↓ Recebida'}</span></div>
+                        <div className="col-start-2 md:col-start-auto text-ofc-text-2 truncate">{out ? 'para ' : 'de '}{otherName(r)}</div>
+                        <div className={`col-start-2 md:col-start-auto md:text-right font-semibold ${out ? 'text-ofc-danger' : 'text-ofc-success'}`}>{out ? '−' : '+'}{fmtQty(r.qty)} {p?.unit}</div>
+                        <div className="col-start-2 md:col-start-auto md:text-right text-ofc-text-2">{priced(r) ? fmtBRL(Number(r.total)) : <span className="text-ofc-text-3">—</span>}</div>
                         <div className="col-start-2 md:col-start-auto min-w-0">
-                          <div className="text-xs text-steel-500">{hw.icon} {hw.label}</div>
+                          <div className="text-xs text-ofc-text-3"><hw.icon className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />{hw.label}</div>
                           <span className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${st.cls}`}>{st.text}</span>
-                          <button onClick={() => setEditing(r)} className="ml-1.5 text-[11px] font-semibold text-brand-700 hover:underline">✏️ editar</button>
+                          <button onClick={() => setEditing(r)} className="ml-1.5 text-[11px] font-semibold text-ofc-info hover:underline">editar</button>
                           {r.settled_at && (r.settlement === 'conta_corrente' || r.settlement === 'troca') && (
-                            <button onClick={() => unsettle(r.id)} className="ml-1.5 text-[11px] text-steel-400 hover:text-alert-600 underline">desfazer</button>
+                            <button onClick={() => unsettle(r.id)} className="ml-1.5 text-[11px] text-ofc-text-3 hover:text-ofc-danger underline">desfazer</button>
                           )}
-                          {r.settled_at && r.settlement !== 'sem_cobranca' && <div className="text-[11px] text-steel-400 truncate">{fmtD(r.settled_at)}{r.settled_how ? ` · ${r.settled_how}` : ''}</div>}
+                          {r.settled_at && r.settlement !== 'sem_cobranca' && <div className="text-[11px] text-ofc-text-3 truncate">{fmtD(r.settled_at)}{r.settled_how ? ` · ${r.settled_how}` : ''}</div>}
                         </div>
                       </li>
                     );
@@ -354,13 +354,13 @@ export default function TransferenciasEstoque() {
 
       {/* Acerto (aparece ao marcar transferências em aberto) */}
       {picked.size > 0 && (
-        <div className="fixed bottom-[60px] lg:bottom-0 inset-x-0 lg:left-64 z-30 border-t border-steel-200 bg-white/95 backdrop-blur px-4 py-3">
+        <div className="fixed bottom-[60px] lg:bottom-0 inset-x-0 lg:left-64 z-30 border-t border-ofc-line bg-ofc-surface/95 backdrop-blur px-4 py-3">
           <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm">
               <strong>{picked.size}</strong> selecionada{picked.size === 1 ? '' : 's'} ·{' '}
               {Math.abs(pickedNet) < 0.005 ? <strong>troca equilibrada</strong>
-                : pickedNet > 0 ? <>a loja da frente deve <strong className="text-signal-700">{fmtBRL(pickedNet)}</strong></> : <>você deve <strong className="text-alert-600">{fmtBRL(-pickedNet)}</strong></>}
-              <span className="block text-[11px] text-steel-400">Enviadas e recebidas se compensam: só a diferença precisa ser paga.</span>
+                : pickedNet > 0 ? <>a loja da frente deve <strong className="text-ofc-success">{fmtBRL(pickedNet)}</strong></> : <>você deve <strong className="text-ofc-danger">{fmtBRL(-pickedNet)}</strong></>}
+              <span className="block text-[11px] text-ofc-text-3">Enviadas e recebidas se compensam: só a diferença precisa ser paga.</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <select className="input !py-2 !w-auto text-sm" value={how} onChange={e => setHow(e.target.value)}>{HOWS.map(h => <option key={h}>{h}</option>)}</select>

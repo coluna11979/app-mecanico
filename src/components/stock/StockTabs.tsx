@@ -30,11 +30,11 @@ export default function StockTabs({ title, subtitle, actions }: { title: string;
     <div className="space-y-3">
       <PageHeader eyebrow="Estoque e compras" title={title} subtitle={subtitle} actions={actions} />
       {tabs.length > 1 && (
-        <nav className="flex gap-1 border-b border-steel-200 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto overflow-y-hidden no-scrollbar">
+        <nav className="flex gap-1 border-b border-ofc-line -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto overflow-y-hidden no-scrollbar">
           {tabs.map(t => (
             <NavLink key={t.to} to={t.to} end
               className={({ isActive }) => `shrink-0 px-3 sm:px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition ${
-                isActive ? 'border-steel-900 text-steel-900' : 'border-transparent text-steel-500 hover:text-steel-800'}`}>
+                isActive ? 'border-ofc-navy text-ofc-text' : 'border-transparent text-ofc-text-3 hover:text-ofc-text'}`}>
               {t.label}
             </NavLink>
           ))}

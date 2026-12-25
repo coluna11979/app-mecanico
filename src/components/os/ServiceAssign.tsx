@@ -33,13 +33,13 @@ export default function ServiceAssign({ items, team, osMechanicId, onChanged }: 
   }
 
   return (
-    <div className="rounded-xl border border-steel-200 divide-y divide-steel-100 mb-4">
-      <div className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">Quem vai fazer cada serviço</div>
+    <div className="rounded-ofc border border-ofc-line divide-y divide-ofc-line mb-4">
+      <div className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Quem vai fazer cada serviço</div>
       {services.map(i => (
         <div key={i.id} className="px-4 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <div className="flex-1 min-w-[160px]">
-            <div className="text-sm font-medium text-steel-800 truncate">{i.description}</div>
-            <div className="text-xs text-steel-500">{fmtBRL(Number(i.quantity) * Number(i.unit_price))}</div>
+            <div className="text-sm font-medium text-ofc-text truncate">{i.description}</div>
+            <div className="text-xs text-ofc-text-3">{fmtBRL(Number(i.quantity) * Number(i.unit_price))}</div>
           </div>
           <select className="input !py-1.5 !px-2 !w-auto text-sm" value={valueOf(i)} disabled={busy === i.id}
             onChange={e => assign(i, e.target.value)}>

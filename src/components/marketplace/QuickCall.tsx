@@ -1,3 +1,4 @@
+import { Bell as LcBell } from 'lucide-react';
 import { useState } from 'react';
 import { useStoredOpen } from '@/hooks/useStoredOpen';
 import { formatBRL } from '@/lib/payment';
@@ -69,30 +70,30 @@ export function QuickCall({ mechanics, disabled, onShortcut, compact, storageKey
   const pickedList = picked.map(l => SERVICE_SHORTCUTS.find(s => s.label === l)!).filter(Boolean);
 
   return (
-    <section className="mb-3 rounded-xl bg-white border border-steel-200 overflow-hidden">
+    <section className="mb-3 rounded-ofc bg-ofc-surface border border-ofc-line overflow-hidden">
       {/* Disponíveis agora */}
       {!compact && (
-      <div className="px-4 py-3.5 flex items-center gap-3 border-b border-steel-100">
+      <div className="px-4 py-3.5 flex items-center gap-3 border-b border-ofc-line">
         {n > 0 ? (
           <div className="flex -space-x-2 shrink-0" aria-hidden>
             {mechanics.slice(0, 3).map(m => (
-              <span key={m.id} className="h-9 w-9 rounded-full bg-brand-50 ring-2 ring-white grid place-items-center text-[11px] font-bold text-brand-700">
+              <span key={m.id} className="h-9 w-9 rounded-full bg-ofc-primary-soft ring-2 ring-white grid place-items-center text-[11px] font-bold text-ofc-info">
                 {initials(m.name)}
               </span>
             ))}
             {n > 3 && (
-              <span className="h-9 w-9 rounded-full bg-steel-100 ring-2 ring-white grid place-items-center text-[11px] font-bold text-steel-600">+{n - 3}</span>
+              <span className="h-9 w-9 rounded-full bg-ofc-muted ring-2 ring-white grid place-items-center text-[11px] font-bold text-ofc-text-2">+{n - 3}</span>
             )}
           </div>
         ) : (
-          <span className="h-9 w-9 rounded-full bg-steel-100 grid place-items-center shrink-0" aria-hidden>🔔</span>
+          <span className="h-9 w-9 rounded-full bg-ofc-muted grid place-items-center shrink-0" aria-hidden><LcBell className="w-4 h-4" aria-hidden /></span>
         )}
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 font-semibold text-steel-900 text-[15px] leading-tight">
-            {n > 0 && <span className="h-2 w-2 rounded-full bg-signal-500 animate-pulse-soft shrink-0" />}
+          <div className="flex items-center gap-1.5 font-semibold text-ofc-text text-[15px] leading-tight">
+            {n > 0 && <span className="h-2 w-2 rounded-full bg-ofc-success animate-pulse-soft shrink-0" />}
             {n > 0 ? `${n} ${n === 1 ? 'mecânico disponível' : 'mecânicos disponíveis'} agora` : 'Publique e avisamos os mecânicos'}
           </div>
-          <div className="text-xs text-steel-500 mt-0.5">
+          <div className="text-xs text-ofc-text-3 mt-0.5">
             {n > 0
               ? [avgRating != null && `★ ${avgRating.toFixed(1)} em média`,
                  rates.length && (Math.min(...rates) === Math.max(...rates)
@@ -107,23 +108,23 @@ export function QuickCall({ mechanics, disabled, onShortcut, compact, storageKey
 
       {collapsible && (
         <button type="button" onClick={toggleOpen} aria-expanded={open}
-          className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-steel-50 transition">
-          <IconWrench className="w-5 h-5 shrink-0 text-steel-400" />
+          className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-ofc-muted/60 transition">
+          <IconWrench className="w-5 h-5 shrink-0 text-ofc-text-3" />
           <span className="flex-1 min-w-0">
-            <span className="block font-semibold text-steel-900">Atalhos de serviço</span>
-            <span className="block text-xs text-steel-500 mt-0.5">Os mais pedidos, com a descrição pronta</span>
+            <span className="block font-semibold text-ofc-text">Atalhos de serviço</span>
+            <span className="block text-xs text-ofc-text-3 mt-0.5">Os mais pedidos, com a descrição pronta</span>
           </span>
           
-          <IconChevronDown className={`w-4 h-4 text-steel-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+          <IconChevronDown className={`w-4 h-4 text-ofc-text-3 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       )}
 
       {/* Atalhos: toque para marcar (um ou vários) e "Continuar" abre a demanda pronta */}
       {open && (
-      <div className={`px-4 pb-4 ${collapsible ? 'pt-1 border-t border-steel-100' : 'pt-3'}`}>
+      <div className={`px-4 pb-4 ${collapsible ? 'pt-1 border-t border-ofc-line' : 'pt-3'}`}>
         <div className={`flex items-baseline gap-2 mb-2 ${collapsible ? 'justify-end pt-2' : 'justify-between'}`}>
-          {!collapsible && <div className="text-[11px] font-bold uppercase tracking-widest text-steel-500">Do que você precisa?</div>}
-          <div className="text-[11px] text-steel-500">{picked.length ? `${picked.length} marcado${picked.length > 1 ? 's' : ''}` : 'marque um ou vários'}</div>
+          {!collapsible && <div className="text-[11px] font-bold uppercase tracking-widest text-ofc-text-3">Do que você precisa?</div>}
+          <div className="text-[11px] text-ofc-text-3">{picked.length ? `${picked.length} marcado${picked.length > 1 ? 's' : ''}` : 'marque um ou vários'}</div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {SERVICE_SHORTCUTS.map(s => {
@@ -135,13 +136,13 @@ export function QuickCall({ mechanics, disabled, onShortcut, compact, storageKey
               disabled={disabled}
               onClick={() => toggle(s.label)}
               aria-pressed={on}
-              className={`relative min-h-[52px] flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left active:scale-[0.98] transition disabled:opacity-50 ${
-                on ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-steel-200 hover:border-brand-300'}`}
+              className={`relative min-h-[52px] flex items-center gap-2.5 rounded-ofc border px-3 py-2 text-left active:scale-[0.98] transition disabled:opacity-50 ${
+                on ? 'border-ofc-primary/40 bg-ofc-primary-soft ring-1 ring-brand-500' : 'border-ofc-line hover:border-ofc-primary/40'}`}
             >
-              {on && <span className="absolute top-1.5 right-1.5 h-5 w-5 rounded-full bg-brand-500 text-white grid place-items-center" aria-hidden><IconCheck className="w-3 h-3" /></span>}
-              <span className={`h-8 w-8 shrink-0 rounded-lg grid place-items-center ${on ? 'bg-brand-500 text-white' : 'bg-steel-100 text-steel-600'}`}><s.icon className="w-4 h-4" /></span>
+              {on && <span className="absolute top-1.5 right-1.5 h-5 w-5 rounded-full bg-ofc-primary text-ofc-on-primary grid place-items-center" aria-hidden><IconCheck className="w-3 h-3" /></span>}
+              <span className={`h-8 w-8 shrink-0 rounded-lg grid place-items-center ${on ? 'bg-ofc-primary text-ofc-on-primary' : 'bg-ofc-muted text-ofc-text-2'}`}><s.icon className="w-4 h-4" /></span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-steel-900 leading-tight">{s.label}</span>
+                <span className="block text-sm font-semibold text-ofc-text leading-tight">{s.label}</span>
               </span>
             </button>
             );
@@ -150,18 +151,18 @@ export function QuickCall({ mechanics, disabled, onShortcut, compact, storageKey
 
         {/* Marcados: um mecânico faz todos numa demanda só */}
         {pickedList.length > 0 && (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-brand-50 ring-1 ring-brand-200 px-3 py-2.5">
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-ofc bg-ofc-primary-soft ring-1 ring-brand-200 px-3 py-2.5">
             <div className="min-w-0">
-              <div className="text-sm font-bold text-steel-900">
+              <div className="text-sm font-bold text-ofc-text">
                 {pickedList.length} {pickedList.length === 1 ? 'serviço marcado' : 'serviços marcados'}
               </div>
-              <div className="text-[11px] text-steel-600 leading-tight">
+              <div className="text-[11px] text-ofc-text-2 leading-tight">
                 {pickedList.length > 1 ? 'um mecânico faz todos · ' : ''}
                 <button type="button" onClick={() => setPicked([])} className="underline">limpar</button>
               </div>
             </div>
             <button type="button" disabled={disabled} onClick={() => { onShortcut(pickedList); setPicked([]); }}
-              className="shrink-0 h-11 px-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.98] hover:bg-brand-600 disabled:opacity-50">
+              className="shrink-0 h-11 px-4 inline-flex items-center gap-1.5 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold active:scale-[0.98] hover:bg-ofc-primary disabled:opacity-50">
               Continuar<IconArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -180,18 +181,18 @@ export function FirstDemandHero({ onCall, disabled }: { onCall: () => void; disa
     { n: 3, t: 'Pague só pelo serviço', d: 'Sem CLT, sem encargos, sem salário parado no pátio vazio.' },
   ];
   return (
-    <section className="mb-8 rounded-2xl bg-steel-900 text-white p-5 sm:p-6 overflow-hidden relative">
-      <div className="text-[11px] font-bold uppercase tracking-widest text-brand-400">⚡ Mecânico sob demanda</div>
+    <section className="mb-8 rounded-ofc-card bg-ofc-navy text-white p-5 sm:p-6 overflow-hidden relative">
+      <div className="text-[11px] font-bold uppercase tracking-widest text-ofc-info">Mecânico sob demanda</div>
       <h2 className="font-display text-xl sm:text-2xl font-bold leading-tight mt-1.5">
         Pátio cheio ou mecânico faltou? Chame um profissional hoje.
       </h2>
       <ol className="mt-4 grid sm:grid-cols-3 gap-3">
         {steps.map(s => (
           <li key={s.n} className="flex gap-3 sm:block">
-            <span className="h-7 w-7 shrink-0 rounded-full bg-brand-500 grid place-items-center text-sm font-bold">{s.n}</span>
+            <span className="h-7 w-7 shrink-0 rounded-full bg-ofc-primary grid place-items-center text-sm font-bold">{s.n}</span>
             <span className="min-w-0 sm:block sm:mt-2">
               <span className="block font-semibold text-[15px] leading-tight">{s.t}</span>
-              <span className="block text-sm text-steel-300 mt-0.5">{s.d}</span>
+              <span className="block text-sm text-ofc-text-3 mt-0.5">{s.d}</span>
             </span>
           </li>
         ))}
@@ -200,9 +201,9 @@ export function FirstDemandHero({ onCall, disabled }: { onCall: () => void; disa
         type="button"
         onClick={onCall}
         disabled={disabled}
-        className="mt-5 w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-brand-500 text-white font-bold active:scale-[0.99] hover:bg-brand-600 transition disabled:opacity-50"
+        className="mt-5 w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-6 rounded-ofc bg-ofc-primary text-ofc-on-primary font-bold active:scale-[0.99] hover:bg-ofc-primary transition disabled:opacity-50"
       >
-        ⚡ Publicar primeira demanda
+        Publicar primeira demanda
       </button>
     </section>
   );

@@ -52,17 +52,17 @@ export default function SupplierPicker({ wid, value, onChange, placeholder = 'Bu
     const s = data as Supplier;
     setList(xs => [...xs, s].sort((a, b) => a.name.localeCompare(b.name)));
     onChange(s); setQ(''); setOpen(false);
-    toast.success(`Fornecedor "${s.name}" cadastrado ✓`);
+    toast.success(`Fornecedor "${s.name}" cadastrado`);
   }
 
   if (selected) {
     return (
       <div className="input flex items-center justify-between gap-2 !py-2">
         <span className="min-w-0 truncate text-sm">
-          🚚 <strong>{selected.name}</strong>
-          {selected.cnpj && <span className="text-steel-400 text-xs"> · {fmtCnpj(selected.cnpj)}</span>}
+          <strong>{selected.name}</strong>
+          {selected.cnpj && <span className="text-ofc-text-3 text-xs"> · {fmtCnpj(selected.cnpj)}</span>}
         </span>
-        <button type="button" className="text-xs font-semibold text-steel-500 hover:text-alert-600 shrink-0" onClick={() => onChange(null)}>Trocar</button>
+        <button type="button" className="text-xs font-semibold text-ofc-text-3 hover:text-ofc-danger shrink-0" onClick={() => onChange(null)}>Trocar</button>
       </div>
     );
   }
@@ -76,17 +76,17 @@ export default function SupplierPicker({ wid, value, onChange, placeholder = 'Bu
           if (e.key === 'Escape') setOpen(false);
         }} />
       {open && (matches.length > 0 || q.trim()) && (
-        <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-steel-200 rounded-xl shadow-lg overflow-hidden max-h-64 overflow-y-auto">
+        <div className="absolute z-20 left-0 right-0 mt-1 bg-ofc-surface border border-ofc-line rounded-ofc shadow-ofc-pop overflow-hidden max-h-64 overflow-y-auto">
           {matches.map(s => (
             <button key={s.id} type="button" onClick={() => { onChange(s); setQ(''); setOpen(false); }}
-              className="w-full text-left px-3 py-2 hover:bg-steel-50 text-sm">
+              className="w-full text-left px-3 py-2 hover:bg-ofc-muted/60 text-sm">
               <div className="font-semibold truncate">{s.name}</div>
-              <div className="text-xs text-steel-500 truncate">{[s.cnpj && fmtCnpj(s.cnpj), s.contact, s.phone].filter(Boolean).join(' · ') || (s.payment_days ? `prazo ${s.payment_days} dias` : 'à vista')}</div>
+              <div className="text-xs text-ofc-text-3 truncate">{[s.cnpj && fmtCnpj(s.cnpj), s.contact, s.phone].filter(Boolean).join(' · ') || (s.payment_days ? `prazo ${s.payment_days} dias` : 'à vista')}</div>
             </button>
           ))}
           {q.trim() && !exact && (
             <button type="button" onClick={create} disabled={creating}
-              className="w-full text-left px-3 py-2.5 bg-brand-50 hover:bg-brand-100 text-sm font-semibold text-brand-700 border-t border-steel-100">
+              className="w-full text-left px-3 py-2.5 bg-ofc-primary-soft hover:bg-ofc-primary-soft text-sm font-semibold text-ofc-info border-t border-ofc-line">
               {creating ? 'Cadastrando…' : `+ Cadastrar “${q.trim()}” como fornecedor`}
             </button>
           )}

@@ -26,8 +26,8 @@ export function ResponsiblePicker({ team, value, onChange }: {
 }) {
   return (
     <div>
-      <label className="label">Quem fez o serviço? <span className="text-alert-600">*</span></label>
-      <select className={`input ${value ? '' : '!border-pending-400'}`} value={value} onChange={e => onChange(e.target.value)}>
+      <label className="label">Quem fez o serviço? <span className="text-ofc-danger">*</span></label>
+      <select className={`input ${value ? '' : '!border-ofc-warning/30'}`} value={value} onChange={e => onChange(e.target.value)}>
         <option value="">Selecione o responsável…</option>
         {team.length > 0 && (
           <optgroup label="Mecânico da loja">
@@ -67,11 +67,11 @@ export function ResponsibleModal({ wid, os, team, current, onClose, onSaved, all
   if (calling) return <CallMechanicModal wid={wid} os={os} onClose={onClose} />;
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-ofc-surface rounded-3xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 mb-4">
           <h2 className="text-xl font-bold">Responsável · OS nº {os.number != null ? String(os.number).padStart(4, '0') : os.id.slice(0, 8)}</h2>
-          <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
+          <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text-2 text-xl leading-none" aria-label="Fechar">×</button>
         </div>
         <ResponsiblePicker team={team} value={value} onChange={setValue} />
         {value === PLATFORM && allowCall ? (

@@ -13,8 +13,8 @@ import type { PanelItem, PanelOs } from '@/lib/workshopMetrics';
 import { partsBase, rankAbc, servicesBase, servicesSubBase, type AbcClass, type AbcLevel, type AbcMetric, type SoldItem } from '@/lib/abcReport';
 
 const STYLE: Record<AbcClass, { badge: string; bar: string; hint: string }> = {
-  A: { badge: 'bg-brand-500 text-white', bar: 'bg-brand-500', hint: 'até 80% do total: o que sustenta a oficina' },
-  B: { badge: 'bg-pending-500 text-white', bar: 'bg-pending-500', hint: 'de 80% a 95%: importantes, dá para crescer' },
+  A: { badge: 'bg-ofc-primary text-ofc-on-primary', bar: 'bg-ofc-primary', hint: 'até 80% do total: o que sustenta a oficina' },
+  B: { badge: 'bg-ofc-warning text-white', bar: 'bg-ofc-warning', hint: 'de 80% a 95%: importantes, dá para crescer' },
   C: { badge: 'bg-steel-400 text-white', bar: 'bg-steel-300', hint: 'os últimos 5%: pouco peso no total' },
 };
 const METRICS: { key: AbcMetric; label: string }[] = [
@@ -112,11 +112,11 @@ export default function CurvaAbc() {
     URL.revokeObjectURL(a.href);
   }
 
-  const chip = (on: boolean) => `text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`;
+  const chip = (on: boolean) => `text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`;
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-4">
+      <div className="ofc-os max-w-6xl mx-auto space-y-4">
         <PageHeader eyebrow="Relatórios" title="Curva ABC"
           subtitle={<>{currentWorkshop?.business_name}{multi && scope === 'todas' ? ' e outras lojas' : ''} · {period.label}</>}
           actions={<button className="btn-primary" onClick={exportCsv} disabled={!list.length}><DownloadIcon className="w-4 h-4" aria-hidden />Baixar planilha</button>} />
@@ -124,19 +124,19 @@ export default function CurvaAbc() {
         <div className="card space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex gap-1.5">
-              <button className={chip(kind === 'pecas')} onClick={() => setKind('pecas')}>🔩 Peças</button>
-              <button className={chip(kind === 'servicos')} onClick={() => setKind('servicos')}>🛠️ Serviços</button>
+              <button className={chip(kind === 'pecas')} onClick={() => setKind('pecas')}>Peças</button>
+              <button className={chip(kind === 'servicos')} onClick={() => setKind('servicos')}>Serviços</button>
             </div>
-            <span className="text-steel-300">|</span>
+            <span className="text-ofc-text-3">|</span>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs text-steel-500">Agrupar por</span>
+              <span className="text-xs text-ofc-text-3">Agrupar por</span>
               <button className={chip(level === 'item')} onClick={() => setLevel('item')}>{kind === 'pecas' ? 'Peça' : 'Serviço'}</button>
               <button className={chip(level === 'categoria')} onClick={() => setLevel('categoria')}>Categoria</button>
               <button className={chip(level === 'sub')} onClick={() => setLevel('sub')}>Subcategoria</button>
             </div>
-            <span className="text-steel-300">|</span>
+            <span className="text-ofc-text-3">|</span>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs text-steel-500">Ordenar por</span>
+              <span className="text-xs text-ofc-text-3">Ordenar por</span>
               {METRICS.map(m => <button key={m.key} className={chip(metric === m.key)} onClick={() => setMetric(m.key)}>{m.label}</button>)}
             </div>
             {multi && (
@@ -151,11 +151,11 @@ export default function CurvaAbc() {
 
         {os === null ? (
           <div className="space-y-3">
-            <div className="grid sm:grid-cols-3 gap-3">{[1, 2, 3].map(i => <div key={i} className="h-24 bg-white rounded-2xl animate-pulse" />)}</div>
-            <div className="h-64 bg-white rounded-2xl animate-pulse" />
+            <div className="grid sm:grid-cols-3 gap-3">{[1, 2, 3].map(i => <div key={i} className="h-24 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
+            <div className="h-64 bg-ofc-surface rounded-ofc-card animate-pulse" />
           </div>
         ) : abc.rows.length === 0 ? (
-          <div className="card text-center py-14 text-sm text-steel-500">
+          <div className="card text-center py-14 text-sm text-ofc-text-3">
             Nada vendido neste período. Só contam as OS concluídas (orçamento não entra).
           </div>
         ) : (
@@ -163,39 +163,39 @@ export default function CurvaAbc() {
             <div className="grid sm:grid-cols-3 gap-3">
               {abc.groups.map(g => (
                 <button key={g.cls} onClick={() => setCls(cls === g.cls ? '' : g.cls)}
-                  className={`text-left rounded-2xl border px-4 py-3 bg-white transition ${cls === g.cls ? 'border-steel-900 ring-1 ring-steel-900' : 'border-steel-200 hover:border-steel-300'}`}>
+                  className={`text-left rounded-ofc-card border px-4 py-3 bg-ofc-surface transition ${cls === g.cls ? 'border-ofc-navy ring-1 ring-steel-900' : 'border-ofc-line hover:border-ofc-line-strong'}`}>
                   <div className="flex items-center gap-2">
                     <span className={`h-7 w-7 rounded-md grid place-items-center text-sm font-bold ${STYLE[g.cls].badge}`}>{g.cls}</span>
                     <span className="text-sm font-bold">{g.count} {g.count === 1 ? noun : nouns}</span>
                     <span className="ml-auto text-lg font-bold tabular-nums">{Math.round(g.share)}%</span>
                   </div>
-                  <div className="text-xs text-steel-500 mt-1 leading-snug">{fmtValue(g.value)} · {STYLE[g.cls].hint}</div>
+                  <div className="text-xs text-ofc-text-3 mt-1 leading-snug">{fmtValue(g.value)} · {STYLE[g.cls].hint}</div>
                 </button>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-steel-500 px-1">
-              <span>Faturamento <strong className="text-steel-800">{fmtBRL(totals.revenue)}</strong></span>
-              <span>Custo das peças <strong className="text-steel-800">{fmtBRL(totals.cost)}</strong></span>
-              <span>Lucro <strong className="text-signal-700">{fmtBRL(totals.revenue - totals.cost)}</strong></span>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ofc-text-3 px-1">
+              <span>Faturamento <strong className="text-ofc-text">{fmtBRL(totals.revenue)}</strong></span>
+              <span>Custo das peças <strong className="text-ofc-text">{fmtBRL(totals.cost)}</strong></span>
+              <span>Lucro <strong className="text-ofc-success">{fmtBRL(totals.revenue - totals.cost)}</strong></span>
               {kind === 'pecas' && <span>{fmtQty(totals.qty)} unidades vendidas</span>}
             </div>
             {metric !== 'faturamento' && totals.noCost > 0 && metric === 'lucro' && (
-              <div className="card !py-3 border-l-4 border-l-pending-500 text-xs text-steel-700">
+              <div className="card !py-3 border-l-4 border-l-pending-500 text-xs text-ofc-text-2">
                 {totals.noCost} venda{totals.noCost > 1 ? 's' : ''} sem custo cadastrado: o lucro delas aparece igual ao valor vendido. Informe o custo em Peças para a curva de lucro ficar certa.
               </div>
             )}
 
             <div className="card !p-0 overflow-hidden">
-              <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-steel-100">
-                <input className="input flex-1 min-w-[10rem] !py-2 text-sm" placeholder={level === 'item' && kind === 'pecas' ? '🔍 Buscar peça ou código' : `🔍 Buscar ${noun}`} value={q} onChange={e => setQ(e.target.value)} />
+              <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-ofc-line">
+                <input className="input flex-1 min-w-[10rem] !py-2 text-sm" placeholder={level === 'item' && kind === 'pecas' ? 'Buscar peça ou código' : `Buscar ${noun}`} value={q} onChange={e => setQ(e.target.value)} />
                 {(['A', 'B', 'C'] as AbcClass[]).map(c => <button key={c} className={chip(cls === c)} onClick={() => setCls(cls === c ? '' : c)}>Classe {c}</button>)}
-                {(cls || q) && <button className="text-xs font-semibold text-steel-500 underline" onClick={() => { setCls(''); setQ(''); }}>limpar</button>}
+                {(cls || q) && <button className="text-xs font-semibold text-ofc-text-3 underline" onClick={() => { setCls(''); setQ(''); }}>limpar</button>}
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[720px]">
                   <thead>
-                    <tr className="bg-steel-50 text-[10px] uppercase tracking-wider text-steel-500 text-left">
+                    <tr className="bg-ofc-muted/60 text-[10px] uppercase tracking-wider text-ofc-text-3 text-left">
                       <th className="font-bold py-2 px-3 w-10">#</th>
                       <th className="font-bold py-2 px-2">{colName}</th>
                       <th className="font-bold py-2 px-2 text-right">{kind === 'pecas' ? 'Qtd.' : level === 'sub' ? 'OS' : 'Vezes'}</th>
@@ -207,27 +207,27 @@ export default function CurvaAbc() {
                       <th className="font-bold py-2 px-3 text-center">Classe</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-steel-100">
+                  <tbody className="divide-y divide-ofc-line">
                     {list.slice(0, limit).map(r => (
-                      <tr key={r.key} className="hover:bg-steel-50">
-                        <td className="py-2.5 px-3 text-steel-400 tabular-nums">{r.pos}</td>
+                      <tr key={r.key} className="hover:bg-ofc-muted/60">
+                        <td className="py-2.5 px-3 text-ofc-text-3 tabular-nums">{r.pos}</td>
                         <td className="py-2.5 px-2 min-w-0">
-                          <div className="font-semibold text-steel-800 truncate max-w-[22rem]">{r.label}</div>
-                          {(r.code || r.category) && <div className="text-[11px] text-steel-500 truncate">{[r.code, r.category].filter(Boolean).join(' · ')}</div>}
+                          <div className="font-semibold text-ofc-text truncate max-w-[22rem]">{r.label}</div>
+                          {(r.code || r.category) && <div className="text-[11px] text-ofc-text-3 truncate">{[r.code, r.category].filter(Boolean).join(' · ')}</div>}
                         </td>
-                        <td className="py-2.5 px-2 text-right tabular-nums text-steel-600">{fmtQty(r.qty)}</td>
-                        <td className={`py-2.5 px-2 text-right tabular-nums ${metric === 'faturamento' ? 'font-bold' : 'text-steel-600'}`}>{fmtBRL(r.revenue)}</td>
-                        <td className={`py-2.5 px-2 text-right tabular-nums ${metric === 'lucro' ? 'font-bold' : 'text-steel-600'}`}>
-                          {fmtBRL(r.profit)}{r.noCost > 0 && <span title="Tem venda sem custo cadastrado" className="text-pending-600"> ⚠</span>}
+                        <td className="py-2.5 px-2 text-right tabular-nums text-ofc-text-2">{fmtQty(r.qty)}</td>
+                        <td className={`py-2.5 px-2 text-right tabular-nums ${metric === 'faturamento' ? 'font-bold' : 'text-ofc-text-2'}`}>{fmtBRL(r.revenue)}</td>
+                        <td className={`py-2.5 px-2 text-right tabular-nums ${metric === 'lucro' ? 'font-bold' : 'text-ofc-text-2'}`}>
+                          {fmtBRL(r.profit)}{r.noCost > 0 && <span title="Tem venda sem custo cadastrado" className="text-ofc-warning"></span>}
                         </td>
-                        <td className="py-2.5 px-2 text-right tabular-nums text-steel-600">{r.revenue ? pct1(r.pct) : '—'}</td>
-                        <td className="py-2.5 px-2 text-right tabular-nums text-steel-600">{pct1(r.share)}</td>
+                        <td className="py-2.5 px-2 text-right tabular-nums text-ofc-text-2">{r.revenue ? pct1(r.pct) : '—'}</td>
+                        <td className="py-2.5 px-2 text-right tabular-nums text-ofc-text-2">{pct1(r.share)}</td>
                         <td className="py-2.5 px-2">
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 flex-1 rounded-full bg-steel-100 overflow-hidden">
+                            <div className="h-1.5 flex-1 rounded-full bg-ofc-muted overflow-hidden">
                               <div className={`h-full rounded-full ${STYLE[r.cls].bar}`} style={{ width: `${r.cumulative}%` }} />
                             </div>
-                            <span className="text-xs tabular-nums text-steel-500 w-10 text-right">{Math.round(r.cumulative)}%</span>
+                            <span className="text-xs tabular-nums text-ofc-text-3 w-10 text-right">{Math.round(r.cumulative)}%</span>
                           </div>
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -238,15 +238,15 @@ export default function CurvaAbc() {
                   </tbody>
                 </table>
               </div>
-              {list.length === 0 && <div className="py-8 text-center text-sm text-steel-500">Nada com esse filtro.</div>}
+              {list.length === 0 && <div className="py-8 text-center text-sm text-ofc-text-3">Nada com esse filtro.</div>}
               {list.length > limit && (
-                <button onClick={() => setLimit(l => l + 100)} className="w-full py-3 text-sm font-semibold text-brand-700 border-t border-steel-100 hover:bg-steel-50">
+                <button onClick={() => setLimit(l => l + 100)} className="w-full py-3 text-sm font-semibold text-ofc-info border-t border-ofc-line hover:bg-ofc-muted/60">
                   Mostrar mais ({list.length - limit} restantes)
                 </button>
               )}
             </div>
 
-            <p className="text-[11px] text-steel-400 leading-relaxed">
+            <p className="text-[11px] text-ofc-text-3 leading-relaxed">
               Conta as OS concluídas no período (orçamento não entra). A = itens que somam até 80% do {metric === 'quantidade' ? 'total vendido' : metric === 'lucro' ? 'lucro' : 'faturamento'}, B = de 80% a 95%, C = o resto.
               {kind === 'pecas'
                 ? ' Valor = quantidade × preço de venda na OS; lucro = valor menos o custo da peça na hora da venda. Desconto dado na OS inteira não é distribuído entre os itens.'

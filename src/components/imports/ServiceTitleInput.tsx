@@ -55,17 +55,17 @@ export default function ServiceTitleInput({ workshopId, value, onChange, classNa
         onFocus={() => { setOpen(true); setTyped(false); }}
         onChange={e => { onChange(e.target.value); setTyped(true); setOpen(true); }} />
       {open && list.length > 0 && (shownCats.length > 0 || shown.length > 0) && (
-        <div className="absolute z-30 left-0 right-0 mt-1 rounded-xl border border-steel-200 bg-white shadow-lg max-h-80 overflow-y-auto">
+        <div className="absolute z-30 left-0 right-0 mt-1 rounded-ofc border border-ofc-line bg-ofc-surface shadow-ofc-pop max-h-80 overflow-y-auto">
           {shownCats.length > 0 && (
-            <div className="p-2 border-b border-steel-100">
-              <div className="px-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-steel-400">Categorias</div>
+            <div className="p-2 border-b border-ofc-line">
+              <div className="px-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Categorias</div>
               <div className="flex flex-wrap gap-1.5">
                 {shownCats.map(([c, n]) => (
-                  <span key={c} className={`inline-flex rounded-full border text-xs font-semibold overflow-hidden ${cat === c ? 'border-steel-900' : 'border-steel-200'}`}>
+                  <span key={c} className={`inline-flex rounded-full border text-xs font-semibold overflow-hidden ${cat === c ? 'border-ofc-navy' : 'border-ofc-line'}`}>
                     <button type="button" onClick={() => pick(c)} title={`Usar “${c}” como serviço`}
-                      className="px-2.5 py-1 hover:bg-steel-50">{c}</button>
+                      className="px-2.5 py-1 hover:bg-ofc-muted/60">{c}</button>
                     <button type="button" onClick={() => setCat(cat === c ? null : c)} title="Ver os serviços desta categoria"
-                      className={`px-2 py-1 border-l ${cat === c ? 'bg-steel-900 text-white border-steel-900' : 'border-steel-200 text-steel-400 hover:bg-steel-50'}`}>{n} ▾</button>
+                      className={`px-2 py-1 border-l ${cat === c ? 'bg-ofc-navy text-white border-ofc-navy' : 'border-ofc-line text-ofc-text-3 hover:bg-ofc-muted/60'}`}>{n} ▾</button>
                   </span>
                 ))}
               </div>
@@ -73,12 +73,12 @@ export default function ServiceTitleInput({ workshopId, value, onChange, classNa
           )}
           {shown.length > 0 && (
             <ul className="py-1">
-              {cat && <li className="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-steel-400">{cat}</li>}
+              {cat && <li className="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">{cat}</li>}
               {shown.map(s => (
                 <li key={s.id}>
-                  <button type="button" onClick={() => pick(s.name)} className="w-full text-left px-3 py-1.5 text-sm hover:bg-steel-50 flex justify-between gap-3">
+                  <button type="button" onClick={() => pick(s.name)} className="w-full text-left px-3 py-1.5 text-sm hover:bg-ofc-muted/60 flex justify-between gap-3">
                     <span className="min-w-0 truncate">{s.name}</span>
-                    {!cat && s.category && <span className="shrink-0 text-[11px] text-steel-400">{s.category}</span>}
+                    {!cat && s.category && <span className="shrink-0 text-[11px] text-ofc-text-3">{s.category}</span>}
                   </button>
                 </li>
               ))}

@@ -56,7 +56,7 @@ export function ShopGoalCard({ wid, canEdit }: { wid: string; canEdit: boolean }
   const { key, goals, sales, reload } = useMonthGoals(wid);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!goals) return <div className="h-24 bg-white rounded-ofc-card animate-pulse" />;
+  if (!goals) return <div className="h-24 bg-ofc-surface rounded-ofc-card animate-pulse" />;
   const goal = goals.get(SHOP);
   if (!goal && !canEdit) return null;
 
@@ -96,7 +96,7 @@ export function TeamGoals({ wid, team, canEdit }: { wid: string; team: { id: str
   const { key, goals, sales, reload } = useMonthGoals(wid);
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (!goals) return <div className="h-24 bg-white rounded-ofc-card animate-pulse" />;
+  if (!goals) return <div className="h-24 bg-ofc-surface rounded-ofc-card animate-pulse" />;
   if (team.length === 0) return null;
 
   async function save(id: string, v: number) {

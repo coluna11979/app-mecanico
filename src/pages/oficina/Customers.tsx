@@ -267,7 +267,7 @@ export default function Customers() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-4">
+      <div className="ofc-os max-w-6xl mx-auto space-y-4">
         <PageHeader title="Clientes"
           subtitle={!loading && (
             <div className="flex flex-col">
@@ -325,11 +325,11 @@ export default function Customers() {
               )}
 
               {range && periodSummary && (
-                <p className="text-sm text-steel-600">
-                  <strong className="text-steel-900">{periodSummary.count.toLocaleString('pt-BR')}</strong> cliente{periodSummary.count === 1 ? '' : 's'}{' '}
+                <p className="text-sm text-ofc-text-2">
+                  <strong className="text-ofc-text">{periodSummary.count.toLocaleString('pt-BR')}</strong> cliente{periodSummary.count === 1 ? '' : 's'}{' '}
                   {dateMode === 'served' ? 'atendidos' : dateMode === 'registered' ? 'cadastrados' : 'com a última visita'} de{' '}
                   {range.from.toLocaleDateString('pt-BR')} a {new Date(range.to.getTime() - DAY).toLocaleDateString('pt-BR')}
-                  {periodSummary.spent != null && <> · <strong className="text-steel-900">{fmtBRL(periodSummary.spent)}</strong> em {periodSummary.visits} visita{periodSummary.visits === 1 ? '' : 's'}</>}
+                  {periodSummary.spent != null && <> · <strong className="text-ofc-text">{fmtBRL(periodSummary.spent)}</strong> em {periodSummary.visits} visita{periodSummary.visits === 1 ? '' : 's'}</>}
                 </p>
               )}
             </section>
@@ -355,7 +355,7 @@ export default function Customers() {
                   ))}
                 </ul>
                 {list.length > shown && (
-                  <button onClick={() => setShown(s => s + PAGE)} className="w-full mt-2 md:mt-0 py-3 text-sm font-semibold text-ofc-text hover:bg-ofc-muted rounded-xl md:rounded-none md:rounded-b-xl bg-white md:bg-transparent ring-1 ring-steel-200/70 md:ring-0 md:border-t md:border-steel-100">
+                  <button onClick={() => setShown(s => s + PAGE)} className="w-full mt-2 md:mt-0 py-3 text-sm font-semibold text-ofc-text hover:bg-ofc-muted rounded-ofc md:rounded-none md:rounded-b-xl bg-ofc-surface md:bg-transparent ring-1 ring-steel-200/70 md:ring-0 md:border-t md:border-ofc-line">
                     Mostrar mais ({(list.length - shown).toLocaleString('pt-BR')} restantes)
                   </button>
                 )}
@@ -398,9 +398,9 @@ function Chip({ label, count, active, onClick }: { label: string; count?: number
   return (
     <button onClick={onClick}
       className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-9 rounded-ofc text-xs font-semibold ring-1 transition ${
-        active ? 'bg-ofc-navy text-white ring-ofc-navy' : 'bg-white text-steel-600 ring-steel-200 hover:ring-steel-300'}`}>
+        active ? 'bg-ofc-navy text-white ring-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 ring-steel-200 hover:ring-steel-300'}`}>
       {label}
-      {count != null && <span className={`tabular-nums ${active ? 'text-steel-300' : 'text-steel-400'}`}>{count.toLocaleString('pt-BR')}</span>}
+      {count != null && <span className={`tabular-nums ${active ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>{count.toLocaleString('pt-BR')}</span>}
     </button>
   );
 }
@@ -428,7 +428,7 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
 
   return (
     <li onClick={onOpen} className="cursor-pointer transition pl-4 pr-2 py-3 md:py-2.5 min-h-[56px]
-      rounded-xl md:rounded-none bg-white md:bg-transparent ring-1 ring-steel-200/70 md:ring-0 hover:bg-steel-50
+      rounded-ofc md:rounded-none bg-ofc-surface md:bg-transparent ring-1 ring-steel-200/70 md:ring-0 hover:bg-ofc-muted/60
       grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_110px_120px_minmax(0,1.5fr)_72px] gap-x-3 gap-y-1 items-center">
       {/* Cliente */}
       <div className="min-w-0 flex items-center gap-3">
@@ -437,7 +437,7 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
-            <span className="font-semibold text-steel-900 truncate max-w-full">{r.full_name}</span>
+            <span className="font-semibold text-ofc-text truncate max-w-full">{r.full_name}</span>
             {r.ins.vip && (
               <span title="VIP: entre os 20% que mais gastam" className={cx(TAG, 'shrink-0 bg-ofc-navy text-white')}>VIP</span>
             )}
@@ -445,20 +445,20 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
               <span title={seg.hint} className={cx(TAG, 'shrink-0', SEGMENT_TONE[r.ins.segment], r.ins.segment === 'lead' && '!hidden md:!inline-flex')}>{seg.label}</span>
             )}
           </div>
-          <div className="text-xs text-steel-500 truncate">
+          <div className="text-xs text-ofc-text-3 truncate">
             {r.phone ? fmtPhone(r.phone) : 'sem telefone'}{r.contact_opt_out ? ' · não quer mensagens' : ''}
             <span className="md:hidden">{r.car ? ` · ${r.car}` : ''}</span>
           </div>
         </div>
       </div>
       {/* Veículo */}
-      <div className="hidden md:block text-sm text-steel-700 truncate">{r.car ?? ''}</div>
+      <div className="hidden md:block text-sm text-ofc-text-2 truncate">{r.car ?? ''}</div>
       {/* Última visita */}
-      <div className="hidden md:block text-sm text-steel-600">{r.ins.lastVisit ? timeAgo(r.ins.lastVisit) : <span className="text-xs text-steel-400">sem serviço</span>}</div>
+      <div className="hidden md:block text-sm text-ofc-text-2">{r.ins.lastVisit ? timeAgo(r.ins.lastVisit) : <span className="text-xs text-ofc-text-3">sem serviço</span>}</div>
       {/* Total gasto */}
-      <div className="hidden md:block text-right text-sm font-semibold text-steel-900 tabular-nums">
+      <div className="hidden md:block text-right text-sm font-semibold text-ofc-text tabular-nums">
         {fmtBRL(r.ins.spent)}
-        {periodSpent != null && <div className="text-[11px] font-normal text-steel-500">no período: {fmtBRL(periodSpent)}</div>}
+        {periodSpent != null && <div className="text-[11px] font-normal text-ofc-text-3">no período: {fmtBRL(periodSpent)}</div>}
       </div>
       {/* Próxima ação */}
       <div className="hidden md:block min-w-0">
@@ -474,13 +474,13 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
       {/* Ações (no celular: valor + ações na direita) */}
       <div className="flex items-center justify-end gap-0.5" onClick={stop}>
         <div className="md:hidden text-right mr-1">
-          <div className="text-sm font-semibold text-steel-900 tabular-nums">{fmtBRL(r.ins.spent)}</div>
-          <div className="text-[11px] text-steel-500">{r.ins.lastVisit ? timeAgo(r.ins.lastVisit) : '—'}</div>
+          <div className="text-sm font-semibold text-ofc-text tabular-nums">{fmtBRL(r.ins.spent)}</div>
+          <div className="text-[11px] text-ofc-text-3">{r.ins.lastVisit ? timeAgo(r.ins.lastVisit) : '—'}</div>
         </div>
         {wa ? (
           <WhatsAppButton phone={wa} text={callMessage(shopId, shopName, { name: r.full_name, car: r.car, lastService: r.lastService }, r.reason)}
             customerId={r.id} customerName={r.full_name}
-            className="h-10 w-10 md:h-9 md:w-9 grid place-items-center rounded-lg text-steel-400 hover:text-emerald-600 hover:bg-emerald-50 transition">
+            className="h-10 w-10 md:h-9 md:w-9 grid place-items-center rounded-lg text-ofc-text-3 hover:text-emerald-600 hover:bg-emerald-50 transition">
             <MessageCircle className="w-4 h-4" aria-hidden />
           </WhatsAppButton>
         ) : <span className="h-10 w-10 md:h-9 md:w-9" />}
@@ -492,7 +492,7 @@ function CustomerRow({ r, shopId, shopName, onOpen, onNewOs, onSchedule, onOptOu
         ]} />
       </div>
       {/* Próxima ação no celular */}
-      {r.reason && !contacted && <div className="md:hidden col-span-2 text-xs font-medium text-steel-700 pt-1 border-t border-steel-100 mt-1">{action}</div>}
+      {r.reason && !contacted && <div className="md:hidden col-span-2 text-xs font-medium text-ofc-text-2 pt-1 border-t border-ofc-line mt-1">{action}</div>}
     </li>
   );
 }
@@ -510,16 +510,16 @@ function RowMenu({ items }: { items: { label: string; onClick: () => void; muted
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen(o => !o)} aria-label="Mais ações" aria-expanded={open}
-        className="h-10 w-10 md:h-9 md:w-9 grid place-items-center rounded-lg text-steel-400 hover:text-steel-700 hover:bg-steel-100 transition">
+        className="h-10 w-10 md:h-9 md:w-9 grid place-items-center rounded-lg text-ofc-text-3 hover:text-ofc-text-2 hover:bg-ofc-muted transition">
         <Ellipsis className="w-4 h-4" aria-hidden />
       </button>
       {open && (
         <>
-          <div className="fixed inset-0 z-40 bg-steel-900/40 md:hidden" onClick={() => setOpen(false)} />
-          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl pb-[env(safe-area-inset-bottom)] md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-1 md:w-60 md:rounded-xl bg-white shadow-2xl ring-1 ring-steel-200 py-1">
+          <div className="fixed inset-0 z-40 bg-ofc-navy/40 md:hidden" onClick={() => setOpen(false)} />
+          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl pb-[env(safe-area-inset-bottom)] md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-1 md:w-60 md:rounded-ofc bg-ofc-surface shadow-ofc-pop ring-1 ring-steel-200 py-1">
             {items.map(i => (
               <button key={i.label} onClick={() => { setOpen(false); i.onClick(); }}
-                className={`w-full text-left px-4 py-3 md:py-2.5 text-sm hover:bg-steel-50 ${i.muted ? 'text-steel-500 border-t border-steel-100' : 'text-steel-700'}`}>
+                className={`w-full text-left px-4 py-3 md:py-2.5 text-sm hover:bg-ofc-muted/60 ${i.muted ? 'text-ofc-text-3 border-t border-ofc-line' : 'text-ofc-text-2'}`}>
                 {i.label}
               </button>
             ))}
@@ -554,16 +554,16 @@ function MoreFilters({ value, counts, active, onApply, onClear }: {
     <div className="relative shrink-0" ref={ref}>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
         className={`inline-flex items-center gap-1 px-3 h-9 rounded-ofc text-xs font-semibold ring-1 transition ${
-          active ? 'bg-ofc-navy text-white ring-ofc-navy' : 'bg-white text-steel-600 ring-steel-200 hover:ring-steel-300'}`}>
+          active ? 'bg-ofc-navy text-white ring-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 ring-steel-200 hover:ring-steel-300'}`}>
         <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden />
         Mais filtros{active ? ' •' : ''}
       </button>
       {open && (
         <>
-          <div className="fixed inset-0 z-40 bg-steel-900/40 lg:hidden" onClick={() => setOpen(false)} />
+          <div className="fixed inset-0 z-40 bg-ofc-navy/40 lg:hidden" onClick={() => setOpen(false)} />
           <div className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl pb-[env(safe-area-inset-bottom)]
-            lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[380px] lg:max-h-none lg:rounded-xl
-            bg-white shadow-2xl ring-1 ring-steel-200">
+            lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[380px] lg:max-h-none lg:rounded-ofc
+            bg-ofc-surface shadow-ofc-pop ring-1 ring-steel-200">
             <div className="p-4 space-y-4">
               <Group title="Segmento">
                 {MORE_FILTERS.map(f => (
@@ -579,7 +579,7 @@ function MoreFilters({ value, counts, active, onApply, onClear }: {
                 {draft.period === 'custom' && (
                   <span className="flex items-center gap-1.5 w-full">
                     <input type="date" className="input !py-1 text-sm" value={draft.custom.from} onChange={e => set({ custom: { ...draft.custom, from: e.target.value } })} />
-                    <span className="text-steel-400 text-sm">a</span>
+                    <span className="text-ofc-text-3 text-sm">a</span>
                     <input type="date" className="input !py-1 text-sm" value={draft.custom.to} onChange={e => set({ custom: { ...draft.custom, to: e.target.value } })} />
                   </span>
                 )}
@@ -597,9 +597,9 @@ function MoreFilters({ value, counts, active, onApply, onClear }: {
                 </select>
               </Group>
             </div>
-            <div className="flex gap-2 px-4 py-3 border-t border-steel-100 bg-steel-50/60 lg:rounded-b-xl">
+            <div className="flex gap-2 px-4 py-3 border-t border-ofc-line bg-ofc-muted/60 lg:rounded-b-xl">
               <button onClick={() => { onClear(); setOpen(false); }}
-                className="flex-1 inline-flex items-center justify-center rounded-lg bg-white text-steel-700 ring-1 ring-steel-200 h-10 lg:h-9 text-sm font-semibold hover:bg-steel-50">
+                className="flex-1 inline-flex items-center justify-center rounded-lg bg-ofc-surface text-ofc-text-2 ring-1 ring-steel-200 h-10 lg:h-9 text-sm font-semibold hover:bg-ofc-muted/60">
                 Limpar
               </button>
               <button onClick={() => { onApply(draft); setOpen(false); }}
@@ -617,7 +617,7 @@ function MoreFilters({ value, counts, active, onApply, onClear }: {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-steel-400 mb-2">{title}</div>
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-ofc-text-3 mb-2">{title}</div>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );

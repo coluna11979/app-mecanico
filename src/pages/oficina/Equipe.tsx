@@ -1,3 +1,5 @@
+import { Award as LcAward, Ban as LcBan, Briefcase as LcBriefcase, Clock as LcClock, HardHat as LcHardHat, KeyRound as LcKeyRound, Send as LcSend, User as LcUser, UserX as LcUserX } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { Plus as PlusIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -30,7 +32,7 @@ type OpenOs = {
   vehicle: { plate: string | null } | null;
 };
 
-type Alert = { key: string; icon: string; tone: 'alert' | 'pending' | 'info'; text: React.ReactNode; actions: { label: string; to: string }[] };
+type Alert = { key: string; icon: LucideIcon; tone: 'alert' | 'pending' | 'info'; text: React.ReactNode; actions: { label: string; to: string }[] };
 
 type Filter = 'active' | 'terminated' | 'all';
 
@@ -130,7 +132,7 @@ export default function Equipe() {
       const open = comm.filter(r => !r.closed && r.calc.commission > 0);
       if (open.length) {
         out.push({
-          key: 'comm', icon: '🏅', tone: 'pending',
+          key: 'comm', icon: LcAward, tone: 'pending',
           text: <>Comissões da <strong>{halfLabel(prev.competence, prev.half)}</strong> sem fechar · {open.length} colaborador{open.length === 1 ? '' : 'es'} · <strong>{fmtBRL(open.reduce((a, r) => a + r.calc.commission, 0))}</strong></>,
           actions: [{ label: 'Fechar comissões', to: `/oficina/comissoes?quinzena=${prev.competence}-${prev.half}` }],
         });
@@ -138,7 +140,7 @@ export default function Equipe() {
       const payPending = pay.filter(r => r.active && !r.closed && !r.manual && r.base > 0);
       if (payPending.length) {
         out.push({
-          key: 'folha', icon: '💼', tone: 'pending',
+          key: 'folha', icon: LcBriefcase, tone: 'pending',
           text: <>Folha de <strong>{fmtCompetence(prevMonth)}</strong> sem fechar · {payPending.length} colaborador{payPending.length === 1 ? '' : 'es'} com salário</>,
           actions: [{ label: 'Fechar folha', to: `/oficina/folha?competencia=${prevMonth}` }],
         });
@@ -146,7 +148,7 @@ export default function Equipe() {
       const dueRows = (due.data ?? []) as { amount: number; category: string }[];
       if (dueRows.length) {
         out.push({
-          key: 'due', icon: '📤', tone: 'alert',
+          key: 'due', icon: LcSend, tone: 'alert',
           text: <>{dueRows.length} pagamento{dueRows.length === 1 ? '' : 's'} de comissão/salário vencendo hoje ou atrasado{dueRows.length === 1 ? '' : 's'} · <strong>{fmtBRL(dueRows.reduce((a, r) => a + Number(r.amount), 0))}</strong></>,
           actions: access.route('/oficina/contas-a-pagar') ? [{ label: 'Ver contas a pagar', to: '/oficina/contas-a-pagar' }] : [],
         });
@@ -167,13 +169,13 @@ export default function Equipe() {
       const out: Alert[] = [];
       const noPin = ops.filter(o => o.active && o.roles.length > 0 && !o.has_pin);
       if (noPin.length) out.push({
-        key: 'nopin', icon: '🔐', tone: 'info',
+        key: 'nopin', icon: LcKeyRound, tone: 'info',
         text: <>Sem PIN para entrar no balcão: <strong>{noPin.map(o => o.name).join(', ')}</strong></>,
         actions: [{ label: 'Cadastrar PIN', to: '/oficina/acessos' }],
       });
       const gone = ops.filter(o => o.active && o.mechanic_id && (byMech.get(o.mechanic_id)?.status ?? 'active') === 'terminated');
       if (gone.length) out.push({
-        key: 'gone', icon: '⛔', tone: 'alert',
+        key: 'gone', icon: LcBan, tone: 'alert',
         text: <>Desligado com acesso ativo: <strong>{gone.map(o => o.name).join(', ')}</strong></>,
         actions: [{ label: 'Bloquear acesso', to: '/oficina/acessos' }],
       });
@@ -218,13 +220,13 @@ export default function Equipe() {
     if (!os.length) continue;
     const ab = info.get(x.id)!.ab;
     alerts.push({
-      key: `abs-${x.id}`, icon: '⚠️', tone: 'alert',
+      key: `abs-${x.id}`, icon: LcUserX, tone: 'alert',
       text: <><strong>{x.name}</strong> está ausente{ab ? ` (${ABSENCE_REASONS[ab.reason].label.toLowerCase()})` : ''} e tem {os.length} OS em aberto. Passe para outra pessoa.</>,
       actions: os.slice(0, 3).map(osLink),
     });
   }
   if (unassigned.length) alerts.push({
-    key: 'unassigned', icon: '👤', tone: 'pending',
+    key: 'unassigned', icon: LcUser, tone: 'pending',
     text: <><strong>{unassigned.length} OS</strong> sem responsável</>,
     actions: [...unassigned.slice(0, 3).map(osLink), ...(unassigned.length > 3 ? [{ label: 'Ver todas', to: '/oficina/os' }] : [])],
   });
@@ -232,7 +234,7 @@ export default function Equipe() {
   const late = openOs.filter(o => o.scheduled_at && !o.started_at && new Date(o.scheduled_at).getTime() < now.getTime() - 30 * 60_000
     && o.scheduled_at.slice(0, 10) === today);
   if (late.length) alerts.push({
-    key: 'late', icon: '⏰', tone: 'pending',
+    key: 'late', icon: LcClock, tone: 'pending',
     text: <><strong>{late.length} OS agendada{late.length === 1 ? '' : 's'}</strong> para hoje passou do horário e não foi iniciada</>,
     actions: late.slice(0, 3).map(osLink),
   });
@@ -255,7 +257,7 @@ export default function Equipe() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto">
+      <div className="ofc-os max-w-6xl mx-auto">
         <div className="mb-4">
           <PageHeader title="Equipe" subtitle="Quem está trabalhando hoje e o que precisa de atenção."
             actions={<Link to="/oficina/equipe/novo" className="btn-primary"><PlusIcon className="w-4 h-4" aria-hidden />Novo colaborador</Link>} />
@@ -265,14 +267,14 @@ export default function Equipe() {
 
         {loading ? (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-white rounded-2xl animate-pulse" />)}</div>
-            <div className="h-40 bg-white rounded-2xl animate-pulse" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
+            <div className="h-40 bg-ofc-surface rounded-ofc-card animate-pulse" />
           </div>
         ) : list.length === 0 ? (
           <div className="card text-center py-14">
-            <div className="text-4xl mb-2">👷</div>
+            <LcHardHat className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
             <h2 className="text-lg font-bold">Cadastre sua equipe</h2>
-            <p className="text-sm text-steel-500 mt-1 max-w-md mx-auto">Com a equipe cadastrada você escolhe quem executa cada OS e acompanha comissões e folha.</p>
+            <p className="text-sm text-ofc-text-3 mt-1 max-w-md mx-auto">Com a equipe cadastrada você escolhe quem executa cada OS e acompanha comissões e folha.</p>
             <Link to="/oficina/equipe/novo" className="btn-primary mt-5 inline-block">+ Cadastrar primeiro colaborador</Link>
           </div>
         ) : (
@@ -291,17 +293,17 @@ export default function Equipe() {
             {/* Atenção agora */}
             {alerts.length > 0 && (
               <section>
-                <h2 className="text-[11px] font-bold text-steel-500 uppercase tracking-widest mb-2">Atenção agora</h2>
+                <h2 className="text-[11px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">Atenção agora</h2>
                 <ul className="space-y-2">
                   {alerts.map(a => (
                     <li key={a.key} className={`card !py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 border-l-4 ${
                       a.tone === 'alert' ? 'border-l-alert-500' : a.tone === 'pending' ? 'border-l-pending-500' : 'border-l-steel-300'}`}>
-                      <div className="flex-1 text-sm text-steel-700"><span className="mr-1.5">{a.icon}</span>{a.text}</div>
+                      <div className="flex-1 text-sm text-ofc-text-2"><a.icon className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />{a.text}</div>
                       {a.actions.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 sm:justify-end">
                           {a.actions.map(ac => (
                             <Link key={ac.to + ac.label} to={ac.to}
-                              className="text-xs font-semibold px-3 py-1.5 rounded-full border border-steel-200 bg-white hover:border-brand-300 hover:text-brand-700 transition whitespace-nowrap">
+                              className="text-xs font-semibold px-3 py-1.5 rounded-full border border-ofc-line bg-ofc-surface hover:border-ofc-primary/40 hover:text-ofc-info transition whitespace-nowrap">
                               {ac.label} →
                             </Link>
                           ))}
@@ -316,11 +318,11 @@ export default function Equipe() {
             {/* Colaboradores */}
             <section>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h2 className="text-[11px] font-bold text-steel-500 uppercase tracking-widest">Colaboradores</h2>
+                <h2 className="text-[11px] font-bold text-ofc-text-3 uppercase tracking-widest">Colaboradores</h2>
                 <div className="flex flex-wrap items-center gap-2">
                   {(['active', 'terminated', 'all'] as Filter[]).map(f => (
                     <button key={f} onClick={() => setFilter(f)}
-                      className={`text-xs font-semibold px-3 py-1 rounded-full border transition ${filter === f ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                      className={`text-xs font-semibold px-3 py-1 rounded-full border transition ${filter === f ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                       {f === 'active' ? `Ativos (${team.length})` : f === 'terminated' ? `Desligados (${list.length - team.length})` : 'Todos'}
                     </button>
                   ))}
@@ -329,13 +331,13 @@ export default function Equipe() {
               </div>
 
               {shown.length === 0 ? (
-                <div className="card text-center text-sm text-steel-400 py-8">Ninguém nesta lista.</div>
+                <div className="card text-center text-sm text-ofc-text-3 py-8">Ninguém nesta lista.</div>
               ) : (
                 <div className="card !p-0 overflow-hidden">
-                  <div className="hidden md:grid grid-cols-[2fr_1.4fr_1fr_1fr_auto] gap-4 px-5 py-2 bg-steel-50 border-b border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider">
-                    <span>Colaborador</span><span>Hoje</span><span>OS em aberto</span><span>Última OS</span><span className="w-32" />
+                  <div className="hidden md:grid grid-cols-[2fr_1.4fr_1fr_1fr_auto] gap-4 px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">
+                    <span>Colaborador</span><span>Hoje</span><span>OS em aberto</span><span>Última OS</span><span className="w-36" />
                   </div>
-                  <ul className="divide-y divide-steel-100">
+                  <ul className="divide-y divide-ofc-line">
                     {shown.map(x => {
                       const i = info.get(x.id)!;
                       const ds = DAY_STATE[i.state];
@@ -351,10 +353,10 @@ export default function Equipe() {
                             <Link to={`/oficina/equipe/${x.id}`} className="flex items-center gap-3 min-w-0 group">
                               {photos[x.id]
                                 ? <img src={photos[x.id]} alt="" className="h-10 w-10 rounded-full object-cover shrink-0" />
-                                : <div className="h-10 w-10 rounded-full bg-brand-500/10 grid place-items-center text-brand-600 font-bold shrink-0">{x.name.charAt(0).toUpperCase()}</div>}
+                                : <div className="h-10 w-10 rounded-full bg-ofc-primary/10 grid place-items-center text-ofc-info font-bold shrink-0">{x.name.charAt(0).toUpperCase()}</div>}
                               <div className="min-w-0">
-                                <div className="font-semibold text-steel-900 truncate group-hover:text-brand-700">{x.name}</div>
-                                <div className="text-xs text-steel-500 truncate">
+                                <div className="font-semibold text-ofc-text truncate group-hover:text-ofc-info">{x.name}</div>
+                                <div className="text-xs text-ofc-text-3 truncate">
                                   {x.role_title || 'Função não informada'}
                                   {st !== 'active' && <span className={`badge text-[10px] ml-1.5 ${TEAM_STATUS[st].badge}`}>{TEAM_STATUS[st].label}</span>}
                                 </div>
@@ -363,57 +365,57 @@ export default function Equipe() {
 
                             {/* Ações (celular: à direita do nome) */}
                             <div className="md:hidden flex gap-1.5 row-span-1">
-                              <Link to={`/oficina/equipe/${x.id}`} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-steel-200">Ficha</Link>
+                              <Link to={`/oficina/equipe/${x.id}`} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-ofc-line">Ficha</Link>
                             </div>
 
                             {/* Hoje */}
                             <div className="col-span-2 md:col-span-1 min-w-0">
-                              {st === 'terminated' ? <span className="text-xs text-steel-400">Desligado</span> : (
+                              {st === 'terminated' ? <span className="text-xs text-ofc-text-3">Desligado</span> : (
                                 <>
                                   <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${ds.text}`}>
                                     <span className={`h-2 w-2 rounded-full ${ds.dot}`} />{ds.label}
                                   </span>
                                   {i.ab && (
-                                    <div className={`text-[11px] ${rs?.late ? 'text-alert-700 font-semibold' : 'text-steel-500'}`}>
-                                      {ABSENCE_REASONS[i.ab.reason].icon} {ABSENCE_REASONS[i.ab.reason].label}
+                                    <div className={`text-[11px] ${rs?.late ? 'text-ofc-danger font-semibold' : 'text-ofc-text-3'}`}>
+                                      {(() => { const A = ABSENCE_REASONS[i.ab.reason].icon; return <A className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />; })()}{ABSENCE_REASONS[i.ab.reason].label}
                                       {i.ab.expected_return ? ` · volta ${fmtDay(i.ab.expected_return)}` : ' · sem previsão'}
                                       {rs?.late && ` · ${rs.text}`}
                                     </div>
                                   )}
-                                  {i.state === 'none' && <div className="text-[11px] text-steel-400">cadastre a jornada na ficha</div>}
+                                  {i.state === 'none' && <div className="text-[11px] text-ofc-text-3">cadastre a jornada na ficha</div>}
                                 </>
                               )}
                             </div>
 
                             {/* OS em aberto */}
                             <div className="text-sm">
-                              <span className="md:hidden text-[10px] text-steel-400 uppercase mr-1.5">OS em aberto</span>
+                              <span className="md:hidden text-[10px] text-ofc-text-3 uppercase mr-1.5">OS em aberto</span>
                               {os.length ? (
                                 <button onClick={() => setExpanded(isOpen ? null : x.id)}
-                                  className={`font-semibold ${i.state === 'absent' ? 'text-alert-600' : 'text-steel-900'} hover:text-brand-700`}>
+                                  className={`font-semibold ${i.state === 'absent' ? 'text-ofc-danger' : 'text-ofc-text'} hover:text-ofc-info`}>
                                   {os.length} {isOpen ? '▴' : '▾'}
                                 </button>
-                              ) : <span className="text-steel-400">—</span>}
+                              ) : <span className="text-ofc-text-3">—</span>}
                             </div>
 
                             {/* Última OS */}
-                            <div className="text-sm text-steel-600">
-                              <span className="md:hidden text-[10px] text-steel-400 uppercase mr-1.5">Última OS</span>
+                            <div className="text-sm text-ofc-text-2">
+                              <span className="md:hidden text-[10px] text-ofc-text-3 uppercase mr-1.5">Última OS</span>
                               {when(lastAt[x.id] ?? null)}
                             </div>
 
                             {/* Ações (desktop) */}
-                            <div className="hidden md:flex gap-1.5 justify-end w-32">
+                            <div className="hidden md:flex gap-1.5 justify-end w-36">
                               {os.length > 0 && (
-                                <button onClick={() => setExpanded(isOpen ? null : x.id)} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-steel-200 hover:border-brand-300">Ver OS</button>
+                                <button onClick={() => setExpanded(isOpen ? null : x.id)} className="whitespace-nowrap text-xs font-semibold px-3 py-1.5 rounded-full border border-ofc-line hover:border-ofc-primary/40">Ver OS</button>
                               )}
-                              <Link to={`/oficina/equipe/${x.id}`} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-steel-200 hover:border-brand-300">Ficha</Link>
+                              <Link to={`/oficina/equipe/${x.id}`} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-ofc-line hover:border-ofc-primary/40">Ficha</Link>
                             </div>
 
                             {exp.length > 0 && (
                               <div className="col-span-2 md:col-span-5 flex flex-wrap gap-1 -mt-1">
                                 {exp.map((a, k) => (
-                                  <span key={k} className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${a.expired ? 'bg-alert-50 text-alert-700' : 'bg-pending-50 text-pending-800'}`}>⚠️ {a.text}</span>
+                                  <span key={k} className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${a.expired ? 'bg-ofc-danger-soft text-ofc-danger' : 'bg-ofc-warning-soft text-ofc-warning'}`}>{a.text}</span>
                                 ))}
                               </div>
                             )}
@@ -423,9 +425,9 @@ export default function Equipe() {
                             <ul className="px-4 md:px-5 pb-3 md:pl-[4.5rem] space-y-1">
                               {os.map(o => (
                                 <li key={o.id}>
-                                  <Link to={`/oficina/os/${o.id}`} className="flex items-center justify-between gap-3 text-sm rounded-lg px-3 py-2 bg-steel-50 hover:bg-brand-50">
+                                  <Link to={`/oficina/os/${o.id}`} className="flex items-center justify-between gap-3 text-sm rounded-lg px-3 py-2 bg-ofc-muted/60 hover:bg-ofc-primary-soft">
                                     <span className="truncate">OS {osNumber(o)} · {o.title}{o.vehicle?.plate ? ` · ${o.vehicle.plate}` : ''}</span>
-                                    <span className="text-[11px] text-steel-500 shrink-0">{STATUS_TEXT[o.status] ?? o.status}</span>
+                                    <span className="text-[11px] text-ofc-text-3 shrink-0">{STATUS_TEXT[o.status] ?? o.status}</span>
                                   </Link>
                                 </li>
                               ))}
@@ -437,7 +439,7 @@ export default function Equipe() {
                   </ul>
                 </div>
               )}
-              <p className="text-[11px] text-steel-400 mt-2">
+              <p className="text-[11px] text-ofc-text-3 mt-2">
                 “Hoje” vem da jornada de cada um e dos afastamentos. Quem está livre ou ocupado só vai aparecer quando o relógio da OS for usado.
                 {' '}<button className="underline" onClick={() => setShowReport(v => !v)}>{showReport ? 'Esconder' : 'Ver'} relatório de afastamentos</button>
               </p>
@@ -457,9 +459,9 @@ const STATUS_TEXT: Record<string, string> = {
 function Kpi({ value, label, sub, tone }: { value: number; label: string; sub: string; tone?: 'alert' | 'pending' }) {
   return (
     <div className="card !p-4">
-      <div className={`text-3xl font-bold ${tone === 'alert' ? 'text-alert-600' : tone === 'pending' ? 'text-pending-700' : 'text-steel-900'}`}>{value}</div>
-      <div className="text-sm font-semibold text-steel-800 mt-0.5">{label}</div>
-      <div className="text-[11px] text-steel-500 mt-0.5 truncate" title={sub}>{sub}</div>
+      <div className={`text-3xl font-bold ${tone === 'alert' ? 'text-ofc-danger' : tone === 'pending' ? 'text-ofc-warning' : 'text-ofc-text'}`}>{value}</div>
+      <div className="text-sm font-semibold text-ofc-text mt-0.5">{label}</div>
+      <div className="text-[11px] text-ofc-text-3 mt-0.5 truncate" title={sub}>{sub}</div>
     </div>
   );
 }

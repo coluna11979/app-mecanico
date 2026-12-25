@@ -454,32 +454,32 @@ export default function OsDetail() {
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono text-sm font-bold text-steel-500">{isSale ? 'Venda' : 'OS'} nº {osNumber(os)}</span>
+                <span className="font-mono text-sm font-bold text-ofc-text-3">{isSale ? 'Venda' : 'OS'} nº {osNumber(os)}</span>
                 {isSale
                   ? <StatusChip status={os.status === 'cancelled' ? 'cancelled' : 'completed'} label={os.status === 'cancelled' ? 'Venda cancelada' : 'Venda de balcão'} />
                   : <StatusChip status={osStatusKey(os)} />}
-                {os.category && !isSale && <span className="badge bg-steel-100 text-steel-600">{os.category}</span>}
-                {os.source === 'whatsapp_agent' && <span className="badge bg-amber-100 text-amber-800">Aberta pela Recepção</span>}
-                {os.source === 'agent_orcamento' && <span className="badge bg-amber-100 text-amber-800">Aberta pelo Orçamentista</span>}
+                {os.category && !isSale && <span className="badge bg-ofc-muted text-ofc-text-2">{os.category}</span>}
+                {os.source === 'whatsapp_agent' && <span className="badge bg-ofc-warning-soft text-ofc-warning">Aberta pela Recepção</span>}
+                {os.source === 'agent_orcamento' && <span className="badge bg-ofc-warning-soft text-ofc-warning">Aberta pelo Orçamentista</span>}
               </div>
               <h1 className="text-2xl lg:text-3xl font-bold tracking-tight mt-1.5">{os.title}</h1>
               {(os.customer || os.vehicle) && (
-                <div className="text-sm text-steel-600 mt-1 truncate">
+                <div className="text-sm text-ofc-text-2 mt-1 truncate">
                   {[os.customer?.full_name, os.vehicle ? `${os.vehicle.make} ${os.vehicle.model} · ${os.vehicle.plate}` : null].filter(Boolean).join(' · ')}
                 </div>
               )}
-              <div className="text-xs text-steel-500 mt-0.5">{isSale ? 'Vendida em' : 'Aberta em'} {fmtDateTime(os.created_at)}</div>
+              <div className="text-xs text-ofc-text-3 mt-0.5">{isSale ? 'Vendida em' : 'Aberta em'} {fmtDateTime(os.created_at)}</div>
               {os.source === 'whatsapp_agent' && (
-                <div className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 mt-2">
+                <div className="text-xs text-ofc-warning bg-ofc-warning-soft rounded-lg px-3 py-2 mt-2">
                   Pré-registro feito pela Recepção no WhatsApp, sem valor e sem horário. Confira o carro e o problema e confirme com o cliente.
                 </div>
               )}
             </div>
             {!mech && <div className="text-left lg:text-right shrink-0">
-              <div className="text-[10px] text-steel-400 uppercase tracking-wider">Total</div>
-              <div className="text-3xl font-bold font-display text-steel-900">{fmtBRL(os.price)}</div>
+              <div className="text-[10px] text-ofc-text-3 uppercase tracking-wider">Total</div>
+              <div className="text-3xl font-bold font-display text-ofc-text">{fmtBRL(os.price)}</div>
               {Number(os.paid_amount ?? 0) > 0 && (
-                <div className={`text-xs font-semibold mt-0.5 ${os.paid_at ? 'text-signal-700' : 'text-pending-800'}`}>
+                <div className={`text-xs font-semibold mt-0.5 ${os.paid_at ? 'text-ofc-success' : 'text-ofc-warning'}`}>
                   {os.paid_at ? 'Paga' : `Pago ${fmtBRL(Number(os.paid_amount))} · falta ${fmtBRL(osOpenAmount)}`}
                 </div>
               )}
@@ -490,7 +490,7 @@ export default function OsDetail() {
           {!isSale && <FlowSteps os={os} />}
 
           {/* Ações: a da etapa em destaque; o resto em "Mais ações" */}
-          <div className="mt-4 pt-4 border-t border-steel-100 flex flex-wrap items-center gap-2">
+          <div className="mt-4 pt-4 border-t border-ofc-line flex flex-wrap items-center gap-2">
             {os.status === 'open' && !mech && (
               <>
                 <button onClick={sendForApproval} disabled={busy} className={BTN}><Send className="w-4 h-4" aria-hidden />Enviar orçamento para aprovação</button>
@@ -566,31 +566,31 @@ export default function OsDetail() {
 
           {/* Iniciar sem responsável: só avisa */}
           {startWarn && (
-            <div className="mt-3 bg-pending-50 border border-pending-200 rounded-xl p-3 flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-pending-800 mr-1">Esta OS ainda está sem responsável.</span>
+            <div className="mt-3 bg-ofc-warning-soft border border-ofc-warning/30 rounded-ofc p-3 flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-ofc-warning mr-1">Esta OS ainda está sem responsável.</span>
               <button onClick={() => { setStartWarn(false); (team.length > 0 ? setSplitting(true) : setSettingResp('edit')); }}
-                className="text-sm px-3 py-1.5 rounded-lg bg-white border border-pending-300 hover:bg-pending-100 font-medium">Definir responsável</button>
+                className="text-sm px-3 py-1.5 rounded-lg bg-ofc-surface border border-ofc-warning/30 hover:bg-ofc-warning-soft font-medium">Definir responsável</button>
               {canOpen('/oficina/dashboard') && (
                 <button onClick={() => { setStartWarn(false); setSettingResp('platform'); }}
-                  className="text-sm px-3 py-1.5 rounded-lg bg-white border border-pending-300 hover:bg-pending-100 font-medium">Buscar profissional no MecânicoApp</button>
+                  className="text-sm px-3 py-1.5 rounded-lg bg-ofc-surface border border-ofc-warning/30 hover:bg-ofc-warning-soft font-medium">Buscar profissional no MecânicoApp</button>
               )}
               <button onClick={() => { setStartWarn(false); changeStatus('in_progress'); }} disabled={busy}
-                className="text-sm px-3 py-1.5 rounded-lg font-medium text-steel-600 hover:underline">Iniciar mesmo assim</button>
-              <button onClick={() => setStartWarn(false)} className="text-xs text-steel-500 hover:underline ml-auto">Cancelar</button>
+                className="text-sm px-3 py-1.5 rounded-lg font-medium text-ofc-text-2 hover:underline">Iniciar mesmo assim</button>
+              <button onClick={() => setStartWarn(false)} className="text-xs text-ofc-text-3 hover:underline ml-auto">Cancelar</button>
             </div>
           )}
 
           {/* Motivo da pausa */}
           {pausing && (
-            <div className="mt-3 bg-pending-50 border border-pending-200 rounded-xl p-3 flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-pending-800 mr-1">Por que o serviço vai parar?</span>
+            <div className="mt-3 bg-ofc-warning-soft border border-ofc-warning/30 rounded-ofc p-3 flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-ofc-warning mr-1">Por que o serviço vai parar?</span>
               {PAUSE_REASONS.map(r => (
                 <button key={r} onClick={() => pauseService(r)} disabled={busy}
-                  className="text-sm px-3 py-1.5 rounded-lg bg-white border border-pending-300 hover:bg-pending-100 font-medium">
+                  className="text-sm px-3 py-1.5 rounded-lg bg-ofc-surface border border-ofc-warning/30 hover:bg-ofc-warning-soft font-medium">
                   {r}
                 </button>
               ))}
-              <button onClick={() => setPausing(false)} className="text-xs text-steel-500 hover:underline ml-auto">Cancelar</button>
+              <button onClick={() => setPausing(false)} className="text-xs text-ofc-text-3 hover:underline ml-auto">Cancelar</button>
             </div>
           )}
 
@@ -600,8 +600,8 @@ export default function OsDetail() {
 
           {/* Esta OS é um retorno */}
           {os.rework_of_id && (
-            <div className="mt-3 bg-alert-50 border border-alert-200 rounded-xl p-3 space-y-2.5">
-              <div className="text-sm text-alert-800">
+            <div className="mt-3 bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc p-3 space-y-2.5">
+              <div className="text-sm text-ofc-danger">
                 <strong>Retorno / garantia</strong> da{' '}
                 {original ? (
                   <Link to={`/oficina/os/${original.id}`} className="font-semibold underline">OS nº {osNumber(original)}</Link>
@@ -612,23 +612,23 @@ export default function OsDetail() {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-semibold text-alert-800 mr-1">Causa:</span>
+                <span className="text-xs font-semibold text-ofc-danger mr-1">Causa:</span>
                 {REWORK_CAUSES.map(c => (
                   <button key={c.value} onClick={() => updateRework({ rework_cause: c.value })}
                     className={`text-xs px-2.5 py-1 rounded-lg border font-medium transition ${
-                      os.rework_cause === c.value ? 'bg-alert-600 text-white border-alert-600' : 'bg-white border-alert-200 hover:bg-alert-100 text-steel-700'}`}>
+                      os.rework_cause === c.value ? 'bg-ofc-danger text-white border-ofc-danger/30' : 'bg-ofc-surface border-ofc-danger/30 hover:bg-ofc-danger-soft text-ofc-text-2'}`}>
                     {c.label}
                   </button>
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-semibold text-alert-800">Responsável pelo serviço original:</span>
+                <span className="font-semibold text-ofc-danger">Responsável pelo serviço original:</span>
                 <select className="input !py-1 !w-auto text-xs" value={os.rework_mechanic_id ?? ''}
                   onChange={e => updateRework({ rework_mechanic_id: e.target.value || null })}>
                   <option value="">— não definido —</option>
                   {team.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
-                <span className="text-steel-500">
+                <span className="text-ofc-text-3">
                   {!os.rework_cause ? 'Defina a causa depois de avaliar o carro.'
                     : reworkCounts(os.rework_cause) ? 'Conta na taxa de retorno do mecânico.'
                     : 'Não conta contra o mecânico.'}
@@ -639,7 +639,7 @@ export default function OsDetail() {
 
           {/* Esta OS voltou */}
           {returns.length > 0 && (
-            <div className="mt-3 bg-alert-50 border border-alert-200 rounded-xl p-3 text-sm text-alert-800">
+            <div className="mt-3 bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc p-3 text-sm text-ofc-danger">
               <strong>Este serviço voltou {returns.length}×</strong>
               <ul className="mt-1 space-y-0.5 text-xs">
                 {returns.map(r => (
@@ -654,15 +654,15 @@ export default function OsDetail() {
 
           {/* Como o cliente aprovou */}
           {approving && (
-            <div className="mt-3 bg-signal-50 border border-signal-200 rounded-xl p-3 flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-signal-800 mr-1">Como o cliente aprovou?</span>
+            <div className="mt-3 bg-ofc-success-soft border border-ofc-success/30 rounded-ofc p-3 flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-ofc-success mr-1">Como o cliente aprovou?</span>
               {APPROVAL_CHANNELS.map(c => (
                 <button key={c.value} onClick={() => changeStatus('approved', { channel: c.value, skipConfirm: true })} disabled={busy}
-                  className="text-sm px-3 py-1.5 rounded-lg bg-white border border-signal-300 hover:bg-signal-100 font-medium">
+                  className="text-sm px-3 py-1.5 rounded-lg bg-ofc-surface border border-ofc-success/30 hover:bg-ofc-success-soft font-medium">
                   {c.label}
                 </button>
               ))}
-              <button onClick={() => setApproving(false)} className="text-xs text-steel-500 hover:underline ml-auto">Cancelar</button>
+              <button onClick={() => setApproving(false)} className="text-xs text-ofc-text-3 hover:underline ml-auto">Cancelar</button>
             </div>
           )}
         </div>
@@ -712,19 +712,19 @@ export default function OsDetail() {
               const mine = myComm.byOs.get(os.id);
               return (
                 <div className="card !py-3 space-y-1">
-                  <div className="text-xs font-bold uppercase tracking-widest text-steel-500">Sua comissão nesta OS</div>
+                  <div className="text-xs font-bold uppercase tracking-widest text-ofc-text-3">Sua comissão nesta OS</div>
                   {myComm.mech.no_commission ? (
-                    <div className="text-sm text-steel-600">Salário fixo — sem comissão por OS.</div>
+                    <div className="text-sm text-ofc-text-2">Salário fixo — sem comissão por OS.</div>
                   ) : myComm.mech.commission_revenue_only ? (
-                    <div className="text-sm text-steel-600">Você ganha só a % do faturamento da loja — sem comissão por OS.</div>
+                    <div className="text-sm text-ofc-text-2">Você ganha só a % do faturamento da loja — sem comissão por OS.</div>
                   ) : mine ? (
                     <>
-                      <div className="text-2xl font-bold font-display text-signal-700">{fmtBRL(mine.value)}</div>
-                      {mine.doneAt && <div className="text-xs text-steel-500">Entra na {halfOf(mine.doneAt)}</div>}
-                      <div className="text-[11px] text-steel-400">{myComm.rule} · valor previsto até o gestor fechar a quinzena</div>
+                      <div className="text-2xl font-bold font-display text-ofc-success">{fmtBRL(mine.value)}</div>
+                      {mine.doneAt && <div className="text-xs text-ofc-text-3">Entra na {halfOf(mine.doneAt)}</div>}
+                      <div className="text-[11px] text-ofc-text-3">{myComm.rule} · valor previsto até o gestor fechar a quinzena</div>
                     </>
                   ) : (
-                    <div className="text-sm text-steel-500">Aparece aqui quando o seu serviço for finalizado.</div>
+                    <div className="text-sm text-ofc-text-3">Aparece aqui quando o seu serviço for finalizado.</div>
                   )}
                 </div>
               );
@@ -751,8 +751,8 @@ export default function OsDetail() {
 
             {/* Total mudou depois de pago (ex.: corrigiu o valor da nota): o pagamento ficou maior que a OS */}
             {!mech && Number(os.paid_amount ?? 0) > Number(os.price) - Number(os.counter_discount ?? 0) + 0.004 && (
-              <div className="rounded-2xl border-2 border-alert-200 bg-alert-50 px-4 py-3 flex flex-wrap items-center gap-3">
-                <div className="flex-1 min-w-[220px] text-sm text-alert-700">
+              <div className="rounded-ofc-card border-2 border-ofc-danger/30 bg-ofc-danger-soft px-4 py-3 flex flex-wrap items-center gap-3">
+                <div className="flex-1 min-w-[220px] text-sm text-ofc-danger">
                   O pagamento ({fmtBRL(Number(os.paid_amount))}) está <strong>maior que o total da OS</strong> ({fmtBRL(Number(os.price) - Number(os.counter_discount ?? 0))}).
                   Corrija o pagamento para bater com o total.
                 </div>
@@ -769,12 +769,12 @@ export default function OsDetail() {
 
             {/* Comissões desta OS: pela regra, com opção de alterar/incluir pessoas */}
             {isSale && os.status !== 'cancelled' && (
-              <p className="text-xs text-steel-400 px-1">
+              <p className="text-xs text-ofc-text-3 px-1">
                 Venda de peças: não gera comissão por item. Só quem ganha % sobre o faturamento da loja (ex.: gerente) recebe, no fechamento.
               </p>
             )}
             {!isSale && os.status !== 'cancelled' && canDo(session, balcao, 'caixa') && itemsDirty && (
-              <p className="rounded-xl border border-pending-300 bg-pending-50 px-4 py-2.5 text-sm text-pending-800">
+              <p className="rounded-ofc border border-ofc-warning/30 bg-ofc-warning-soft px-4 py-2.5 text-sm text-ofc-warning">
                 Os itens que você lançou ainda não foram salvos, por isso o quadro abaixo mostra os itens antigos. Salve para cada serviço aparecer aqui e você escolher quem fez.
                 <button type="button" onClick={() => document.getElementById('os-save-items')?.click()}
                   className={cx(BTN, 'mt-2 flex w-full sm:w-auto')}>
@@ -801,14 +801,14 @@ export default function OsDetail() {
               <div className="grid sm:grid-cols-2 gap-4">
                 {os.description && (
                   <div className="card">
-                    <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-1.5">Descrição / relato</div>
-                    <p className="text-sm text-steel-700 whitespace-pre-line">{os.description}</p>
+                    <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-1.5">Descrição / relato</div>
+                    <p className="text-sm text-ofc-text-2 whitespace-pre-line">{os.description}</p>
                   </div>
                 )}
                 {os.notes && (
-                  <div className="card !bg-pending-50 border border-pending-200">
-                    <div className="text-[10px] font-bold text-pending-700 uppercase tracking-widest mb-1.5">Notas internas</div>
-                    <p className="text-sm text-pending-900 whitespace-pre-line">{os.notes}</p>
+                  <div className="card !bg-ofc-warning-soft border border-ofc-warning/30">
+                    <div className="text-[10px] font-bold text-ofc-warning uppercase tracking-widest mb-1.5">Notas internas</div>
+                    <p className="text-sm text-ofc-warning whitespace-pre-line">{os.notes}</p>
                   </div>
                 )}
               </div>
@@ -819,10 +819,10 @@ export default function OsDetail() {
           <div className="space-y-4">
             {/* Cliente */}
             <div className="card">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">Cliente</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">Cliente</div>
               {os.customer ? (
                 <>
-                  <div className="font-bold text-steel-900">{os.customer.full_name}</div>
+                  <div className="font-bold text-ofc-text">{os.customer.full_name}</div>
                   <div className="mt-2 space-y-1 text-sm">
                     {tel && <a href={`tel:${tel}`} className={'flex items-center gap-2 min-h-[44px] sm:min-h-[28px] text-ofc-text-2 hover:text-ofc-text'}><Phone className="w-4 h-4 shrink-0" aria-hidden />{fmtPhone(os.customer.phone)}</a>}
                     {wa && (canOpenInbox ? (
@@ -847,16 +847,16 @@ export default function OsDetail() {
 
             {/* Veículo */}
             {!isSale && <div className="card">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">Veículo</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">Veículo</div>
               {os.vehicle ? (
                 <div className="flex items-center gap-3">
                   <Plate plate={os.vehicle.plate} />
                   <div className="min-w-0 text-sm">
-                    <div className="font-semibold text-steel-900 truncate">{os.vehicle.make} {os.vehicle.model}</div>
+                    <div className="font-semibold text-ofc-text truncate">{os.vehicle.make} {os.vehicle.model}</div>
                     {(os.vehicle.year || os.vehicle.color) && (
-                      <div className="text-steel-500">{[os.vehicle.year, os.vehicle.color].filter(Boolean).join(' · ')}</div>
+                      <div className="text-ofc-text-3">{[os.vehicle.year, os.vehicle.color].filter(Boolean).join(' · ')}</div>
                     )}
-                    {os.km_reading != null && <div className="text-steel-500">{os.km_reading.toLocaleString('pt-BR')} km</div>}
+                    {os.km_reading != null && <div className="text-ofc-text-3">{os.km_reading.toLocaleString('pt-BR')} km</div>}
                   </div>
                 </div>
               ) : (
@@ -867,14 +867,14 @@ export default function OsDetail() {
             {/* Venda de balcão: resumo no lugar da linha do tempo do serviço */}
             {isSale && (
               <div className="card">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">Resumo da venda</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-3">Resumo da venda</div>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-steel-500">Vendida em</span><span>{fmtDateTime(os.created_at)}</span></div>
-                  <div className="flex justify-between"><span className="text-steel-500">Itens</span><span>{items.length}</span></div>
-                  <div className="flex justify-between"><span className="text-steel-500">Total</span><strong>{fmtBRL(os.price)}</strong></div>
+                  <div className="flex justify-between"><span className="text-ofc-text-3">Vendida em</span><span>{fmtDateTime(os.created_at)}</span></div>
+                  <div className="flex justify-between"><span className="text-ofc-text-3">Itens</span><span>{items.length}</span></div>
+                  <div className="flex justify-between"><span className="text-ofc-text-3">Total</span><strong>{fmtBRL(os.price)}</strong></div>
                   <div className="flex justify-between">
-                    <span className="text-steel-500">Pagamento</span>
-                    <span className={os.paid_at ? 'text-signal-700 font-semibold' : 'text-pending-800 font-semibold'}>
+                    <span className="text-ofc-text-3">Pagamento</span>
+                    <span className={os.paid_at ? 'text-ofc-success font-semibold' : 'text-ofc-warning font-semibold'}>
                       {os.status === 'cancelled' ? '—' : os.paid_at ? `Pago ${fmtDateTime(os.paid_at)}` : `falta ${fmtBRL(osOpenAmount)}`}
                     </span>
                   </div>
@@ -897,7 +897,7 @@ export default function OsDetail() {
             {/* Orçamento original (importado do papel) */}
             {paperUrl && !mech && (
               <a href={paperUrl} target="_blank" rel="noopener noreferrer" className="card block hover:shadow-md transition">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">Orçamento original</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">Orçamento original</div>
                 <img src={paperUrl} alt="Orçamento em papel" className="w-full max-h-48 object-cover rounded-lg" />
                 <div className="inline-flex items-center gap-1 text-ofc-caption text-ofc-text font-semibold mt-2">Abrir foto<ArrowRight className="w-3.5 h-3.5" aria-hidden /></div>
               </a>
@@ -905,7 +905,7 @@ export default function OsDetail() {
 
             {/* Linha do tempo */}
             {!isSale && <div className="card">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">Linha do tempo</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-3">Linha do tempo</div>
               <ol className="space-y-3">
                 {os.scheduled_at && <Step label="Agendada para" value={fmtDateTime(os.scheduled_at)} done />}
                 {/* Todas as etapas sempre visíveis: feitas em verde, próximas em cinza */}
@@ -922,7 +922,7 @@ export default function OsDetail() {
                 {/* Pausas (ex.: aguardando peça) */}
                 {[...(os.pauses ?? [])].sort((a, b) => a.started_at.localeCompare(b.started_at)).map(p => (
                   <li key={p.id} className="flex items-start gap-3 pl-5 text-xs">
-                    <span className={p.ended_at ? 'text-steel-500' : 'text-pending-800 font-semibold'}>
+                    <span className={p.ended_at ? 'text-ofc-text-3' : 'text-ofc-warning font-semibold'}>
                       {p.reason} · {fmtDateTime(p.started_at)}
                       {p.ended_at
                         ? ` até ${fmtDateTime(p.ended_at)} (${fmtDur(Math.round((new Date(p.ended_at).getTime() - new Date(p.started_at).getTime()) / 60000))})`
@@ -938,7 +938,7 @@ export default function OsDetail() {
                 )}
               </ol>
               {dur !== null && os.status === 'completed' && (
-                <div className="mt-3 pt-3 border-t border-steel-100 text-xs text-steel-500">
+                <div className="mt-3 pt-3 border-t border-ofc-line text-xs text-ofc-text-3">
                   Tempo trabalhado (sem pausas): <strong className="text-ofc-text">{fmtDur(dur)}</strong>
                 </div>
               )}
@@ -1021,24 +1021,24 @@ function MechanicItems({ items }: { items: ServiceOrderItem[] }) {
   const parts = items.filter(i => i.kind !== 'labor');
   const row = (i: ServiceOrderItem) => (
     <li key={i.id} className="px-5 py-2.5 flex items-start gap-3 text-sm">
-      <span className="text-steel-800 flex-1 min-w-0">{i.description}</span>
-      {Number(i.quantity) !== 1 && <span className="text-steel-500 shrink-0">× {Number(i.quantity).toLocaleString('pt-BR')}</span>}
+      <span className="text-ofc-text flex-1 min-w-0">{i.description}</span>
+      {Number(i.quantity) !== 1 && <span className="text-ofc-text-3 shrink-0">× {Number(i.quantity).toLocaleString('pt-BR')}</span>}
     </li>
   );
   return (
     <div className="card !p-0 overflow-hidden">
-      <div className="px-5 pt-4 pb-2 font-bold text-steel-800">O que fazer nesta OS</div>
+      <div className="px-5 pt-4 pb-2 font-bold text-ofc-text">O que fazer nesta OS</div>
       {items.length === 0 ? (
-        <p className="px-5 pb-4 text-sm text-steel-500">Nenhum serviço lançado ainda — fale com o gestor.</p>
+        <p className="px-5 pb-4 text-sm text-ofc-text-3">Nenhum serviço lançado ainda — fale com o gestor.</p>
       ) : (
         <>
           {labor.length > 0 && <>
-            <div className="px-5 pt-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">Serviços</div>
-            <ul className="divide-y divide-steel-100">{labor.map(row)}</ul>
+            <div className="px-5 pt-2 text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Serviços</div>
+            <ul className="divide-y divide-ofc-line">{labor.map(row)}</ul>
           </>}
           {parts.length > 0 && <>
-            <div className="px-5 pt-3 text-[10px] font-bold uppercase tracking-widest text-steel-500">Peças</div>
-            <ul className="divide-y divide-steel-100 pb-2">{parts.map(row)}</ul>
+            <div className="px-5 pt-3 text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Peças</div>
+            <ul className="divide-y divide-ofc-line pb-2">{parts.map(row)}</ul>
           </>}
         </>
       )}
@@ -1053,20 +1053,20 @@ function ReworkForm({ busy, mechanicName, onCancel, onSubmit }: {
   const [cause, setCause] = useState<ReworkCause | null>(null);
   const [notes, setNotes] = useState('');
   return (
-    <div className="mt-3 bg-alert-50 border border-alert-200 rounded-xl p-3 space-y-2.5">
-      <div className="text-sm font-semibold text-alert-800">O cliente voltou com problema neste serviço?</div>
-      <p className="text-xs text-steel-600">
+    <div className="mt-3 bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc p-3 space-y-2.5">
+      <div className="text-sm font-semibold text-ofc-danger">O cliente voltou com problema neste serviço?</div>
+      <p className="text-xs text-ofc-text-2">
         Abrimos uma OS de retorno ligada a esta{mechanicName ? `, atribuída a ${mechanicName}` : ''}. É isso que mede a qualidade de cada mecânico no relatório de desempenho.
       </p>
       <div className="flex flex-wrap gap-1.5">
         {REWORK_CAUSES.map(c => (
           <button key={c.value} type="button" onClick={() => setCause(cause === c.value ? null : c.value)}
             className={`text-xs px-2.5 py-1 rounded-lg border font-medium transition ${
-              cause === c.value ? 'bg-alert-600 text-white border-alert-600' : 'bg-white border-alert-200 hover:bg-alert-100 text-steel-700'}`}>
+              cause === c.value ? 'bg-ofc-danger text-white border-ofc-danger/30' : 'bg-ofc-surface border-ofc-danger/30 hover:bg-ofc-danger-soft text-ofc-text-2'}`}>
             {c.label}
           </button>
         ))}
-        <span className="text-[11px] text-steel-500 self-center">{cause ? '' : 'Não sabe ainda? Pode definir depois de avaliar.'}</span>
+        <span className="text-[11px] text-ofc-text-3 self-center">{cause ? '' : 'Não sabe ainda? Pode definir depois de avaliar.'}</span>
       </div>
       <textarea className="input text-sm" rows={2} placeholder="O que o cliente relatou? (ex.: barulho voltou na roda dianteira)"
         value={notes} onChange={e => setNotes(e.target.value)} />
@@ -1106,7 +1106,7 @@ function FlowSteps({ os }: { os: { status: OsStatus; quote_status?: string | nul
               active ? 'bg-ofc-navy text-white' : done ? 'bg-ofc-success-soft text-ofc-success' : 'bg-ofc-muted text-ofc-text-3'}`}>
               {done ? <Check className="w-3.5 h-3.5" aria-hidden /> : <span className="tabular-nums">{i + 1}</span>}{s.label}
             </span>
-            {i < FLOW.length - 1 && <span className={`w-4 h-px ${done ? 'bg-signal-500' : 'bg-steel-200'}`} />}
+            {i < FLOW.length - 1 && <span className={`w-4 h-px ${done ? 'bg-ofc-success' : 'bg-ofc-line'}`} />}
           </li>
         );
       })}
@@ -1116,14 +1116,14 @@ function FlowSteps({ os }: { os: { status: OsStatus; quote_status?: string | nul
 
 /** Etapa da linha do tempo: feita (verde), atual (marinho) ou próxima (cinza) */
 function Step({ label, value, done, current = false }: { label: string; value: string; done: boolean; current?: boolean }) {
-  const dot = current ? 'bg-ofc-navy ring-4 ring-ofc-navy/15' : done ? 'bg-signal-500' : 'bg-steel-200';
-  const text = current ? 'text-ofc-text font-semibold' : done ? 'text-steel-700 font-medium' : 'text-steel-400';
+  const dot = current ? 'bg-ofc-navy ring-4 ring-ofc-navy/15' : done ? 'bg-ofc-success' : 'bg-ofc-line';
+  const text = current ? 'text-ofc-text font-semibold' : done ? 'text-ofc-text-2 font-medium' : 'text-ofc-text-3';
   return (
     <li className="flex items-start gap-3">
       <span className={`mt-1 h-2.5 w-2.5 rounded-full shrink-0 ${dot}`} />
       <div className="flex-1 flex justify-between gap-2 text-sm">
         <span className={text}>{label}{current && <span className="ml-1.5 text-[10px] uppercase tracking-wider">· agora</span>}</span>
-        <span className={done || current ? 'text-steel-600' : 'text-steel-400'}>{value}</span>
+        <span className={done || current ? 'text-ofc-text-2' : 'text-ofc-text-3'}>{value}</span>
       </div>
     </li>
   );
@@ -1131,9 +1131,9 @@ function Step({ label, value, done, current = false }: { label: string; value: s
 
 function EmptyLink({ text, onClick }: { text: string; onClick?: () => void }) {
   return (
-    <div className="text-sm text-steel-400">
+    <div className="text-sm text-ofc-text-3">
       {text}
-      {onClick && <button onClick={onClick} className="block mt-1 text-brand-600 font-semibold hover:underline">+ Adicionar</button>}
+      {onClick && <button onClick={onClick} className="block mt-1 text-ofc-info font-semibold hover:underline">+ Adicionar</button>}
     </div>
   );
 }
@@ -1150,18 +1150,18 @@ function ServiceSplit({ items, team, osMechanic }: {
     <div className="space-y-1.5 text-sm">
       {items.filter(i => i.kind === 'labor').map(i => (
         <div key={i.id} className="flex justify-between gap-3">
-          <span className="text-steel-600 truncate">
+          <span className="text-ofc-text-2 truncate">
             {i.description}
-            {linked(i.id).length > 0 && <span className="text-steel-400"> + {linked(i.id).map(p => p.description).join(', ')}</span>}
+            {linked(i.id).length > 0 && <span className="text-ofc-text-3"> + {linked(i.id).map(p => p.description).join(', ')}</span>}
           </span>
-          <span className="font-semibold text-steel-900 shrink-0">
+          <span className="font-semibold text-ofc-text shrink-0">
             {i.executor === 'platform' ? 'Plataforma'
-              : (i.workshop_mechanic_id && name.get(i.workshop_mechanic_id)) || osMechanic || <span className="text-pending-700">a definir</span>}
+              : (i.workshop_mechanic_id && name.get(i.workshop_mechanic_id)) || osMechanic || <span className="text-ofc-warning">a definir</span>}
           </span>
         </div>
       ))}
       {hasParts && (
-        <div className="text-[11px] text-steel-400 pt-1">Peças sem serviço ligado: comissão do responsável geral.</div>
+        <div className="text-[11px] text-ofc-text-3 pt-1">Peças sem serviço ligado: comissão do responsável geral.</div>
       )}
     </div>
   );
@@ -1179,18 +1179,18 @@ function ConcludeAt({ createdAt, busy, onCancel, onConfirm }: {
   // Hoje = agora; outro dia = meio-dia daquele dia (mesmo padrão das notas importadas)
   const iso = () => (day === today ? new Date() : new Date(`${day}T12:00:00`)).toISOString();
   return (
-    <div className="mt-4 rounded-2xl border-2 border-signal-500/40 bg-signal-50/50 p-4">
+    <div className="mt-4 rounded-ofc-card border-2 border-ofc-success/30 bg-ofc-success-soft p-4">
       <div className="font-semibold text-sm">Concluir OS — quando o serviço foi concluído?</div>
-      <p className="text-[11px] text-steel-500 mt-0.5">Faturamento, comissão e relatórios contam nessa data.</p>
+      <p className="text-[11px] text-ofc-text-3 mt-0.5">Faturamento, comissão e relatórios contam nessa data.</p>
       <div className="flex flex-wrap items-center gap-2 mt-3">
         {original < today && (
           <button type="button" onClick={() => setDay(original)}
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${day === original ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200'}`}>
+            className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${day === original ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line'}`}>
             {br(original)} (abertura)
           </button>
         )}
         <button type="button" onClick={() => setDay(today)}
-          className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${day === today ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200'}`}>
+          className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${day === today ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line'}`}>
           Hoje
         </button>
         <input type="date" className="input !py-1.5 !text-xs !w-auto" max={today} value={day} onChange={e => e.target.value && setDay(e.target.value)} />
@@ -1223,12 +1223,12 @@ function MoreActions({ items }: { items: MoreItem[] }) {
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className={SEC}>Mais ações<ChevronDown className="w-4 h-4" aria-hidden /></button>
       {open && (
         <>
-          <div className="fixed inset-0 z-40 bg-steel-900/40 lg:hidden" onClick={() => setOpen(false)} />
-          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl pb-[env(safe-area-inset-bottom)] lg:absolute lg:inset-x-auto lg:bottom-auto lg:left-0 lg:top-full lg:mt-1 lg:w-72 lg:rounded-xl bg-white shadow-2xl border border-steel-200 py-1">
+          <div className="fixed inset-0 z-40 bg-ofc-navy/40 lg:hidden" onClick={() => setOpen(false)} />
+          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl pb-[env(safe-area-inset-bottom)] lg:absolute lg:inset-x-auto lg:bottom-auto lg:left-0 lg:top-full lg:mt-1 lg:w-72 lg:rounded-ofc bg-ofc-surface shadow-ofc-pop border border-ofc-line py-1">
             {items.map(i => (
               <button key={i.label} type="button" onClick={() => { setOpen(false); i.onClick(); }}
-                className={`${i.mobileOnly ? 'lg:!hidden' : ''} w-full flex items-center gap-2.5 text-left px-4 py-3 lg:py-2.5 text-sm hover:bg-steel-50 ${
-                  i.danger ? 'text-alert-600 border-t border-steel-100' : 'text-steel-700'}`}>
+                className={`${i.mobileOnly ? 'lg:!hidden' : ''} w-full flex items-center gap-2.5 text-left px-4 py-3 lg:py-2.5 text-sm hover:bg-ofc-muted/60 ${
+                  i.danger ? 'text-ofc-danger border-t border-ofc-line' : 'text-ofc-text-2'}`}>
                 <i.icon className="w-4 h-4 shrink-0" aria-hidden />{i.label}
               </button>
             ))}
