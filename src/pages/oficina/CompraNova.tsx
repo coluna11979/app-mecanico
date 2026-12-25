@@ -1,3 +1,6 @@
+import { PageHeader } from '@/components/oficina-ui/PageHeader';
+import { FileText as LcFileText, Receipt as LcReceipt } from 'lucide-react';
+import { X as LcX } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -284,7 +287,7 @@ export default function CompraNova() {
       const byPath = new Map((signed ?? []).map(x => [x.path, x.signedUrl]));
       setQueued(imps.map(imp => ({ imp, url: byPath.get(imp.file_path) ?? null })));
       applyInvoice(mergePages(imps.map(i => i.extracted!)));
-      if (imps.length > 1) toast.success(`${imps.length} páginas da mesma nota juntadas ✓ — confira os itens`);
+      if (imps.length > 1) toast.success(`${imps.length} páginas da mesma nota juntadas — confira os itens`);
     })();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, importId]);
@@ -300,13 +303,13 @@ export default function CompraNova() {
         const d = parseNfeXml(await file.text());
         if (!d) throw new Error('Este XML não parece uma NF-e. Confira se é o XML da nota do fornecedor.');
         applyInvoice(d);
-        toast.success(`Nota importada do XML ✓ ${d.items.length} ite${d.items.length === 1 ? 'm' : 'ns'} — confira e lance`);
+        toast.success(`Nota importada do XML ${d.items.length} ite${d.items.length === 1 ? 'm' : 'ns'} — confira e lance`);
       } else {
         if (!aiEnabled) throw new Error('A leitura do PDF com IA não está liberada para esta loja. Use o arquivo XML da nota.');
         setReading('ia');
         const d = await readInvoiceWithAi(wid, file);
         applyInvoice(d);
-        toast.success(`Nota lida pela IA ✓ ${d.items.length} ite${d.items.length === 1 ? 'm' : 'ns'} — confira antes de lançar`);
+        toast.success(`Nota lida pela IA ${d.items.length} ite${d.items.length === 1 ? 'm' : 'ns'} — confira antes de lançar`);
       }
     } catch (err: any) {
       toast.error(err?.message ?? 'Não foi possível ler o arquivo');
@@ -390,7 +393,7 @@ export default function CompraNova() {
     setSuppliers(xs => [...xs, s].sort((a, b) => a.name.localeCompare(b.name)));
     setSupplierId(s.id);
     setMissingSupplier(null);
-    toast.success(`Fornecedor ${s.name} cadastrado ✓`);
+    toast.success(`Fornecedor ${s.name} cadastrado`);
   }
 
   async function createMissingSupplier() {
@@ -403,7 +406,7 @@ export default function CompraNova() {
     setSuppliers(xs => [...xs, s].sort((a, b) => a.name.localeCompare(b.name)));
     setSupplierId(s.id);
     setMissingSupplier(null);
-    toast.success(`Fornecedor ${s.name} cadastrado ✓`);
+    toast.success(`Fornecedor ${s.name} cadastrado`);
   }
 
   async function save() {
@@ -449,13 +452,13 @@ export default function CompraNova() {
       setSaving(false);
       if (paidOld) toast.success(`${paidOld} parcela(s) já vencida(s) lançada(s) como paga(s)`);
       if (failed) toast.error(`Nota lançada, mas ${failed} peça(s) ficaram somadas no estoque. Ajuste em Peças.`);
-      else toast.success('Nota lançada ✓ Peças cadastradas e contas a pagar criadas (estoque não mexido)');
+      else toast.success('Nota lançada Peças cadastradas e contas a pagar criadas (estoque não mexido)');
       await finishQueued(data as string);
       return;
     }
     const paidOld = await payOverdue(data as string);
     setSaving(false);
-    toast.success('Nota lançada ✓ Estoque e contas a pagar atualizados');
+    toast.success('Nota lançada Estoque e contas a pagar atualizados');
     if (paidOld) toast.success(`${paidOld} parcela(s) já vencida(s) lançada(s) como paga(s)`);
     await finishQueued(data as string);
   }
@@ -479,43 +482,40 @@ export default function CompraNova() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-5">
-        <div>
-          <Link to="/oficina/compras" className="text-sm text-steel-500 hover:text-steel-700">← Notas de compra</Link>
-          <h1 className="text-3xl font-bold tracking-tight mt-1">🧾 Lançar nota de compra</h1>
-          <p className="text-sm text-steel-500 mt-1">Ao lançar, o custo das peças é atualizado e as parcelas vão para as contas a pagar. Somar no estoque é opcional (no fim da tela).</p>
-        </div>
+      <div className="ofc-os max-w-6xl mx-auto space-y-5">
+        <PageHeader eyebrow={<Link to="/oficina/compras" className="hover:text-ofc-text">← Notas de compra</Link>} title="Lançar nota de compra"
+          subtitle="Ao lançar, o custo das peças é atualizado e as parcelas vão para as contas a pagar. Somar no estoque é opcional (no fim da tela)." />
 
         {queued && (
-          <div className="card !p-3 flex flex-wrap items-center gap-3 border border-brand-200">
+          <div className="card !p-3 flex flex-wrap items-center gap-3 border border-ofc-primary/40">
             <div className="flex gap-2 shrink-0">
               {queued.map((q, i) => q.url && q.imp.media_type.startsWith('image/')
-                ? <a key={q.imp.id} href={q.url} target="_blank" rel="noreferrer" title={`Página ${i + 1}`}><img src={q.url} alt={`Página ${i + 1}`} className="h-20 w-16 object-cover rounded-lg border border-steel-200" /></a>
-                : <a key={q.imp.id} href={q.url ?? undefined} target="_blank" rel="noreferrer" className="h-20 w-16 rounded-lg bg-steel-100 grid place-items-center text-2xl">{q.imp.media_type.includes('xml') ? '🧾' : '📄'}</a>)}
+                ? <a key={q.imp.id} href={q.url} target="_blank" rel="noreferrer" title={`Página ${i + 1}`}><img src={q.url} alt={`Página ${i + 1}`} className="h-20 w-16 object-cover rounded-lg border border-ofc-line" /></a>
+                : <a key={q.imp.id} href={q.url ?? undefined} target="_blank" rel="noreferrer" className="h-20 w-16 rounded-lg bg-ofc-muted grid place-items-center text-2xl">{q.imp.media_type.includes('xml') ? <LcReceipt className="w-6 h-6" aria-hidden /> : <LcFileText className="w-6 h-6" aria-hidden />}</a>)}
             </div>
             <div className="min-w-0 flex-1 text-sm">
               <div className="font-semibold">{queued.length > 1 ? `Conferindo nota de ${queued.length} páginas (juntadas)` : 'Conferindo nota da fila de fotos'}</div>
-              <div className="text-xs text-steel-500">Toque na foto para abrir em tela cheia. Compare e corrija o que precisar. Ao lançar, volta para a próxima nota.</div>
+              <div className="text-xs text-ofc-text-3">Toque na foto para abrir em tela cheia. Compare e corrija o que precisar. Ao lançar, volta para a próxima nota.</div>
             </div>
             <Link to="/oficina/compras/importar" className="btn-ghost text-sm shrink-0">Voltar à fila</Link>
           </div>
         )}
 
         {/* Importar arquivo da nota */}
-        {!queued && <div className="card flex flex-col sm:flex-row sm:items-center gap-3 !bg-brand-50/60 border border-brand-100">
+        {!queued && <div className="card flex flex-col sm:flex-row sm:items-center gap-3 !bg-ofc-primary-soft border border-ofc-primary/40">
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-steel-900">📎 Importar arquivo da nota</div>
-            <p className="text-xs text-steel-600 mt-0.5">
+            <div className="font-bold text-ofc-text">Importar arquivo da nota</div>
+            <p className="text-xs text-ofc-text-2 mt-0.5">
               <strong>XML</strong> da NF-e (o fornecedor manda por e-mail): preenche tudo, exato.
               {aiEnabled
-                ? <> <strong>PDF</strong> (DANFE) ou foto: a <strong>IA ✨</strong> lê e preenche — confira antes de lançar.</>
+                ? <> <strong>PDF</strong> (DANFE) ou foto: a <strong>IA</strong> lê e preenche — confira antes de lançar.</>
                 : <> Leitura de PDF com IA: peça para liberar na sua loja.</>}
             </p>
           </div>
           <input ref={fileRef} type="file" className="hidden" onChange={onFile}
             accept={aiEnabled ? '.xml,text/xml,application/xml,.pdf,application/pdf,image/*' : '.xml,text/xml,application/xml'} />
           <button type="button" className="btn-primary shrink-0" disabled={!!reading} onClick={() => fileRef.current?.click()}>
-            {reading === 'ia' ? '✨ Lendo a nota com IA…' : reading === 'xml' ? 'Lendo XML…' : aiEnabled ? 'Escolher XML ou PDF' : 'Escolher XML'}
+            {reading === 'ia' ? 'Lendo a nota com IA…' : reading === 'xml' ? 'Lendo XML…' : aiEnabled ? 'Escolher XML ou PDF' : 'Escolher XML'}
           </button>
         </div>}
 
@@ -523,10 +523,10 @@ export default function CompraNova() {
           <ImportSummary d={imported} itemsTotal={grossItems} freight={num(freight)} discount={num(discount)} agreement={agreement} />
         )}
         {missingSupplier && (
-          <div className="rounded-xl bg-pending-50 border border-pending-200 px-4 py-3 text-sm flex flex-wrap items-center gap-3">
+          <div className="rounded-ofc bg-ofc-warning-soft border border-ofc-warning/30 px-4 py-3 text-sm flex flex-wrap items-center gap-3">
             <span className="flex-1 min-w-0">
               Fornecedor da nota não está cadastrado: <strong>{missingSupplier.name}</strong>
-              {missingSupplier.cnpj && <span className="text-steel-500"> · CNPJ {missingSupplier.cnpj}</span>}
+              {missingSupplier.cnpj && <span className="text-ofc-text-3"> · CNPJ {missingSupplier.cnpj}</span>}
             </span>
             <button type="button" className="btn-primary !py-1.5 text-sm" onClick={createMissingSupplier}>+ Cadastrar e usar</button>
           </div>
@@ -541,9 +541,9 @@ export default function CompraNova() {
                 <option value="">Escolha…</option>
                 {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
-              <button type="button" className="btn-ghost border border-steel-200 shrink-0" onClick={() => setNewSupplier(true)}>+ Novo</button>
+              <button type="button" className="btn-ghost border border-ofc-line shrink-0" onClick={() => setNewSupplier(true)}>+ Novo</button>
             </div>
-            {supplier && <p className="text-[11px] text-steel-400 mt-1">{supplier.payment_days ? `Prazo de ${supplier.payment_days} dias` : 'Pagamento à vista'}</p>}
+            {supplier && <p className="text-[11px] text-ofc-text-3 mt-1">{supplier.payment_days ? `Prazo de ${supplier.payment_days} dias` : 'Pagamento à vista'}</p>}
           </div>
           <div>
             <label className="label">Nº da nota</label>
@@ -560,25 +560,25 @@ export default function CompraNova() {
           <div className="px-5 pt-5 pb-3 flex items-center justify-between gap-3">
             <div>
               <h2 className="font-bold text-lg">Peças da nota</h2>
-              <p className="text-xs text-steel-500">
+              <p className="text-xs text-ofc-text-3">
                 Comece a digitar e escolha da lista. Peça que ainda não existe? Digite o nome completo — ela é
-                <strong className="text-brand-700"> cadastrada automaticamente</strong> ao lançar a nota.
+                <strong className="text-ofc-info"> cadastrada automaticamente</strong> ao lançar a nota.
               </p>
             </div>
             <button type="button" onClick={() => setRows(rs => [...rs, newRow()])}
-              className="text-sm font-semibold px-3 py-2 rounded-xl bg-steel-100 hover:bg-steel-200 text-steel-700">+ Peça</button>
+              className="shrink-0 whitespace-nowrap text-sm font-semibold px-3 py-2 rounded-ofc bg-ofc-muted hover:bg-ofc-line text-ofc-text-2">+ Peça</button>
           </div>
           <datalist id="compra-pecas">
             {parts.map(p => <option key={p.id} value={p.name}>{`estoque ${fmtQty(p.stock_qty)} ${p.unit} · custo ${fmtBRL(p.cost)}`}</option>)}
           </datalist>
-          <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-2 bg-steel-50 border-y border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider">
+          <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-2 bg-ofc-muted/60 border-y border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">
             <div className="col-span-5">Peça</div>
             <div className="col-span-2 text-right">Qtd</div>
             <div className="col-span-2 text-right">Custo unit.</div>
             <div className="col-span-2 text-right">Total</div>
             <div className="col-span-1" />
           </div>
-          <div className="divide-y divide-steel-100">
+          <div className="divide-y divide-ofc-line">
             {rows.map(r => {
               const part = r.part_id ? byId.get(r.part_id) : undefined;
               const newCost = num(r.unit_cost);
@@ -589,7 +589,7 @@ export default function CompraNova() {
                     <input className="input !py-2 text-sm" list="compra-pecas" placeholder="Nome da peça (do cadastro ou uma nova)"
                       value={r.name} onChange={e => update(r.key, { name: e.target.value })} />
                     {(r.code || r.ncm) && (
-                      <div className="text-[11px] text-steel-400 mt-0.5 pl-1">
+                      <div className="text-[11px] text-ofc-text-3 mt-0.5 pl-1">
                         {r.code && <>Cód. fornecedor: {r.code}</>}{r.code && r.ncm && ' · '}{r.ncm && <>NCM {r.ncm}</>}
                       </div>
                     )}
@@ -604,7 +604,7 @@ export default function CompraNova() {
                     )}
                   </div>
                   <div className="col-span-4 md:col-span-2 relative">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-steel-400 text-xs">R$</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs">R$</span>
                     <input className="input !py-2 !pl-8 text-sm text-right" inputMode="decimal" placeholder="0,00" value={r.unit_cost}
                       onChange={e => update(r.key, { unit_cost: e.target.value })}
                       onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) update(r.key, { unit_cost: moneyInput(v) }); }} />
@@ -612,7 +612,7 @@ export default function CompraNova() {
                   <div className="col-span-3 md:col-span-2 text-right text-sm font-bold">{fmtBRL(num(r.quantity) * num(r.unit_cost))}</div>
                   <div className="col-span-1 flex justify-end">
                     <button type="button" onClick={() => setRows(rs => rs.length > 1 ? rs.filter(x => x.key !== r.key) : [newRow()])}
-                      className="h-8 w-8 rounded-lg grid place-items-center text-xs bg-steel-100 hover:bg-alert-100 text-steel-500 hover:text-alert-600" title="Remover">✕</button>
+                      className="h-8 w-8 rounded-lg grid place-items-center text-xs bg-ofc-muted hover:bg-ofc-danger-soft text-ofc-text-3 hover:text-ofc-danger" title="Remover"><LcX className="w-4 h-4" aria-hidden /></button>
                   </div>
                   <BoxSplit row={r} onSplit={(n) => update(r.key, n < 0
                     // desfazer a divisão automática
@@ -626,17 +626,17 @@ export default function CompraNova() {
                   {r.name.trim() && (
                     <div className="col-span-12 text-xs -mt-1">
                       {part ? (
-                        <span className="text-steel-500">
-                          🔩 Estoque {fmtQty(part.stock_qty)} → <strong className="text-steel-700">{fmtQty(Number(part.stock_qty) + num(r.quantity))} {part.unit}</strong>
+                        <span className="text-ofc-text-3">
+                          Estoque {fmtQty(part.stock_qty)} → <strong className="text-ofc-text-2">{fmtQty(Number(part.stock_qty) + num(r.quantity))} {part.unit}</strong>
                           {costChanged && (
-                            <> · custo {fmtBRL(part.cost)} → <strong className={newCost > Number(part.cost) ? 'text-alert-600' : 'text-signal-700'}>{fmtBRL(newCost)}</strong>
+                            <> · custo {fmtBRL(part.cost)} → <strong className={newCost > Number(part.cost) ? 'text-ofc-danger' : 'text-ofc-success'}>{fmtBRL(newCost)}</strong>
                               {priceModeOf(part) !== 'fixed' && <> · venda passa a {fmtBRL(salePriceOf({ ...part, cost: newCost }, margin))}</>}
                             </>
                           )}
                         </span>
                       ) : (
-                        <span className="text-brand-700">
-                          ✨ <strong>Peça nova</strong> — será cadastrada
+                        <span className="text-ofc-info">
+                          <strong>Peça nova</strong> — será cadastrada
                           {(r.category || guess[r.name.trim()]) && <> em <strong>{partCategory((r.category || guess[r.name.trim()]) as PartCategory).icon} {partCategory((r.category || guess[r.name.trim()]) as PartCategory).label}</strong></>}
                           {' '}com a margem {margin.byCategory[(r.category || guess[r.name.trim()]) as PartCategory] != null ? 'da categoria' : 'padrão'} ({categoryMargin(margin, r.category || guess[r.name.trim()])}%) → venda {fmtBRL(salePriceOf({ cost: newCost, margin_percent: null, sale_price: null, category: r.category || guess[r.name.trim()] }, margin))}
                         </span>
@@ -652,25 +652,25 @@ export default function CompraNova() {
               );
             })}
           </div>
-          <div className="bg-steel-50 border-t border-steel-100 px-5 py-4">
+          <div className="bg-ofc-muted/60 border-t border-ofc-line px-5 py-4">
             <div className="ml-auto max-w-xs space-y-1.5 text-sm">
               {agreement > 0 ? (
                 <>
-                  <div className="flex justify-between text-steel-600"><span>Peças (como na nota)</span><span>{fmtBRL(grossItems)}</span></div>
-                  <div className="flex justify-between text-signal-700"><span>Acordo com o fornecedor ({agreement}%)</span><span>− {fmtBRL(grossItems - itemsTotal)}</span></div>
-                  <div className="flex justify-between text-steel-600"><span>Peças com desconto</span><span>{fmtBRL(itemsTotal)}</span></div>
+                  <div className="flex justify-between text-ofc-text-2"><span>Peças (como na nota)</span><span>{fmtBRL(grossItems)}</span></div>
+                  <div className="flex justify-between text-ofc-success"><span>Acordo com o fornecedor ({agreement}%)</span><span>− {fmtBRL(grossItems - itemsTotal)}</span></div>
+                  <div className="flex justify-between text-ofc-text-2"><span>Peças com desconto</span><span>{fmtBRL(itemsTotal)}</span></div>
                 </>
               ) : (
-                <div className="flex justify-between text-steel-600"><span>Peças</span><span>{fmtBRL(itemsTotal)}</span></div>
+                <div className="flex justify-between text-ofc-text-2"><span>Peças</span><span>{fmtBRL(itemsTotal)}</span></div>
               )}
               <MoneyLine label="Frete" value={freight} onChange={setFreight} />
               <MoneyLine label="Desconto" value={discount} onChange={setDiscount} minus />
-              <div className="flex justify-between pt-2 border-t border-steel-200">
+              <div className="flex justify-between pt-2 border-t border-ofc-line">
                 <span className="font-bold">Total da nota</span>
                 <span className="font-bold font-display text-xl">{fmtBRL(total)}</span>
               </div>
               {(num(discount) > 0 || num(freight) > 0) && itemsTotal > 0 && (
-                <p className="text-[11px] text-steel-500 pt-1">
+                <p className="text-[11px] text-ofc-text-3 pt-1">
                   O {num(discount) > 0 && num(freight) > 0 ? 'desconto e o frete entram' : num(discount) > 0 ? 'desconto entra' : 'frete entra'} no custo de cada peça,
                   dividido pelo valor delas ({total / itemsTotal < 1 ? '−' : '+'}{Math.abs(Math.round((total / itemsTotal - 1) * 1000) / 10).toLocaleString('pt-BR')}% em cada uma).
                 </p>
@@ -693,27 +693,27 @@ export default function CompraNova() {
               <label className="label">{count === 1 ? 'Vencimento' : '1º vencimento'}</label>
               <input type="date" className="input !w-auto" value={firstDue} onChange={e => setFirstDue(e.target.value || todayISO())} />
             </div>
-            {count > 1 && <p className="text-xs text-steel-500 pb-3">As demais a cada 30 dias. Dá para ajustar abaixo.</p>}
+            {count > 1 && <p className="text-xs text-ofc-text-3 pb-3">As demais a cada 30 dias. Dá para ajustar abaixo.</p>}
           </div>
           {insts.length > 0 && (
             <div className="space-y-2">
               {insts.map((i, idx) => (
                 <div key={idx} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="w-12 text-steel-500">{count > 1 ? `${idx + 1}/${count}` : 'Única'}</span>
+                  <span className="w-12 text-ofc-text-3">{count > 1 ? `${idx + 1}/${count}` : 'Única'}</span>
                   <input type="date" className="input !py-1.5 !w-auto text-sm" value={i.due_date}
                     onChange={e => setInsts(xs => xs.map((x, j) => j === idx ? { ...x, due_date: e.target.value } : x))} />
                   <div className="relative w-36">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-steel-400 text-xs">R$</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs">R$</span>
                     <input className="input !py-1.5 !pl-8 text-sm text-right" inputMode="decimal" value={i.amount}
                       onChange={e => setInsts(xs => xs.map((x, j) => j === idx ? { ...x, amount: e.target.value } : x))} />
                   </div>
-                  <span className="text-xs text-steel-400">{fmtDate(i.due_date)}</span>
+                  <span className="text-xs text-ofc-text-3">{fmtDate(i.due_date)}</span>
                   {i.due_date < todayISO()
-                    ? <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-signal-50 text-signal-700">já venceu · entra como paga</span>
-                    : <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">fica em aberto</span>}
+                    ? <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ofc-success-soft text-ofc-success">já venceu · entra como paga</span>
+                    : <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ofc-warning-soft text-ofc-warning">fica em aberto</span>}
                 </div>
               ))}
-              {!instOk && <p className="text-xs text-alert-600">As parcelas somam {fmtBRL(instTotal)} e a nota dá {fmtBRL(total)}.</p>}
+              {!instOk && <p className="text-xs text-ofc-danger">As parcelas somam {fmtBRL(instTotal)} e a nota dá {fmtBRL(total)}.</p>}
             </div>
           )}
           <div>
@@ -722,11 +722,11 @@ export default function CompraNova() {
           </div>
         </div>
 
-        <label className={`card flex items-start gap-3 cursor-pointer !py-3 ${addStock ? '' : '!bg-pending-50 border border-pending-200'}`}>
+        <label className={`card flex items-start gap-3 cursor-pointer !py-3 ${addStock ? '' : '!bg-ofc-warning-soft border border-ofc-warning/30'}`}>
           <input type="checkbox" className="mt-1" checked={addStock} onChange={e => toggleStock(e.target.checked)} />
           <span className="text-sm">
             <strong>Somar as peças no estoque</strong>
-            <span className="block text-xs text-steel-500">
+            <span className="block text-xs text-ofc-text-3">
               {addStock
                 ? 'As quantidades da nota entram na prateleira.'
                 : 'Desmarcado: as peças são cadastradas com o custo da nota e as parcelas vão para contas a pagar, mas o estoque não muda. Use enquanto o controle de estoque não começou.'}
@@ -737,7 +737,7 @@ export default function CompraNova() {
         <div className="flex justify-end gap-2 pb-6">
           <Link to="/oficina/compras" className="btn-ghost">Cancelar</Link>
           <button className="btn-primary" onClick={save} disabled={saving || !ready} title={ready ? undefined : missing}>
-            {saving ? 'Lançando…' : ready ? `✓ Lançar nota de ${fmtBRL(total)}` : missing}
+            {saving ? 'Lançando…' : ready ? `Lançar nota de ${fmtBRL(total)}` : missing}
           </button>
         </div>
       </div>
@@ -752,10 +752,10 @@ export default function CompraNova() {
 
 function MoneyLine({ label, value, onChange, minus }: { label: string; value: string; onChange: (v: string) => void; minus?: boolean }) {
   return (
-    <div className="flex justify-between items-center text-steel-600">
+    <div className="flex justify-between items-center text-ofc-text-2">
       <span>{label}</span>
       <div className="relative w-32">
-        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-steel-400 text-xs">{minus ? '− R$' : 'R$'}</span>
+        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs">{minus ? '− R$' : 'R$'}</span>
         <input className={`input !py-1.5 ${minus ? '!pl-11' : '!pl-8'} text-sm text-right`} inputMode="decimal" placeholder="0,00" value={value}
           onChange={e => onChange(e.target.value)}
           onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) onChange(v ? moneyInput(v) : ''); }} />
@@ -770,24 +770,24 @@ function ImportSummary({ d, itemsTotal, freight, discount, agreement = 0 }: { d:
   const diff = d.total != null ? Math.round((d.total - formTotal) * 100) / 100 : 0;
   const ok = d.total == null || Math.abs(diff) < 0.05;
   return (
-    <div className={`rounded-xl border px-4 py-3 text-sm space-y-1 ${ok ? 'bg-signal-50 border-signal-200' : 'bg-pending-50 border-pending-200'}`}>
+    <div className={`rounded-ofc border px-4 py-3 text-sm space-y-1 ${ok ? 'bg-ofc-success-soft border-ofc-success/30' : 'bg-ofc-warning-soft border-ofc-warning/30'}`}>
       <div className="font-semibold">
-        {d.source === 'xml' ? '✓ Nota importada do XML' : '✨ Nota lida pela IA — confira os itens'}
+        {d.source === 'xml' ? 'Nota importada do XML' : 'Nota lida pela IA — confira os itens'}
         {' · '}{d.items.length} ite{d.items.length === 1 ? 'm' : 'ns'}
         {d.installments.length > 0 && ` · ${d.installments.length} parcela${d.installments.length === 1 ? '' : 's'}`}
       </div>
       {d.total != null && (
         ok
-          ? <div className="text-steel-600">Total da nota {fmtBRL(d.total)} confere com a soma lançada.</div>
-          : <div className="text-pending-800">
-              ⚠️ Total impresso na nota {fmtBRL(d.total)}, soma lançada {fmtBRL(formTotal)} (diferença {fmtBRL(diff)}).
+          ? <div className="text-ofc-text-2">Total da nota {fmtBRL(d.total)} confere com a soma lançada.</div>
+          : <div className="text-ofc-warning">
+              Total impresso na nota {fmtBRL(d.total)}, soma lançada {fmtBRL(formTotal)} (diferença {fmtBRL(diff)}).
               Confira quantidades e valores{d.source === 'ia' ? ' — IPI ou ST podem estar fora dos itens' : ''}.
             </div>
       )}
-      {agreement > 0 && <div className="text-xs text-signal-700">Acordo de {agreement}% com este fornecedor: o custo das peças e as contas a pagar entram com o desconto.</div>}
-      {d.source === 'xml' && <div className="text-xs text-steel-500">IPI, ST e outras despesas da nota já estão no custo de cada peça.</div>}
+      {agreement > 0 && <div className="text-xs text-ofc-success">Acordo de {agreement}% com este fornecedor: o custo das peças e as contas a pagar entram com o desconto.</div>}
+      {d.source === 'xml' && <div className="text-xs text-ofc-text-3">IPI, ST e outras despesas da nota já estão no custo de cada peça.</div>}
       {d.uncertain.length > 0 && (
-        <div className="text-xs text-pending-800">A IA ficou em dúvida em: {d.uncertain.join(', ')}.</div>
+        <div className="text-xs text-ofc-warning">A IA ficou em dúvida em: {d.uncertain.join(', ')}.</div>
       )}
     </div>
   );
@@ -807,8 +807,8 @@ function BoxSplit({ row, onSplit }: { row: Row; onSplit: (n: number) => void }) 
   if (row.split) {
     return (
       <div className="col-span-12 -mt-1 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-signal-700">📦 Caixa com {row.split}: dividida em unidades sozinha.</span>
-        <button type="button" onClick={() => onSplit(-row.split!)} className="text-steel-500 hover:underline">desfazer</button>
+        <span className="text-ofc-success">Caixa com {row.split}: dividida em unidades sozinha.</span>
+        <button type="button" onClick={() => onSplit(-row.split!)} className="text-ofc-text-3 hover:underline">desfazer</button>
       </div>
     );
   }
@@ -819,28 +819,28 @@ function BoxSplit({ row, onSplit }: { row: Row; onSplit: (n: number) => void }) 
   if (!open && detected) {
     return (
       <div className="col-span-12 -mt-1 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-amber-700">📦 Parece caixa com {detected}.</span>
+        <span className="text-ofc-warning">Parece caixa com {detected}.</span>
         <button type="button" onClick={() => onSplit(detected)}
-          className="font-semibold text-brand-700 hover:underline">Lançar como {preview}</button>
-        <button type="button" onClick={() => { setStr(String(detected)); setOpen(true); }} className="text-steel-500 hover:underline">outra quantidade</button>
+          className="font-semibold text-ofc-info hover:underline">Lançar como {preview}</button>
+        <button type="button" onClick={() => { setStr(String(detected)); setOpen(true); }} className="text-ofc-text-3 hover:underline">outra quantidade</button>
       </div>
     );
   }
   if (!open) {
     return (
       <div className="col-span-12 -mt-1 text-xs">
-        <button type="button" onClick={() => setOpen(true)} className="text-steel-500 hover:text-brand-700 hover:underline">📦 Veio em caixa? Dividir em unidades</button>
+        <button type="button" onClick={() => setOpen(true)} className="text-ofc-text-3 hover:text-ofc-info hover:underline">Veio em caixa? Dividir em unidades</button>
       </div>
     );
   }
   return (
     <div className="col-span-12 -mt-1 flex flex-wrap items-center gap-2 text-xs">
-      <span className="text-steel-600">📦 Unidades por caixa:</span>
+      <span className="text-ofc-text-2">Unidades por caixa:</span>
       <input autoFocus className="input !py-1 !px-2 text-xs text-right !w-16" inputMode="numeric" value={str} onChange={e => setStr(e.target.value)} />
-      {ok && <span className="text-steel-500">→ {preview}</span>}
+      {ok && <span className="text-ofc-text-3">→ {preview}</span>}
       <button type="button" disabled={!ok} onClick={() => { onSplit(n); setOpen(false); }}
         className="btn-primary !py-1 !px-3 text-xs disabled:opacity-40">Dividir</button>
-      <button type="button" onClick={() => setOpen(false)} className="text-steel-500 hover:underline">cancelar</button>
+      <button type="button" onClick={() => setOpen(false)} className="text-ofc-text-3 hover:underline">cancelar</button>
     </div>
   );
 }

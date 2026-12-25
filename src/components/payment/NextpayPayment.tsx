@@ -75,34 +75,34 @@ export default function NextpayPayment({ request, service, feePassthrough, feePe
 
   const option = (m: Method, title: string, sub: string, badge?: string) => (
     <button type="button" onClick={() => setMethod(m)}
-      className={`w-full text-left rounded-2xl border-2 px-4 py-3 min-h-[56px] transition touch-manipulation ${
-        method === m ? 'border-brand-500 bg-brand-50' : 'border-steel-200 bg-white hover:border-steel-300'}`}>
+      className={`w-full text-left rounded-ofc-card border-2 px-4 py-3 min-h-[56px] transition touch-manipulation ${
+        method === m ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line bg-ofc-surface hover:border-ofc-line-strong'}`}>
       <div className="flex items-center gap-2">
-        <span className={`h-4 w-4 rounded-full border-2 shrink-0 ${method === m ? 'border-brand-500 bg-brand-500 shadow-[inset_0_0_0_2px_white]' : 'border-steel-300'}`} />
-        <span className="font-bold text-steel-900">{title}</span>
-        {badge && <span className="text-[10px] font-bold uppercase tracking-wider bg-signal-100 text-signal-700 rounded-full px-2 py-0.5">{badge}</span>}
+        <span className={`h-4 w-4 rounded-full border-2 shrink-0 ${method === m ? 'border-ofc-primary/40 bg-ofc-primary shadow-[inset_0_0_0_2px_white]' : 'border-ofc-line-strong'}`} />
+        <span className="font-bold text-ofc-text">{title}</span>
+        {badge && <span className="text-[10px] font-bold uppercase tracking-wider bg-ofc-success-soft text-ofc-success rounded-full px-2 py-0.5">{badge}</span>}
       </div>
-      <div className="text-xs text-steel-500 mt-0.5 pl-6">{sub}</div>
+      <div className="text-xs text-ofc-text-3 mt-0.5 pl-6">{sub}</div>
     </button>
   );
 
   const spinner = (text: string) => (
     <div className="flex flex-col items-center gap-3 py-6">
-      <div className="h-10 w-10 rounded-full border-4 border-brand-500 border-t-transparent animate-spin" />
-      <p className="text-sm text-steel-500">{text}</p>
+      <div className="h-10 w-10 rounded-full border-4 border-ofc-primary/40 border-t-transparent animate-spin" />
+      <p className="text-sm text-ofc-text-3">{text}</p>
     </div>
   );
 
   const failed = (m: Method) => (
-    <div className="bg-alert-50 rounded-2xl p-4 text-center space-y-2">
-      <p className="text-sm text-alert-700">⚠️ {results[m]?.error}</p>
+    <div className="bg-ofc-danger-soft rounded-ofc-card p-4 text-center space-y-2">
+      <p className="text-sm text-ofc-danger">{results[m]?.error}</p>
       <button onClick={() => load(m, true)} className="btn-secondary !py-2 text-sm">Tentar de novo</button>
     </div>
   );
 
   const waiting = (
-    <div className="flex items-center justify-center gap-2 text-xs text-steel-500">
-      <span className="h-2 w-2 rounded-full bg-brand-500 animate-pulse" />
+    <div className="flex items-center justify-center gap-2 text-xs text-ofc-text-3">
+      <span className="h-2 w-2 rounded-full bg-ofc-primary animate-pulse" />
       Aguardando o pagamento — a tela atualiza sozinha.
     </div>
   );
@@ -110,7 +110,7 @@ export default function NextpayPayment({ request, service, feePassthrough, feePe
   if (!enabled) return spinner('Carregando formas de pagamento…');
   if (!enabled.pix && !enabled.card) {
     return (
-      <div className="bg-steel-50 rounded-2xl p-4 text-center text-sm text-steel-600">
+      <div className="bg-ofc-muted/60 rounded-ofc-card p-4 text-center text-sm text-ofc-text-2">
         Pagamento online indisponível no momento. Fale com o suporte do MecânicoApp.
       </div>
     );
@@ -123,7 +123,7 @@ export default function NextpayPayment({ request, service, feePassthrough, feePe
         {enabled.pix && option('pix', 'PIX', 'Cai na hora, sem taxa', both ? 'Recomendado' : undefined)}
         {enabled.card && option('card', 'Cartão de crédito', feePassthrough
           ? `À vista · taxa do cartão de ${pctLabel}% · total R$ ${formatBRL(cardTotal)}`
-          : 'À vista · taxa do cartão por nossa conta no lançamento 🎉')}
+          : 'À vista · taxa do cartão por nossa conta no lançamento')}
       </div>
 
       {method === 'pix' && enabled.pix && (
@@ -131,23 +131,23 @@ export default function NextpayPayment({ request, service, feePassthrough, feePe
         : current?.error ? failed('pix')
         : current?.pix_code ? (
           <div className="space-y-3">
-            <div className="bg-steel-50 rounded-2xl p-4 space-y-2">
-              <div className="text-xs text-steel-500 uppercase tracking-widest font-bold">PIX Copia e Cola</div>
-              <div className="bg-white border border-steel-200 rounded-xl px-3 py-2">
-                <p className="text-[11px] text-steel-600 font-mono break-all leading-relaxed line-clamp-3">{current.pix_code}</p>
+            <div className="bg-ofc-muted/60 rounded-ofc-card p-4 space-y-2">
+              <div className="text-xs text-ofc-text-3 uppercase tracking-widest font-bold">PIX Copia e Cola</div>
+              <div className="bg-ofc-surface border border-ofc-line rounded-ofc px-3 py-2">
+                <p className="text-[11px] text-ofc-text-2 font-mono break-all leading-relaxed line-clamp-3">{current.pix_code}</p>
               </div>
               <button onClick={copy} className="btn-primary w-full !py-3 touch-manipulation">
-                {copied ? '✅ Copiado!' : '📋 Copiar código PIX'}
+                {copied ? 'Copiado!' : 'Copiar código PIX'}
               </button>
               {current.payment_url && (
                 <a href={current.payment_url} target="_blank" rel="noopener noreferrer"
-                  className="block text-center text-sm font-semibold text-brand-600 hover:underline py-1">
+                  className="block text-center text-sm font-semibold text-ofc-info hover:underline py-1">
                   Ver QR Code para ler com o celular
                 </a>
               )}
             </div>
             {current.expires_at && (
-              <p className="text-xs text-steel-400 text-center">
+              <p className="text-xs text-ofc-text-3 text-center">
                 ⏱ Vale até {new Date(current.expires_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
               </p>
             )}
@@ -162,24 +162,24 @@ export default function NextpayPayment({ request, service, feePassthrough, feePe
         : current?.payment_url ? (
           <div className="space-y-3">
             {feePassthrough ? (
-              <div className="bg-steel-50 rounded-2xl p-4 text-sm space-y-1">
-                <div className="flex justify-between"><span className="text-steel-600">{what}</span><span className="font-semibold">R$ {formatBRL(service)}</span></div>
-                <div className="flex justify-between"><span className="text-steel-600">Taxa do cartão ({pctLabel}%)</span><span className="font-semibold">R$ {formatBRL(current.card_fee)}</span></div>
-                <div className="flex justify-between border-t border-steel-200 pt-1 mt-1"><span className="font-bold">Total no cartão</span><span className="font-bold">R$ {formatBRL(current.total)}</span></div>
-                {enabled.pix && <p className="text-[11px] text-steel-500 pt-1">No PIX você paga só R$ {formatBRL(service)}.</p>}
+              <div className="bg-ofc-muted/60 rounded-ofc-card p-4 text-sm space-y-1">
+                <div className="flex justify-between"><span className="text-ofc-text-2">{what}</span><span className="font-semibold">R$ {formatBRL(service)}</span></div>
+                <div className="flex justify-between"><span className="text-ofc-text-2">Taxa do cartão ({pctLabel}%)</span><span className="font-semibold">R$ {formatBRL(current.card_fee)}</span></div>
+                <div className="flex justify-between border-t border-ofc-line pt-1 mt-1"><span className="font-bold">Total no cartão</span><span className="font-bold">R$ {formatBRL(current.total)}</span></div>
+                {enabled.pix && <p className="text-[11px] text-ofc-text-3 pt-1">No PIX você paga só R$ {formatBRL(service)}.</p>}
               </div>
             ) : (
-              <div className="bg-signal-500/10 rounded-2xl px-4 py-3 text-center">
-                <p className="text-sm font-semibold text-signal-700">🎉 Taxa do cartão por nossa conta no lançamento</p>
-                <p className="text-xs text-signal-600 mt-0.5">{`Você paga só o valor ${what === 'Multa' ? 'da multa' : what === 'Depósito' ? 'do depósito' : 'do serviço'}.`}</p>
+              <div className="bg-ofc-success/10 rounded-ofc-card px-4 py-3 text-center">
+                <p className="text-sm font-semibold text-ofc-success">Taxa do cartão por nossa conta no lançamento</p>
+                <p className="text-xs text-ofc-success mt-0.5">{`Você paga só o valor ${what === 'Multa' ? 'da multa' : what === 'Depósito' ? 'do depósito' : 'do serviço'}.`}</p>
               </div>
             )}
             <a href={current.payment_url} target="_blank" rel="noopener noreferrer"
               className="btn-primary w-full touch-manipulation text-center block">
               Pagar R$ {formatBRL(current.total)} com cartão
             </a>
-            <p className="text-[11px] text-steel-500 text-center">
-              🔒 Abre a página segura de pagamento em outra aba. Depois de pagar, volte aqui.
+            <p className="text-[11px] text-ofc-text-3 text-center">
+              Abre a página segura de pagamento em outra aba. Depois de pagar, volte aqui.
             </p>
             {waiting}
           </div>

@@ -1,3 +1,5 @@
+import { Phone as LcPhone } from 'lucide-react';
+import { Ban as LcBan, Bell as LcBell, Check as LcCheck, CircleCheck as LcCircleCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useLocation, useNavigate } from 'react-router-dom';
 import MapView from '@/components/maps/MapView';
@@ -201,12 +203,12 @@ export default function WorkshopTracking() {
     if (prev !== 'in_progress' && job.status === 'in_progress') {
       setSheetOpen(true);
       setTab('progresso');
-      showToast('💳 Pagamento confirmado! Mecânico iniciando o serviço.');
+      showToast('Pagamento confirmado! Mecânico iniciando o serviço.');
     }
     if (prev !== 'completed' && job.status === 'completed') {
       setSheetOpen(true);
       setTab('progresso');
-      showToast('🔔 Mecânico finalizou o serviço! Confirme a conclusão.');
+      showToast('Mecânico finalizou o serviço! Confirme a conclusão.');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job?.status, job?.workshop_confirmed_at, job?.arrived_at, job?.pix_paid_at]);
@@ -534,11 +536,12 @@ export default function WorkshopTracking() {
 
   /* ── RENDER ── */
   return (
-    <div className="fixed inset-0 flex flex-col bg-steel-900">
+    <div className="ofc ofc-os">
+    <div className="fixed inset-0 flex flex-col bg-ofc-navy">
 
       {/* ── Toast de notificação ── */}
       {toast && (
-        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-brand-600 text-white text-sm font-semibold px-5 py-3 rounded-2xl shadow-xl max-w-xs text-center">
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-ofc-primary text-ofc-on-primary text-sm font-semibold px-5 py-3 rounded-ofc-card shadow-ofc-pop max-w-xs text-center">
           {toast}
         </div>
       )}
@@ -547,22 +550,22 @@ export default function WorkshopTracking() {
       <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between gap-2 p-3">
         <Link
           to="/oficina/dashboard"
-          className="bg-white/90 backdrop-blur rounded-full px-4 py-2 text-sm font-semibold text-steel-800 shadow"
+          className="bg-ofc-surface/90 backdrop-blur rounded-full px-4 py-2 text-sm font-semibold text-ofc-text shadow"
         >
           ← Voltar
         </Link>
 
         <div className="flex-1 min-w-0 mx-2">
-          <div className="bg-white/90 backdrop-blur rounded-2xl px-3 py-1.5 shadow text-center truncate">
-            <span className="text-sm font-bold text-steel-800 truncate">{job?.title ?? 'Carregando…'}</span>
+          <div className="bg-ofc-surface/90 backdrop-blur rounded-ofc-card px-3 py-1.5 shadow text-center truncate">
+            <span className="text-sm font-bold text-ofc-text truncate">{job?.title ?? 'Carregando…'}</span>
           </div>
         </div>
 
         {eta && (
-          <div className="bg-steel-900/90 backdrop-blur border border-steel-700 rounded-2xl px-3 py-1.5 text-center shadow-xl shrink-0">
-            <div className="text-[9px] text-brand-400 font-bold uppercase tracking-wider">ETA</div>
+          <div className="bg-ofc-navy/90 backdrop-blur border border-steel-700 rounded-ofc-card px-3 py-1.5 text-center shadow-ofc-pop shrink-0">
+            <div className="text-[9px] text-ofc-info font-bold uppercase tracking-wider">ETA</div>
             <div className="text-lg font-bold text-white leading-none">{eta}</div>
-            {km !== null && <div className="text-[10px] text-steel-400">{km.toFixed(1)} km</div>}
+            {km !== null && <div className="text-[10px] text-ofc-text-3">{km.toFixed(1)} km</div>}
           </div>
         )}
       </div>
@@ -573,20 +576,20 @@ export default function WorkshopTracking() {
         if (ageMin !== null && ageMin < 3) return null;
         return (
           <div className="absolute top-16 left-3 right-3 z-10 flex justify-center pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-md bg-white/95 backdrop-blur rounded-2xl shadow-xl ring-1 ring-steel-200 px-4 py-3 flex items-center gap-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-pending-500 animate-pulse-soft shrink-0" />
+            <div className="pointer-events-auto w-full max-w-md bg-ofc-surface/95 backdrop-blur rounded-ofc-card shadow-ofc-pop ring-1 ring-steel-200 px-4 py-3 flex items-center gap-3">
+              <span className="h-2.5 w-2.5 rounded-full bg-ofc-warning animate-pulse-soft shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-bold text-steel-900">
+                <div className="text-sm font-bold text-ofc-text">
                   {ageMin === null ? 'Aguardando a localização do mecânico' : `Última posição de ${ageMin} min atrás`}
                 </div>
-                <div className="text-xs text-steel-500 leading-snug">
+                <div className="text-xs text-ofc-text-3 leading-snug">
                   {ageMin === null
                     ? 'Ela aparece aqui quando ele abre o app com o GPS ligado.'
                     : 'O app dele pode estar fechado ou sem sinal.'}
                 </div>
               </div>
               {mech?.profile.phone && (
-                <a href={`tel:${mech.profile.phone}`} className="shrink-0 h-9 px-3 rounded-lg bg-steel-900 text-white text-xs font-semibold grid place-items-center">
+                <a href={`tel:${mech.profile.phone}`} className="shrink-0 h-9 px-3 rounded-lg bg-ofc-navy text-white text-xs font-semibold grid place-items-center">
                   Ligar
                 </a>
               )}
@@ -611,7 +614,7 @@ export default function WorkshopTracking() {
       </div>
 
       {/* ── Painel inferior (bottom sheet) ── */}
-      <div className="bg-white border-t border-steel-200 shadow-2xl z-10">
+      <div className="bg-ofc-surface border-t border-ofc-line shadow-ofc-pop z-10">
 
         <button
           onClick={() => {
@@ -628,27 +631,27 @@ export default function WorkshopTracking() {
           <div className="flex items-center justify-between w-full px-4 pb-2">
             {mech ? (
               <div className="flex items-center gap-2 min-w-0">
-                <div className="h-9 w-9 rounded-full bg-brand-500 grid place-items-center text-white font-bold text-sm shrink-0">
+                <div className="h-9 w-9 rounded-full bg-ofc-primary grid place-items-center text-ofc-on-primary font-bold text-sm shrink-0">
                   {mech.profile.full_name.charAt(0)}
                 </div>
                 <div className="min-w-0">
                   <div className="font-bold text-sm truncate">{mech.profile.full_name}</div>
-                  <div className="text-xs text-steel-500">★ {mech.rating.toFixed(1)} · {mech.total_jobs} jobs</div>
+                  <div className="text-xs text-ofc-text-3">★ {mech.rating.toFixed(1)} · {mech.total_jobs} jobs</div>
                 </div>
               </div>
             ) : (
-              <div className="text-sm font-semibold text-steel-600">{job?.title ?? 'Carregando…'}</div>
+              <div className="text-sm font-semibold text-ofc-text-2">{job?.title ?? 'Carregando…'}</div>
             )}
 
             <div className="flex items-center gap-2 shrink-0 ml-2">
               {mech?.profile.phone && (
                 <a href={`tel:${mech.profile.phone}`}
-                  className="h-9 w-9 rounded-full bg-steel-100 grid place-items-center text-lg"
+                  className="h-9 w-9 rounded-full bg-ofc-muted grid place-items-center text-lg"
                   onClick={e => e.stopPropagation()}>
-                  📞
+                  <LcPhone className="w-4 h-4" aria-hidden />
                 </a>
               )}
-              <span className="text-steel-400 text-lg">{sheetOpen ? '▼' : '▲'}</span>
+              <span className="text-ofc-text-3 text-lg">{sheetOpen ? '▼' : '▲'}</span>
             </div>
           </div>
         </button>
@@ -657,19 +660,19 @@ export default function WorkshopTracking() {
           <div className="px-4 pb-4 space-y-4 max-h-[60vh] overflow-y-auto">
 
             {job && (
-              <div className="flex items-center justify-between text-sm py-2 border-b border-steel-100">
-                <span className="text-steel-500">{pricingLabel(job)}</span>
-                <span className="font-bold text-signal-600">R$ {formatBRL(cap)} fechado</span>
+              <div className="flex items-center justify-between text-sm py-2 border-b border-ofc-line">
+                <span className="text-ofc-text-3">{pricingLabel(job)}</span>
+                <span className="font-bold text-ofc-success">R$ {formatBRL(cap)} fechado</span>
               </div>
             )}
 
             {live && (
-              <div className="text-xs text-steel-400 text-right -mt-2">
+              <div className="text-xs text-ofc-text-3 text-right -mt-2">
                 Pos. atualizada {new Date(live.at).toLocaleTimeString('pt-BR')}
               </div>
             )}
 
-            <div className="flex gap-1 bg-steel-100 rounded-xl p-1">
+            <div className="flex gap-1 bg-ofc-muted rounded-ofc p-1">
               {(['progresso', 'chat'] as Tab[]).map(t => (
                 <button
                   key={t}
@@ -678,12 +681,12 @@ export default function WorkshopTracking() {
                     if (t === 'chat') setChatSeen(messages.length);
                   }}
                   className={`relative flex-1 rounded-lg py-1.5 text-sm font-semibold capitalize transition touch-manipulation ${
-                    tab === t ? 'bg-white shadow text-steel-900' : 'text-steel-500 hover:text-steel-700'
+                    tab === t ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'
                   }`}
                 >
-                  {t === 'chat' ? '💬 Chat' : '📋 Progresso'}
+                  {t === 'chat' ? 'Chat' : 'Progresso'}
                   {t === 'chat' && chatUnread > 0 && (
-                    <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-brand-500 text-white text-[10px] font-bold grid place-items-center leading-none">
+                    <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-ofc-primary text-ofc-on-primary text-[10px] font-bold grid place-items-center leading-none">
                       {chatUnread > 9 ? '9+' : chatUnread}
                     </span>
                   )}
@@ -696,14 +699,14 @@ export default function WorkshopTracking() {
                 {steps.map((s, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className={`h-7 w-7 rounded-full grid place-items-center text-xs font-bold shrink-0 ${
-                      s.done   ? 'bg-signal-500 text-white' :
-                      s.active ? 'bg-brand-500 text-white animate-pulse-soft' :
-                                 'bg-steel-200 text-steel-500'
+                      s.done   ? 'bg-ofc-success text-white' :
+                      s.active ? 'bg-ofc-primary text-ofc-on-primary animate-pulse-soft' :
+                                 'bg-ofc-line text-ofc-text-3'
                     }`}>
-                      {s.done ? '✓' : i + 1}
+                      {s.done ? <LcCheck className="w-3.5 h-3.5" aria-hidden /> : i + 1}
                     </div>
                     <div className={`text-sm font-semibold ${
-                      s.active ? 'text-brand-600' : s.done ? 'text-steel-700' : 'text-steel-400'
+                      s.active ? 'text-ofc-info' : s.done ? 'text-ofc-text-2' : 'text-ofc-text-3'
                     }`}>
                       {s.label}
                     </div>
@@ -712,16 +715,16 @@ export default function WorkshopTracking() {
 
                 {/* Step 1 — Confirmação simples (sem rating obrigatório) */}
                 {job?.status === 'completed' && !job.workshop_confirmed_at && (
-                  <div className="pt-3 border-t border-steel-200 space-y-3">
-                    <div className="bg-signal-500/10 rounded-xl px-3 py-2 text-sm text-signal-700 font-semibold flex items-center justify-between">
-                      <span>✅ Mecânico finalizou o serviço</span>
+                  <div className="pt-3 border-t border-ofc-line space-y-3">
+                    <div className="bg-ofc-success/10 rounded-ofc px-3 py-2 text-sm text-ofc-success font-semibold flex items-center justify-between">
+                      <span>Mecânico finalizou o serviço</span>
                       {job.actual_hours != null && (
-                        <span className="text-xs text-signal-600 font-normal">
+                        <span className="text-xs text-ofc-success font-normal">
                           ⏱ {job.actual_hours}h reais
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-steel-600 leading-relaxed">
+                    <p className="text-sm text-ofc-text-2 leading-relaxed">
                       Confirme que o serviço foi concluído. Você poderá avaliar o mecânico depois, no seu tempo.
                     </p>
                     <button
@@ -729,7 +732,7 @@ export default function WorkshopTracking() {
                       disabled={confirming}
                       className="btn-primary w-full disabled:opacity-50 touch-manipulation"
                     >
-                      {confirming ? '…' : '✅ Confirmar conclusão'}
+                      {confirming ? '…' : 'Confirmar conclusão'}
                     </button>
                   </div>
                 )}
@@ -741,12 +744,12 @@ export default function WorkshopTracking() {
 
                 {/* Step 2 — Avaliação opcional (após confirmação, sem pressa) */}
                 {job?.status === 'completed' && job.workshop_confirmed_at && !job.mechanic_rating && (
-                  <div className="pt-3 border-t border-steel-100 space-y-3">
+                  <div className="pt-3 border-t border-ofc-line space-y-3">
                     <div className="flex items-center justify-between">
-                      <p className="text-sm font-semibold text-steel-700">⭐ Avaliar o mecânico</p>
-                      <span className="text-[10px] text-steel-400 uppercase tracking-wider font-bold">opcional</span>
+                      <p className="text-sm font-semibold text-ofc-text-2">Avaliar o mecânico</p>
+                      <span className="text-[10px] text-ofc-text-3 uppercase tracking-wider font-bold">opcional</span>
                     </div>
-                    <p className="text-xs text-steel-500">
+                    <p className="text-xs text-ofc-text-3">
                       Sua avaliação ajuda outros mecânicos e mantém a qualidade da plataforma.
                     </p>
                     <div className="flex gap-1">
@@ -760,7 +763,7 @@ export default function WorkshopTracking() {
                         </button>
                       ))}
                       {rating > 0 && (
-                        <span className="ml-2 text-sm text-steel-500 self-center">
+                        <span className="ml-2 text-sm text-ofc-text-3 self-center">
                           {['','Ruim','Regular','Bom','Ótimo','Excelente'][rating]}
                         </span>
                       )}
@@ -788,51 +791,51 @@ export default function WorkshopTracking() {
 
                 {/* Step 3 — Avaliação já feita (visualização) */}
                 {job?.status === 'completed' && job.mechanic_rating && (
-                  <div className="pt-3 border-t border-steel-100">
-                    <div className="text-xs text-steel-400 mb-1">Sua avaliação do mecânico</div>
+                  <div className="pt-3 border-t border-ofc-line">
+                    <div className="text-xs text-ofc-text-3 mb-1">Sua avaliação do mecânico</div>
                     <div className="flex items-center gap-2">
-                      <div className="text-brand-500 text-lg">{'★'.repeat(job.mechanic_rating)}{'☆'.repeat(5 - job.mechanic_rating)}</div>
+                      <div className="text-ofc-info text-lg">{'★'.repeat(job.mechanic_rating)}{'☆'.repeat(5 - job.mechanic_rating)}</div>
                       <span className="text-sm font-semibold">{['','Ruim','Regular','Bom','Ótimo','Excelente'][job.mechanic_rating]}</span>
                     </div>
-                    {job.mechanic_rating_note && <p className="text-xs text-steel-500 mt-1 italic">"{job.mechanic_rating_note}"</p>}
+                    {job.mechanic_rating_note && <p className="text-xs text-ofc-text-3 mt-1 italic">"{job.mechanic_rating_note}"</p>}
                   </div>
                 )}
 
                 {/* Botão Cancelar Demanda */}
                 {job?.pix_paid_at && job.status === 'assigned' && (
-                  <p className="text-xs text-steel-500 mt-3 leading-relaxed">
+                  <p className="text-xs text-ofc-text-3 mt-3 leading-relaxed">
                     {/* O e-mail de suporte ainda não recebe mensagens (domínio sem MX): não mostrar até ter caixa */}
                     Pagamento feito: o mecânico já pode iniciar. Algum problema? Fale com a equipe MecânicoApp.
                   </p>
                 )}
                 {cancellation?.allowed && job?.status !== 'cancelled' && job?.status !== 'completed' && (
-                  <div className="pt-3 border-t border-steel-200">
+                  <div className="pt-3 border-t border-ofc-line">
                     <button
                       onClick={() => { setCancelOpen(true); setCancelReason(''); setCancelError(null); }}
-                      className="w-full text-sm text-alert-600 font-semibold hover:bg-alert-500/5 rounded-xl py-2.5 border border-alert-200 hover:border-alert-300 transition"
+                      className="w-full text-sm text-ofc-danger font-semibold hover:bg-ofc-danger/5 rounded-ofc py-2.5 border border-ofc-danger/30 hover:border-ofc-danger/30 transition"
                     >
-                      🚫 Cancelar demanda
+                      Cancelar demanda
                     </button>
                   </div>
                 )}
 
                 {/* Estado: cancelado */}
                 {job?.status === 'cancelled' && (
-                  <div className="pt-3 border-t border-steel-200 bg-steel-50 rounded-xl p-3 -mx-1">
-                    <div className="flex items-center gap-2 text-sm font-bold text-alert-700">
-                      <span>🚫</span>
+                  <div className="pt-3 border-t border-ofc-line bg-ofc-muted/60 rounded-ofc p-3 -mx-1">
+                    <div className="flex items-center gap-2 text-sm font-bold text-ofc-danger">
+                      <LcBan className="w-4 h-4" aria-hidden />
                       <span>Demanda cancelada</span>
                     </div>
                     {job.cancellation_reason && (
-                      <p className="text-xs text-steel-600 mt-1 italic">"{job.cancellation_reason}"</p>
+                      <p className="text-xs text-ofc-text-2 mt-1 italic">"{job.cancellation_reason}"</p>
                     )}
                     {job.cancellation_fee != null && Number(job.cancellation_fee) > 0 && (
-                      <p className="text-xs text-pending-700 mt-1">
+                      <p className="text-xs text-ofc-warning mt-1">
                         Multa registrada: R$ {formatBRL(Number(job.cancellation_fee))}
                       </p>
                     )}
                     {job.cancellation_refund != null && Number(job.cancellation_refund) > 0 && (
-                      <p className="text-xs text-signal-600 mt-1">
+                      <p className="text-xs text-ofc-success mt-1">
                         Estorno aplicado: R$ {formatBRL(Number(job.cancellation_refund))}
                       </p>
                     )}
@@ -859,30 +862,30 @@ export default function WorkshopTracking() {
       ══════════════════════════════════════════ */}
       {cancelOpen && cancellation?.allowed && (
         <div
-          className="fixed inset-0 bg-steel-900/80 grid place-items-center p-4 z-[60]"
+          className="fixed inset-0 bg-ofc-navy/80 grid place-items-center p-4 z-[60]"
           onClick={() => !cancelling && setCancelOpen(false)}
         >
-          <div onClick={e => e.stopPropagation()} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+          <div onClick={e => e.stopPropagation()} className="bg-ofc-surface rounded-ofc-card max-w-md w-full p-6 space-y-4 shadow-ofc-pop">
             <div className="flex items-start gap-3">
-              <span className="text-3xl shrink-0">🚫</span>
+              <LcBan className="w-7 h-7 shrink-0 text-ofc-text-2" aria-hidden />
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-steel-900">{cancellation.title}</h3>
-                <p className="text-sm text-steel-600 mt-1 leading-relaxed">{cancellation.message}</p>
+                <h3 className="text-xl font-bold text-ofc-text">{cancellation.title}</h3>
+                <p className="text-sm text-ofc-text-2 mt-1 leading-relaxed">{cancellation.message}</p>
               </div>
             </div>
 
             {(cancellation.fee ?? 0) > 0 && (
-              <div className="bg-pending-500/10 border border-pending-300 rounded-xl px-4 py-3 text-sm">
+              <div className="bg-ofc-warning/10 border border-ofc-warning/30 rounded-ofc px-4 py-3 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-steel-700">Valor original</span>
+                  <span className="text-ofc-text-2">Valor original</span>
                   <span className="font-semibold">R$ {formatBRL(cap)}</span>
                 </div>
-                <div className="flex items-center justify-between text-alert-700 font-semibold mt-1">
+                <div className="flex items-center justify-between text-ofc-danger font-semibold mt-1">
                   <span>Multa de cancelamento (30%)</span>
                   <span>− R$ {formatBRL((cancellation.fee ?? 0))}</span>
                 </div>
                 {(cancellation.refund ?? 0) > 0 && (
-                  <div className="flex items-center justify-between text-signal-700 font-bold mt-2 pt-2 border-t border-pending-300">
+                  <div className="flex items-center justify-between text-ofc-success font-bold mt-2 pt-2 border-t border-ofc-warning/30">
                     <span>Você recebe (estorno)</span>
                     <span>R$ {formatBRL((cancellation.refund ?? 0))}</span>
                   </div>
@@ -891,7 +894,7 @@ export default function WorkshopTracking() {
             )}
 
             <div>
-              <label className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1 block">
+              <label className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1 block">
                 Motivo do cancelamento *
               </label>
               <textarea
@@ -906,8 +909,8 @@ export default function WorkshopTracking() {
             </div>
 
             {cancelError && (
-              <div className="text-sm text-alert-700 bg-alert-50 rounded-lg px-3 py-2">
-                ⚠️ {cancelError}
+              <div className="text-sm text-ofc-danger bg-ofc-danger-soft rounded-lg px-3 py-2">
+                {cancelError}
               </div>
             )}
 
@@ -922,13 +925,13 @@ export default function WorkshopTracking() {
               <button
                 onClick={cancelJob}
                 disabled={cancelling || !cancelReason.trim()}
-                className="btn-ghost flex-1 border border-alert-500 text-alert-700 disabled:opacity-50"
+                className="btn-ghost flex-1 border border-ofc-danger/30 text-ofc-danger disabled:opacity-50"
               >
                 {cancelling ? 'Cancelando…' : 'Confirmar cancelamento'}
               </button>
             </div>
 
-            <p className="text-[11px] text-steel-400 text-center pt-1">
+            <p className="text-[11px] text-ofc-text-3 text-center pt-1">
               Cancelamentos repetidos podem afetar a reputação da sua oficina.
             </p>
           </div>
@@ -939,26 +942,26 @@ export default function WorkshopTracking() {
           Modal de Pagamento (aparece quando mecânico chega)
       ══════════════════════════════════════════ */}
       {showPixModal && (
-        <div className="fixed inset-0 bg-steel-900/85 grid place-items-end sm:place-items-center p-0 sm:p-4 z-50">
-          <div className="card w-full sm:max-w-md border-2 border-brand-500 rounded-t-3xl sm:rounded-2xl rounded-b-none sm:rounded-b-2xl max-h-[95vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-ofc-navy/85 grid place-items-end sm:place-items-center p-0 sm:p-4 z-50">
+          <div className="card w-full sm:max-w-md border-2 border-ofc-primary/40 rounded-t-3xl sm:rounded-ofc-card rounded-b-none sm:rounded-b-2xl max-h-[95vh] overflow-y-auto">
 
             {/* Header */}
             <div className="text-center pt-2 pb-1">
-              <div className="text-4xl mb-2">🔔</div>
+              <LcBell className="w-9 h-9 mb-2 mx-auto text-ofc-text-2" aria-hidden />
               <h2 className="text-xl font-bold">Mecânico chegou!</h2>
-              <p className="text-sm text-steel-500 mt-1">
+              <p className="text-sm text-ofc-text-3 mt-1">
                 {mech?.profile.full_name ?? 'O mecânico'} está aguardando o pagamento para iniciar.
               </p>
             </div>
 
             {/* Valor */}
-            <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 text-center">
-              <div className="text-xs text-brand-600 uppercase tracking-widest font-bold mb-1">Valor a pagar</div>
-              <div className="text-4xl font-bold font-display text-brand-700">R$ {formatBRL(cap)}</div>
-              <div className="text-xs text-brand-500 mt-1">
+            <div className="bg-ofc-primary-soft border border-ofc-primary/40 rounded-ofc-card p-4 text-center">
+              <div className="text-xs text-ofc-info uppercase tracking-widest font-bold mb-1">Valor a pagar</div>
+              <div className="text-4xl font-bold font-display text-ofc-info">R$ {formatBRL(cap)}</div>
+              <div className="text-xs text-ofc-info mt-1">
                 Pacote fechado · {job ? pricingLabel(job) : ''}
               </div>
-              <div className="text-[11px] text-steel-500 mt-1">
+              <div className="text-[11px] text-ofc-text-3 mt-1">
                 Valor não muda se o mecânico terminar antes ou levar mais tempo
               </div>
             </div>
@@ -970,30 +973,30 @@ export default function WorkshopTracking() {
 
             {gateway === null ? (
               <div className="flex justify-center py-6">
-                <div className="h-8 w-8 rounded-full border-4 border-brand-500 border-t-transparent animate-spin" />
+                <div className="h-8 w-8 rounded-full border-4 border-ofc-primary/40 border-t-transparent animate-spin" />
               </div>
             ) : gateway === 'nextpay' && job ? (
               <NextpayPayment request={{ fn: 'nextpay-charge', body: { job_id: job.id } }} service={cap} feePassthrough={feeCfg.passthrough} feePercent={feeCfg.percent} />
             ) : (<>
             {/* Abas de método de pagamento */}
-            <div className="flex gap-1 bg-steel-100 rounded-2xl p-1">
+            <div className="flex gap-1 bg-ofc-muted rounded-ofc-card p-1">
               <button
                 onClick={() => setPayMethod('card')}
-                className={`flex-1 rounded-xl py-2 text-sm font-bold transition ${
+                className={`flex-1 rounded-ofc py-2 text-sm font-bold transition ${
                   payMethod === 'card'
-                    ? 'bg-white shadow text-steel-900'
-                    : 'text-steel-500 hover:text-steel-700'
+                    ? 'bg-ofc-surface shadow text-ofc-text'
+                    : 'text-ofc-text-3 hover:text-ofc-text-2'
                 }`}
               >
-                💳 Cartão
+                Cartão
               </button>
               <button
                 disabled
                 title="PIX em breve — em fase de aprovação no Stripe"
-                className="flex-1 rounded-xl py-2 text-sm font-bold text-steel-400 cursor-not-allowed flex items-center justify-center gap-1.5"
+                className="flex-1 rounded-ofc py-2 text-sm font-bold text-ofc-text-3 cursor-not-allowed flex items-center justify-center gap-1.5"
               >
                 <span>PIX</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider bg-steel-200 text-steel-600 rounded-full px-1.5 py-0.5">
+                <span className="text-[9px] font-bold uppercase tracking-wider bg-ofc-line text-ofc-text-2 rounded-full px-1.5 py-0.5">
                   Em breve
                 </span>
               </button>
@@ -1004,36 +1007,36 @@ export default function WorkshopTracking() {
               <div className="space-y-4">
                 {cardSuccess ? (
                   /* Sucesso */
-                  <div className="bg-signal-500/10 rounded-2xl p-6 text-center space-y-2">
-                    <div className="text-5xl">✅</div>
-                    <p className="text-lg font-bold text-signal-700">Pagamento confirmado!</p>
-                    <p className="text-sm text-signal-600">O serviço já pode ser iniciado.</p>
+                  <div className="bg-ofc-success/10 rounded-ofc-card p-6 text-center space-y-2">
+                    <LcCircleCheck className="w-10 h-10 mx-auto text-ofc-text-2" aria-hidden />
+                    <p className="text-lg font-bold text-ofc-success">Pagamento confirmado!</p>
+                    <p className="text-sm text-ofc-success">O serviço já pode ser iniciado.</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     {/* Container do Stripe Card Element — SEMPRE visível pra não dar mount em display:none */}
                     <div>
-                      <label className="text-xs font-bold text-steel-500 uppercase tracking-widest mb-2 block">
+                      <label className="text-xs font-bold text-ofc-text-3 uppercase tracking-widest mb-2 block">
                         Dados do cartão
                       </label>
                       <div className="relative">
                         <div
                           ref={cardDivRef}
-                          className="border border-steel-300 rounded-xl px-4 py-3.5 bg-white min-h-[52px] focus-within:border-brand-500 transition"
+                          className="border border-ofc-line-strong rounded-ofc px-4 py-3.5 bg-ofc-surface min-h-[52px] focus-within:border-ofc-primary/40 transition"
                         />
                         {/* Overlay de loading por cima — não esconde o div do Stripe */}
                         {(cardLoading || !cardElReady) && (
-                          <div className="absolute inset-0 bg-white/95 rounded-xl flex items-center justify-center gap-3 pointer-events-none">
-                            <div className="h-5 w-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
-                            <p className="text-sm text-steel-500">Preparando pagamento seguro…</p>
+                          <div className="absolute inset-0 bg-ofc-surface/95 rounded-ofc flex items-center justify-center gap-3 pointer-events-none">
+                            <div className="h-5 w-5 rounded-full border-2 border-ofc-primary/40 border-t-transparent animate-spin" />
+                            <p className="text-sm text-ofc-text-3">Preparando pagamento seguro…</p>
                           </div>
                         )}
                       </div>
                     </div>
 
                     {cardError && (
-                      <p className="text-sm text-alert-600 bg-alert-50 rounded-xl px-3 py-2">
-                        ⚠️ {cardError}
+                      <p className="text-sm text-ofc-danger bg-ofc-danger-soft rounded-ofc px-3 py-2">
+                        {cardError}
                       </p>
                     )}
 
@@ -1052,9 +1055,9 @@ export default function WorkshopTracking() {
                     </button>
 
                     {/* Selo de segurança */}
-                    <div className="bg-steel-50 rounded-xl px-3 py-2 text-center">
-                      <p className="text-[11px] text-steel-500">
-                        🔒 Pagamento seguro processado pela <strong>Stripe</strong>
+                    <div className="bg-ofc-muted/60 rounded-ofc px-3 py-2 text-center">
+                      <p className="text-[11px] text-ofc-text-3">
+                        Pagamento seguro processado pela <strong>Stripe</strong>
                       </p>
                     </div>
                   </div>
@@ -1067,43 +1070,43 @@ export default function WorkshopTracking() {
               <div className="space-y-3">
                 {pixLoading ? (
                   <div className="flex flex-col items-center gap-3 py-6">
-                    <div className="h-10 w-10 rounded-full border-4 border-brand-500 border-t-transparent animate-spin" />
-                    <p className="text-sm text-steel-500">Gerando PIX seguro…</p>
+                    <div className="h-10 w-10 rounded-full border-4 border-ofc-primary/40 border-t-transparent animate-spin" />
+                    <p className="text-sm text-ofc-text-3">Gerando PIX seguro…</p>
                   </div>
                 ) : pixCode ? (
                   <>
                     {pixQrUrl && (
                       <div className="flex justify-center">
-                        <div className="bg-white p-3 rounded-2xl shadow-sm border border-steel-100">
+                        <div className="bg-ofc-surface p-3 rounded-ofc-card shadow-sm border border-ofc-line">
                           <img src={pixQrUrl} alt="QR Code PIX" className="w-48 h-48" />
                         </div>
                       </div>
                     )}
-                    <div className="bg-steel-50 rounded-2xl p-4 space-y-2">
-                      <div className="text-xs text-steel-500 uppercase tracking-widest font-bold">PIX Copia e Cola</div>
-                      <div className="bg-white border border-steel-200 rounded-xl px-3 py-2">
-                        <p className="text-[11px] text-steel-600 font-mono break-all leading-relaxed line-clamp-3">
+                    <div className="bg-ofc-muted/60 rounded-ofc-card p-4 space-y-2">
+                      <div className="text-xs text-ofc-text-3 uppercase tracking-widest font-bold">PIX Copia e Cola</div>
+                      <div className="bg-ofc-surface border border-ofc-line rounded-ofc px-3 py-2">
+                        <p className="text-[11px] text-ofc-text-2 font-mono break-all leading-relaxed line-clamp-3">
                           {pixCode}
                         </p>
                       </div>
                       <button onClick={copyPix} className="btn-primary w-full !py-2.5 touch-manipulation">
-                        {copied ? '✅ Copiado!' : '📋 Copiar código PIX'}
+                        {copied ? 'Copiado!' : 'Copiar código PIX'}
                       </button>
                     </div>
                     {pixExpires && (
-                      <p className="text-xs text-steel-400 text-center">
+                      <p className="text-xs text-ofc-text-3 text-center">
                         ⏱ Expira em {new Date(pixExpires).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     )}
-                    <div className="bg-signal-500/10 rounded-2xl px-4 py-3 text-center">
-                      <p className="text-sm font-semibold text-signal-700">✅ Pagamento confirmado automaticamente</p>
-                      <p className="text-xs text-signal-600 mt-0.5">Assim que o PIX cair, o serviço inicia sozinho.</p>
+                    <div className="bg-ofc-success/10 rounded-ofc-card px-4 py-3 text-center">
+                      <p className="text-sm font-semibold text-ofc-success">Pagamento confirmado automaticamente</p>
+                      <p className="text-xs text-ofc-success mt-0.5">Assim que o PIX cair, o serviço inicia sozinho.</p>
                     </div>
                   </>
                 ) : (
-                  <div className="bg-steel-50 rounded-2xl p-4 text-center space-y-2">
-                    <p className="text-sm text-steel-600">Não foi possível gerar o QR Code PIX.</p>
-                    <p className="text-xs text-steel-400">Ative o PIX no Stripe Dashboard ou use cartão.</p>
+                  <div className="bg-ofc-muted/60 rounded-ofc-card p-4 text-center space-y-2">
+                    <p className="text-sm text-ofc-text-2">Não foi possível gerar o QR Code PIX.</p>
+                    <p className="text-xs text-ofc-text-3">Ative o PIX no Stripe Dashboard ou use cartão.</p>
                   </div>
                 )}
               </div>
@@ -1114,13 +1117,14 @@ export default function WorkshopTracking() {
             {cancellation?.allowed && (
               <button type="button"
                 onClick={() => { setCancelOpen(true); setCancelReason(''); setCancelError(null); }}
-                className="w-full min-h-[44px] text-xs font-semibold text-steel-500 underline underline-offset-2 hover:text-alert-600">
+                className="w-full min-h-[44px] text-xs font-semibold text-ofc-text-3 underline underline-offset-2 hover:text-ofc-danger">
                 Não vai seguir? Cancelar com multa{(cancellation.fee ?? 0) > 0 ? ` de R$ ${formatBRL(cancellation.fee ?? 0)}` : ''}
               </button>
             )}
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

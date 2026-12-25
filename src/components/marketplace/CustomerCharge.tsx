@@ -43,13 +43,13 @@ export function ChargeInput({ initial, onSave, compact }: {
   return (
     <div className="flex gap-2">
       <div className="relative flex-1 min-w-0">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
         <input className={`input !pl-9 ${compact ? '!h-10 text-sm' : ''}`} type="number" inputMode="decimal" min={0} step={0.01}
           placeholder="0,00" value={value} onChange={e => setValue(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }} />
       </div>
       <button type="button" onClick={save} disabled={busy}
-        className={`shrink-0 rounded-xl bg-steel-900 text-white font-bold active:scale-95 disabled:opacity-50 ${compact ? 'h-10 px-3 text-xs' : 'h-11 px-4 text-sm'}`}>
+        className={`shrink-0 rounded-ofc bg-ofc-navy text-white font-bold active:scale-95 disabled:opacity-50 ${compact ? 'h-10 px-3 text-xs' : 'h-11 px-4 text-sm'}`}>
         {busy ? '…' : 'Salvar'}
       </button>
     </div>
@@ -84,24 +84,24 @@ export function CustomerChargeCard({ workshopId, jobId, paid, userId }: {
   }
 
   return (
-    <div className="pt-3 border-t border-steel-100 space-y-2">
+    <div className="pt-3 border-t border-ofc-line space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-steel-700">💰 Quanto você cobrou do cliente?</p>
-        <span className="text-[10px] text-steel-500 uppercase tracking-wider font-bold">só você vê</span>
+        <p className="text-sm font-semibold text-ofc-text-2">Quanto você cobrou do cliente?</p>
+        <span className="text-[10px] text-ofc-text-3 uppercase tracking-wider font-bold">só você vê</span>
       </div>
       {amount != null && !editing ? (
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-steel-50 px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-ofc bg-ofc-muted/60 px-3 py-2.5">
           <div className="text-sm">
-            <span className="font-bold text-steel-900">{fmtBRL(amount)}</span>
-            <span className={`ml-2 text-xs font-semibold ${amount - paid >= 0 ? 'text-signal-700' : 'text-alert-600'}`}>
+            <span className="font-bold text-ofc-text">{fmtBRL(amount)}</span>
+            <span className={`ml-2 text-xs font-semibold ${amount - paid >= 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
               ficou {fmtBRL(amount - paid)} com você
             </span>
           </div>
-          <button type="button" onClick={() => setEditing(true)} className="text-xs font-semibold text-brand-600 min-h-[36px]">Editar</button>
+          <button type="button" onClick={() => setEditing(true)} className="text-xs font-semibold text-ofc-info min-h-[36px]">Editar</button>
         </div>
       ) : (
         <>
-          <p className="text-xs text-steel-600">Opcional. Com esse valor o Painel da Plataforma mostra quanto você ganhou em cada serviço. O mecânico não vê.</p>
+          <p className="text-xs text-ofc-text-2">Opcional. Com esse valor o Painel da Plataforma mostra quanto você ganhou em cada serviço. O mecânico não vê.</p>
           <ChargeInput initial={amount} onSave={onSave} />
         </>
       )}

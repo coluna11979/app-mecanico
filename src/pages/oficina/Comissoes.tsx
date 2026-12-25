@@ -1,3 +1,4 @@
+import { Award as LcAward } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -123,7 +124,7 @@ export default function Comissoes() {
         if (e2) throw e2;
         done++;
       }
-      toast.success(`Comissões da ${label} fechadas: ${done} colaborador${done === 1 ? '' : 'es'} ✓ Em Contas a pagar para ${fmtDate(due)}.`);
+      toast.success(`Comissões da ${label} fechadas: ${done} colaborador${done === 1 ? '' : 'es'} Em Contas a pagar para ${fmtDate(due)}.`);
     } catch (err: unknown) {
       toast.error(`Parou no ${done + 1}º colaborador: ${(err as { message?: string })?.message ?? 'erro'}`);
     } finally {
@@ -150,10 +151,10 @@ export default function Comissoes() {
   if (!allowed) return <Restricted />;
 
   const viewSwitch = (
-    <div className="inline-flex rounded-xl border border-steel-200 bg-white p-0.5">
+    <div className="inline-flex rounded-ofc border border-ofc-line bg-ofc-surface p-0.5">
       {([['quinzena', 'Por quinzena'], ['dia', 'Por dia']] as const).map(([k, l]) => (
         <button key={k} onClick={() => setView(k)}
-          className={`px-4 py-1.5 rounded-lg text-sm font-semibold ${view === k ? 'bg-steel-900 text-white' : 'text-steel-600 hover:bg-steel-50'}`}>{l}</button>
+          className={`px-4 py-1.5 rounded-lg text-sm font-semibold ${view === k ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:bg-ofc-muted/60'}`}>{l}</button>
       ))}
     </div>
   );
@@ -161,7 +162,7 @@ export default function Comissoes() {
   if (view === 'dia') {
     return (
       <WorkshopLayout>
-        <div className="max-w-6xl mx-auto space-y-5">
+        <div className="ofc-os max-w-6xl mx-auto space-y-5">
           <PageHeader title="Comissões" subtitle="Quanto cada um ganhou em cada dia, e de quais OS." actions={viewSwitch} />
           <TeamTabs />
           {wid && <CommissionDaily wid={wid} />}
@@ -172,23 +173,22 @@ export default function Comissoes() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-5xl mx-auto space-y-5">
+      <div className="ofc-os max-w-5xl mx-auto space-y-5">
         <div>
           <TeamTabs />
         </div>
         <div className="flex flex-wrap items-end justify-between gap-3 !mt-0">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">🏅 Comissões</h1>
-            <p className="text-sm text-steel-500 mt-1">Quinzenal: OS concluídas do dia 1 ao 15 pagas no dia 15; do 16 ao fim do mês, no dia 30.</p>
-            <div className="mt-3">{viewSwitch}</div>
+          <div className="min-w-0 space-y-3">
+            <PageHeader title="Comissões" subtitle="Quinzenal: OS concluídas do dia 1 ao 15 pagas no dia 15; do 16 ao fim do mês, no dia 30." />
+            {viewSwitch}
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <div>
               <label className="label">Quinzena</label>
               <div className="flex items-center gap-1">
-                <button className="h-10 w-10 rounded-xl border border-steel-200 bg-white hover:bg-steel-50" onClick={() => go(-1)} title="Quinzena anterior">‹</button>
+                <button className="h-10 w-10 rounded-ofc border border-ofc-line bg-ofc-surface hover:bg-ofc-muted/60" onClick={() => go(-1)} title="Quinzena anterior">‹</button>
                 <div className="input !w-auto min-w-[210px] text-center font-semibold">{halfLabel(competence, half, true)}</div>
-                <button className="h-10 w-10 rounded-xl border border-steel-200 bg-white hover:bg-steel-50" onClick={() => go(1)} title="Próxima quinzena">›</button>
+                <button className="h-10 w-10 rounded-ofc border border-ofc-line bg-ofc-surface hover:bg-ofc-muted/60" onClick={() => go(1)} title="Próxima quinzena">›</button>
               </div>
             </div>
             <div>
@@ -200,8 +200,8 @@ export default function Comissoes() {
 
         {prevOpen && !showingPrev && (
           <div className="card !py-3 border-l-4 border-l-pending-500 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <span>🏅 A <strong>{halfLabel(prevOpen.competence, prevOpen.half)}</strong> já terminou e tem <strong>{fmtBRL(prevOpen.total)}</strong> de comissão sem fechar.</span>
-            <button className="text-xs font-semibold px-3 py-1.5 rounded-full border border-steel-200 bg-white hover:border-brand-300"
+            <span>A <strong>{halfLabel(prevOpen.competence, prevOpen.half)}</strong> já terminou e tem <strong>{fmtBRL(prevOpen.total)}</strong> de comissão sem fechar.</span>
+            <button className="text-xs font-semibold px-3 py-1.5 rounded-full border border-ofc-line bg-ofc-surface hover:border-ofc-primary/40"
               onClick={() => { setCompetence(prevOpen.competence); setHalf(prevOpen.half); }}>Ir para essa quinzena →</button>
           </div>
         )}
@@ -209,32 +209,32 @@ export default function Comissoes() {
         {rows && rows.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <SumCard label="Total da quinzena" value={fmtBRL(sum.total)} />
-            <SumCard label="Pago" value={fmtBRL(sum.paid)} tone="text-signal-700" />
-            <SumCard label="A pagar" value={fmtBRL(sum.toPay)} sub={sum.overdue > 0 ? `${fmtBRL(sum.overdue)} vencido` : 'contas já geradas'} tone={sum.overdue > 0 ? 'text-alert-600' : undefined} />
-            <SumCard label="Em aberto" value={fmtBRL(sum.open)} sub={sum.open > 0 ? 'falta fechar' : 'nada a fechar'} tone={sum.open > 0 ? 'text-pending-700' : undefined} />
+            <SumCard label="Pago" value={fmtBRL(sum.paid)} tone="text-ofc-success" />
+            <SumCard label="A pagar" value={fmtBRL(sum.toPay)} sub={sum.overdue > 0 ? `${fmtBRL(sum.overdue)} vencido` : 'contas já geradas'} tone={sum.overdue > 0 ? 'text-ofc-danger' : undefined} />
+            <SumCard label="Em aberto" value={fmtBRL(sum.open)} sub={sum.open > 0 ? 'falta fechar' : 'nada a fechar'} tone={sum.open > 0 ? 'text-ofc-warning' : undefined} />
           </div>
         )}
 
         {rows === null ? (
-          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : rows.length === 0 ? (
           <div className="card text-center py-12">
-            <div className="text-4xl mb-2">🏅</div>
+            <LcAward className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
             <h2 className="text-lg font-bold">Ninguém com comissão nesta quinzena</h2>
-            <p className="text-sm text-steel-500 mt-1">Defina o % de comissão de cada colaborador na ficha dele (Equipe → Colaboradores).</p>
+            <p className="text-sm text-ofc-text-3 mt-1">Defina o % de comissão de cada colaborador na ficha dele (Equipe → Colaboradores).</p>
           </div>
         ) : (
           <div className="card !p-0 overflow-hidden">
-            <div className="hidden md:grid grid-cols-[28px_1.7fr_1.1fr_1.1fr_1fr_1fr_1.1fr] gap-3 px-5 py-2 bg-steel-50 border-b border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider">
+            <div className="hidden md:grid grid-cols-[28px_1.7fr_1.1fr_1.1fr_1fr_1fr_1.1fr] gap-3 px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">
               <span />
               <span>Colaborador</span>
-              <span className="text-right">Serviço + peças <span className="text-brand-600">{RULE.service}%</span></span>
-              <span className="text-right">Mão de obra <span className="text-brand-600">{RULE.labor}%</span></span>
+              <span className="text-right">Serviço + peças <span className="text-ofc-info">{RULE.service}%</span></span>
+              <span className="text-right">Mão de obra <span className="text-ofc-info">{RULE.labor}%</span></span>
               <span className="text-right">Definido na OS / outros</span>
               <span className="text-right">% do faturamento</span>
               <span className="text-right">Comissão</span>
             </div>
-            <ul className="divide-y divide-steel-100">
+            <ul className="divide-y divide-ofc-line">
               {rows.map(r => {
                 const k = r.calc;
                 const commission = r.closed ? Number(r.closed.commission) : k.commission;
@@ -243,25 +243,25 @@ export default function Comissoes() {
                 const moC = Math.round(k.mo * RULE.labor) / 100;
                 const others = Math.max(0, Math.round((commission - svcC - moC - k.revCommission) * 100) / 100);
                 return (
-                  <li key={r.mechanicId} className={`px-5 py-3 grid grid-cols-2 md:grid-cols-[28px_1.7fr_1.1fr_1.1fr_1fr_1fr_1.1fr] gap-x-3 gap-y-1 items-center ${r.closed ? 'bg-steel-50/60' : ''}`}>
+                  <li key={r.mechanicId} className={`px-5 py-3 grid grid-cols-2 md:grid-cols-[28px_1.7fr_1.1fr_1.1fr_1fr_1fr_1.1fr] gap-x-3 gap-y-1 items-center ${r.closed ? 'bg-ofc-muted/60' : ''}`}>
                     <span className="hidden md:block">
                       {!r.closed && r.calc.commission > 0 && (
                         <input type="checkbox" checked={!!include[r.mechanicId]} onChange={e => setInclude(x => ({ ...x, [r.mechanicId]: e.target.checked }))} />
                       )}
                     </span>
                     <div className="col-span-2 md:col-span-1 min-w-0">
-                      <div className="font-semibold truncate">{r.name}{!r.active && <span className="badge bg-steel-100 text-steel-500 ml-2">inativo</span>}</div>
+                      <div className="font-semibold truncate">{r.name}{!r.active && <span className="badge bg-ofc-muted text-ofc-text-3 ml-2">inativo</span>}</div>
                       <div className="text-[11px] mt-0.5">
                         {r.closed ? (
                           (() => {
                             const p = r.closed.payable_id ? paid[r.closed.payable_id] : null;
                             return p?.paid_at
-                              ? <span className="text-signal-700">✓ Paga em {fmtDate(p.paid_at.slice(0, 10))}</span>
-                              : <span className={p?.due_date && p.due_date < todayISO() ? 'text-alert-600 font-semibold' : 'text-pending-800'}>
-                                  Fechada · a pagar{p?.due_date ? ` em ${fmtDate(p.due_date)}` : ''} · <button className="underline text-steel-500 font-normal" onClick={() => reopen(r)}>reabrir</button>
+                              ? <span className="text-ofc-success">Paga em {fmtDate(p.paid_at.slice(0, 10))}</span>
+                              : <span className={p?.due_date && p.due_date < todayISO() ? 'text-ofc-danger font-semibold' : 'text-ofc-warning'}>
+                                  Fechada · a pagar{p?.due_date ? ` em ${fmtDate(p.due_date)}` : ''} · <button className="underline text-ofc-text-3 font-normal" onClick={() => reopen(r)}>reabrir</button>
                                 </span>;
                           })()
-                        ) : <span className="text-steel-400">{r.rule || 'sem % definido'}</span>}
+                        ) : <span className="text-ofc-text-3">{r.rule || 'sem % definido'}</span>}
                       </div>
                     </div>
                     <Cell label={`Serviço + peças ${RULE.service}%`} value={k.svc > 0 ? fmtBRL(k.svc) : '—'} sub={k.svc > 0 ? `→ ${fmtBRL(svcC)}` : undefined} />
@@ -269,17 +269,17 @@ export default function Comissoes() {
                     <Cell label="Definido na OS / outros" value={others > 0 ? fmtBRL(others) : '—'} />
                     <Cell label="% do faturamento" value={k.revCommission > 0 ? fmtBRL(k.revCommission) : '—'} sub={k.revCommission > 0 ? `de ${fmtBRL(k.revenue)}` : undefined} />
                     <div className="text-right">
-                      <span className="md:hidden text-[10px] text-steel-400 uppercase block">Comissão</span>
-                      <div className={`text-base font-bold ${commission > 0 ? '' : 'text-steel-400'}`}>{fmtBRL(commission)}</div>
+                      <span className="md:hidden text-[10px] text-ofc-text-3 uppercase block">Comissão</span>
+                      <div className={`text-base font-bold ${commission > 0 ? '' : 'text-ofc-text-3'}`}>{fmtBRL(commission)}</div>
                     </div>
                   </li>
                 );
               })}
             </ul>
-            <div className="px-5 py-4 bg-steel-50 border-t border-steel-100 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-sm text-steel-600">
+            <div className="px-5 py-4 bg-ofc-muted/60 border-t border-ofc-line flex flex-wrap items-center justify-between gap-3">
+              <div className="text-sm text-ofc-text-2">
                 {toClose.length
-                  ? <><strong className="text-steel-900">{toClose.length}</strong> colaborador{toClose.length === 1 ? '' : 'es'} · total <strong className="text-steel-900">{fmtBRL(total)}</strong> · pagar em {fmtDate(due)}</>
+                  ? <><strong className="text-ofc-text">{toClose.length}</strong> colaborador{toClose.length === 1 ? '' : 'es'} · total <strong className="text-ofc-text">{fmtBRL(total)}</strong> · pagar em {fmtDate(due)}</>
                   : 'Nada a fechar nesta quinzena.'}
               </div>
               <button className="btn-primary" disabled={busy || !toClose.length} onClick={generate}>
@@ -292,7 +292,7 @@ export default function Comissoes() {
         {wid && <CommissionRuleCard wid={wid} />}
         {wid && <ItemRulesCard wid={wid} />}
 
-        <p className="text-xs text-steel-400 leading-relaxed">
+        <p className="text-xs text-ofc-text-3 leading-relaxed">
           Em cada coluna, o valor de cima é a base (o que a pessoa fez nas OS concluídas na quinzena) e o de baixo é quanto rendeu de comissão. Serviço + peças e mão de obra seguem a regra da loja; “definido na OS” são os valores digitados na OS e fixos por item; o % do faturamento só vale para quem tem na ficha.
           Os vales não entram aqui: são descontados do salário no <Link to="/oficina/folha" className="underline">Fechar folha</Link> do fim do mês.
         </p>
@@ -304,9 +304,9 @@ export default function Comissoes() {
 function SumCard({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <div className="card !p-4">
-      <div className="text-[11px] text-steel-500">{label}</div>
-      <div className={`text-xl font-bold mt-0.5 ${tone ?? 'text-steel-900'}`}>{value}</div>
-      {sub && <div className="text-[11px] text-steel-400 mt-0.5">{sub}</div>}
+      <div className="text-[11px] text-ofc-text-3">{label}</div>
+      <div className={`text-xl font-bold mt-0.5 ${tone ?? 'text-ofc-text'}`}>{value}</div>
+      {sub && <div className="text-[11px] text-ofc-text-3 mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -314,9 +314,9 @@ function SumCard({ label, value, sub, tone }: { label: string; value: string; su
 function Cell({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="text-right">
-      <span className="md:hidden text-[10px] text-steel-400 uppercase block">{label}</span>
+      <span className="md:hidden text-[10px] text-ofc-text-3 uppercase block">{label}</span>
       <div className="text-sm">{value}</div>
-      {sub && <div className="text-[11px] text-signal-700">{sub}</div>}
+      {sub && <div className="text-[11px] text-ofc-success">{sub}</div>}
     </div>
   );
 }

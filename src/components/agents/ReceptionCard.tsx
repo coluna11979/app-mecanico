@@ -42,7 +42,7 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
     const a = data as ReceptionAgent;
     setAgent(a);
     setDraft({ name: a.name, system_prompt: a.system_prompt });
-    toast.success('Recepção criada. Confira e ligue quando quiser ✓');
+    toast.success('Recepção criada. Confira e ligue quando quiser');
   }
 
   async function patch(p: Partial<Pick<ReceptionAgent, 'enabled' | 'settings' | 'name' | 'system_prompt'>>) {
@@ -56,7 +56,7 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
   async function toggle() {
     if (!agent) return;
     if (!agent.enabled && !window.confirm('Ligar a Recepção? Ela vai responder sozinha os clientes no WhatsApp da oficina até alguém da equipe entrar na conversa.')) return;
-    if (await patch({ enabled: !agent.enabled })) toast.success(agent.enabled ? 'Recepção desligada' : 'Recepção ligada ✓');
+    if (await patch({ enabled: !agent.enabled })) toast.success(agent.enabled ? 'Recepção desligada' : 'Recepção ligada');
   }
 
   async function save() {
@@ -64,18 +64,18 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
     setSaving(true);
     const ok = await patch({ name: draft.name.trim(), system_prompt: draft.system_prompt.trim() });
     setSaving(false);
-    if (ok) { setOpen(false); toast.success('Recepção atualizada ✓'); }
+    if (ok) { setOpen(false); toast.success('Recepção atualizada'); }
   }
 
-  if (loading) return <div className="card text-sm text-steel-500">Carregando…</div>;
+  if (loading) return <div className="card text-sm text-ofc-text-3">Carregando…</div>;
 
   if (!agent) {
     return (
       <div className="card p-4 flex items-start gap-3">
-        <div className="h-12 w-12 rounded-2xl bg-brand-50 grid place-items-center text-2xl shrink-0" aria-hidden>{tpl.icon}</div>
+        <div className="h-12 w-12 rounded-ofc-card bg-ofc-primary-soft grid place-items-center text-2xl shrink-0" aria-hidden>{tpl.icon}</div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-[15px] text-steel-900">{tpl.name}</h3>
-          <p className="text-xs text-steel-500 mt-1 leading-snug">{tpl.desc}</p>
+          <h3 className="font-semibold text-[15px] text-ofc-text">{tpl.name}</h3>
+          <p className="text-xs text-ofc-text-3 mt-1 leading-snug">{tpl.desc}</p>
           <button className="btn-primary mt-3 w-full sm:w-auto min-h-[44px]" onClick={create}>Criar Recepção</button>
         </div>
       </div>
@@ -88,12 +88,12 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
   const openOs = agent.settings?.open_os === true;
   async function toggleOpenOs() {
     if (!openOs && !window.confirm('Ligar a abertura de OS? A Recepção vai criar a OS (sem valor e sem horário) quando o cliente passar o problema e o carro. Você confere depois.')) return;
-    if (await patch({ settings: { ...agent!.settings, open_os: !openOs } })) toast.success(openOs ? 'Abertura de OS desligada' : 'Abertura de OS ligada ✓');
+    if (await patch({ settings: { ...agent!.settings, open_os: !openOs } })) toast.success(openOs ? 'Abertura de OS desligada' : 'Abertura de OS ligada');
   }
   return (
     <div className="space-y-3">
       <AgentHeader icon={tpl.icon} name={agent.name} desc={tpl.desc} tag="Responde no WhatsApp"
-        meta={<span>{agent.enabled ? '🟢 Respondendo no WhatsApp' : 'Desligada'}
+        meta={<span>{agent.enabled ? 'Respondendo no WhatsApp' : 'Desligada'}
           {stats && stats.total > 0 && ` · ${stats.total} conversa${stats.total > 1 ? 's' : ''} em 30 dias, ${stats.done} passada${stats.done === 1 ? '' : 's'} para a equipe`}</span>}
         enabled={agent.enabled} onToggle={toggle}
         actions={[{ key: 'config', icon: '⚙️', label: 'Configurar instruções', onClick: () => setOpen((v) => !v), active: open }]} />
@@ -104,7 +104,7 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
         <div className="flex flex-wrap gap-2">
           {(Object.keys(tpl.scopes) as ReceptionScope[]).map((s) => (
             <button key={s} type="button" onClick={() => patch({ settings: { ...agent.settings, scope: s } })}
-              className={`rounded-xl border px-3 py-2 text-sm text-left ${scope === s ? 'border-brand-500 bg-brand-50 dark:bg-steel-800 font-medium' : 'border-steel-200 dark:border-steel-700'}`}>
+              className={`rounded-ofc border px-3 py-2 text-sm text-left ${scope === s ? 'border-ofc-primary/40 bg-ofc-primary-soft dark:bg-ofc-navy font-medium' : 'border-ofc-line dark:border-steel-700'}`}>
               {tpl.scopes[s]}
             </button>
           ))}
@@ -119,7 +119,7 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
             <span>sem conversa</span>
           </div>
         )}
-        <p className="text-xs text-steel-500 mt-2">
+        <p className="text-xs text-ofc-text-3 mt-2">
           Ela só entra no começo de um atendimento e sai assim que alguém da equipe responder (pelo sistema ou pelo celular).
           Cliente cadastrado é recebido pelo nome. Não passa preço, não confirma horário e, em caso de risco, manda parar o carro e marca urgente.
         </p>
@@ -130,7 +130,7 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
         <div className="flex flex-wrap gap-2">
           {(Object.keys(tpl.hours) as ReceptionHours[]).map((h) => (
             <button key={h} type="button" onClick={() => patch({ settings: { ...agent.settings, hours: h } })}
-              className={`rounded-xl border px-3 py-2 text-sm text-left ${hours === h ? 'border-brand-500 bg-brand-50 dark:bg-steel-800 font-medium' : 'border-steel-200 dark:border-steel-700'}`}>
+              className={`rounded-ofc border px-3 py-2 text-sm text-left ${hours === h ? 'border-ofc-primary/40 bg-ofc-primary-soft dark:bg-ofc-navy font-medium' : 'border-ofc-line dark:border-steel-700'}`}>
               {tpl.hours[h]}
             </button>
           ))}
@@ -139,12 +139,12 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
 
       <div>
         <label className="label">Abrir a OS do cliente</label>
-        <label className="flex items-start gap-2 text-sm cursor-pointer rounded-xl border border-steel-200 dark:border-steel-700 p-3">
+        <label className="flex items-start gap-2 text-sm cursor-pointer rounded-ofc border border-ofc-line dark:border-steel-700 p-3">
           <input type="checkbox" className="mt-0.5" checked={openOs} onChange={toggleOpenOs} />
           <span>
             Abrir a OS quando o cliente passar o problema e o carro
-            <span className="block text-xs text-steel-500 mt-0.5">
-              A OS nasce como pré-registro 🤖, sem valor e sem horário, no nome do cliente (cadastra se for novo). Uma por atendimento, no máximo 15 por dia.
+            <span className="block text-xs text-ofc-text-3 mt-0.5">
+              A OS nasce como pré-registro, sem valor e sem horário, no nome do cliente (cadastra se for novo). Uma por atendimento, no máximo 15 por dia.
               A equipe confere e confirma horário e valor.
             </span>
           </span>
@@ -152,7 +152,7 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
       </div>
 
       {open && (
-        <div className="space-y-4 border-t border-steel-200 dark:border-steel-700 pt-4">
+        <div className="space-y-4 border-t border-ofc-line dark:border-steel-700 pt-4">
           <div>
             <label className="label">Nome</label>
             <input className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
@@ -161,7 +161,7 @@ export default function ReceptionCard({ workshopId }: { workshopId: string }) {
             <label className="label">Jeito de falar</label>
             <textarea className="input min-h-[180px]" value={draft.system_prompt}
               onChange={(e) => setDraft({ ...draft, system_prompt: e.target.value })} />
-            <button className="text-xs text-brand-600 mt-1" onClick={() => setDraft({ ...draft, system_prompt: tpl.prompt })}>
+            <button className="text-xs text-ofc-info mt-1" onClick={() => setDraft({ ...draft, system_prompt: tpl.prompt })}>
               Restaurar instruções originais
             </button>
           </div>

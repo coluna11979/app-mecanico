@@ -176,7 +176,7 @@ export default function WorkshopSearch() {
 
   return (
     <WorkshopLayout>
-      <div className="mb-5"><PageHeader title="Buscar mecânicos disponíveis" /></div>
+      <div className="ofc-os mb-5"><PageHeader title="Buscar mecânicos disponíveis" /></div>
 
       {/* Multa pendente bloqueia contratação (mesma regra do painel de Demandas) */}
       <PendingFeesBanner workshopId={shop?.id ?? null} />
@@ -201,18 +201,18 @@ export default function WorkshopSearch() {
         </div>
       </div>
 
-      {loading ? <div className="text-steel-500">Buscando…</div> :
-        list.length === 0 ? <div className="card text-center text-steel-500 py-10">Nenhum mecânico encontrado.</div> :
+      {loading ? <div className="text-ofc-text-3">Buscando…</div> :
+        list.length === 0 ? <div className="card text-center text-ofc-text-3 py-10">Nenhum mecânico encontrado.</div> :
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {list.map(m => (
             <div key={m.id} className="card flex flex-col">
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-full bg-brand-500 grid place-items-center text-white font-bold">
+                <div className="h-12 w-12 rounded-full bg-ofc-primary grid place-items-center text-ofc-on-primary font-bold">
                   {m.profile.full_name.charAt(0)}
                 </div>
                 <div className="flex-1">
                   <div className="font-bold">{m.profile.full_name}</div>
-                  <div className="text-xs text-steel-500">★ {m.rating.toFixed(1)} · {m.total_jobs} jobs · {m.experience_years}a</div>
+                  <div className="text-xs text-ofc-text-3">★ {m.rating.toFixed(1)} · {m.total_jobs} jobs · {m.experience_years}a</div>
                 </div>
                 <button
                   type="button"
@@ -220,36 +220,36 @@ export default function WorkshopSearch() {
                   title={favorites.has(m.id) ? 'Remover dos preferidos' : 'Adicionar aos preferidos'}
                   className={`h-9 w-9 rounded-full grid place-items-center transition active:scale-90 ${
                     favorites.has(m.id)
-                      ? 'bg-brand-500/10 text-brand-600 hover:bg-brand-500/20'
-                      : 'bg-steel-100 text-steel-400 hover:text-brand-500 hover:bg-brand-50'
+                      ? 'bg-ofc-primary/10 text-ofc-info hover:bg-ofc-primary/20'
+                      : 'bg-ofc-muted text-ofc-text-3 hover:text-ofc-info hover:bg-ofc-primary-soft'
                   }`}
                 >
                   {favorites.has(m.id) ? '★' : '☆'}
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap gap-1">
-                {m.skills.slice(0, 4).map(s => <span key={s} className="badge bg-steel-100 text-steel-700">{s}</span>)}
+                {m.skills.slice(0, 4).map(s => <span key={s} className="badge bg-ofc-muted text-ofc-text-2">{s}</span>)}
               </div>
               <div className="mt-3 flex justify-between items-center">
-                <div><span className="text-2xl font-bold font-display">R$ {formatBRL(m.hourly_rate, { decimals: 0 })}</span><span className="text-xs text-steel-500">/h</span></div>
+                <div><span className="text-2xl font-bold font-display">R$ {formatBRL(m.hourly_rate, { decimals: 0 })}</span><span className="text-xs text-ofc-text-3">/h</span></div>
                 <button
                   onClick={() => { setTarget(m); setJob(blankHire(m.hourly_rate)); setOsLink(null); }}
                   disabled={hasPendingFees}
                   title={hasPendingFees ? 'Quite a multa pendente para contratar' : undefined}
                   className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {hasPendingFees ? '🔒 Multa pendente' : 'Contratar'}
+                  {hasPendingFees ? 'Multa pendente' : 'Contratar'}
                 </button>
               </div>
               <button
                 type="button"
                 onClick={() => toggleReviews(m.id)}
-                className="mt-3 text-xs text-brand-600 hover:text-brand-700 font-semibold flex items-center justify-center gap-1 border-t border-steel-100 pt-2"
+                className="mt-3 text-xs text-ofc-info hover:text-ofc-info font-semibold flex items-center justify-center gap-1 border-t border-ofc-line pt-2"
               >
                 {openReviews.has(m.id) ? '▲ Ocultar avaliações' : '▼ Ver avaliações de outras oficinas'}
               </button>
               {openReviews.has(m.id) && (
-                <div className="mt-2 bg-steel-50 rounded-lg p-2 border border-steel-100">
+                <div className="mt-2 bg-ofc-muted/60 rounded-lg p-2 border border-ofc-line">
                   <MechanicReviews mechanicId={m.id} />
                 </div>
               )}
@@ -262,12 +262,12 @@ export default function WorkshopSearch() {
           ? Number(job.total) || 0
           : (Number(job.price_per_hour) || target.hourly_rate) * (Number(job.max_hours) || 1);
         return (
-          <div className="fixed inset-0 bg-steel-900/60 grid place-items-center p-4 z-50" onClick={() => setTarget(null)}>
+          <div className="fixed inset-0 bg-ofc-navy/60 grid place-items-center p-4 z-50" onClick={() => setTarget(null)}>
             <form onClick={e => e.stopPropagation()} onSubmit={hire} className="card max-w-md w-full space-y-4 max-h-[92vh] overflow-y-auto">
               <div>
                 <h3 className="text-xl font-bold">Contratar {target.profile.full_name}</h3>
-                <p className="text-sm text-steel-500 mt-1">Taxa de referência: R$ {formatBRL(target.hourly_rate, { decimals: 0 })}/h · ★ {target.rating.toFixed(1)}</p>
-                <p className="text-xs text-steel-500 mt-2 bg-steel-50 border border-steel-200 rounded-lg px-3 py-2">
+                <p className="text-sm text-ofc-text-3 mt-1">Taxa de referência: R$ {formatBRL(target.hourly_rate, { decimals: 0 })}/h · ★ {target.rating.toFixed(1)}</p>
+                <p className="text-xs text-ofc-text-3 mt-2 bg-ofc-muted/60 border border-ofc-line rounded-lg px-3 py-2">
                   Ele recebe um convite e precisa <strong>aceitar</strong>. O prazo de chegada só começa depois do aceite — e cancelar antes disso não tem multa.
                 </p>
               </div>
@@ -295,11 +295,11 @@ export default function WorkshopSearch() {
 
               <div>
                 <label className="label">Como cobrar</label>
-                <div className="flex gap-1 bg-steel-100 rounded-xl p-1 mb-3">
+                <div className="flex gap-1 bg-ofc-muted rounded-ofc p-1 mb-3">
                   {([['fixed', 'Pelo serviço'], ['hour', 'Por hora']] as const).map(([k, l]) => (
                     <button key={k} type="button" onClick={() => setJob(j => ({ ...j, pricing: k }))}
                       className={`flex-1 min-h-[40px] rounded-lg text-sm font-semibold transition ${
-                        job.pricing === k ? 'bg-white shadow text-steel-900' : 'text-steel-500'}`}>
+                        job.pricing === k ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3'}`}>
                       {l}
                     </button>
                   ))}
@@ -308,43 +308,43 @@ export default function WorkshopSearch() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
                         <input type="number" min={1} step={0.01} className="input !pl-9" required
                           placeholder="150" value={job.total}
                           onChange={e => setJob(j => ({ ...j, total: e.target.value }))} />
                       </div>
-                      <div className="text-xs text-steel-400 mt-1">Valor do serviço</div>
+                      <div className="text-xs text-ofc-text-3 mt-1">Valor do serviço</div>
                     </div>
                     <div>
                       <div className="relative">
                         <input type="number" min={0.5} max={99} step={0.5} className="input !pr-9"
                           placeholder="opcional" value={job.est_hours}
                           onChange={e => setJob(j => ({ ...j, est_hours: e.target.value }))} />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">h</span>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">h</span>
                       </div>
-                      <div className="text-xs text-steel-400 mt-1">Tempo previsto (opcional)</div>
+                      <div className="text-xs text-ofc-text-3 mt-1">Tempo previsto (opcional)</div>
                     </div>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
                         <input type="number" min={1} className="input !pl-9" required
                           value={job.price_per_hour || ''}
                           placeholder={target.hourly_rate.toFixed(0)}
                           onChange={e => setJob(j => ({ ...j, price_per_hour: Number(e.target.value) }))} />
                       </div>
-                      <div className="text-xs text-steel-400 mt-1">Valor por hora</div>
+                      <div className="text-xs text-ofc-text-3 mt-1">Valor por hora</div>
                     </div>
                     <div>
                       <div className="relative">
                         <input type="number" min={0.5} max={24} step={0.5} className="input !pr-9" required
                           value={job.max_hours}
                           onChange={e => setJob(j => ({ ...j, max_hours: Number(e.target.value) }))} />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">h</span>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">h</span>
                       </div>
-                      <div className="text-xs text-steel-400 mt-1">Máx. horas</div>
+                      <div className="text-xs text-ofc-text-3 mt-1">Máx. horas</div>
                     </div>
                   </div>
                 )}
@@ -353,11 +353,11 @@ export default function WorkshopSearch() {
               <div>
                 <label className="label">Quando</label>
                 <div className="grid grid-cols-2 gap-2">
-                  {([['now', '⚡ Agora', 'Vem assim que aceitar'], ['scheduled', '📅 Agendar', 'Escolha dia e hora']] as const).map(([v, t, d]) => (
+                  {([['now', 'Agora', 'Vem assim que aceitar'], ['scheduled', 'Agendar', 'Escolha dia e hora']] as const).map(([v, t, d]) => (
                     <button key={v} type="button" onClick={() => setJob(j => ({ ...j, when: v }))}
-                      className={`rounded-xl border-2 p-3 text-left min-h-[44px] transition active:scale-95 ${job.when === v ? 'border-brand-500 bg-brand-50' : 'border-steel-200'}`}>
+                      className={`rounded-ofc border-2 p-3 text-left min-h-[44px] transition active:scale-95 ${job.when === v ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'}`}>
                       <div className="font-semibold text-sm">{t}</div>
-                      <div className="text-xs text-steel-500 mt-0.5">{d}</div>
+                      <div className="text-xs text-ofc-text-3 mt-0.5">{d}</div>
                     </button>
                   ))}
                 </div>
@@ -370,9 +370,9 @@ export default function WorkshopSearch() {
               </div>
 
               {est > 0 && (
-                <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-2.5 flex justify-between items-center">
-                  <span className="text-sm text-brand-700">{job.pricing === 'fixed' ? 'Valor fechado do serviço' : 'Teto do orçamento'}</span>
-                  <span className="font-bold text-brand-700 font-display">R$ {formatBRL(est)}</span>
+                <div className="bg-ofc-primary-soft border border-ofc-primary/40 rounded-ofc px-4 py-2.5 flex justify-between items-center">
+                  <span className="text-sm text-ofc-info">{job.pricing === 'fixed' ? 'Valor fechado do serviço' : 'Teto do orçamento'}</span>
+                  <span className="font-bold text-ofc-info font-display">R$ {formatBRL(est)}</span>
                 </div>
               )}
 

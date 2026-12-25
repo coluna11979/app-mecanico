@@ -76,31 +76,31 @@ export default function OsLinkPicker({ wid, value, onChange }: {
   if (value) {
     const car = osCar(value.os);
     return (
-      <div className="rounded-xl border border-steel-200 p-3 space-y-2">
+      <div className="rounded-ofc border border-ofc-line p-3 space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="font-semibold text-sm">🔗 OS nº {osNumber(value.os)}</div>
-            <div className="text-xs text-steel-500 truncate">{[car, value.os.vehicle?.plate].filter(Boolean).join(' · ') || value.os.title}</div>
+            <div className="font-semibold text-sm">OS nº {osNumber(value.os)}</div>
+            <div className="text-xs text-ofc-text-3 truncate">{[car, value.os.vehicle?.plate].filter(Boolean).join(' · ') || value.os.title}</div>
           </div>
           <button type="button" onClick={() => onChange(null)}
-            className="shrink-0 h-9 px-2 text-xs font-semibold text-steel-500 active:text-steel-700">
+            className="shrink-0 h-9 px-2 text-xs font-semibold text-ofc-text-3 active:text-ofc-text-2">
             Remover
           </button>
         </div>
         {value.items.length > 0 ? (
           <div className="space-y-1">
-            <div className="text-xs text-steel-500">Serviços que o mecânico vai fazer:</div>
+            <div className="text-xs text-ofc-text-3">Serviços que o mecânico vai fazer:</div>
             {value.items.map(i => (
               <label key={i.id} className="flex items-center gap-2 min-h-[40px] text-sm cursor-pointer">
                 <input type="checkbox" className="h-5 w-5 accent-brand-500 shrink-0"
                   checked={value.itemIds.includes(i.id)} onChange={() => toggleItem(i.id)} />
                 <span className="flex-1 min-w-0 truncate">{i.text}</span>
-                <span className="text-xs text-steel-400 shrink-0">{i.amount > 0 ? brl(i.amount) : '—'}</span>
+                <span className="text-xs text-ofc-text-3 shrink-0">{i.amount > 0 ? brl(i.amount) : '—'}</span>
               </label>
             ))}
           </div>
         ) : (
-          <div className="text-xs text-steel-500">Essa OS não tem serviços de mão de obra lançados.</div>
+          <div className="text-xs text-ofc-text-3">Essa OS não tem serviços de mão de obra lançados.</div>
         )}
       </div>
     );
@@ -109,31 +109,31 @@ export default function OsLinkPicker({ wid, value, onChange }: {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)}
-        className="w-full min-h-[44px] rounded-xl border border-dashed border-steel-300 px-3 text-sm font-semibold text-steel-600 active:bg-steel-50">
-        🔗 Ligar a uma OS (opcional)
+        className="w-full min-h-[44px] rounded-ofc border border-dashed border-ofc-line-strong px-3 text-sm font-semibold text-ofc-text-2 active:bg-ofc-muted/60">
+        Ligar a uma OS (opcional)
       </button>
     );
   }
 
   return (
-    <div className="rounded-xl border border-steel-200 p-3 space-y-2">
+    <div className="rounded-ofc border border-ofc-line p-3 space-y-2">
       <div className="flex gap-2">
         <input className="input flex-1" autoFocus placeholder="Nº da OS, placa ou carro…"
           value={q} onChange={e => setQ(e.target.value)} />
         <button type="button" onClick={() => { setOpen(false); setQ(''); }}
-          className="shrink-0 h-11 px-3 text-sm font-semibold text-steel-500">Fechar</button>
+          className="shrink-0 h-11 px-3 text-sm font-semibold text-ofc-text-3">Fechar</button>
       </div>
       {list === null || loadingItems ? (
-        <div className="text-sm text-steel-400 py-2 text-center">Carregando…</div>
+        <div className="text-sm text-ofc-text-3 py-2 text-center">Carregando…</div>
       ) : filtered.length === 0 ? (
-        <div className="text-sm text-steel-400 py-2 text-center">Nenhuma OS aberta encontrada</div>
+        <div className="text-sm text-ofc-text-3 py-2 text-center">Nenhuma OS aberta encontrada</div>
       ) : (
-        <div className="max-h-48 overflow-y-auto divide-y divide-steel-100">
+        <div className="max-h-48 overflow-y-auto divide-y divide-ofc-line">
           {filtered.map(o => (
             <button key={o.id} type="button" onClick={() => pick(o)}
-              className="w-full min-h-[44px] py-2 text-left flex items-center gap-2 active:bg-steel-50">
+              className="w-full min-h-[44px] py-2 text-left flex items-center gap-2 active:bg-ofc-muted/60">
               <span className="font-semibold text-sm shrink-0">nº {osNumber(o)}</span>
-              <span className="text-xs text-steel-500 truncate">
+              <span className="text-xs text-ofc-text-3 truncate">
                 {[osCar(o), o.vehicle?.plate].filter(Boolean).join(' · ') || o.title}
               </span>
             </button>

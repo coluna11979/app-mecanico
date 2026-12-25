@@ -1,3 +1,4 @@
+import { FileText as LcFileText, Receipt as LcReceipt, Trash2 as LcTrash2 } from 'lucide-react';
 import { ArrowLeft as ArrowLeftIcon } from 'lucide-react';
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,8 +19,8 @@ const TAB_STATUS: Record<Tab, PurchaseImportStatus[]> = {
   review: ['extracted'], reading: ['pending', 'processing'], failed: ['failed'], done: ['confirmed'],
 };
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'review', label: '📝 Para conferir' }, { key: 'reading', label: '⏳ Lendo' },
-  { key: 'failed', label: '⚠️ Com problema' }, { key: 'done', label: '✅ Lançadas' },
+  { key: 'review', label: 'Para conferir' }, { key: 'reading', label: 'Lendo' },
+  { key: 'failed', label: 'Com problema' }, { key: 'done', label: 'Lançadas' },
 ];
 const PARALLEL = 2;
 const onlyDigits = (s: string | null | undefined) => (s ?? '').replace(/\D/g, '');
@@ -106,7 +107,7 @@ export default function ComprasImportar() {
     }));
     await load();
     if (firstError) toast.error('Algumas notas não foram lidas: ' + firstError);
-    else if (ids) { toast.success(`${ids} ${ids === 1 ? 'nota lida' : 'notas lidas'} ✓ — confira e lance`); setTab('review'); }
+    else if (ids) { toast.success(`${ids} ${ids === 1 ? 'nota lida' : 'notas lidas'} — confira e lance`); setTab('review'); }
   }
 
   async function retry(imp: PurchaseImport) {
@@ -114,7 +115,7 @@ export default function ComprasImportar() {
     const err = await readPurchaseImport(imp);
     await load();
     if (err) toast.error('Não foi possível ler: ' + err);
-    else toast.success('Nota lida ✓');
+    else toast.success('Nota lida');
   }
 
   async function discard(imps: PurchaseImport[]) {
@@ -148,41 +149,41 @@ export default function ComprasImportar() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-4">
+      <div className="ofc-os max-w-6xl mx-auto space-y-4">
         <StockTabs title="Importar notas de compra" subtitle="Tire foto ou envie PDF/XML de várias notas. A IA lê sozinha; depois você confere uma por uma e lança."
-          actions={<Link to="/oficina/compras" className="btn-ghost border border-steel-200 text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Compras</Link>} />
+          actions={<Link to="/oficina/compras" className="btn-ghost border border-ofc-line text-sm !py-2"><ArrowLeftIcon className="w-4 h-4" aria-hidden />Compras</Link>} />
 
-        <div className="card border-2 border-dashed border-brand-200 !bg-brand-50/40 text-center py-7">
-          <div className="text-4xl mb-2">🧾</div>
-          <div className="font-bold text-steel-900">Envie as notas do fornecedor</div>
-          <div className="text-sm text-steel-500 mt-1">Foto de cima, com boa luz e a nota inteira. Pode mandar várias de uma vez. XML da NF-e lê exato.</div>
+        <div className="card border-2 border-dashed border-ofc-primary/40 !bg-ofc-primary-soft text-center py-7">
+          <LcReceipt className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
+          <div className="font-bold text-ofc-text">Envie as notas do fornecedor</div>
+          <div className="text-sm text-ofc-text-3 mt-1">Foto de cima, com boa luz e a nota inteira. Pode mandar várias de uma vez. XML da NF-e lê exato.</div>
           <div className="flex flex-wrap gap-3 justify-center mt-5">
-            <button onClick={() => cameraRef.current?.click()} disabled={!!uploading} className="btn-primary">📸 Tirar foto</button>
-            <button onClick={() => galleryRef.current?.click()} disabled={!!uploading} className="btn-ghost border border-steel-300 bg-white">🖼️ Escolher fotos, PDF ou XML</button>
+            <button onClick={() => cameraRef.current?.click()} disabled={!!uploading} className="btn-primary">Tirar foto</button>
+            <button onClick={() => galleryRef.current?.click()} disabled={!!uploading} className="btn-ghost border border-ofc-line-strong bg-ofc-surface">Escolher fotos, PDF ou XML</button>
           </div>
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFiles} />
           <input ref={galleryRef} type="file" multiple className="hidden" onChange={onFiles}
             accept={aiEnabled ? 'image/*,application/pdf,.pdf,.xml,text/xml,application/xml' : '.xml,text/xml,application/xml'} />
-          {uploading && <div className="mt-4 text-sm text-brand-700 font-semibold">Enviando {uploading.done}/{uploading.total}…</div>}
-          {!aiEnabled && <div className="mt-3 text-xs text-pending-800">A leitura de foto/PDF com IA não está liberada para esta loja: use o XML da nota.</div>}
+          {uploading && <div className="mt-4 text-sm text-ofc-info font-semibold">Enviando {uploading.done}/{uploading.total}…</div>}
+          {!aiEnabled && <div className="mt-3 text-xs text-ofc-warning">A leitura de foto/PDF com IA não está liberada para esta loja: use o XML da nota.</div>}
         </div>
 
         <div className="flex flex-wrap gap-2">
           {TABS.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
-              className={`text-sm font-semibold px-3.5 py-2 rounded-full border transition ${tab === t.key ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-600 border-steel-200 hover:border-brand-300'}`}>
+              className={`text-sm font-semibold px-3.5 py-2 rounded-full border transition ${tab === t.key ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-primary/40'}`}>
               {t.label} <span className="opacity-80">({counts[t.key]})</span>
             </button>
           ))}
         </div>
 
         {list === null ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{[1, 2, 3].map(i => <div key={i} className="h-48 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{[1, 2, 3].map(i => <div key={i} className="h-48 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : shown.length === 0 ? (
-          <div className="card text-center text-steel-500 py-12">
+          <div className="card text-center text-ofc-text-3 py-12">
             {tab === 'review' && 'Nada para conferir agora. Envie as notas acima.'}
             {tab === 'reading' && 'Nenhuma nota sendo lida.'}
-            {tab === 'failed' && 'Nenhuma nota com problema. 👏'}
+            {tab === 'failed' && 'Nenhuma nota com problema.'}
             {tab === 'done' && 'Nenhuma nota lançada por aqui ainda.'}
           </div>
         ) : (
@@ -193,36 +194,36 @@ export default function ComprasImportar() {
               const dupe = isDupe(r);
               return (
                 <div key={r.id} className="card !p-0 overflow-hidden flex flex-col">
-                  <div className="h-36 bg-steel-100 overflow-hidden flex">
+                  <div className="h-36 bg-ofc-muted overflow-hidden flex">
                     {urls[r.id]
                       ? g.map(i => urls[i.id] && <img key={i.id} src={urls[i.id]} alt="" className="h-full min-w-0 flex-1 object-cover border-r border-white last:border-0" />)
-                      : <div className="w-full h-full grid place-items-center text-steel-500"><div className="text-center"><div className="text-4xl">{r.media_type.includes('xml') ? '🧾' : '📄'}</div><div className="text-xs font-semibold mt-1">{r.media_type.includes('xml') ? 'XML' : 'PDF'}</div></div></div>}
+                      : <div className="w-full h-full grid place-items-center text-ofc-text-3"><div className="text-center">{r.media_type.includes('xml') ? <LcReceipt className="w-8 h-8 mx-auto" aria-hidden /> : <LcFileText className="w-8 h-8 mx-auto" aria-hidden />}<div className="text-xs font-semibold mt-1">{r.media_type.includes('xml') ? 'XML' : 'PDF'}</div></div></div>}
                   </div>
                   <div className="p-4 flex-1 flex flex-col">
                     {r.status === 'pending' || r.status === 'processing' ? (
-                      <div className="flex items-center gap-2 text-sm text-brand-700 font-semibold">
-                        <span className="h-3 w-3 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" /> Lendo a nota…
+                      <div className="flex items-center gap-2 text-sm text-ofc-info font-semibold">
+                        <span className="h-3 w-3 rounded-full border-2 border-ofc-primary/40 border-t-transparent animate-spin" /> Lendo a nota…
                       </div>
                     ) : r.status === 'failed' ? (
-                      <div className="text-sm text-alert-700">⚠️ {r.error ?? 'Não foi possível ler'}</div>
+                      <div className="text-sm text-ofc-danger">{r.error ?? 'Não foi possível ler'}</div>
                     ) : (
                       <>
-                        {g.length > 1 && <div className="text-[11px] font-bold text-brand-700 mb-0.5">📑 {g.length} páginas da mesma nota (juntadas)</div>}
-                        <div className="font-bold text-steel-900 truncate">{x?.supplier.name || 'Fornecedor não identificado'}</div>
-                        <div className="text-xs text-steel-500">
+                        {g.length > 1 && <div className="text-[11px] font-bold text-ofc-info mb-0.5">{g.length} páginas da mesma nota (juntadas)</div>}
+                        <div className="font-bold text-ofc-text truncate">{x?.supplier.name || 'Fornecedor não identificado'}</div>
+                        <div className="text-xs text-ofc-text-3">
                           Nota {x?.number || 's/ nº'}{x?.date ? ` · ${fmtDate(x.date)}` : ''} · {x?.items.length ?? 0} ite{(x?.items.length ?? 0) === 1 ? 'm' : 'ns'}
                         </div>
                         <div className="flex justify-between items-center mt-2 text-sm">
-                          <span className="text-steel-400">{x?.installments.length ? `${x.installments.length} parcela${x.installments.length === 1 ? '' : 's'}` : 'sem parcelas na nota'}</span>
+                          <span className="text-ofc-text-3">{x?.installments.length ? `${x.installments.length} parcela${x.installments.length === 1 ? '' : 's'}` : 'sem parcelas na nota'}</span>
                           {x?.total != null && <strong>{fmtBRL(x.total)}</strong>}
                         </div>
-                        {dupe && <div className="text-[11px] text-alert-700 font-semibold mt-1">⚠️ Nota nº {x?.number} deste fornecedor já foi lançada</div>}
+                        {dupe && <div className="text-[11px] text-ofc-danger font-semibold mt-1">Nota nº {x?.number} deste fornecedor já foi lançada</div>}
                         {(x?.uncertain.length ?? 0) > 0 && r.status === 'extracted' && (
-                          <div className="text-[11px] text-pending-700 mt-1">⚠️ {x!.uncertain.length} campo(s) para conferir</div>
+                          <div className="text-[11px] text-ofc-warning mt-1">{x!.uncertain.length} campo(s) para conferir</div>
                         )}
                       </>
                     )}
-                    <div className="text-[11px] text-steel-400 mt-1">Enviada em {new Date(r.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                    <div className="text-[11px] text-ofc-text-3 mt-1">Enviada em {new Date(r.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
                     <div className="mt-auto pt-3 flex gap-2">
                       {r.status === 'extracted' && (
                         <button onClick={() => nav(`/oficina/compras/nova?importacao=${g.map(i => i.id).join(',')}`)} className="btn-primary text-sm !py-2 flex-1">Conferir →</button>
@@ -231,10 +232,10 @@ export default function ComprasImportar() {
                         <button onClick={() => retry(r)} className="btn-primary text-sm !py-2 flex-1">↻ Tentar de novo</button>
                       )}
                       {r.status === 'confirmed' && r.invoice_id && (
-                        <Link to={`/oficina/compras?nota=${r.invoice_id}`} className="btn-ghost text-sm !py-2 flex-1 border border-steel-200 text-center">Ver nota →</Link>
+                        <Link to={`/oficina/compras?nota=${r.invoice_id}`} className="btn-ghost text-sm !py-2 flex-1 border border-ofc-line text-center">Ver nota →</Link>
                       )}
                       {r.status !== 'confirmed' && r.status !== 'processing' && (
-                        <button onClick={() => discard(g)} className="btn-ghost text-sm !py-2 text-steel-500" title="Descartar">🗑️</button>
+                        <button onClick={() => discard(g)} className="btn-ghost text-sm !py-2 text-ofc-text-3" title="Descartar" aria-label="Descartar"><LcTrash2 className="w-4 h-4" aria-hidden /></button>
                       )}
                     </div>
                   </div>

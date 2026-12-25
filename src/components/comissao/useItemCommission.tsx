@@ -1,3 +1,4 @@
+import { Check as LcCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { normText } from '@/lib/commissionRules';
@@ -82,25 +83,25 @@ export function useItemCommission(wid: string, originalName: string | null, kind
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {([['padrao', 'Padrão da loja'], ['sem', 'Sem comissão'], ['pct', '% do valor'], ['fixo', 'Valor fixo']] as const).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setComm(k)}
-            className={`min-h-[44px] px-2 rounded-xl border text-sm font-semibold ${comm === k ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>{l}</button>
+            className={`min-h-[44px] px-2 rounded-ofc border text-sm font-semibold ${comm === k ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>{l}</button>
         ))}
       </div>
       {(comm === 'pct' || comm === 'fixo') && (
         <div className="relative mt-2 w-40">
-          {comm === 'fixo' && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>}
+          {comm === 'fixo' && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>}
           <input className={`input text-right ${comm === 'fixo' ? '!pl-9' : '!pr-8'}`} inputMode="decimal" placeholder={comm === 'pct' ? '10' : '0,00'}
             value={commVal} onChange={e => setCommVal(e.target.value)} aria-label={comm === 'pct' ? 'Porcentagem' : 'Valor'} />
-          {comm === 'pct' && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">%</span>}
+          {comm === 'pct' && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">%</span>}
         </div>
       )}
       {(comm === 'pct' || comm === 'fixo') && (
         <div className="mt-3">
-          <div className="text-xs font-semibold text-steel-600 mb-1.5">Quem ganha</div>
+          <div className="text-xs font-semibold text-ofc-text-2 mb-1.5">Quem ganha</div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setOnlySome(false)}
-              className={`min-h-[40px] rounded-xl border text-sm font-semibold ${!onlySome ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>Quem fizer</button>
+              className={`min-h-[40px] rounded-ofc border text-sm font-semibold ${!onlySome ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>Quem fizer</button>
             <button type="button" onClick={() => setOnlySome(true)}
-              className={`min-h-[40px] rounded-xl border text-sm font-semibold ${onlySome ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>Só estas pessoas</button>
+              className={`min-h-[40px] rounded-ofc border text-sm font-semibold ${onlySome ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>Só estas pessoas</button>
           </div>
           {onlySome && (
             <div className="flex flex-wrap gap-1.5 mt-2">
@@ -109,8 +110,8 @@ export function useItemCommission(wid: string, originalName: string | null, kind
                 return (
                   <button key={t.id} type="button" aria-pressed={on}
                     onClick={() => setWho(w => (on ? w.filter(x => x !== t.id) : [...w, t.id]))}
-                    className={`min-h-[36px] px-3 rounded-full border text-sm font-semibold ${on ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-700 border-steel-300'}`}>
-                    {on ? '✓ ' : ''}{t.name}
+                    className={`min-h-[36px] px-3 rounded-full border text-sm font-semibold ${on ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line-strong'}`}>
+                    {on && <LcCheck className="w-3.5 h-3.5 inline mr-1" aria-hidden />}{t.name}
                   </button>
                 );
               })}
@@ -118,7 +119,7 @@ export function useItemCommission(wid: string, originalName: string | null, kind
           )}
         </div>
       )}
-      <p className="text-[11px] text-steel-400 mt-1">
+      <p className="text-[11px] text-ofc-text-3 mt-1">
         {comm === 'padrao' ? (kind === 'servico'
             ? 'Segue a regra geral: 4% com peça (sobre serviço + peças) e 10% quando é só mão de obra.'
             : 'Segue a regra geral: entra nos 4% do serviço onde a peça for usada.')
@@ -128,10 +129,10 @@ export function useItemCommission(wid: string, originalName: string | null, kind
           : `Quem fizer ganha esse valor por unidade lançada (no lugar dos 4%/10%). Não vale para salário fixo.`}
       </p>
       {kind === 'peca' && comm === 'pct' && (
-        <p className="text-[11px] text-pending-700 mt-1">Peça usada dentro de um serviço entra só com o custo (valor R$ 0 na OS), então a % não rende nada nela. Para peça dentro do serviço, use “Valor fixo”.</p>
+        <p className="text-[11px] text-ofc-warning mt-1">Peça usada dentro de um serviço entra só com o custo (valor R$ 0 na OS), então a % não rende nada nela. Para peça dentro do serviço, use “Valor fixo”.</p>
       )}
       {otherRules.length > 0 && (
-        <p className="text-[11px] text-pending-700 mt-1">Já valem para est{kind === 'servico' ? 'e serviço' : 'a peça'}: {otherRules.join(' · ')} (em Comissões).</p>
+        <p className="text-[11px] text-ofc-warning mt-1">Já valem para est{kind === 'servico' ? 'e serviço' : 'a peça'}: {otherRules.join(' · ')} (em Comissões).</p>
       )}
     </div>
   );

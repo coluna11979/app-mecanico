@@ -59,9 +59,9 @@ const TABS: { key: TabKey; label: string }[] = [
 
 /** WhatsApp: a ação principal, em tom suave (a lista tem várias linhas — laranja cheio em todas cansa) */
 const BTN_PRI = 'inline-flex items-center justify-center gap-1.5 rounded-lg bg-ofc-surface text-ofc-text ring-1 ring-ofc-line-strong px-3 h-11 sm:h-8 text-sm font-semibold hover:bg-ofc-muted transition';
-const BTN_SEC = 'inline-flex items-center justify-center gap-1.5 rounded-lg text-steel-600 px-2.5 h-10 sm:h-8 text-sm font-semibold hover:bg-steel-100 hover:text-steel-900 transition';
+const BTN_SEC = 'inline-flex items-center justify-center gap-1.5 rounded-lg text-ofc-text-2 px-2.5 h-10 sm:h-8 text-sm font-semibold hover:bg-ofc-muted hover:text-ofc-text transition';
 /** "Já chamei": secundária, contorno fino e menor que o WhatsApp */
-const BTN_OUTLINE = 'inline-flex items-center justify-center gap-1 rounded-lg bg-white text-steel-600 ring-1 ring-steel-200 px-2.5 h-10 sm:h-7 text-xs font-semibold hover:bg-steel-50 hover:text-steel-900 transition';
+const BTN_OUTLINE = 'inline-flex items-center justify-center gap-1 rounded-lg bg-ofc-surface text-ofc-text-2 ring-1 ring-steel-200 px-2.5 h-10 sm:h-7 text-xs font-semibold hover:bg-ofc-muted/60 hover:text-ofc-text transition';
 
 function loadTpl(wid: string, k: MsgKind) {
   try { return localStorage.getItem(keyOf(wid, k)) || DEFAULTS[k]; } catch { return DEFAULTS[k]; }
@@ -113,11 +113,11 @@ export default function CallToday({ items, workshopId, shopName, onContacted, on
   return (
     <section>
       <div className="flex items-center justify-between h-6 mb-2">
-        <h2 className="text-sm font-semibold text-steel-900">
-          Quem devo chamar hoje {items.length > 0 && <span className="text-steel-400 font-medium">({items.length})</span>}
+        <h2 className="text-sm font-semibold text-ofc-text">
+          Quem devo chamar hoje {items.length > 0 && <span className="text-ofc-text-3 font-medium">({items.length})</span>}
         </h2>
         <div className="flex items-center gap-3">
-          <button onClick={() => setEditing(e => !e)} className="text-xs font-semibold text-steel-500 hover:text-steel-800">
+          <button onClick={() => setEditing(e => !e)} className="text-xs font-semibold text-ofc-text-3 hover:text-ofc-text">
             {editing ? 'Fechar mensagens' : 'Editar mensagens'}
           </button>
           {inTab.length > INITIAL && (
@@ -129,15 +129,15 @@ export default function CallToday({ items, workshopId, shopName, onContacted, on
       </div>
 
       {editing && (
-        <div className="rounded-xl bg-white ring-1 ring-steel-200/70 p-4 mb-3 space-y-3">
+        <div className="rounded-ofc bg-ofc-surface ring-1 ring-steel-200/70 p-4 mb-3 space-y-3">
           {(Object.keys(DEFAULTS) as MsgKind[]).map(k => (
             <label key={k} className="block">
-              <span className="text-xs font-semibold text-steel-600">{LABELS[k]}</span>
+              <span className="text-xs font-semibold text-ofc-text-2">{LABELS[k]}</span>
               <textarea className="input text-sm mt-1" rows={3} defaultValue={loadTpl(workshopId, k)}
                 onChange={e => { try { localStorage.setItem(keyOf(workshopId, k), e.target.value); } catch { /* sem storage */ } force(n => n + 1); }} />
             </label>
           ))}
-          <p className="text-[11px] text-steel-500">
+          <p className="text-[11px] text-ofc-text-3">
             Use {'{nome}'}, {'{oficina}'}, {'{carro}'}, {'{tempo}'} e {'{servico}'}. Fica salvo neste navegador.
           </p>
         </div>
@@ -148,45 +148,45 @@ export default function CallToday({ items, workshopId, shopName, onContacted, on
           {TABS.filter(t => t.key === 'all' || countOf(t.key) > 0).map(t => (
             <button key={t.key} type="button" onClick={() => { setTab(t.key); setShowAll(false); }}
               className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-7 rounded-full text-xs font-semibold transition ${
-                tab === t.key ? 'bg-steel-900 text-white' : 'text-steel-600 hover:bg-steel-100'}`}>
+                tab === t.key ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:bg-ofc-muted'}`}>
               {t.label}
-              <span className={`tabular-nums ${tab === t.key ? 'text-steel-300' : 'text-steel-400'}`}>{countOf(t.key)}</span>
+              <span className={`tabular-nums ${tab === t.key ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>{countOf(t.key)}</span>
             </button>
           ))}
         </div>
       )}
 
       {items.length === 0 ? (
-        <div className="rounded-xl bg-white ring-1 ring-steel-200/70 px-4 py-3 flex items-center gap-3">
+        <div className="rounded-ofc bg-ofc-surface ring-1 ring-steel-200/70 px-4 py-3 flex items-center gap-3">
           <span className="h-8 w-8 rounded-full bg-ofc-success-soft text-ofc-success grid place-items-center"><CircleCheck className="w-4 h-4" aria-hidden /></span>
           <div>
-            <div className="font-semibold text-steel-900">Ninguém para chamar agora</div>
-            <div className="text-sm text-steel-500">Orçamentos parados, revisões, clientes em risco e sumidos aparecem aqui.</div>
+            <div className="font-semibold text-ofc-text">Ninguém para chamar agora</div>
+            <div className="text-sm text-ofc-text-3">Orçamentos parados, revisões, clientes em risco e sumidos aparecem aqui.</div>
           </div>
         </div>
       ) : (
-        <ul className="space-y-2 sm:space-y-0 sm:rounded-xl sm:bg-white sm:ring-1 sm:ring-steel-200/70 sm:divide-y sm:divide-steel-100 sm:overflow-hidden">
+        <ul className="space-y-2 sm:space-y-0 sm:rounded-ofc sm:bg-ofc-surface sm:ring-1 sm:ring-steel-200/70 sm:divide-y sm:divide-ofc-line sm:overflow-hidden">
           {visible.map(c => {
             const wa = waNumber(c.phone);
             const r = c.reason;
             const ReasonIcon = ICON[r.kind];
             return (
-              <li key={c.id} className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 sm:py-2.5 rounded-xl sm:rounded-none bg-white ring-1 ring-steel-200/70 sm:ring-0">
+              <li key={c.id} className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 sm:py-2.5 rounded-ofc sm:rounded-none bg-ofc-surface ring-1 ring-steel-200/70 sm:ring-0">
                 <Link to={`/oficina/clientes/${c.id}`} className="flex items-center gap-3 flex-1 min-w-0 group">
-                  <span className="h-8 w-8 rounded-lg bg-steel-100 text-steel-500 grid place-items-center shrink-0"><ReasonIcon className="w-4 h-4" aria-hidden /></span>
+                  <span className="h-8 w-8 rounded-lg bg-ofc-muted text-ofc-text-3 grid place-items-center shrink-0"><ReasonIcon className="w-4 h-4" aria-hidden /></span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-sm font-semibold text-steel-900 truncate group-hover:underline">{c.name}</span>
+                      <span className="text-sm font-semibold text-ofc-text truncate group-hover:underline">{c.name}</span>
                       <span className={`shrink-0 inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${BADGE[r.kind].cls}`}>{BADGE[r.kind].label}</span>
                     </div>
-                    <div className="text-xs text-steel-500 truncate mt-0.5">
+                    <div className="text-xs text-ofc-text-3 truncate mt-0.5">
                       {reasonDetail(r)}{c.car ? ` · ${c.car}` : ''}
-                      {r.kind === 'quote' && r.value > 0 && <span className="sm:hidden font-semibold text-steel-800"> · {fmtBRL(r.value)}</span>}
+                      {r.kind === 'quote' && r.value > 0 && <span className="sm:hidden font-semibold text-ofc-text"> · {fmtBRL(r.value)}</span>}
                     </div>
                   </div>
                 </Link>
                 {r.kind === 'quote' && r.value > 0 && (
-                  <span className="hidden sm:block text-sm font-bold text-steel-900 tabular-nums shrink-0">{fmtBRL(r.value)}</span>
+                  <span className="hidden sm:block text-sm font-bold text-ofc-text tabular-nums shrink-0">{fmtBRL(r.value)}</span>
                 )}
                 <div className="flex items-center gap-1.5 sm:shrink-0">
                   {/* Só leva para telas que a oficina tem liberadas (sem OS/Agenda o atalho daria "módulo não liberado") */}

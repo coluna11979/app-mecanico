@@ -1,3 +1,5 @@
+import { FileText as LcFileText, Pencil as LcPencil, Trash2 as LcTrash2 } from 'lucide-react';
+import { Receipt as LcReceipt, X as LcX } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -27,7 +29,7 @@ const PARALLEL = 2; // leituras simultâneas
 /** Filtro pela data de importação (quando a nota foi enviada) */
 type Period = 'all' | 'today' | 'yesterday' | 'week' | 'month' | 'custom';
 const PERIODS: [Period, string][] = [
-  ['all', 'Todas'], ['today', 'Hoje'], ['yesterday', 'Ontem'], ['week', '7 dias'], ['month', '30 dias'], ['custom', '📅 Escolher datas'],
+  ['all', 'Todas'], ['today', 'Hoje'], ['yesterday', 'Ontem'], ['week', '7 dias'], ['month', '30 dias'], ['custom', 'Escolher datas'],
 ];
 function periodRange(p: Period, from: string, to: string): [string | null, string | null] {
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -138,7 +140,7 @@ export default function ImportarOrcamentos() {
         if (error) throw error;
         if (e.noCost.length) await supabase.from('service_order_items').update({ unit_cost: e.cost }).in('id', e.noCost);
       }
-      toast.success(`${created} peça(s) nova(s) no cadastro · ${loose.length} item(ns) das notas ligados ✓`);
+      toast.success(`${created} peça(s) nova(s) no cadastro · ${loose.length} item(ns) das notas ligados`);
       await loadLoose();
     } catch (err: any) {
       toast.error('Não foi possível salvar as peças: ' + (err?.message ?? 'erro'));
@@ -255,7 +257,7 @@ export default function ImportarOrcamentos() {
     }));
     await load();
     if (firstError) toast.error('Algumas fotos não foram lidas: ' + firstError);
-    else if (ids.length) { toast.success(`${ids.length} ${ids.length === 1 ? 'nota lida' : 'notas lidas'} ✓ — confira os dados`); setTab('review'); }
+    else if (ids.length) { toast.success(`${ids.length} ${ids.length === 1 ? 'nota lida' : 'notas lidas'} — confira os dados`); setTab('review'); }
   }
 
   async function retry(imp: PaperImport) {
@@ -263,7 +265,7 @@ export default function ImportarOrcamentos() {
     const err = await readImport(imp.id);
     await load();
     if (err) toast.error('Não foi possível ler: ' + err);
-    else toast.success('Foto lida ✓');
+    else toast.success('Foto lida');
   }
 
   /** Trocar a data da nota no cartão (antes de conferir) */
@@ -275,7 +277,7 @@ export default function ImportarOrcamentos() {
     if (error) { toast.error('Não foi possível trocar a data: ' + error.message); return; }
     setList(l => l.map(x => x.id === imp.id ? { ...x, extracted } : x));
     setEditingDate(null);
-    toast.success(`Data da nota: ${new Date(`${ymd}T12:00:00`).toLocaleDateString('pt-BR')} ✓`);
+    toast.success(`Data da nota: ${new Date(`${ymd}T12:00:00`).toLocaleDateString('pt-BR')}`);
   }
 
   const { balcao, session } = useOperator();
@@ -312,33 +314,33 @@ export default function ImportarOrcamentos() {
   const shown = found.filter(r => TAB_STATUS[tab].includes(r.status));
 
   const TABS: { key: Tab; label: string }[] = [
-    { key: 'review',  label: '📝 Para conferir' },
-    { key: 'reading', label: '⏳ Lendo' },
-    { key: 'failed',  label: '⚠️ Com problema' },
-    { key: 'done',    label: '✅ Importados' },
+    { key: 'review',  label: 'Para conferir' },
+    { key: 'reading', label: 'Lendo' },
+    { key: 'failed',  label: 'Com problema' },
+    { key: 'done',    label: 'Importados' },
   ];
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto">
+      <div className="ofc-os max-w-6xl mx-auto">
         <PageHeader title="Importar notas e orçamentos"
           subtitle={<>Envie as notas antigas (foto do bloquinho ou PDF), do mês ou do ano inteiro. A inteligência artificial lê cliente,
             carro, serviços e valores; você confere e informa quem fez e como foi pago. Tudo entra nos relatórios,
             no Financeiro e na comissão <strong>com a data da nota</strong>.</>} />
 
         {/* Envio */}
-        <div className="card mt-5 border-2 border-dashed border-brand-200 !bg-brand-50/40 text-center py-8">
-          <div className="text-4xl mb-2">🧾</div>
-          <div className="font-bold text-steel-900">Envie fotos ou PDFs de uma ou várias notas</div>
-          <div className="text-sm text-steel-500 mt-1">Dica: foto de cima, com boa luz e o papel inteiro aparecendo. PDF: uma nota por arquivo.</div>
+        <div className="card mt-5 border-2 border-dashed border-ofc-primary/40 !bg-ofc-primary-soft text-center py-8">
+          <LcReceipt className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
+          <div className="font-bold text-ofc-text">Envie fotos ou PDFs de uma ou várias notas</div>
+          <div className="text-sm text-ofc-text-3 mt-1">Dica: foto de cima, com boa luz e o papel inteiro aparecendo. PDF: uma nota por arquivo.</div>
           <div className="flex flex-wrap gap-3 justify-center mt-5">
-            <button onClick={() => cameraRef.current?.click()} disabled={!!uploading} className="btn-primary">📸 Tirar foto</button>
-            <button onClick={() => galleryRef.current?.click()} disabled={!!uploading} className="btn-ghost border border-steel-300 bg-white">🖼️ Escolher fotos ou PDF</button>
+            <button onClick={() => cameraRef.current?.click()} disabled={!!uploading} className="btn-primary">Tirar foto</button>
+            <button onClick={() => galleryRef.current?.click()} disabled={!!uploading} className="btn-ghost border border-ofc-line-strong bg-ofc-surface">Escolher fotos ou PDF</button>
           </div>
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFiles} />
           <input ref={galleryRef} type="file" accept="image/*,application/pdf" multiple className="hidden" onChange={onFiles} />
           {uploading && (
-            <div className="mt-4 text-sm text-brand-700 font-semibold">
+            <div className="mt-4 text-sm text-ofc-info font-semibold">
               Enviando {uploading.done}/{uploading.total}…
             </div>
           )}
@@ -347,8 +349,8 @@ export default function ImportarOrcamentos() {
         {loose.length > 0 && (
           <div className="card mt-5 flex flex-wrap items-center gap-3 !py-3">
             <div className="flex-1 min-w-[220px] text-sm">
-              <strong>🔩 {new Set(loose.map(i => partKey(looseName(i)))).size} peça(s) das notas importadas ainda não estão no cadastro.</strong>
-              <span className="block text-xs text-steel-500">Salve para buscar nas próximas OS — com o preço da nota e o custo pela margem da loja.
+              <strong>{new Set(loose.map(i => partKey(looseName(i)))).size} peça(s) das notas importadas ainda não estão no cadastro.</strong>
+              <span className="block text-xs text-ofc-text-3">Salve para buscar nas próximas OS — com o preço da nota e o custo pela margem da loja.
                 Nota com veículo: a peça entra com o carro no nome (ex.: “Kit amortecedor (Fiat Strada)”).</span>
             </div>
             <button onClick={linkLooseParts} disabled={linking} className="btn-primary text-sm">{linking ? 'Salvando…' : 'Salvar no cadastro'}</button>
@@ -364,12 +366,12 @@ export default function ImportarOrcamentos() {
           {PERIODS.map(([k, l]) => (
             <button key={k} onClick={() => setPeriod(k)}
               className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
-                period === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
+                period === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
               {l}
             </button>
           ))}
           {period === 'custom' && (
-            <div className="flex items-center gap-1.5 text-xs text-steel-500">
+            <div className="flex items-center gap-1.5 text-xs text-ofc-text-3">
               <input type="date" className="input !py-1.5 !text-xs !w-auto" value={from} onChange={e => setFrom(e.target.value)} />
               até
               <input type="date" className="input !py-1.5 !text-xs !w-auto" value={to} onChange={e => setTo(e.target.value)} />
@@ -380,9 +382,9 @@ export default function ImportarOrcamentos() {
         {/* Busca: valor da nota, cliente ou placa */}
         <div className="relative mt-3 max-w-md">
           <input className="input !py-2 text-sm !pr-9" inputMode="search" value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="🔍 Buscar pelo valor da nota (ex.: 350,00), cliente ou placa" />
+            placeholder="Buscar pelo valor da nota (ex.: 350,00), cliente ou placa" />
           {search && (
-            <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-full text-steel-400 hover:bg-steel-100" aria-label="Limpar busca">✕</button>
+            <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-full text-ofc-text-3 hover:bg-ofc-muted" aria-label="Limpar busca"><LcX className="w-4 h-4" aria-hidden /></button>
           )}
         </div>
 
@@ -391,20 +393,20 @@ export default function ImportarOrcamentos() {
           {TABS.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
               className={`text-sm font-semibold px-3.5 py-2 rounded-full border transition ${
-                tab === t.key ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-600 border-steel-200 hover:border-brand-300'}`}>
+                tab === t.key ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-primary/40'}`}>
               {t.label} <span className="opacity-80">({counts[t.key]})</span>
             </button>
           ))}
         </div>
 
         {loading ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{[1, 2, 3].map(i => <div key={i} className="h-48 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{[1, 2, 3].map(i => <div key={i} className="h-48 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : shown.length === 0 ? (
-          <div className="card text-center text-steel-500 py-12">
+          <div className="card text-center text-ofc-text-3 py-12">
             {search.trim() ? `Nenhuma nota ${tab === 'done' ? 'importada' : 'nesta aba'} para “${search.trim()}”.` : <>
             {tab === 'review' && 'Nada para conferir agora. Envie fotos acima para começar.'}
             {tab === 'reading' && 'Nenhuma foto sendo lida.'}
-            {tab === 'failed' && 'Nenhuma foto com problema. 👏'}
+            {tab === 'failed' && 'Nenhuma foto com problema.'}
             {tab === 'done' && (period === 'all' ? 'Nenhuma nota importada ainda.' : 'Nenhuma nota importada neste período.')}
             </>}
           </div>
@@ -414,25 +416,25 @@ export default function ImportarOrcamentos() {
               const x = r.extracted;
               return (
                 <div key={r.id} className="card !p-0 overflow-hidden flex flex-col">
-                  <div className="h-40 bg-steel-100 overflow-hidden">
+                  <div className="h-40 bg-ofc-muted overflow-hidden">
                     {urls[r.id] && (isPdfPath(r.image_path)
-                      ? <div className="w-full h-full grid place-items-center text-steel-500"><div className="text-center"><div className="text-4xl">📄</div><div className="text-xs font-semibold mt-1">PDF</div></div></div>
+                      ? <div className="w-full h-full grid place-items-center text-ofc-text-3"><div className="text-center"><LcFileText className="w-8 h-8 mx-auto" aria-hidden /><div className="text-xs font-semibold mt-1">PDF</div></div></div>
                       : <img src={urls[r.id]} alt="" className="w-full h-full object-cover" />)}
                   </div>
                   <div className="p-4 flex-1 flex flex-col">
                     {r.status === 'pending' || r.status === 'processing' ? (
-                      <div className="flex items-center gap-2 text-sm text-brand-700 font-semibold">
-                        <span className="h-3 w-3 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" /> Lendo a nota…
+                      <div className="flex items-center gap-2 text-sm text-ofc-info font-semibold">
+                        <span className="h-3 w-3 rounded-full border-2 border-ofc-primary/40 border-t-transparent animate-spin" /> Lendo a nota…
                       </div>
                     ) : r.status === 'failed' ? (
-                      <div className="text-sm text-alert-700">⚠️ {r.error ?? 'Não foi possível ler'}</div>
+                      <div className="text-sm text-ofc-danger">{r.error ?? 'Não foi possível ler'}</div>
                     ) : (
                       <>
-                        <div className="font-bold text-steel-900 truncate">{x?.cliente?.nome || 'Cliente sem nome'}</div>
-                        <div className="text-xs text-steel-500 truncate">
+                        <div className="font-bold text-ofc-text truncate">{x?.cliente?.nome || 'Cliente sem nome'}</div>
+                        <div className="text-xs text-ofc-text-3 truncate">
                           {[x?.veiculo?.marca, x?.veiculo?.modelo, x?.veiculo?.placa].filter(Boolean).join(' · ') || 'Veículo não identificado'}
                         </div>
-                        <div className="text-xs text-steel-500 truncate mt-0.5">{x?.servico_resumo ?? ''}</div>
+                        <div className="text-xs text-ofc-text-3 truncate mt-0.5">{x?.servico_resumo ?? ''}</div>
                         <div className="flex justify-between items-center mt-2 text-sm">
                           {r.status === 'extracted' && editingDate === r.id ? (
                             <input type="date" className="input !py-1 !text-xs !w-auto" autoFocus defaultValue={x?.data ?? ''}
@@ -440,19 +442,19 @@ export default function ImportarOrcamentos() {
                               onChange={e => e.target.value && saveDate(r, e.target.value)} />
                           ) : (
                             <button type="button" disabled={r.status !== 'extracted'} onClick={() => setEditingDate(r.id)}
-                              className="text-steel-400 hover:text-brand-700 disabled:hover:text-steel-400 text-left" title="Trocar a data da nota">
+                              className="text-ofc-text-3 hover:text-ofc-info disabled:hover:text-ofc-text-3 text-left" title="Trocar a data da nota">
                               {x?.data ? `Nota de ${new Date(`${x.data}T12:00:00`).toLocaleDateString('pt-BR')}` : 'Sem data'}
-                              {r.status === 'extracted' && <span className="ml-1">✏️</span>}
+                              {r.status === 'extracted' && <LcPencil className="w-3 h-3 inline ml-1" aria-hidden />}
                             </button>
                           )}
                           {x?.total != null && <strong>{fmtBRL(x.total)}</strong>}
                         </div>
                         {(x?.campos_incertos?.length ?? 0) > 0 && r.status === 'extracted' && (
-                          <div className="text-[11px] text-pending-700 mt-1">⚠️ {x!.campos_incertos.length} campo(s) para conferir</div>
+                          <div className="text-[11px] text-ofc-warning mt-1">{x!.campos_incertos.length} campo(s) para conferir</div>
                         )}
                       </>
                     )}
-                    <div className="text-[11px] text-steel-400 mt-1">Importada em {new Date(r.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                    <div className="text-[11px] text-ofc-text-3 mt-1">Importada em {new Date(r.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
                     <div className="mt-auto pt-3 flex gap-2">
                       {r.status === 'extracted' && (
                         <button onClick={() => setReviewing(r)} className="btn-primary text-sm !py-2 flex-1">Conferir →</button>
@@ -461,16 +463,16 @@ export default function ImportarOrcamentos() {
                         <button onClick={() => retry(r)} className="btn-primary text-sm !py-2 flex-1">↻ Tentar de novo</button>
                       )}
                       {r.status === 'confirmed' && r.service_order_id && (
-                        <Link to={`/oficina/os/${r.service_order_id}`} className="btn-ghost text-sm !py-2 flex-1 border border-steel-200 text-center">Ver OS →</Link>
+                        <Link to={`/oficina/os/${r.service_order_id}`} className="btn-ghost text-sm !py-2 flex-1 border border-ofc-line text-center">Ver OS →</Link>
                       )}
                       {r.status === 'confirmed' && r.service_order_id && (
                         <button onClick={() => editConfirmed(r)} disabled={reopening === r.id}
-                          className="btn-ghost text-sm !py-2 border border-steel-200" title="Editar o que foi conferido (a OS continua a mesma)">
-                          {reopening === r.id ? '…' : '✏️ Editar'}
+                          className="btn-ghost text-sm !py-2 border border-ofc-line" title="Editar o que foi conferido (a OS continua a mesma)">
+                          {reopening === r.id ? '…' : 'Editar'}
                         </button>
                       )}
                       {r.status !== 'confirmed' && r.status !== 'processing' && (
-                        <button onClick={() => discard(r)} className="btn-ghost text-sm !py-2 text-steel-500" title="Descartar">🗑️</button>
+                        <button onClick={() => discard(r)} className="btn-ghost text-sm !py-2 text-ofc-text-3" title="Descartar" aria-label="Descartar"><LcTrash2 className="w-4 h-4" aria-hidden /></button>
                       )}
                     </div>
                   </div>

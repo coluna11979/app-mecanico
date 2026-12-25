@@ -1,3 +1,4 @@
+import { Check as LcCheck, Lock as LcLock, SearchX as LcSearchX, User as LcUser } from 'lucide-react';
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -21,12 +22,12 @@ import type {
 type Tab = 'pessoal' | 'contratacao' | 'qualificacoes' | 'documentos' | 'pagamento' | 'desempenho';
 
 const TABS: { key: Tab; label: string; needsId?: boolean }[] = [
-  { key: 'pessoal',       label: '👤 Dados pessoais' },
-  { key: 'contratacao',   label: '📄 Contratação' },
-  { key: 'qualificacoes', label: '🎓 Qualificações' },
-  { key: 'documentos',    label: '📁 Documentos', needsId: true },
-  { key: 'pagamento',     label: '💳 Pagamento' },
-  { key: 'desempenho',    label: '📈 Desempenho', needsId: true },
+  { key: 'pessoal',       label: 'Dados pessoais' },
+  { key: 'contratacao',   label: 'Contratação' },
+  { key: 'qualificacoes', label: 'Qualificações' },
+  { key: 'documentos',    label: 'Documentos', needsId: true },
+  { key: 'pagamento',     label: 'Pagamento' },
+  { key: 'desempenho',    label: 'Desempenho', needsId: true },
 ];
 
 const EMPTY = {
@@ -203,7 +204,7 @@ export default function EquipeFicha() {
       });
       if (pErr) throw pErr;
       setDirty(false);
-      toast.success(isNew ? 'Colaborador cadastrado ✓' : 'Cadastro atualizado ✓');
+      toast.success(isNew ? 'Colaborador cadastrado' : 'Cadastro atualizado');
       if (isNew) nav(`/oficina/equipe/${mechId}`, { replace: true });
       else load();
     } catch (err: any) {
@@ -228,7 +229,7 @@ export default function EquipeFicha() {
       const { error: uErr } = await supabase.from('workshop_mechanics').update({ photo_url: path }).eq('id', mech.id);
       if (uErr) throw uErr;
       if (mech.photo_url) await supabase.storage.from('os-attachments').remove([mech.photo_url]);
-      toast.success('Foto atualizada ✓');
+      toast.success('Foto atualizada');
       load();
     } catch (err: any) {
       toast.error('Não foi possível enviar a foto: ' + (err?.message ?? 'erro'));
@@ -236,13 +237,13 @@ export default function EquipeFicha() {
   }
 
   if (loading) {
-    return <WorkshopLayout><div className="max-w-5xl mx-auto h-64 bg-white rounded-2xl animate-pulse" /></WorkshopLayout>;
+    return <WorkshopLayout><div className="max-w-5xl mx-auto h-64 bg-ofc-surface rounded-ofc-card animate-pulse" /></WorkshopLayout>;
   }
   if (!isNew && !mech) {
     return (
       <WorkshopLayout>
         <div className="card max-w-md mx-auto text-center py-10">
-          <div className="text-4xl mb-2">🔎</div>
+          <LcSearchX className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
           <h1 className="text-xl font-bold">Colaborador não encontrado</h1>
           <Link to="/oficina/equipe" className="btn-primary mt-5 inline-block">Ver equipe</Link>
         </div>
@@ -254,32 +255,32 @@ export default function EquipeFicha() {
 
   return (
     <WorkshopLayout>
-      <form onSubmit={save} className="max-w-5xl mx-auto">
-        <Link to="/oficina/equipe" className="text-sm text-steel-500 hover:text-steel-800">← Equipe</Link>
+      <form onSubmit={save} className="ofc-os max-w-5xl mx-auto">
+        <Link to="/oficina/equipe" className="text-sm text-ofc-text-3 hover:text-ofc-text">← Equipe</Link>
 
         {/* Cabeçalho */}
         <div className="card mt-3 mb-4 flex flex-wrap items-center gap-4">
           <button type="button" onClick={() => mech ? photoRef.current?.click() : toast.info('Salve o cadastro para adicionar a foto')}
-            className="relative h-20 w-20 rounded-full overflow-hidden bg-brand-500/10 grid place-items-center text-brand-600 font-bold text-3xl shrink-0 group"
+            className="relative h-20 w-20 rounded-full overflow-hidden bg-ofc-primary/10 grid place-items-center text-ofc-info font-bold text-3xl shrink-0 group"
             title="Trocar foto">
-            {photoUrl ? <img src={photoUrl} alt="" className="h-full w-full object-cover" /> : (f.name.charAt(0).toUpperCase() || '👤')}
-            <span className="absolute inset-0 bg-black/40 text-white text-xs font-semibold grid place-items-center opacity-0 group-hover:opacity-100 transition">📷 Foto</span>
+            {photoUrl ? <img src={photoUrl} alt="" className="h-full w-full object-cover" /> : (f.name.charAt(0).toUpperCase() || <LcUser className="w-6 h-6" aria-hidden />)}
+            <span className="absolute inset-0 bg-black/40 text-white text-xs font-semibold grid place-items-center opacity-0 group-hover:opacity-100 transition">Foto</span>
           </button>
           <input ref={photoRef} type="file" accept="image/*" className="hidden" onChange={onPhoto} />
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold tracking-tight truncate">{f.name || 'Novo colaborador'}</h1>
-            <div className="text-sm text-steel-500">
+            <div className="text-sm text-ofc-text-3">
               {[f.role_title, EMPLOYMENT_TYPES.find(e => e.value === f.employment_type)?.label].filter(Boolean).join(' · ') || 'Preencha função e vínculo em Contratação'}
             </div>
             <div className="flex items-center gap-2 mt-1">
               <span className={`badge text-[10px] ${st.badge}`}>{st.label}</span>
-              {f.hired_at && <span className="text-xs text-steel-400">na oficina há {tenure(f.hired_at, f.status === 'terminated' ? f.terminated_at : null)}</span>}
-              {scheduleSummary(f.work_schedule) && <span className="text-xs text-steel-400">· 🕒 {scheduleSummary(f.work_schedule)}</span>}
+              {f.hired_at && <span className="text-xs text-ofc-text-3">na oficina há {tenure(f.hired_at, f.status === 'terminated' ? f.terminated_at : null)}</span>}
+              {scheduleSummary(f.work_schedule) && <span className="text-xs text-ofc-text-3">· {scheduleSummary(f.work_schedule)}</span>}
             </div>
           </div>
           <div className="flex gap-2 items-center">
-            {dirty && <span className="text-xs text-pending-700">Alterações não salvas</span>}
-            <button className="btn-primary" disabled={saving}>{saving ? 'Salvando…' : isNew ? 'Cadastrar' : '💾 Salvar'}</button>
+            {dirty && <span className="text-xs text-ofc-warning">Alterações não salvas</span>}
+            <button className="btn-primary" disabled={saving}>{saving ? 'Salvando…' : isNew ? 'Cadastrar' : 'Salvar'}</button>
           </div>
         </div>
 
@@ -305,8 +306,8 @@ export default function EquipeFicha() {
             return (
               <button type="button" key={t.key} disabled={disabled} onClick={() => setTab(t.key)}
                 title={disabled ? 'Disponível depois de cadastrar' : undefined}
-                className={`shrink-0 text-sm font-semibold px-3.5 py-2 rounded-xl border transition disabled:opacity-40 ${
-                  tab === t.key ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-600 border-steel-200 hover:border-brand-300'}`}>
+                className={`shrink-0 text-sm font-semibold px-3.5 py-2 rounded-ofc border transition disabled:opacity-40 ${
+                  tab === t.key ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
                 {t.label}
               </button>
             );
@@ -354,21 +355,21 @@ export default function EquipeFicha() {
               </Field>
               <Field label="Situação">
                 {f.status === 'away' ? (
-                  <p className="text-sm text-pending-800 bg-pending-50 rounded-xl px-3 py-2">
-                    Afastado — para registrar a volta, use <strong>✅ Registrar retorno</strong> no topo da ficha.
+                  <p className="text-sm text-ofc-warning bg-ofc-warning-soft rounded-ofc px-3 py-2">
+                    Afastado — para registrar a volta, use <strong>Registrar retorno</strong> no topo da ficha.
                   </p>
                 ) : (
                 <div className="flex gap-2">
                   {(['active', 'terminated'] as TeamStatus[]).map(s => (
                     <button type="button" key={s} onClick={() => { setF(x => ({ ...x, status: s })); setDirty(true); }}
-                      className={`flex-1 text-sm font-semibold py-2 rounded-xl border-2 transition ${f.status === s ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>
+                      className={`flex-1 text-sm font-semibold py-2 rounded-ofc border-2 transition ${f.status === s ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>
                       {TEAM_STATUS[s].label}
                     </button>
                   ))}
                 </div>
                 )}
-                {f.status === 'active' && mech && <p className="text-xs text-steel-500 mt-1">Férias, atestado ou licença? Use <strong>🏖️ Registrar afastamento</strong> no topo da ficha.</p>}
-                {f.status === 'terminated' && <p className="text-xs text-steel-500 mt-1">Não aparece para escolher em novas OS. O histórico fica guardado.</p>}
+                {f.status === 'active' && mech && <p className="text-xs text-ofc-text-3 mt-1">Férias, atestado ou licença? Use <strong>Registrar afastamento</strong> no topo da ficha.</p>}
+                {f.status === 'terminated' && <p className="text-xs text-ofc-text-3 mt-1">Não aparece para escolher em novas OS. O histórico fica guardado.</p>}
               </Field>
               {f.status === 'terminated' && (
                 <Field label="Data de desligamento"><input className="input" type="date" value={f.terminated_at} onChange={set('terminated_at')} /></Field>
@@ -413,10 +414,10 @@ export default function EquipeFicha() {
           {tab === 'desempenho' && <Performance list={perf} showRevenue={canRevenue} />}
 
           {(tab === 'pessoal' || tab === 'contratacao' || tab === 'pagamento') && (
-            <p className="text-xs text-steel-400 mt-5 pt-4 border-t border-steel-100">
+            <p className="text-xs text-ofc-text-3 mt-5 pt-4 border-t border-ofc-line">
               {canSensitive
-                ? '🔒 Campos com cadeado são dados pessoais (LGPD): só o dono da oficina e o gestor têm acesso.'
-                : '🔒 CPF, endereço, contatos, salário, dados bancários e documentos só o gestor vê.'}
+                ? 'Campos com cadeado são dados pessoais (LGPD): só o dono da oficina e o gestor têm acesso.'
+                : 'CPF, endereço, contatos, salário, dados bancários e documentos só o gestor vê.'}
             </p>
           )}
         </div>
@@ -439,7 +440,7 @@ function Field({ label, children, className = '', sensitive = false }: {
   if (sensitive && !canSensitive) return null;
   return (
     <div className={className}>
-      <label className="label">{label}{sensitive && <span className="ml-1 text-steel-400" title="Dado sensível — só o dono vê">🔒</span>}</label>
+      <label className="label">{label}{sensitive && <span className="ml-1 text-ofc-text-3" title="Dado sensível — só o dono vê"><LcLock className="w-3 h-3 inline" aria-hidden /></span>}</label>
       {children}
     </div>
   );
@@ -460,8 +461,8 @@ function Qualifications({ role, specialty, skills, onSpecialty, onSkills }: {
     const on = skills.includes(s);
     return (
       <button type="button" key={s} onClick={() => toggle(s)}
-        className={`text-xs px-3 py-1.5 rounded-full border transition ${on ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-600 border-steel-200 hover:border-brand-300'}`}>
-        {on ? '✓ ' : ''}{s}
+        className={`text-xs px-3 py-1.5 rounded-full border transition ${on ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-primary/40'}`}>
+        {on && <LcCheck className="w-3.5 h-3.5 inline mr-1" aria-hidden />}{s}
       </button>
     );
   };
@@ -481,20 +482,20 @@ function Qualifications({ role, specialty, skills, onSpecialty, onSkills }: {
           {specialty && !knownSpecs.includes(specialty) && <option value={specialty}>{specialty}</option>}
         </select>
       </Field>
-      <div className="self-end text-xs text-steel-500 pb-2">
+      <div className="self-end text-xs text-ofc-text-3 pb-2">
         {role ? <>Opções para <strong>{role}</strong>.</> : <>Escolha a função em <strong>Contratação</strong> para ver só as opções dela.</>}
       </div>
       <Field label="Habilidades" className="sm:col-span-2">
         <div className="space-y-3">
           {groups.map(g => (
             <div key={g}>
-              {groups.length > 1 && <div className="text-[11px] font-semibold text-steel-400 mb-1.5">{QUALIFICATIONS[g].label}</div>}
+              {groups.length > 1 && <div className="text-[11px] font-semibold text-ofc-text-3 mb-1.5">{QUALIFICATIONS[g].label}</div>}
               <div className="flex flex-wrap gap-1.5">{QUALIFICATIONS[g].skills.map(chip)}</div>
             </div>
           ))}
           {extra.length > 0 && (
             <div>
-              <div className="text-[11px] font-semibold text-steel-400 mb-1.5">Marcadas antes</div>
+              <div className="text-[11px] font-semibold text-ofc-text-3 mb-1.5">Marcadas antes</div>
               <div className="flex flex-wrap gap-1.5">{extra.map(chip)}</div>
             </div>
           )}
@@ -527,79 +528,79 @@ function CommissionBox({ value, onChange, parts, onParts, revenue, onRevenue, ow
   return (
     <div className="card mb-4 !py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="text-sm font-bold text-steel-900">💰 Comissão</div>
-        <div className="text-[11px] text-steel-500">Regra da loja, igual para todos · o salário fica na aba Pagamento</div>
+        <div className="text-sm font-bold text-ofc-text">Comissão</div>
+        <div className="text-[11px] text-ofc-text-3">Regra da loja, igual para todos · o salário fica na aba Pagamento</div>
       </div>
 
-      <label className={`mt-3 flex items-start gap-2 rounded-xl border px-3 py-2.5 cursor-pointer ${fixed ? 'border-pending-300 bg-pending-50' : 'border-steel-200'}`}>
+      <label className={`mt-3 flex items-start gap-2 rounded-ofc border px-3 py-2.5 cursor-pointer ${fixed ? 'border-ofc-warning/30 bg-ofc-warning-soft' : 'border-ofc-line'}`}>
         <input type="checkbox" className="mt-0.5" checked={fixed} onChange={e => onFixed(e.target.checked)} />
         <span>
           <span className="text-sm font-semibold">Salário fixo — sem os 4% / 10% gerais</span>
-          <span className="block text-[11px] text-steel-500">Marcado: ele recebe o salário (aba Pagamento) e não ganha 4% / 10% nem % do faturamento. Ganha só as comissões por item com o nome dele (abaixo). O que ele fizer continua aparecendo nos relatórios.</span>
+          <span className="block text-[11px] text-ofc-text-3">Marcado: ele recebe o salário (aba Pagamento) e não ganha 4% / 10% nem % do faturamento. Ganha só as comissões por item com o nome dele (abaixo). O que ele fizer continua aparecendo nos relatórios.</span>
         </span>
       </label>
       {itemRules.length > 0 && (
-        <div className="mt-2 rounded-xl border border-signal-200 bg-signal-50 px-3 py-2.5">
-          <div className="text-xs font-semibold text-signal-800">Comissão por item {fixed ? '(vale mesmo com salário fixo)' : ''}</div>
+        <div className="mt-2 rounded-ofc border border-ofc-success/30 bg-ofc-success-soft px-3 py-2.5">
+          <div className="text-xs font-semibold text-ofc-success">Comissão por item {fixed ? '(vale mesmo com salário fixo)' : ''}</div>
           <ul className="mt-1 flex flex-wrap gap-1.5">
-            {itemRules.map(r => <li key={r} className="px-2.5 py-1 rounded-full bg-white border border-signal-200 text-xs font-semibold text-steel-800">{r}</li>)}
+            {itemRules.map(r => <li key={r} className="px-2.5 py-1 rounded-full bg-ofc-surface border border-ofc-success/30 text-xs font-semibold text-ofc-text">{r}</li>)}
           </ul>
-          <Link to="/oficina/comissoes" className="inline-block mt-1.5 text-[11px] font-semibold text-brand-700 hover:underline">Alterar em Comissões →</Link>
+          <Link to="/oficina/comissoes" className="inline-block mt-1.5 text-[11px] font-semibold text-ofc-info hover:underline">Alterar em Comissões →</Link>
         </div>
       )}
       {!fixed && <>
 
-      <label className={`mt-3 flex items-start gap-2 rounded-xl border px-3 py-2.5 cursor-pointer ${revOnly ? 'border-brand-300 bg-brand-50' : 'border-steel-200'}`}>
+      <label className={`mt-3 flex items-start gap-2 rounded-ofc border px-3 py-2.5 cursor-pointer ${revOnly ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'}`}>
         <input type="checkbox" className="mt-0.5" checked={revOnly} onChange={e => onRevOnly(e.target.checked)} />
         <span>
           <span className="text-sm font-semibold">Comissão do gerente: só a % do faturamento da loja</span>
-          <span className="block text-[11px] text-steel-500">O salário continua na aba Pagamento. Marcado: ele não ganha 4% / 10% sobre o serviço; a comissão é só a % sobre tudo que a loja fatura (preencha abaixo). Ex.: gerente 1,5%.</span>
+          <span className="block text-[11px] text-ofc-text-3">O salário continua na aba Pagamento. Marcado: ele não ganha 4% / 10% sobre o serviço; a comissão é só a % sobre tudo que a loja fatura (preencha abaixo). Ex.: gerente 1,5%.</span>
         </span>
       </label>
 
       {!revOnly && <div className="grid sm:grid-cols-2 gap-2 mt-3">
-        <div className="rounded-xl border border-steel-200 px-3 py-2.5 flex items-center gap-3">
-          <div className="text-2xl font-bold text-brand-600 w-14 shrink-0">{RULE.labor}%</div>
+        <div className="rounded-ofc border border-ofc-line px-3 py-2.5 flex items-center gap-3">
+          <div className="text-2xl font-bold text-ofc-info w-14 shrink-0">{RULE.labor}%</div>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-steel-800">🔧 Só mão de obra</div>
-            <div className="text-[11px] text-steel-500">Serviço sem peça. Ex.: alinhamento de {fmtBRL(100)} → ele ganha <strong className="text-signal-700">{fmtBRL(100 * RULE.labor / 100)}</strong></div>
+            <div className="text-sm font-semibold text-ofc-text">Só mão de obra</div>
+            <div className="text-[11px] text-ofc-text-3">Serviço sem peça. Ex.: alinhamento de {fmtBRL(100)} → ele ganha <strong className="text-ofc-success">{fmtBRL(100 * RULE.labor / 100)}</strong></div>
           </div>
         </div>
-        <div className="rounded-xl border border-steel-200 px-3 py-2.5 flex items-center gap-3">
-          <div className="text-2xl font-bold text-brand-600 w-14 shrink-0">{RULE.service}%</div>
+        <div className="rounded-ofc border border-ofc-line px-3 py-2.5 flex items-center gap-3">
+          <div className="text-2xl font-bold text-ofc-info w-14 shrink-0">{RULE.service}%</div>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-steel-800">🔩 Serviço + peças</div>
-            <div className="text-[11px] text-steel-500">Sobre o serviço somado às peças dele. Ex.: {fmtBRL(150)} + {fmtBRL(250)} de peças → <strong className="text-signal-700">{fmtBRL(400 * RULE.service / 100)}</strong></div>
+            <div className="text-sm font-semibold text-ofc-text">Serviço + peças</div>
+            <div className="text-[11px] text-ofc-text-3">Sobre o serviço somado às peças dele. Ex.: {fmtBRL(150)} + {fmtBRL(250)} de peças → <strong className="text-ofc-success">{fmtBRL(400 * RULE.service / 100)}</strong></div>
           </div>
         </div>
       </div>}
 
-      <div className="mt-3 pt-3 border-t border-steel-100">
+      <div className="mt-3 pt-3 border-t border-ofc-line">
         <PctField label={revOnly ? '% sobre o faturamento da loja' : '+ % sobre o faturamento da loja (opcional)'} hint="Só para quem ganha sobre tudo que a loja fatura no mês, ex.: gerente 1,5%. Mecânico deixa vazio."
           value={revenue} onChange={onRevenue} />
       </div>
 
       {hasLegacy && !revOnly && (
         <div className="mt-3">
-          <button type="button" onClick={() => setShowLegacy(v => !v)} className="text-[11px] text-steel-400 hover:text-steel-600">
+          <button type="button" onClick={() => setShowLegacy(v => !v)} className="text-[11px] text-ofc-text-3 hover:text-ofc-text-2">
             {showLegacy ? '▾' : '▸'} Regra antiga desta ficha (vale só para o histórico até 30/09/2026)
           </button>
           {showLegacy && (
-            <div className="mt-2 rounded-xl bg-steel-50 px-3 py-3 space-y-3">
+            <div className="mt-2 rounded-ofc bg-ofc-muted/60 px-3 py-3 space-y-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-steel-500 mr-1">% sobre serviços:</span>
+                <span className="text-xs text-ofc-text-3 mr-1">% sobre serviços:</span>
                 {COMMISSION_PRESETS.map(p => (
                   <button type="button" key={p} onClick={() => onChange(p === '0' ? '' : p)}
                     className={`text-xs font-semibold px-2.5 py-1 rounded-full border transition ${
-                      current === p ? 'bg-steel-700 text-white border-steel-700' : 'bg-white text-steel-600 border-steel-200'}`}>
+                      current === p ? 'bg-steel-700 text-white border-steel-700' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                     {p === '0' ? 'Nenhuma' : `${p}%`}
                   </button>
                 ))}
                 <div className="relative w-20">
-                  <input className={`input !py-1 !pr-6 text-xs ${valid ? '' : '!border-alert-500'}`} inputMode="decimal"
+                  <input className={`input !py-1 !pr-6 text-xs ${valid ? '' : '!border-ofc-danger/30'}`} inputMode="decimal"
                     placeholder="outro" value={COMMISSION_PRESETS.includes(current) ? '' : value}
                     onChange={e => onChange(e.target.value)} aria-label="Outra porcentagem" />
-                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-steel-400 text-xs">%</span>
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs">%</span>
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
@@ -621,13 +622,13 @@ function PctField({ label, hint, value, onChange, placeholder = '0' }: { label: 
   return (
     <label className="flex items-center gap-3">
       <div className="relative w-24 shrink-0">
-        <input className={`input !py-1.5 !pr-7 text-sm text-right ${valid ? '' : '!border-alert-500'}`} inputMode="decimal"
+        <input className={`input !py-1.5 !pr-7 text-sm text-right ${valid ? '' : '!border-ofc-danger/30'}`} inputMode="decimal"
           placeholder={placeholder} value={value} onChange={e => onChange(e.target.value)} />
-        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-steel-400 text-sm">%</span>
+        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">%</span>
       </div>
       <span className="min-w-0">
-        <span className="block text-sm font-semibold text-steel-800">{label}</span>
-        <span className="block text-[11px] text-steel-500">{hint}</span>
+        <span className="block text-sm font-semibold text-ofc-text">{label}</span>
+        <span className="block text-[11px] text-ofc-text-3">{hint}</span>
       </span>
     </label>
   );
@@ -668,29 +669,29 @@ function Certifications({ mechanicId, workshopId, list, onChange }: {
 
   return (
     <div>
-      <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">Cursos e certificados</div>
-      {list.length === 0 ? <p className="text-sm text-steel-400 mb-3">Nenhum cadastrado.</p> : (
-        <ul className="divide-y divide-steel-100 mb-3">
+      <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">Cursos e certificados</div>
+      {list.length === 0 ? <p className="text-sm text-ofc-text-3 mb-3">Nenhum cadastrado.</p> : (
+        <ul className="divide-y divide-ofc-line mb-3">
           {list.map(x => (
             <li key={x.id} className="py-2 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">{x.name}</div>
-                <div className="text-xs text-steel-500">
+                <div className="text-xs text-ofc-text-3">
                   {x.issued_at && `emitido em ${new Date(`${x.issued_at}T00:00:00`).toLocaleDateString('pt-BR')}`}
                 </div>
                 <ExpiryHint date={x.expires_at} />
               </div>
-              <button type="button" onClick={() => remove(x.id)} className="text-xs text-steel-400 hover:text-alert-600">Remover</button>
+              <button type="button" onClick={() => remove(x.id)} className="text-xs text-ofc-text-3 hover:text-ofc-danger">Remover</button>
             </li>
           ))}
         </ul>
       )}
       <div className="grid sm:grid-cols-4 gap-2 items-end">
         <input className="input !py-2 sm:col-span-2" placeholder="Ex.: Curso de injeção eletrônica — SENAI" value={c.name} onChange={e => setC(s => ({ ...s, name: e.target.value }))} />
-        <label className="text-[10px] text-steel-400 uppercase">Emissão<input className="input !py-2" type="date" value={c.issued_at} onChange={e => setC(s => ({ ...s, issued_at: e.target.value }))} /></label>
-        <label className="text-[10px] text-steel-400 uppercase">Validade<input className="input !py-2" type="date" value={c.expires_at} onChange={e => setC(s => ({ ...s, expires_at: e.target.value }))} /></label>
+        <label className="text-[10px] text-ofc-text-3 uppercase">Emissão<input className="input !py-2" type="date" value={c.issued_at} onChange={e => setC(s => ({ ...s, issued_at: e.target.value }))} /></label>
+        <label className="text-[10px] text-ofc-text-3 uppercase">Validade<input className="input !py-2" type="date" value={c.expires_at} onChange={e => setC(s => ({ ...s, expires_at: e.target.value }))} /></label>
       </div>
-      <button type="button" onClick={add} disabled={busy} className="btn-ghost border border-steel-200 text-sm !py-2 mt-2">+ Adicionar certificado</button>
+      <button type="button" onClick={add} disabled={busy} className="btn-ghost border border-ofc-line text-sm !py-2 mt-2">+ Adicionar certificado</button>
     </div>
   );
 }
@@ -720,7 +721,7 @@ function Documents({ mechanicId, workshopId, list, onChange }: {
         mechanic_id: mechanicId, workshop_id: workshopId, kind, file_path: path, file_name: file.name,
       });
       if (dErr) throw dErr;
-      toast.success('Documento enviado ✓');
+      toast.success('Documento enviado');
       onChange();
     } catch (err: any) {
       toast.error('Não foi possível enviar: ' + (err?.message ?? 'erro'));
@@ -746,37 +747,37 @@ function Documents({ mechanicId, workshopId, list, onChange }: {
   return (
     <div>
       <div className="flex flex-wrap items-end gap-2 mb-4">
-        <label className="text-[10px] text-steel-400 uppercase">Tipo
+        <label className="text-[10px] text-ofc-text-3 uppercase">Tipo
           <select className="input !py-2" value={kind} onChange={e => setKind(e.target.value)}>
             {DOCUMENT_KINDS.map(k => <option key={k} value={k}>{k}</option>)}
           </select>
         </label>
         <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className="btn-primary !py-2">
-          {busy ? 'Enviando…' : '📎 Enviar foto ou PDF'}
+          {busy ? 'Enviando…' : 'Enviar foto ou PDF'}
         </button>
         <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={upload} />
       </div>
-      {list.length === 0 ? <p className="text-sm text-steel-400">Nenhum documento enviado.</p> : (
-        <ul className="divide-y divide-steel-100">
+      {list.length === 0 ? <p className="text-sm text-ofc-text-3">Nenhum documento enviado.</p> : (
+        <ul className="divide-y divide-ofc-line">
           {list.map(d => (
             <li key={d.id} className="py-2.5 flex items-center justify-between gap-3">
               <button type="button" onClick={() => open(d)} className="min-w-0 text-left">
-                <div className="text-sm font-semibold text-brand-700 hover:underline">📄 {d.kind}</div>
-                <div className="text-xs text-steel-500 truncate">{d.file_name} · {new Date(d.created_at).toLocaleDateString('pt-BR')}</div>
+                <div className="text-sm font-semibold text-ofc-info hover:underline">{d.kind}</div>
+                <div className="text-xs text-ofc-text-3 truncate">{d.file_name} · {new Date(d.created_at).toLocaleDateString('pt-BR')}</div>
               </button>
-              <button type="button" onClick={() => remove(d)} className="text-xs text-steel-400 hover:text-alert-600 shrink-0">Excluir</button>
+              <button type="button" onClick={() => remove(d)} className="text-xs text-ofc-text-3 hover:text-ofc-danger shrink-0">Excluir</button>
             </li>
           ))}
         </ul>
       )}
-      <p className="text-xs text-steel-400 mt-4">🔒 Documentos ficam guardados de forma privada: só o dono da oficina acessa.</p>
+      <p className="text-xs text-ofc-text-3 mt-4">Documentos ficam guardados de forma privada: só o dono da oficina acessa.</p>
     </div>
   );
 }
 
 /** Desempenho mês a mês (OS concluídas, horas trabalhadas, comissão) */
 function Performance({ list, showRevenue }: { list: PerfOs[]; showRevenue: boolean }) {
-  if (list.length === 0) return <p className="text-sm text-steel-400">Nenhuma OS concluída por este colaborador ainda.</p>;
+  if (list.length === 0) return <p className="text-sm text-ofc-text-3">Nenhuma OS concluída por este colaborador ainda.</p>;
 
   const months = new Map<string, { label: string; count: number; worked: number; labor: number; revenue: number; onTime: number; withEst: number }>();
   for (const o of list) {
@@ -797,7 +798,7 @@ function Performance({ list, showRevenue }: { list: PerfOs[]; showRevenue: boole
     <div className="space-y-5">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-steel-50 text-[10px] uppercase tracking-wider text-steel-500">
+          <thead className="bg-ofc-muted/60 text-[10px] uppercase tracking-wider text-ofc-text-3">
             <tr>
               <th className="text-left px-3 py-2">Mês</th><th className="text-right px-3 py-2">OS concluídas</th>
               {showHours && <th className="text-right px-3 py-2">Horas trabalhadas</th>}
@@ -805,7 +806,7 @@ function Performance({ list, showRevenue }: { list: PerfOs[]; showRevenue: boole
               {showRevenue && <th className="text-right px-3 py-2">Faturou</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-steel-100">
+          <tbody className="divide-y divide-ofc-line">
             {rows.map(([k, r]) => (
               <tr key={k}>
                 <td className="px-3 py-2 capitalize">{r.label}</td>
@@ -819,13 +820,13 @@ function Performance({ list, showRevenue }: { list: PerfOs[]; showRevenue: boole
         </table>
       </div>
       <div>
-        <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">Últimas OS concluídas</div>
-        <ul className="divide-y divide-steel-100">
+        <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">Últimas OS concluídas</div>
+        <ul className="divide-y divide-ofc-line">
           {list.slice(0, 10).map(o => (
             <li key={o.id}>
-              <Link to={`/oficina/os/${o.id}`} className="py-2 flex justify-between gap-3 text-sm hover:bg-steel-50 -mx-2 px-2 rounded-lg">
+              <Link to={`/oficina/os/${o.id}`} className="py-2 flex justify-between gap-3 text-sm hover:bg-ofc-muted/60 -mx-2 px-2 rounded-lg">
                 <span className="truncate">OS {osNumber(o)} · {o.title}</span>
-                <span className="shrink-0 text-steel-500">{new Date(o.completed_at!).toLocaleDateString('pt-BR')} · {fmtBRL(o.price)}</span>
+                <span className="shrink-0 text-ofc-text-3">{new Date(o.completed_at!).toLocaleDateString('pt-BR')} · {fmtBRL(o.price)}</span>
               </Link>
             </li>
           ))}

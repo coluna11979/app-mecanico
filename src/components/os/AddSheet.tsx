@@ -166,22 +166,22 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
   const asCost = cur.kind === 'part' && !cur.sells;
   const partPrice = (p: Suggestion) => (asCost ? (showCost && p.cost ? `custo ${fmtBRL(p.cost)}` : '') : p.unit_price > 0 ? fmtBRL(p.unit_price) : '');
 
-  const chipCls = (on: boolean) => `shrink-0 h-9 px-3.5 rounded-full text-sm font-semibold border transition ${on ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-700 border-steel-200 hover:border-steel-400'}`;
-  const Group = ({ label }: { label: string }) => <div className="px-4 pt-5 pb-2 text-[13px] font-semibold text-steel-500">{label}</div>;
+  const chipCls = (on: boolean) => `shrink-0 h-9 px-3.5 rounded-full text-sm font-semibold border transition ${on ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-navy'}`;
+  const Group = ({ label }: { label: string }) => <div className="px-4 pt-5 pb-2 text-[13px] font-semibold text-ofc-text-3">{label}</div>;
 
   const Line = ({ name, sub, price, tag, onClick, done }: { name: string; sub?: string; price?: string; tag?: { text: string; cls: string }; onClick: () => void; done?: boolean }) => (
     <li>
       <button type="button" onClick={onClick}
-        className="w-full min-h-[60px] px-4 py-2.5 flex items-center gap-3 text-left hover:bg-steel-50 active:bg-brand-50 border-b border-steel-100">
+        className="w-full min-h-[60px] px-4 py-2.5 flex items-center gap-3 text-left hover:bg-ofc-muted/60 active:bg-ofc-primary-soft border-b border-ofc-line">
         <span className="flex-1 min-w-0">
-          <span className="block text-[15px] font-semibold text-steel-900 leading-snug line-clamp-2">{name}</span>
-          {sub && <span className="block text-xs text-steel-500 mt-0.5 line-clamp-1">{sub}</span>}
+          <span className="block text-[15px] font-semibold text-ofc-text leading-snug line-clamp-2">{name}</span>
+          {sub && <span className="block text-xs text-ofc-text-3 mt-0.5 line-clamp-1">{sub}</span>}
         </span>
         <span className="shrink-0 text-right">
-          {price && <span className="block text-sm font-bold text-steel-900">{price}</span>}
-          {tag && <span className="block mt-0.5 text-[11px] text-steel-400">{tag.text}</span>}
+          {price && <span className="block text-sm font-bold text-ofc-text">{price}</span>}
+          {tag && <span className="block mt-0.5 text-[11px] text-ofc-text-3">{tag.text}</span>}
         </span>
-        <span className={`h-11 w-11 shrink-0 rounded-xl grid place-items-center text-xl font-bold transition ${done ? 'bg-signal-500 text-white' : 'bg-brand-50 text-brand-700'}`}>{done ? <Check className="w-5 h-5" aria-hidden /> : <Plus className="w-5 h-5" aria-hidden />}</span>
+        <span className={`h-11 w-11 shrink-0 rounded-ofc grid place-items-center text-xl font-bold transition ${done ? 'bg-ofc-success text-white' : 'bg-ofc-primary-soft text-ofc-info'}`}>{done ? <Check className="w-5 h-5" aria-hidden /> : <Plus className="w-5 h-5" aria-hidden />}</span>
       </button>
     </li>
   );
@@ -194,22 +194,22 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
     : partHits.length === 0 && otherHits.length === 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/50 flex items-end md:items-center justify-center md:p-6" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className="bg-white w-full md:max-w-2xl h-[94vh] md:h-[84vh] rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-ofc-navy/50 flex items-end md:items-center justify-center md:p-6" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface w-full md:max-w-2xl h-[94vh] md:h-[84vh] rounded-t-2xl md:rounded-ofc-card shadow-ofc-pop flex flex-col overflow-hidden">
         {/* Cabeçalho: título, carro, busca e filtros */}
-        <div className="px-4 pt-4 pb-3 border-b border-steel-100">
+        <div className="px-4 pt-4 pb-3 border-b border-ofc-line">
           <div className="flex items-center gap-3">
             {cur.kind === 'part' && mode.kind === 'top' && (
-              <button type="button" onClick={() => setCur({ kind: 'top' })} className="h-11 w-11 -ml-2 rounded-xl grid place-items-center text-steel-600 hover:bg-steel-100" aria-label="Voltar"><ArrowLeft className="w-5 h-5" aria-hidden /></button>
+              <button type="button" onClick={() => setCur({ kind: 'top' })} className="h-11 w-11 -ml-2 rounded-ofc grid place-items-center text-ofc-text-2 hover:bg-ofc-muted" aria-label="Voltar"><ArrowLeft className="w-5 h-5" aria-hidden /></button>
             )}
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-lg text-steel-900 truncate">{title}</h3>
-              <div className="text-xs text-steel-500">{vehicleLabel || 'Sem veículo na OS'}</div>
+              <h3 className="font-bold text-lg text-ofc-text truncate">{title}</h3>
+              <div className="text-xs text-ofc-text-3">{vehicleLabel || 'Sem veículo na OS'}</div>
             </div>
-            <button type="button" onClick={onClose} className="h-11 w-11 rounded-xl grid place-items-center text-steel-500 hover:bg-steel-100 text-lg" aria-label="Fechar"><X className="w-5 h-5" aria-hidden /></button>
+            <button type="button" onClick={onClose} className="h-11 w-11 rounded-ofc grid place-items-center text-ofc-text-3 hover:bg-ofc-muted text-lg" aria-label="Fechar"><X className="w-5 h-5" aria-hidden /></button>
           </div>
           <div className="relative mt-3">
-            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-steel-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-ofc-text-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             <input ref={input} className="input !h-12 !pl-10 text-base" value={q} onChange={e => setQ(e.target.value)}
               placeholder={partMode ? 'Buscar peça pelo nome ou código' : 'Buscar serviço, kit, peça ou código'}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (nothing) (partMode ? freePart() : freeItem()); } }} />
@@ -228,12 +228,12 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           )}
           {oilSubs.length > 0 && (
             <div className="mt-2 overflow-x-auto -mx-1 px-1">
-              <div role="tablist" aria-label="Tipo de peça" className="inline-flex items-center gap-0.5 rounded-xl bg-steel-100 p-1">
+              <div role="tablist" aria-label="Tipo de peça" className="inline-flex items-center gap-0.5 rounded-ofc bg-ofc-muted p-1">
                 {[{ value: null as string | null, label: 'Todos' }, ...oilSubs.map(o => ({ value: o.value as string | null, label: o.label }))].map(o => {
                   const on = sub === o.value;
                   return (
                     <button key={o.value ?? 'all'} type="button" role="tab" aria-selected={on} onClick={() => setSub(o.value)}
-                      className={`whitespace-nowrap min-h-[36px] px-3 rounded-lg text-sm font-semibold transition ${on ? 'bg-white text-steel-900 shadow-sm' : 'text-steel-500'}`}>
+                      className={`whitespace-nowrap min-h-[36px] px-3 rounded-lg text-sm font-semibold transition ${on ? 'bg-ofc-surface text-ofc-text shadow-sm' : 'text-ofc-text-3'}`}>
                       {o.label}
                     </button>
                   );
@@ -248,11 +248,11 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           {cur.kind === 'top' && onCombo && !ws.length && !chip && (
             <li className="px-4 pt-4">
               <button type="button" onClick={() => { const key = onCombo(); if (key) setCur({ kind: 'part', key, name: 'Peça + serviço', sells: false }); else onClose(); }}
-                className="w-full min-h-[64px] px-4 py-3 rounded-2xl border-2 border-brand-300 bg-brand-50 text-left hover:bg-brand-100 flex items-center gap-3">
-                <span className="h-11 w-11 shrink-0 rounded-xl bg-brand-500 text-white grid place-items-center text-xl font-bold">＋</span>
+                className="w-full min-h-[64px] px-4 py-3 rounded-ofc-card border-2 border-ofc-primary/40 bg-ofc-primary-soft text-left hover:bg-ofc-primary-soft flex items-center gap-3">
+                <span className="h-11 w-11 shrink-0 rounded-ofc bg-ofc-primary text-ofc-on-primary grid place-items-center text-xl font-bold">＋</span>
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[15px] font-bold text-brand-900">Peça + serviço</span>
-                  <span className="block text-xs text-steel-600">Mão de obra com as peças dentro · você digita o valor na OS · comissão {RULE.service}% sobre o item</span>
+                  <span className="block text-[15px] font-bold text-ofc-info">Peça + serviço</span>
+                  <span className="block text-xs text-ofc-text-2">Mão de obra com as peças dentro · você digita o valor na OS · comissão {RULE.service}% sobre o item</span>
                 </span>
               </button>
             </li>
@@ -262,9 +262,9 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           {!partMode && chip && !ws.length && (
             <li>
               <button type="button" onClick={() => { onFreeItem(chip); onClose(); }}
-                className="w-full min-h-[56px] px-4 py-3 text-left bg-brand-50 border-b border-brand-100 hover:bg-brand-100">
-                <span className="block text-[15px] font-bold text-brand-800">＋ Lançar “{chip}” como item</span>
-                <span className="block text-xs text-steel-600">O valor você digita na OS e depois inclui as peças</span>
+                className="w-full min-h-[56px] px-4 py-3 text-left bg-ofc-primary-soft border-b border-ofc-primary/40 hover:bg-ofc-primary-soft">
+                <span className="block text-[15px] font-bold text-ofc-info">＋ Lançar “{chip}” como item</span>
+                <span className="block text-xs text-ofc-text-2">O valor você digita na OS e depois inclui as peças</span>
               </button>
             </li>
           )}
@@ -273,8 +273,8 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           {cur.kind === 'part' && svcKit.length > 0 && !ws.length && (
             <>
               <li className="flex items-center justify-between px-4 pt-4 pb-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-steel-500">Kit deste serviço</span>
-                <button type="button" className="text-sm font-bold text-brand-700 hover:underline"
+                <span className="text-[11px] font-bold uppercase tracking-wider text-ofc-text-3">Kit deste serviço</span>
+                <button type="button" className="text-sm font-bold text-ofc-info hover:underline"
                   onClick={() => svcKit.filter(p => !added.includes(p.description)).forEach(pickPart)}>Adicionar todas</button>
               </li>
               {svcKit.map(p => <Line key={'k' + p.description} name={p.description} sub={`${fmtQty(p.qty ?? 1)} ${p.unit ?? 'un'}${p.part_id ? '' : ' · peça avulsa'}`}
@@ -288,7 +288,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
               <Group label={`Kits ${vehicleLabel ? 'deste carro' : ''}`.trim()} />
               {kitHits.slice(0, ws.length || chip ? 20 : 6).map(k => (
                 <Line key={'kit' + k.svc.description} name={k.svc.description} sub={k.parts.join(' · ')} price={svcPrice(k.svc)}
-                  tag={{ text: k.model ? 'kit do carro' : 'kit', cls: 'bg-signal-100 text-signal-800' }} onClick={() => { onKit(k.svc); onClose(); }} />
+                  tag={{ text: k.model ? 'kit do carro' : 'kit', cls: 'bg-ofc-success-soft text-ofc-success' }} onClick={() => { onKit(k.svc); onClose(); }} />
               ))}
             </>
           )}
@@ -301,9 +301,9 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
                   const n = labor.filter(s => s.fromTable && norm(s.category ?? '') === norm(c)).length;
                   return (
                     <button key={c} type="button" onClick={() => setChip(c)}
-                      className="min-h-[64px] px-4 py-3 rounded-xl border border-steel-200 bg-white hover:border-steel-400 active:bg-steel-50 text-left transition">
-                      <span className="block text-sm font-semibold text-steel-900 leading-tight line-clamp-2">{c}</span>
-                      <span className="block text-xs text-steel-500 mt-1">{n} serviço{n === 1 ? '' : 's'}</span>
+                      className="min-h-[64px] px-4 py-3 rounded-ofc border border-ofc-line bg-ofc-surface hover:border-ofc-navy active:bg-ofc-muted/60 text-left transition">
+                      <span className="block text-sm font-semibold text-ofc-text leading-tight line-clamp-2">{c}</span>
+                      <span className="block text-xs text-ofc-text-3 mt-1">{n} serviço{n === 1 ? '' : 's'}</span>
                     </button>
                   );
                 })}
@@ -316,7 +316,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
               <Group label={chip ? `Serviços · ${chip}` : 'Serviços'} />
               {svcHits.slice(0, 120).map(s => (
                 <Line key={'s' + s.description} name={s.description} sub={svcSub(s)} price={svcPrice(s)}
-                  tag={{ text: 'serviço', cls: 'bg-steel-100 text-steel-600' }} onClick={() => pickService(s)} />
+                  tag={{ text: 'serviço', cls: 'bg-ofc-muted text-ofc-text-2' }} onClick={() => pickService(s)} />
               ))}
             </>
           )}
@@ -327,10 +327,10 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
               <Group label={partMode ? (scope === 'item' ? 'Peças para este serviço' : scope === 'family' ? 'Peças deste tipo (todos os carros)' : scope === 'car' ? 'Peças deste carro' : 'Todas as peças') : 'Peças (entram com preço)'} />
               {partHits.slice(0, 80).map(p => (
                 <Line key={'p' + (p.part_id ?? '') + p.description} name={p.description} sub={partSub(p)} price={partPrice(p)}
-                  tag={!partMode ? { text: 'peça', cls: 'bg-brand-50 text-brand-700' } : undefined}
+                  tag={!partMode ? { text: 'peça', cls: 'bg-ofc-primary-soft text-ofc-info' } : undefined}
                   onClick={() => pickPart(p)} done={justAdded === p.description || (partMode && added.includes(p.description))} />
               ))}
-              {partHits.length > 80 && <li className="px-4 py-3 text-xs text-center text-steel-500">Mostrando 80 de {partHits.length}. Digite mais (medida, marca ou código).</li>}
+              {partHits.length > 80 && <li className="px-4 py-3 text-xs text-center text-ofc-text-3">Mostrando 80 de {partHits.length}. Digite mais (medida, marca ou código).</li>}
             </>
           )}
 
@@ -339,10 +339,10 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
               <Group label={otherIsFamily ? 'Deste tipo, de outros carros ou sem carro' : vehicleLabel ? 'Outras peças do cadastro (outros carros ou sem carro)' : 'Outras peças do cadastro'} />
               {otherHits.slice(0, 60).map(p => (
                 <Line key={'o' + (p.part_id ?? '') + p.description} name={p.description} sub={partSub(p)} price={partPrice(p)}
-                  tag={!partMode ? { text: 'peça', cls: 'bg-brand-50 text-brand-700' } : undefined}
+                  tag={!partMode ? { text: 'peça', cls: 'bg-ofc-primary-soft text-ofc-info' } : undefined}
                   onClick={() => pickPart(p)} done={justAdded === p.description || (partMode && added.includes(p.description))} />
               ))}
-              {otherHits.length > 60 && <li className="px-4 py-3 text-xs text-center text-steel-500">Mostrando 60 de {otherHits.length}. Digite mais (medida, marca ou código).</li>}
+              {otherHits.length > 60 && <li className="px-4 py-3 text-xs text-center text-ofc-text-3">Mostrando 60 de {otherHits.length}. Digite mais (medida, marca ou código).</li>}
             </>
           )}
 
@@ -350,7 +350,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           {partMode && ws.length > 0 && otherFamily && (
             <li className="px-4 pt-3">
               <button type="button" onClick={() => setScope('all')}
-                className="w-full min-h-[48px] px-4 rounded-xl border border-steel-200 text-sm font-semibold text-steel-700 text-left hover:bg-steel-50">
+                className="w-full min-h-[48px] px-4 rounded-ofc border border-ofc-line text-sm font-semibold text-ofc-text-2 text-left hover:bg-ofc-muted/60">
                 Procurar “{q.trim()}” em todas as peças do cadastro
               </button>
             </li>
@@ -360,7 +360,7 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           {partMode && !ws.length && scope !== 'all' && (
             <li className="px-4 pt-3">
               <button type="button" onClick={() => setScope(scope === 'item' && hasFamily ? 'family' : 'all')}
-                className="w-full min-h-[48px] px-4 rounded-xl border border-steel-200 text-sm font-semibold text-steel-700 text-left hover:bg-steel-50">
+                className="w-full min-h-[48px] px-4 rounded-ofc border border-ofc-line text-sm font-semibold text-ofc-text-2 text-left hover:bg-ofc-muted/60">
                 {scope === 'item' && hasFamily ? 'Ver mais peças deste tipo (de outros carros)' : 'Ver todas as peças do cadastro'}
               </button>
             </li>
@@ -369,32 +369,32 @@ export default function AddSheet({ mode, suggestions, categories, topServices, l
           {/* Nada encontrado: lançar o que foi digitado */}
           {ws.length > 0 && (
             <li className="px-4 py-3 space-y-2">
-              {nothing && <div className="text-sm text-steel-600">Nada encontrado com “{q.trim()}”.</div>}
+              {nothing && <div className="text-sm text-ofc-text-2">Nada encontrado com “{q.trim()}”.</div>}
               {partMode ? (
-                <button type="button" onClick={freePart} className="w-full min-h-[48px] px-4 rounded-xl bg-brand-50 text-left text-sm font-bold text-brand-800 hover:bg-brand-100">
-                  ＋ Adicionar “{q.trim()}” como peça <span className="block text-xs font-normal text-steel-500">Peça sem cadastro: o valor você preenche na OS</span>
+                <button type="button" onClick={freePart} className="w-full min-h-[48px] px-4 rounded-ofc bg-ofc-primary-soft text-left text-sm font-bold text-ofc-info hover:bg-ofc-primary-soft">
+                  ＋ Adicionar “{q.trim()}” como peça <span className="block text-xs font-normal text-ofc-text-3">Peça sem cadastro: o valor você preenche na OS</span>
                 </button>
               ) : (
-                <button type="button" onClick={freeItem} className="w-full min-h-[48px] px-4 rounded-xl bg-brand-50 text-left text-sm font-bold text-brand-800 hover:bg-brand-100">
-                  ＋ Lançar “{q.trim()}” como item <span className="block text-xs font-normal text-steel-500">Serviço que não está na tabela: o valor você digita na OS</span>
+                <button type="button" onClick={freeItem} className="w-full min-h-[48px] px-4 rounded-ofc bg-ofc-primary-soft text-left text-sm font-bold text-ofc-info hover:bg-ofc-primary-soft">
+                  ＋ Lançar “{q.trim()}” como item <span className="block text-xs font-normal text-ofc-text-3">Serviço que não está na tabela: o valor você digita na OS</span>
                 </button>
               )}
               {partMode && onNewPart && (
-                <button type="button" onClick={() => onNewPart(q.trim(), target)} className="w-full min-h-[44px] px-4 rounded-xl border border-steel-200 text-left text-sm font-semibold text-steel-700 hover:bg-steel-50">
+                <button type="button" onClick={() => onNewPart(q.trim(), target)} className="w-full min-h-[44px] px-4 rounded-ofc border border-ofc-line text-left text-sm font-semibold text-ofc-text-2 hover:bg-ofc-muted/60">
                   Cadastrar “{q.trim()}” no estoque
                 </button>
               )}
             </li>
           )}
           {!partMode && !ws.length && !chip && !svcCats.length && (
-            <li className="px-4 py-8 text-center text-sm text-steel-500">Digite o serviço ou a peça.</li>
+            <li className="px-4 py-8 text-center text-sm text-ofc-text-3">Digite o serviço ou a peça.</li>
           )}
           <li className="h-6" />
         </ul>
 
         {partMode && (
-          <div className="px-4 py-3 border-t border-steel-100 bg-steel-50 flex items-center justify-between gap-3">
-            <span className="text-sm text-steel-600">{added.length ? <><strong className="text-steel-900">{added.length}</strong> peça{added.length === 1 ? '' : 's'} adicionada{added.length === 1 ? '' : 's'}</> : 'Toque nas peças para incluir'}</span>
+          <div className="px-4 py-3 border-t border-ofc-line bg-ofc-muted/60 flex items-center justify-between gap-3">
+            <span className="text-sm text-ofc-text-2">{added.length ? <><strong className="text-ofc-text">{added.length}</strong> peça{added.length === 1 ? '' : 's'} adicionada{added.length === 1 ? '' : 's'}</> : 'Toque nas peças para incluir'}</span>
             <button type="button" onClick={onClose} className="btn-primary !h-11 !px-6 text-sm">{added.length || cur.kind === 'sale' ? 'Pronto' : 'Sem peças'}</button>
           </div>
         )}

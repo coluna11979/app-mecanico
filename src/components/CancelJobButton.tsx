@@ -1,3 +1,4 @@
+import { Ban as LcBan } from 'lucide-react';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { Job } from '@/types/database';
@@ -186,23 +187,23 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
   }
 
   const feeChip = cancellation.fee > 0 ? (
-    <span className="ml-1 inline-flex items-center gap-1 bg-alert-500/15 text-alert-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap">
-      ⚠️ multa R$ {formatBRL(cancellation.fee)}
+    <span className="ml-1 inline-flex items-center gap-1 bg-ofc-danger/15 text-ofc-danger text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap">
+      multa R$ {formatBRL(cancellation.fee)}
     </span>
   ) : cancellation.scenario === 'late_arrival' ? (
-    <span className="ml-1 inline-flex items-center gap-1 bg-signal-500/15 text-signal-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap">
-      ✓ sem multa
+    <span className="ml-1 inline-flex items-center gap-1 bg-ofc-success/15 text-ofc-success text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap">
+      sem multa
     </span>
   ) : null;
 
   const trigger = variant === 'button' ? (
     <button onClick={openModal}
-      className={`btn-ghost text-xs border border-alert-200 text-alert-700 hover:bg-alert-500/5 ${className}`}>
-      🚫 {isAd ? 'Cancelar anúncio' : 'Cancelar demanda'}{feeChip}
+      className={`btn-ghost text-xs border border-ofc-danger/30 text-ofc-danger hover:bg-ofc-danger/5 ${className}`}>
+      {isAd ? 'Cancelar anúncio' : 'Cancelar demanda'}{feeChip}
     </button>
   ) : (
     <button onClick={openModal}
-      className={`min-h-[44px] text-xs text-steel-500 hover:text-alert-600 underline-offset-2 hover:underline ${className}`}>
+      className={`min-h-[44px] text-xs text-ofc-text-3 hover:text-ofc-danger underline-offset-2 hover:underline ${className}`}>
       {isAd ? 'Cancelar anúncio' : 'Cancelar demanda'}{feeChip}
     </button>
   );
@@ -213,31 +214,31 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
 
       {open && (
         <div
-          className="fixed inset-0 bg-steel-900/80 grid place-items-center p-4 z-[60]"
+          className="fixed inset-0 bg-ofc-navy/80 grid place-items-center p-4 z-[60]"
           onClick={() => !busy && setOpen(false)}
         >
-          <div onClick={e => e.stopPropagation()} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+          <div onClick={e => e.stopPropagation()} className="bg-ofc-surface rounded-ofc-card max-w-md w-full p-6 space-y-4 shadow-ofc-pop max-h-[92vh] overflow-y-auto">
             <div className="flex items-start gap-3">
-              <span className="text-3xl shrink-0">🚫</span>
+              <LcBan className="w-7 h-7 shrink-0 text-ofc-text-2" aria-hidden />
               <div className="flex-1 min-w-0">
-                <h3 className="text-xl font-bold text-steel-900">{cancellation.title}</h3>
-                <p className="text-sm text-steel-600 mt-1 leading-relaxed">{cancellation.message}</p>
-                <p className="text-xs text-steel-500 mt-2 truncate"><strong>Demanda:</strong> {job.title}</p>
+                <h3 className="text-xl font-bold text-ofc-text">{cancellation.title}</h3>
+                <p className="text-sm text-ofc-text-2 mt-1 leading-relaxed">{cancellation.message}</p>
+                <p className="text-xs text-ofc-text-3 mt-2 truncate"><strong>Demanda:</strong> {job.title}</p>
               </div>
             </div>
 
             {cancellation.fee > 0 && (
-              <div className="bg-pending-500/10 border border-pending-300 rounded-xl px-4 py-3 text-sm">
+              <div className="bg-ofc-warning/10 border border-ofc-warning/30 rounded-ofc px-4 py-3 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-steel-700">Valor original</span>
+                  <span className="text-ofc-text-2">Valor original</span>
                   <span className="font-semibold">R$ {formatBRL((((job.price_per_hour ?? 0) * (job.max_hours ?? 1))))}</span>
                 </div>
-                <div className="flex items-center justify-between text-alert-700 font-semibold mt-1">
+                <div className="flex items-center justify-between text-ofc-danger font-semibold mt-1">
                   <span>Multa (30%)</span>
                   <span>− R$ {formatBRL(cancellation.fee)}</span>
                 </div>
                 {cancellation.refund > 0 && (
-                  <div className="flex items-center justify-between text-signal-700 font-bold mt-2 pt-2 border-t border-pending-300">
+                  <div className="flex items-center justify-between text-ofc-success font-bold mt-2 pt-2 border-t border-ofc-warning/30">
                     <span>Você recebe (estorno)</span>
                     <span>R$ {formatBRL(cancellation.refund)}</span>
                   </div>
@@ -247,26 +248,26 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
 
             {/* A OS não é cancelada: só a publicação para os mecânicos */}
             {hasLinked && (
-              <div className="rounded-xl bg-signal-50 border border-signal-200 px-3 py-2.5 text-sm text-signal-900">
+              <div className="rounded-ofc bg-ofc-success-soft border border-ofc-success/30 px-3 py-2.5 text-sm text-ofc-success">
                 {linked.osNumbers.length > 0
-                  ? <>✅ {linked.osNumbers.length === 1 ? `A OS nº ${linked.osNumbers[0]} continua aberta` : `As OS nº ${linked.osNumbers.join(', ')} continuam abertas`}. Só a publicação para os mecânicos é cancelada.</>
-                  : <>✅ Os serviços não se perdem: só a publicação para os mecânicos é cancelada.</>}
+                  ? <>{linked.osNumbers.length === 1 ? `A OS nº ${linked.osNumbers[0]} continua aberta` : `As OS nº ${linked.osNumbers.join(', ')} continuam abertas`}. Só a publicação para os mecânicos é cancelada.</>
+                  : <>Os serviços não se perdem: só a publicação para os mecânicos é cancelada.</>}
               </div>
             )}
 
             {/* Demanda direta: guardar nos Empilhados para juntar com outros ou publicar de novo depois */}
             {direct && (
               <div>
-                <div className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1.5">E o serviço?</div>
+                <div className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1.5">E o serviço?</div>
                 <div className="grid grid-cols-2 gap-2">
                   {([
-                    ['pilha', '📚 Guardar nos Empilhados', 'publicar de novo depois'],
-                    ['nada', '🗑️ Só cancelar', 'não vou precisar'],
+                    ['pilha', 'Guardar nos Empilhados', 'publicar de novo depois'],
+                    ['nada', 'Só cancelar', 'não vou precisar'],
                   ] as const).map(([k, l, d]) => (
                     <button key={k} type="button" onClick={() => setDest(k)} disabled={busy}
-                      className={`min-h-[60px] rounded-xl border-2 px-2.5 py-2 text-left transition ${dest === k ? 'border-brand-500 bg-brand-50' : 'border-steel-200'}`}>
-                      <span className="block text-sm font-semibold text-steel-900 leading-tight">{l}</span>
-                      <span className="block text-[11px] text-steel-600">{d}</span>
+                      className={`min-h-[60px] rounded-ofc border-2 px-2.5 py-2 text-left transition ${dest === k ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'}`}>
+                      <span className="block text-sm font-semibold text-ofc-text leading-tight">{l}</span>
+                      <span className="block text-[11px] text-ofc-text-2">{d}</span>
                     </button>
                   ))}
                 </div>
@@ -275,26 +276,26 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
 
             {/* Ninguém aceitou? Antes de cancelar, aumentar o valor costuma resolver */}
             {isAd && onEdit && (
-              <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-50 border border-brand-200 px-3 py-2.5">
-                <p className="text-xs text-brand-900 leading-snug">💡 Ninguém aceitou? Tente <strong>aumentar o valor</strong> antes de cancelar.</p>
+              <div className="flex items-center justify-between gap-3 rounded-ofc bg-ofc-primary-soft border border-ofc-primary/40 px-3 py-2.5">
+                <p className="text-xs text-ofc-info leading-snug">Ninguém aceitou? Tente <strong>aumentar o valor</strong> antes de cancelar.</p>
                 <button type="button" onClick={() => { setOpen(false); onEdit(); }}
-                  className="shrink-0 h-9 px-3 rounded-lg bg-brand-500 text-white text-xs font-bold">Editar valor</button>
+                  className="shrink-0 h-9 px-3 rounded-lg bg-ofc-primary text-ofc-on-primary text-xs font-bold">Editar valor</button>
               </div>
             )}
 
             {/* Para onde voltam os serviços */}
             {hasLinked && (
               <div>
-                <div className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1.5">E os serviços?</div>
+                <div className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1.5">E os serviços?</div>
                 <div className="grid grid-cols-2 gap-2">
                   {([
-                    ['pilha', '📚 Voltar para Empilhados', 'publicar de novo depois'],
-                    ['equipe', '👷 Devolver para a equipe', 'a loja faz o serviço'],
+                    ['pilha', 'Voltar para Empilhados', 'publicar de novo depois'],
+                    ['equipe', 'Devolver para a equipe', 'a loja faz o serviço'],
                   ] as const).map(([k, l, d]) => (
                     <button key={k} type="button" onClick={() => setDest(k)} disabled={busy}
-                      className={`min-h-[60px] rounded-xl border-2 px-2.5 py-2 text-left transition ${dest === k ? 'border-brand-500 bg-brand-50' : 'border-steel-200'}`}>
-                      <span className="block text-sm font-semibold text-steel-900 leading-tight">{l}</span>
-                      <span className="block text-[11px] text-steel-600">{d}</span>
+                      className={`min-h-[60px] rounded-ofc border-2 px-2.5 py-2 text-left transition ${dest === k ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'}`}>
+                      <span className="block text-sm font-semibold text-ofc-text leading-tight">{l}</span>
+                      <span className="block text-[11px] text-ofc-text-2">{d}</span>
                     </button>
                   ))}
                 </div>
@@ -302,7 +303,7 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
             )}
 
             <div>
-              <label className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1.5 block">
+              <label className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1.5 block">
                 Por que está cancelando? *
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -315,7 +316,7 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
                       if (r === 'Vou fazer com a equipe') setDest(direct ? 'nada' : 'equipe');
                       else if (direct && r === 'Cliente desistiu') setDest('nada');
                     }}
-                    className={`min-h-[36px] rounded-full border px-3 text-xs font-semibold transition ${reasonKey === r ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-700 border-steel-200 hover:border-steel-300'}`}>
+                    className={`min-h-[36px] rounded-full border px-3 text-xs font-semibold transition ${reasonKey === r ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
                     {r}
                   </button>
                 ))}
@@ -329,11 +330,11 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
                 onChange={e => setReason(e.target.value)}
                 disabled={busy}
               />
-              {!canConfirm && <div className="text-[11px] text-steel-500 mt-1">Escolha um motivo acima ou descreva o seu.</div>}
+              {!canConfirm && <div className="text-[11px] text-ofc-text-3 mt-1">Escolha um motivo acima ou descreva o seu.</div>}
             </div>
 
             {error && (
-              <div className="text-sm text-alert-700 bg-alert-50 rounded-lg px-3 py-2">⚠️ {error}</div>
+              <div className="text-sm text-ofc-danger bg-ofc-danger-soft rounded-lg px-3 py-2">{error}</div>
             )}
 
             <div className="flex gap-2 pt-1">
@@ -343,7 +344,7 @@ export function CancelJobButton({ job, onCancelled, onEdit, variant = 'link', cl
               <button
                 onClick={confirm}
                 disabled={busy || !canConfirm}
-                className="btn-ghost flex-1 border border-alert-500 text-alert-700 disabled:opacity-50"
+                className="btn-ghost flex-1 border border-ofc-danger/30 text-ofc-danger disabled:opacity-50"
               >
                 {busy ? 'Cancelando…' : isAd ? 'Cancelar anúncio' : 'Confirmar cancelamento'}
               </button>

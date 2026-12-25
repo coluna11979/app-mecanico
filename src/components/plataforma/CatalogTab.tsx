@@ -1,3 +1,4 @@
+import { Package as LcPackage, Wrench as LcWrench } from 'lucide-react';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -48,42 +49,42 @@ export default function CatalogTab({ wid, kind }: { wid: string; kind: 'service'
   return (
     <div className="space-y-3">
       <div className="flex gap-2">
-        <input className="input flex-1" type="search" placeholder={isService ? '🔍 Buscar serviço' : '🔍 Buscar peça'} value={q} onChange={e => setQ(e.target.value)} />
+        <input className="input flex-1" type="search" placeholder={isService ? 'Buscar serviço' : 'Buscar peça'} value={q} onChange={e => setQ(e.target.value)} />
         <button type="button" onClick={() => setEditing('new')} data-tour="acao"
-          className="shrink-0 h-11 px-4 rounded-xl bg-brand-500 text-white text-sm font-bold active:scale-[0.98]">＋ {isService ? 'Serviço' : 'Peça'}</button>
+          className="shrink-0 h-11 px-4 rounded-ofc bg-ofc-primary text-ofc-on-primary text-sm font-bold active:scale-[0.98]">＋ {isService ? 'Serviço' : 'Peça'}</button>
       </div>
 
       {list != null && list.length === 0 ? (
-        <div className="rounded-2xl bg-white ring-1 ring-steel-200/70 text-center px-5 py-8">
-          <div className="text-3xl" aria-hidden>{isService ? '🔧' : '📦'}</div>
-          <div className="font-semibold text-steel-900 mt-2">{isService ? 'Nenhum serviço salvo' : 'Nenhuma peça salva'}</div>
-          <p className="text-sm text-steel-600 mt-1">
+        <div className="rounded-ofc-card bg-ofc-surface ring-1 ring-steel-200/70 text-center px-5 py-8">
+          <div className="text-3xl" aria-hidden>{isService ? <LcWrench className="w-7 h-7 mx-auto" aria-hidden /> : <LcPackage className="w-7 h-7 mx-auto" aria-hidden />}</div>
+          <div className="font-semibold text-ofc-text mt-2">{isService ? 'Nenhum serviço salvo' : 'Nenhuma peça salva'}</div>
+          <p className="text-sm text-ofc-text-2 mt-1">
             {isService ? 'Salve os serviços que você mais faz com o preço que cobra. No orçamento é só tocar.' : 'Salve as peças que você mais usa com o preço de venda. No orçamento é só tocar.'}
           </p>
         </div>
       ) : (
-        <ul data-tour="lista" className="rounded-2xl bg-white ring-1 ring-steel-200/70 divide-y divide-steel-100 overflow-hidden">
+        <ul data-tour="lista" className="rounded-ofc-card bg-ofc-surface ring-1 ring-steel-200/70 divide-y divide-ofc-line overflow-hidden">
           {shown.map(i => (
             <li key={i.id}>
               <button type="button" onClick={() => setEditing(i)}
-                className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-steel-50 min-h-[52px]">
+                className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-ofc-muted/60 min-h-[52px]">
                 <span className="flex-1 min-w-0">
-                  <span className="block font-semibold text-steel-900 truncate">{catalogLabel(i)}</span>
-                  {isService && i.minutes != null && <span className="block text-xs text-steel-500">~{fmtMinutes(i.minutes)}</span>}
-                  {!isService && i.cost > 0 && <span className="block text-xs text-steel-500">custo {brl(i.cost)}</span>}
+                  <span className="block font-semibold text-ofc-text truncate">{catalogLabel(i)}</span>
+                  {isService && i.minutes != null && <span className="block text-xs text-ofc-text-3">~{fmtMinutes(i.minutes)}</span>}
+                  {!isService && i.cost > 0 && <span className="block text-xs text-ofc-text-3">custo {brl(i.cost)}</span>}
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="block font-bold text-steel-900">{i.price > 0 ? brl(i.price) : <span className="text-xs text-steel-400 font-normal">sem preço</span>}</span>
+                  <span className="block font-bold text-ofc-text">{i.price > 0 ? brl(i.price) : <span className="text-xs text-ofc-text-3 font-normal">sem preço</span>}</span>
                   {isService && (
-                    <span className="block text-[11px] text-steel-500 mt-0.5">
-                      mecânico: {(i.pay ?? 0) > 0 ? <strong className="text-steel-800">{brl(i.pay!)}</strong> : <span className="text-steel-400">definir</span>}
+                    <span className="block text-[11px] text-ofc-text-3 mt-0.5">
+                      mecânico: {(i.pay ?? 0) > 0 ? <strong className="text-ofc-text">{brl(i.pay!)}</strong> : <span className="text-ofc-text-3">definir</span>}
                     </span>
                   )}
                 </span>
               </button>
             </li>
           ))}
-          {list != null && shown.length === 0 && <li className="px-4 py-6 text-center text-sm text-steel-500">Nada encontrado para "{q}".</li>}
+          {list != null && shown.length === 0 && <li className="px-4 py-6 text-center text-sm text-ofc-text-3">Nada encontrado para "{q}".</li>}
         </ul>
       )}
 
@@ -140,10 +141,10 @@ function CatalogForm({ wid, kind, item, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-steel-900/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
+    <div className="fixed inset-0 z-[60] bg-ofc-navy/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => !busy && onClose()}>
       <form onSubmit={save} onClick={e => e.stopPropagation()}
-        className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-3">
-        <h2 className="text-lg font-bold text-steel-900">{item ? 'Editar' : 'Novo'} {isService ? 'serviço' : 'peça'}</h2>
+        className="w-full sm:max-w-md bg-ofc-surface rounded-t-2xl sm:rounded-ofc-card shadow-ofc-pop p-5 space-y-3">
+        <h2 className="text-lg font-bold text-ofc-text">{item ? 'Editar' : 'Novo'} {isService ? 'serviço' : 'peça'}</h2>
         <div><label className="label">Nome *</label>
           <input className="input" value={name} onChange={e => setName(e.target.value)} autoFocus={!item}
             placeholder={isService ? 'Ex.: Troca de pastilha de freio' : 'Ex.: Pastilha dianteira Gol'} /></div>
@@ -161,10 +162,10 @@ function CatalogForm({ wid, kind, item, onClose, onSaved }: {
         {isService && (
           <div><label className="label">Quanto pago ao mecânico (opcional)</label>
             <input className="input" inputMode="decimal" placeholder="R$ 0,00" value={pay} onChange={e => setPay(e.target.value)} />
-            <p className="text-[11px] text-steel-400 mt-1">O valor que o mecânico recebe por este serviço. Só você vê.</p></div>
+            <p className="text-[11px] text-ofc-text-3 mt-1">O valor que o mecânico recebe por este serviço. Só você vê.</p></div>
         )}
         <div className="flex gap-2 pt-1">
-          {item && <button type="button" onClick={remove} disabled={busy} className="btn-ghost text-alert-700">Remover</button>}
+          {item && <button type="button" onClick={remove} disabled={busy} className="btn-ghost text-ofc-danger">Remover</button>}
           <button type="button" onClick={onClose} disabled={busy} className="btn-ghost flex-1">Cancelar</button>
           <button type="submit" disabled={busy} className="btn-primary flex-1">{busy ? 'Salvando…' : 'Salvar'}</button>
         </div>

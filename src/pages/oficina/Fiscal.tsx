@@ -1,3 +1,4 @@
+import { Lock as LcLock } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -26,8 +27,8 @@ export default function Fiscal() {
   if (!allowed) {
     return (
       <WorkshopLayout>
-        <div className="max-w-xl mx-auto card text-center py-12">
-          <div className="text-4xl mb-2">🔒</div>
+        <div className="ofc-os max-w-xl mx-auto card text-center py-12">
+          <LcLock className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
           <h2 className="text-lg font-bold">Só o gestor mexe na parte fiscal</h2>
         </div>
       </WorkshopLayout>
@@ -36,12 +37,12 @@ export default function Fiscal() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-4">
+      <div className="ofc-os max-w-6xl mx-auto space-y-4">
         <PageHeader title="Nota fiscal (NF-e)" subtitle="Emite a NF-e das peças da OS pela Focus NFe. Serviços entram numa próxima fase." />
-        <div className="flex gap-1 border-b border-steel-200">
+        <div className="flex gap-1 border-b border-ofc-line">
           {([['loja', 'Dados da loja'], ['dia', 'Notas do dia'], ['pecas', 'Peças (NCM)'], ['notas', 'Notas emitidas'], ['exportar', 'Exportar XML']] as const).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`px-4 py-2 text-sm font-semibold -mb-px border-b-2 ${tab === k ? 'border-brand-500 text-brand-700' : 'border-transparent text-steel-500 hover:text-steel-800'}`}>{l}</button>
+              className={`px-4 py-2 text-sm font-semibold -mb-px border-b-2 ${tab === k ? 'border-ofc-navy text-ofc-text' : 'border-transparent text-ofc-text-3 hover:text-ofc-text'}`}>{l}</button>
           ))}
         </div>
         {tab === 'loja' && <ShopTab />}
@@ -124,11 +125,11 @@ function ShopTab() {
     }
     setSaving(false);
     if (error) return toast.error('Não foi possível salvar: ' + error.message);
-    toast.success('Dados fiscais salvos ✓');
+    toast.success('Dados fiscais salvos');
     load();
   }
 
-  if (cfg === undefined) return <div className="h-40 bg-white rounded-2xl animate-pulse" />;
+  if (cfg === undefined) return <div className="h-40 bg-ofc-surface rounded-ofc-card animate-pulse" />;
 
   return (
     <form onSubmit={save} autoComplete="off" className="space-y-4">
@@ -174,7 +175,7 @@ function ShopTab() {
               <option value="producao">Produção (valor fiscal de verdade)</option>
             </select>
           </Field>
-          <Field label={cfg?.token_set ? 'Token da Focus (guardado ✓ — preencha só para trocar)' : 'Token da Focus *'}>
+          <Field label={cfg?.token_set ? 'Token da Focus (guardado — preencha só para trocar)' : 'Token da Focus *'}>
             <input className="input" type="password" name="focus-token-nao-e-senha" autoComplete="new-password" data-lpignore="true" data-1p-ignore placeholder={cfg?.token_set ? '••••••••••' : 'Cole o token do ambiente escolhido'}
               value={token} onChange={e => setToken(e.target.value)} />
           </Field>
@@ -184,7 +185,7 @@ function ShopTab() {
           <Field label="CFOP padrão das peças"><input className="input" inputMode="numeric" value={f.cfop_padrao} onChange={set('cfop_padrao')} /></Field>
           <Field label="CSOSN padrão (Simples)"><input className="input" inputMode="numeric" value={f.csosn_padrao} onChange={set('csosn_padrao')} /></Field>
         </div>
-        <p className="text-xs text-steel-500">
+        <p className="text-xs text-ofc-text-3">
           O token fica guardado só no servidor e nunca volta para esta tela. Cada ambiente tem o seu token na Focus.
           CFOP, CSOSN e o PIS/COFINS que o sistema envia devem ser confirmados com o contador antes de ir para produção.
           {cfg ? ` Última numeração usada: NF-e ${cfg.nfe_ultimo_numero} · NFC-e ${cfg.nfce_ultimo_numero ?? 0}.` : ''}
@@ -240,7 +241,7 @@ function PartsTab() {
     setParts(list => (list ?? []).map(x => (x.id === p.id ? { ...x, [field]: v || null } : x)));
   }
 
-  if (!parts) return <div className="h-40 bg-white rounded-2xl animate-pulse" />;
+  if (!parts) return <div className="h-40 bg-ofc-surface rounded-ofc-card animate-pulse" />;
 
   return (
     <div className="space-y-3">
@@ -251,28 +252,28 @@ function PartsTab() {
           <option value="com">Só com NCM</option>
           <option value="todas">Todas as peças</option>
         </select>
-        <span className="text-sm text-steel-500">{missing} de {parts.length} peças sem NCM</span>
+        <span className="text-sm text-ofc-text-3">{missing} de {parts.length} peças sem NCM</span>
       </div>
-      <p className="text-xs text-steel-500">O NCM é obrigatório para emitir. CFOP e CSOSN em branco usam o padrão da loja. Salva ao sair do campo.</p>
+      <p className="text-xs text-ofc-text-3">O NCM é obrigatório para emitir. CFOP e CSOSN em branco usam o padrão da loja. Salva ao sair do campo.</p>
       <div className="card !p-0 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-steel-500 border-b border-steel-100">
+          <thead><tr className="text-left text-ofc-text-3 border-b border-ofc-line">
             <th className="p-3">Peça</th><th className="p-3 w-32">NCM (8)</th><th className="p-3 w-24">CFOP</th><th className="p-3 w-24">CSOSN</th>
           </tr></thead>
           <tbody>
             {shown.map(p => (
               <tr key={p.id} className="border-b border-steel-50">
-                <td className="p-3"><div className="font-medium">{p.name}</div>{p.code && <div className="text-xs text-steel-400">{p.code}</div>}</td>
+                <td className="p-3"><div className="font-medium">{p.name}</div>{p.code && <div className="text-xs text-ofc-text-3">{p.code}</div>}</td>
                 <td className="p-2"><Cell value={fmtNcm(p.ncm)} onSave={v => saveField(p, 'ncm', v)} /></td>
                 <td className="p-2"><Cell value={p.cfop ?? ''} onSave={v => saveField(p, 'cfop', v)} /></td>
                 <td className="p-2"><Cell value={p.csosn ?? ''} onSave={v => saveField(p, 'csosn', v)} /></td>
               </tr>
             ))}
-            {shown.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-steel-400">Nenhuma peça nesta lista.</td></tr>}
+            {shown.length === 0 && <tr><td colSpan={4} className="p-6 text-center text-ofc-text-3">Nenhuma peça nesta lista.</td></tr>}
           </tbody>
         </table>
       </div>
-      {shown.length === 100 && <p className="text-xs text-steel-400">Mostrando as 100 primeiras. Use a busca para achar as outras.</p>}
+      {shown.length === 100 && <p className="text-xs text-ofc-text-3">Mostrando as 100 primeiras. Use a busca para achar as outras.</p>}
     </div>
   );
 }
@@ -340,17 +341,17 @@ function DayTab() {
           <label className="label">Dia do fechamento</label>
           <input type="date" className="input" value={day} max={today} onChange={e => e.target.value && setDay(e.target.value)} />
         </div>
-        <p className="text-sm text-steel-500 flex-1 min-w-[220px]">OS concluídas ou pagas neste dia. Escolha quais viram nota: você confere e ajusta o valor de cada peça antes de emitir.</p>
+        <p className="text-sm text-ofc-text-3 flex-1 min-w-[220px]">OS concluídas ou pagas neste dia. Escolha quais viram nota: você confere e ajusta o valor de cada peça antes de emitir.</p>
       </div>
-      {!rows ? <div className="h-32 bg-white rounded-2xl animate-pulse" /> : !rows.length ? (
-        <div className="card text-center py-10 text-steel-500">Nenhuma OS concluída ou paga neste dia.</div>
+      {!rows ? <div className="h-32 bg-ofc-surface rounded-ofc-card animate-pulse" /> : !rows.length ? (
+        <div className="card text-center py-10 text-ofc-text-3">Nenhuma OS concluída ou paga neste dia.</div>
       ) : rows.map(o => (
         <div key={o.id} className="card flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="font-semibold">OS nº {o.number} · {o.customer}</div>
-            <div className="text-sm text-steel-500">
+            <div className="text-sm text-ofc-text-3">
               {o.pecas ? `${o.pecas} peça${o.pecas > 1 ? 's' : ''}` : 'Sem peças'}
-              {o.semNcm > 0 && <span className="text-pending-700"> · {o.semNcm} sem NCM (informe ao emitir)</span>}
+              {o.semNcm > 0 && <span className="text-ofc-warning"> · {o.semNcm} sem NCM (informe ao emitir)</span>}
             </div>
           </div>
           {o.nota ? (
@@ -359,7 +360,7 @@ function DayTab() {
             <div className="flex gap-2">
               <button className="btn-primary !py-1.5 text-sm" disabled={!o.pecas} onClick={() => setEmit({ os: o, modelo: 'nfce' })}
                 title={!o.pecas ? 'A OS não tem peças' : 'Cupom sem CPF'}>Cupom sem CPF</button>
-              <button className="btn-ghost border border-steel-200 !py-1.5 text-sm" disabled={!o.pecas || !o.customer_id} onClick={() => setEmit({ os: o, modelo: 'nfe' })}
+              <button className="btn-ghost border border-ofc-line !py-1.5 text-sm" disabled={!o.pecas || !o.customer_id} onClick={() => setEmit({ os: o, modelo: 'nfe' })}
                 title={!o.customer_id ? 'A OS não tem cliente' : 'NF-e com CPF (DANFE)'}>NF-e com CPF</button>
             </div>
           )}
@@ -413,7 +414,7 @@ function ExportTab() {
     try {
       const modelos = [nfe && 'nfe', nfce && 'nfce'].filter(Boolean);
       await downloadFiscalFile({ action: 'export_xml', workshop_id: wid, de, ate, modelos }, `XMLs-${(currentWorkshop as any)?.name ?? 'loja'}-${de}_a_${ate}.zip`.replace(/[^\w.\-]+/g, '-'));
-      toast.success('ZIP gerado ✓ Anexe no e-mail para o contador.');
+      toast.success('ZIP gerado Anexe no e-mail para o contador.');
     } catch (e) { toast.error((e as Error).message, 8000); }
     setBusy(false);
   }
@@ -425,20 +426,20 @@ function ExportTab() {
       <div className="card space-y-4">
         <div>
           <h3 className="font-bold">Exportação de XML</h3>
-          <p className="text-sm text-steel-500">Escolha o tipo de nota e o período. O sistema gera um arquivo ZIP com os XMLs e uma planilha resumo, pronto para enviar ao contador.</p>
+          <p className="text-sm text-ofc-text-3">Escolha o tipo de nota e o período. O sistema gera um arquivo ZIP com os XMLs e uma planilha resumo, pronto para enviar ao contador.</p>
         </div>
         <div className="grid sm:grid-cols-2 gap-2">
-          <label className={`flex items-center gap-3 rounded-xl border p-3 cursor-pointer ${nfce ? 'border-brand-300 bg-brand-50' : 'border-steel-200'}`}>
+          <label className={`flex items-center gap-3 rounded-ofc border p-3 cursor-pointer ${nfce ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'}`}>
             <input type="checkbox" checked={nfce} onChange={e => setNfce(e.target.checked)} />
-            <div><div className="text-sm font-semibold">NFC-e</div><div className="text-xs text-steel-500">Cupom sem CPF (consumidor)</div></div>
+            <div><div className="text-sm font-semibold">NFC-e</div><div className="text-xs text-ofc-text-3">Cupom sem CPF (consumidor)</div></div>
           </label>
-          <label className={`flex items-center gap-3 rounded-xl border p-3 cursor-pointer ${nfe ? 'border-brand-300 bg-brand-50' : 'border-steel-200'}`}>
+          <label className={`flex items-center gap-3 rounded-ofc border p-3 cursor-pointer ${nfe ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'}`}>
             <input type="checkbox" checked={nfe} onChange={e => setNfe(e.target.checked)} />
-            <div><div className="text-sm font-semibold">NF-e</div><div className="text-xs text-steel-500">Nota com CPF/CNPJ (DANFE)</div></div>
+            <div><div className="text-sm font-semibold">NF-e</div><div className="text-xs text-ofc-text-3">Nota com CPF/CNPJ (DANFE)</div></div>
           </label>
-          <label className="flex items-center gap-3 rounded-xl border border-dashed border-steel-200 p-3 opacity-60">
+          <label className="flex items-center gap-3 rounded-ofc border border-dashed border-ofc-line p-3 opacity-60">
             <input type="checkbox" disabled />
-            <div><div className="text-sm font-semibold">NFS-e</div><div className="text-xs text-steel-500">Nota de serviço · em breve</div></div>
+            <div><div className="text-sm font-semibold">NFS-e</div><div className="text-xs text-ofc-text-3">Nota de serviço · em breve</div></div>
           </label>
         </div>
         <div className="grid grid-cols-2 gap-3 max-w-md">
@@ -446,7 +447,7 @@ function ExportTab() {
           <div><label className="label">Até</label><input type="date" className="input" value={ate} max={hoje} onChange={e => e.target.value && setAte(e.target.value)} /></div>
         </div>
         {resumo && (
-          <div className="rounded-xl bg-steel-50 px-4 py-3 text-sm text-steel-700">
+          <div className="rounded-ofc bg-ofc-muted/60 px-4 py-3 text-sm text-ofc-text-2">
             <b>{fmtData(de)} a {fmtData(ate)}</b>: {total} nota{total === 1 ? '' : 's'} de produção
             {nfce && ` · ${resumo.nfce} NFC-e`}{nfe && ` · ${resumo.nfe} NF-e`}
             {resumo.canceladas > 0 && ` · ${resumo.canceladas} cancelada${resumo.canceladas > 1 ? 's' : ''} (vão no resumo)`}
@@ -454,12 +455,12 @@ function ExportTab() {
           </div>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn-primary" disabled={busy || !total} onClick={exportar}>{busy ? 'Gerando ZIP…' : '⬇ Processar exportação'}</button>
-          <span className="text-xs text-steel-500">Notas de teste (homologação) não entram. Pode levar alguns segundos.</span>
+          <button className="btn-primary" disabled={busy || !total} onClick={exportar}>{busy ? 'Gerando ZIP…' : 'Processar exportação'}</button>
+          <span className="text-xs text-ofc-text-3">Notas de teste (homologação) não entram. Pode levar alguns segundos.</span>
         </div>
       </div>
-      <div className="card text-sm text-steel-600 space-y-1">
-        <div className="font-semibold text-steel-800">O que vai no ZIP</div>
+      <div className="card text-sm text-ofc-text-2 space-y-1">
+        <div className="font-semibold text-ofc-text">O que vai no ZIP</div>
         <div>• Pasta <b>NFC-e</b> e pasta <b>NF-e</b>, com um arquivo XML por nota (e o XML do cancelamento, quando houver).</div>
         <div>• <b>resumo.csv</b>: abre no Excel, com número, série, data, situação, valor, chave de acesso e link do cupom.</div>
       </div>
@@ -501,13 +502,13 @@ function NotesTab() {
     if (!cancelId) return;
     if (motivo.trim().length < 15) return toast.error('O motivo precisa ter pelo menos 15 caracteres');
     setBusy(cancelId);
-    try { await callFiscal({ action: 'cancel', emission_id: cancelId, motivo: motivo.trim() }); toast.success('Nota cancelada ✓'); setCancelId(null); setMotivo(''); await load(); }
+    try { await callFiscal({ action: 'cancel', emission_id: cancelId, motivo: motivo.trim() }); toast.success('Nota cancelada'); setCancelId(null); setMotivo(''); await load(); }
     catch (e) { toast.error((e as Error).message); }
     setBusy(null);
   }
 
-  if (!rows) return <div className="h-40 bg-white rounded-2xl animate-pulse" />;
-  if (!rows.length) return <div className="card text-center py-12 text-steel-500">Nenhuma nota emitida ainda. Emita pela tela da OS.</div>;
+  if (!rows) return <div className="h-40 bg-ofc-surface rounded-ofc-card animate-pulse" />;
+  if (!rows.length) return <div className="card text-center py-12 text-ofc-text-3">Nenhuma nota emitida ainda. Emita pela tela da OS.</div>;
 
   return (
     <div className="space-y-2">
@@ -517,31 +518,31 @@ function NotesTab() {
           <div key={n.id} className="card flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">
               <div className="font-semibold">{n.modelo === 'nfce' ? 'NFC-e (cupom)' : 'NF-e'} {n.numero} · série {n.serie}
-                {n.ambiente === 'homologacao' && <span className="ml-2 text-[11px] font-bold text-pending-700 bg-pending-100 rounded px-1.5 py-0.5">TESTE</span>}
+                {n.ambiente === 'homologacao' && <span className="ml-2 text-[11px] font-bold text-ofc-warning bg-ofc-warning-soft rounded px-1.5 py-0.5">TESTE</span>}
               </div>
-              <div className="text-sm text-steel-500 truncate">{n.destinatario_nome} · {fmtBRL(n.valor_total)} · {new Date(n.created_at).toLocaleString('pt-BR')}</div>
-              {n.mensagem && n.status !== 'autorizado' && <div className="text-xs text-alert-700 mt-1">{n.mensagem}</div>}
+              <div className="text-sm text-ofc-text-3 truncate">{n.destinatario_nome} · {fmtBRL(n.valor_total)} · {new Date(n.created_at).toLocaleString('pt-BR')}</div>
+              {n.mensagem && n.status !== 'autorizado' && <div className="text-xs text-ofc-danger mt-1">{n.mensagem}</div>}
             </div>
             <span className={`text-xs font-bold rounded-full px-2.5 py-1 ${st.cls}`}>{st.label}</span>
             <div className="flex gap-2 text-sm">
-              {n.danfe_url && <a className="btn-ghost border border-steel-200 !py-1.5" href={n.danfe_url} target="_blank" rel="noopener noreferrer">{n.modelo === 'nfce' ? 'Cupom' : 'DANFE'}</a>}
+              {n.danfe_url && <a className="btn-ghost border border-ofc-line !py-1.5" href={n.danfe_url} target="_blank" rel="noopener noreferrer">{n.modelo === 'nfce' ? 'Cupom' : 'DANFE'}</a>}
               {n.xml_url && (
-                <button className="btn-ghost border border-steel-200 !py-1.5" disabled={busy === `xml-${n.id}`} onClick={() => baixarXml(n)}>
+                <button className="btn-ghost border border-ofc-line !py-1.5" disabled={busy === `xml-${n.id}`} onClick={() => baixarXml(n)}>
                   {busy === `xml-${n.id}` ? 'Baixando…' : 'Baixar XML'}
                 </button>
               )}
-              {n.status === 'processando_autorizacao' && <button className="btn-ghost border border-steel-200 !py-1.5" disabled={busy === n.id} onClick={() => refresh(n.id)}>Atualizar</button>}
-              {n.status === 'autorizado' && <button className="btn-ghost border border-alert-200 text-alert-700 !py-1.5" onClick={() => setCancelId(n.id)}>Cancelar</button>}
+              {n.status === 'processando_autorizacao' && <button className="btn-ghost border border-ofc-line !py-1.5" disabled={busy === n.id} onClick={() => refresh(n.id)}>Atualizar</button>}
+              {n.status === 'autorizado' && <button className="btn-ghost border border-ofc-danger/30 text-ofc-danger !py-1.5" onClick={() => setCancelId(n.id)}>Cancelar</button>}
             </div>
           </div>
         );
       })}
 
       {cancelId && (
-        <div className="fixed inset-0 bg-steel-900/60 z-50 grid place-items-center p-4" onClick={() => setCancelId(null)}>
-          <div className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-ofc-navy/60 z-50 grid place-items-center p-4" onClick={() => setCancelId(null)}>
+          <div className="bg-ofc-surface rounded-ofc-card p-5 w-full max-w-md space-y-3" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold">Cancelar NF-e</h3>
-            <p className="text-sm text-steel-600">A Sefaz só aceita o cancelamento até 24 horas depois da emissão.</p>
+            <p className="text-sm text-ofc-text-2">A Sefaz só aceita o cancelamento até 24 horas depois da emissão.</p>
             <textarea className="input" rows={3} placeholder="Motivo (mínimo 15 caracteres)" value={motivo} onChange={e => setMotivo(e.target.value)} />
             <div className="flex justify-end gap-2">
               <button className="btn-ghost" onClick={() => setCancelId(null)}>Voltar</button>

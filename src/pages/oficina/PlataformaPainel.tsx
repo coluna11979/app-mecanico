@@ -1,3 +1,4 @@
+import { Zap as LcZap } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -126,29 +127,29 @@ export default function PlataformaPainel() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-5">
+      <div className="ofc-os max-w-6xl mx-auto space-y-5">
         {/* Cabeçalho + período */}
         <PageHeader eyebrow="Painel da Plataforma" title={currentWorkshop?.business_name ?? '…'} subtitle={period.label}
           actions={<PeriodPicker period={period} />} />
 
         {loading ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {[1, 2, 3, 4].map(i => <div key={i} className="h-28 bg-white rounded-2xl animate-pulse" />)}
+            {[1, 2, 3, 4].map(i => <div key={i} className="h-28 bg-ofc-surface rounded-ofc-card animate-pulse" />)}
           </div>
         ) : jobs.length === 0 ? (
           <div className="card text-center py-14">
-            <div className="text-4xl mb-2">⚡</div>
+            <LcZap className="w-9 h-9 mb-2 mx-auto text-ofc-text-2" aria-hidden />
             <h2 className="text-lg font-bold">Os números das suas demandas aparecem aqui</h2>
-            <p className="text-sm text-steel-500 mt-1 max-w-md mx-auto">
+            <p className="text-sm text-ofc-text-3 mt-1 max-w-md mx-auto">
               Assim que você contratar mecânicos pela plataforma, o painel mostra quanto foi pago, quanto o cliente pagou por esses serviços, tempos de chegada e quem trabalhou com vocês.
             </p>
-            <Link to="/oficina/dashboard?nova=1" className="btn-primary mt-5 inline-block">⚡ Chamar mecânico</Link>
+            <Link to="/oficina/dashboard?nova=1" className="btn-primary mt-5 inline-block">Chamar mecânico</Link>
           </div>
         ) : (
           <>
             {/* Agora */}
             {live > 0 && (
-              <Link to="/oficina/dashboard" className="card !py-3 grid grid-cols-4 divide-x divide-steel-100 text-center hover:ring-brand-200 transition">
+              <Link to="/oficina/dashboard" className="card !py-3 grid grid-cols-4 divide-x divide-ofc-line text-center hover:ring-brand-200 transition">
                 <Now n={m.now.waiting} label="Aguardando aceite" />
                 <Now n={m.now.onTheWay} label="A caminho" />
                 <Now n={m.now.inService} label="Em serviço" />
@@ -178,21 +179,21 @@ export default function PlataformaPainel() {
             <section>
               <div className="flex items-baseline justify-between gap-2 mb-2">
                 <SectionTitle>Lucro por serviço</SectionTitle>
-                {tot.count > 0 && <span className="text-[11px] text-steel-400">{plural(tot.count, 'serviço', 'serviços')} no período</span>}
+                {tot.count > 0 && <span className="text-[11px] text-ofc-text-3">{plural(tot.count, 'serviço', 'serviços')} no período</span>}
               </div>
               {/* Serviços concluídos sem o valor cobrado: dá para informar aqui mesmo */}
               {missing.length > 0 && (
                 <div className="card !p-4 mb-3">
-                  <div className="text-sm font-bold text-steel-900">💰 Quanto você cobrou do cliente?</div>
-                  <p className="text-xs text-steel-600 mt-0.5 mb-3">
+                  <div className="text-sm font-bold text-ofc-text">Quanto você cobrou do cliente?</div>
+                  <p className="text-xs text-ofc-text-2 mt-0.5 mb-3">
                     Informe o valor geral de cada serviço para ver seu lucro. Só você vê; o mecânico não.
                   </p>
-                  <ul className="divide-y divide-steel-100">
+                  <ul className="divide-y divide-ofc-line">
                     {missing.slice(0, 8).map(j => (
                       <li key={j.id} className="py-2.5 grid sm:grid-cols-[minmax(0,1fr)_260px] gap-2 sm:items-center">
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-steel-900 truncate">{j.title}</div>
-                          <div className="text-xs text-steel-600">
+                          <div className="text-sm font-semibold text-ofc-text truncate">{j.title}</div>
+                          <div className="text-xs text-ofc-text-2">
                             {j.completed_at && new Date(j.completed_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} · pago ao mecânico {fmtBRL(Number(j.price))}
                           </div>
                         </div>
@@ -200,12 +201,12 @@ export default function PlataformaPainel() {
                       </li>
                     ))}
                   </ul>
-                  {missing.length > 8 && <p className="text-xs text-steel-500 mt-2">+{missing.length - 8} serviços no período sem valor informado</p>}
+                  {missing.length > 8 && <p className="text-xs text-ofc-text-3 mt-2">+{missing.length - 8} serviços no período sem valor informado</p>}
                 </div>
               )}
               {rows.length === 0 ? (
                 missing.length === 0 && (
-                  <div className="card text-sm text-steel-500">
+                  <div className="card text-sm text-ofc-text-3">
                     {platformOnly
                       ? 'Nenhum serviço concluído no período. Quando um mecânico terminar, informe quanto você cobrou do cliente e o lucro aparece aqui.'
                       : 'Nenhum serviço feito pela plataforma ligado a OS no período. Quando a demanda sai de uma OS (Caixa, OS ou empilhados), o lucro de cada serviço aparece aqui.'}
@@ -222,7 +223,7 @@ export default function PlataformaPainel() {
                   </ul>
                   {rows.length > 10 && (
                     <button type="button" onClick={() => setShowAllRows(v => !v)}
-                      className="mt-3 w-full h-11 rounded-xl border border-steel-200 bg-white text-sm font-semibold text-steel-700 hover:bg-steel-50">
+                      className="mt-3 w-full h-11 rounded-ofc border border-ofc-line bg-ofc-surface text-sm font-semibold text-ofc-text-2 hover:bg-ofc-muted/60">
                       {showAllRows ? 'Mostrar menos' : `Ver todos os ${rows.length} serviços`}
                     </button>
                   )}
@@ -232,20 +233,20 @@ export default function PlataformaPainel() {
 
             {/* Gráfico */}
             <section className="card">
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">Pago aos mecânicos por {series.byMonth ? 'mês' : 'dia'}</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-3">Pago aos mecânicos por {series.byMonth ? 'mês' : 'dia'}</div>
               {series.rows.length <= 1 ? (
-                <div className="text-sm text-steel-500 py-6 text-center">Escolha um período maior para ver o gráfico.</div>
+                <div className="text-sm text-ofc-text-3 py-6 text-center">Escolha um período maior para ver o gráfico.</div>
               ) : (
                 <div className="flex items-end gap-1 h-36">
                   {series.rows.map((s, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center justify-end h-full group relative min-w-0">
-                      <div className="absolute -top-1 -translate-y-full hidden group-hover:block bg-steel-900 text-white text-[10px] rounded px-1.5 py-0.5 whitespace-nowrap z-10">
+                      <div className="absolute -top-1 -translate-y-full hidden group-hover:block bg-ofc-navy text-white text-[10px] rounded px-1.5 py-0.5 whitespace-nowrap z-10">
                         {s.label}: {fmtBRL(s.spent)} · {plural(s.count, 'demanda', 'demandas')}
                       </div>
-                      <div className={`w-full rounded-t ${s.spent ? 'bg-brand-500' : 'bg-steel-100'}`}
+                      <div className={`w-full rounded-t ${s.spent ? 'bg-ofc-primary' : 'bg-ofc-muted'}`}
                         style={{ height: `${Math.max(s.spent ? 4 : 2, (s.spent / maxBar) * 100)}%` }} />
                       {(series.rows.length <= 12 || i % Math.ceil(series.rows.length / 7) === 0) && (
-                        <div className="text-[9px] text-steel-400 mt-1 truncate w-full text-center">{s.label}</div>
+                        <div className="text-[9px] text-ofc-text-3 mt-1 truncate w-full text-center">{s.label}</div>
                       )}
                     </div>
                   ))}
@@ -283,19 +284,19 @@ export default function PlataformaPainel() {
             <div className="grid lg:grid-cols-2 gap-4">
               {/* Serviços mais pedidos */}
               <section className="card">
-                <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-3">Serviços mais pedidos</div>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-3">Serviços mais pedidos</div>
                 {m.services.length === 0 ? (
-                  <p className="text-sm text-steel-400">Nenhuma demanda concluída no período.</p>
+                  <p className="text-sm text-ofc-text-3">Nenhuma demanda concluída no período.</p>
                 ) : (
                   <ul className="space-y-2.5">
                     {m.services.slice(0, 6).map(s => (
                       <li key={s.label}>
                         <div className="flex items-baseline justify-between gap-2 text-sm">
-                          <span className="font-semibold text-steel-800 truncate">{s.label}</span>
-                          <span className="text-steel-500 tabular-nums shrink-0">{s.count} · {fmtBRL(s.spent)}</span>
+                          <span className="font-semibold text-ofc-text truncate">{s.label}</span>
+                          <span className="text-ofc-text-3 tabular-nums shrink-0">{s.count} · {fmtBRL(s.spent)}</span>
                         </div>
-                        <div className="h-1.5 rounded-full bg-steel-100 mt-1 overflow-hidden">
-                          <div className="h-full rounded-full bg-brand-500" style={{ width: `${(s.count / maxService) * 100}%` }} />
+                        <div className="h-1.5 rounded-full bg-ofc-muted mt-1 overflow-hidden">
+                          <div className="h-full rounded-full bg-ofc-primary" style={{ width: `${(s.count / maxService) * 100}%` }} />
                         </div>
                       </li>
                     ))}
@@ -306,19 +307,19 @@ export default function PlataformaPainel() {
               {/* Mecânicos */}
               <section className="card">
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest">Quem mais trabalhou com vocês</div>
-                  <Link to="/oficina/dashboard" className="text-xs font-semibold text-brand-600 hover:underline shrink-0">Demandas →</Link>
+                  <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest">Quem mais trabalhou com vocês</div>
+                  <Link to="/oficina/dashboard" className="text-xs font-semibold text-ofc-info hover:underline shrink-0">Demandas →</Link>
                 </div>
                 {m.topMechanics.length === 0 ? (
-                  <p className="text-sm text-steel-400">Nenhuma demanda concluída no período.</p>
+                  <p className="text-sm text-ofc-text-3">Nenhuma demanda concluída no período.</p>
                 ) : (
-                  <ul className="divide-y divide-steel-100">
+                  <ul className="divide-y divide-ofc-line">
                     {m.topMechanics.map((t, i) => (
                       <li key={t.name + i} className="flex items-center gap-3 py-2.5">
-                        <span className="w-5 text-sm font-bold text-steel-400 tabular-nums">{i + 1}</span>
+                        <span className="w-5 text-sm font-bold text-ofc-text-3 tabular-nums">{i + 1}</span>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-semibold text-steel-900 truncate">{t.name}</div>
-                          <div className="text-xs text-steel-500">
+                          <div className="text-sm font-semibold text-ofc-text truncate">{t.name}</div>
+                          <div className="text-xs text-ofc-text-3">
                             {plural(t.jobs, 'serviço', 'serviços')}{t.avgRating != null ? ` · ★ ${t.avgRating.toFixed(1)}` : ''}
                           </div>
                         </div>
@@ -330,7 +331,7 @@ export default function PlataformaPainel() {
               </section>
             </div>
 
-            <p className="text-[11px] text-steel-400">
+            <p className="text-[11px] text-ofc-text-3">
               {platformOnly
                 ? 'Lucro = o que você cobrou do cliente − valor pago ao mecânico. O valor cobrado vem do orçamento ou do que você informar em cada serviço.'
                 : 'Lucro = o que o cliente pagou pelos serviços feitos pela plataforma (mão de obra + peças usadas neles) − custo de compra dessas peças − valor pago ao mecânico. Na OS inteira feita pela plataforma, entra a OS toda. Demandas sem OS não entram nessa conta.'}
@@ -351,29 +352,29 @@ function ProfitCard({ r, onCharge }: { r: ProfitRow; onCharge: (jobId: string, n
       <li className="card !p-4 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <Link to={`/oficina/job/${r.jobId}/tracking`} className="text-sm font-bold text-steel-900 hover:underline line-clamp-2">{r.services[0]}</Link>
-            <div className="text-xs text-steel-500 truncate">
+            <Link to={`/oficina/job/${r.jobId}/tracking`} className="text-sm font-bold text-ofc-text hover:underline line-clamp-2">{r.services[0]}</Link>
+            <div className="text-xs text-ofc-text-3 truncate">
               {[r.mechanics.join(', '), new Date(r.date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })].join(' · ')}
             </div>
           </div>
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-steel-600 bg-steel-100 rounded-full px-2 py-0.5">informado por você</span>
+          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-ofc-text-2 bg-ofc-muted rounded-full px-2 py-0.5">informado por você</span>
         </div>
-        <dl className="mt-3 pt-3 border-t border-steel-100 space-y-1 text-sm tabular-nums">
+        <dl className="mt-3 pt-3 border-t border-ofc-line space-y-1 text-sm tabular-nums">
           {editing ? (
             <div className="pb-1">
-              <div className="text-xs text-steel-600 mb-1">Cobrado do cliente (vazio apaga)</div>
+              <div className="text-xs text-ofc-text-2 mb-1">Cobrado do cliente (vazio apaga)</div>
               <ChargeInput compact initial={r.charged} onSave={async n => { const ok = await onCharge(r.jobId!, n); if (ok) setEditing(false); return ok; }} />
             </div>
           ) : (
             <div className="flex items-baseline justify-between gap-2">
-              <dt className="text-steel-600">Cobrado do cliente <button type="button" onClick={() => setEditing(true)} className="ml-1 text-xs font-semibold text-brand-600">editar</button></dt>
-              <dd className="font-semibold text-steel-900 shrink-0">{fmtBRL(r.charged)}</dd>
+              <dt className="text-ofc-text-2">Cobrado do cliente <button type="button" onClick={() => setEditing(true)} className="ml-1 text-xs font-semibold text-ofc-info">editar</button></dt>
+              <dd className="font-semibold text-ofc-text shrink-0">{fmtBRL(r.charged)}</dd>
             </div>
           )}
           <Money label="Pago ao mecânico" value={-r.paid} />
-          <div className="flex items-baseline justify-between gap-2 pt-1.5 border-t border-steel-100">
-            <dt className="font-bold text-steel-900">Lucro</dt>
-            <dd className={`font-bold font-display text-base ${r.profit >= 0 ? 'text-signal-600' : 'text-alert-600'}`}>
+          <div className="flex items-baseline justify-between gap-2 pt-1.5 border-t border-ofc-line">
+            <dt className="font-bold text-ofc-text">Lucro</dt>
+            <dd className={`font-bold font-display text-base ${r.profit >= 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
               {fmtBRL(r.profit)}{pct != null && <span className="text-xs font-semibold ml-1">({pct}%)</span>}
             </dd>
           </div>
@@ -386,23 +387,23 @@ function ProfitCard({ r, onCharge }: { r: ProfitRow; onCharge: (jobId: string, n
       <Link to={`/oficina/os/${r.osId}`} className="card block !p-4 hover:ring-brand-200 transition min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-sm font-bold text-steel-900 truncate">
+            <div className="text-sm font-bold text-ofc-text truncate">
               OS {r.osNumber != null ? String(r.osNumber).padStart(4, '0') : '—'} · {r.car}
             </div>
-            <div className="text-xs text-steel-500 truncate">
+            <div className="text-xs text-ofc-text-3 truncate">
               {[r.customer, r.mechanics.join(', '), new Date(r.date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })].filter(Boolean).join(' · ')}
             </div>
           </div>
-          {r.whole && <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-brand-700 bg-brand-50 rounded-full px-2 py-0.5">OS inteira</span>}
+          {r.whole && <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-ofc-info bg-ofc-primary-soft rounded-full px-2 py-0.5">OS inteira</span>}
         </div>
-        <div className="text-[13px] text-steel-700 mt-1.5 line-clamp-2">{r.services.join(' + ')}</div>
+        <div className="text-[13px] text-ofc-text-2 mt-1.5 line-clamp-2">{r.services.join(' + ')}</div>
         {r.noParts.length > 0 && (
-          <div className="mt-2 text-[11px] font-semibold text-pending-800 bg-pending-50 rounded-lg px-2.5 py-1.5">
-            ⚠️ {r.noParts.join(', ')}: leva peça, mas nenhuma peça foi lançada. Custo estimado; lance as peças com custo na OS.
+          <div className="mt-2 text-[11px] font-semibold text-ofc-warning bg-ofc-warning-soft rounded-lg px-2.5 py-1.5">
+            {r.noParts.join(', ')}: leva peça, mas nenhuma peça foi lançada. Custo estimado; lance as peças com custo na OS.
           </div>
         )}
 
-        <dl className="mt-3 pt-3 border-t border-steel-100 space-y-1 text-sm tabular-nums">
+        <dl className="mt-3 pt-3 border-t border-ofc-line space-y-1 text-sm tabular-nums">
           <Money label="Cobrado do cliente" value={r.charged}
             sub={r.parts > 0 ? `mão de obra ${fmtBRL(r.labor)} + peças ${fmtBRL(r.parts)}` : undefined} />
           {(r.parts > 0 || r.noParts.length > 0) && (
@@ -412,9 +413,9 @@ function ProfitCard({ r, onCharge }: { r: ProfitRow; onCharge: (jobId: string, n
                 : 'estimado'} />
           )}
           <Money label="Pago ao mecânico" value={-r.paid} />
-          <div className="flex items-baseline justify-between gap-2 pt-1.5 border-t border-steel-100">
-            <dt className="font-bold text-steel-900">Lucro</dt>
-            <dd className={`font-bold font-display text-base ${r.profit >= 0 ? 'text-signal-600' : 'text-alert-600'}`}>
+          <div className="flex items-baseline justify-between gap-2 pt-1.5 border-t border-ofc-line">
+            <dt className="font-bold text-ofc-text">Lucro</dt>
+            <dd className={`font-bold font-display text-base ${r.profit >= 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
               {fmtBRL(r.profit)}{pct != null && <span className="text-xs font-semibold ml-1">({pct}%)</span>}
             </dd>
           </div>
@@ -439,9 +440,9 @@ function EstimateBar({ estPct, onChange, real, costReal, costEst, noParts, missi
   return (
     <div className="card !p-3.5 mb-3 space-y-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex-1 min-w-[180px] text-sm text-steel-700">
+        <div className="flex-1 min-w-[180px] text-sm text-ofc-text-2">
           Peça sem custo lançado entra como <strong>{estPct}% do preço</strong>
-          {estPct === DEFAULT_EST_PCT && <span className="text-steel-400"> (padrão)</span>}
+          {estPct === DEFAULT_EST_PCT && <span className="text-ofc-text-3"> (padrão)</span>}
         </div>
         {editing ? (
           <div className="flex items-center gap-1.5">
@@ -449,24 +450,24 @@ function EstimateBar({ estPct, onChange, real, costReal, costEst, noParts, missi
               <input type="number" inputMode="numeric" min={1} max={100} value={draft} autoFocus
                 onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }}
                 className="input !w-24 !h-11 !pr-7 text-right" />
-              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-steel-400 text-sm">%</span>
+              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">%</span>
             </div>
-            <button type="button" onClick={save} className="h-11 px-4 rounded-xl bg-steel-900 text-white text-sm font-bold">Salvar</button>
+            <button type="button" onClick={save} className="h-11 px-4 rounded-ofc bg-ofc-navy text-white text-sm font-bold">Salvar</button>
           </div>
         ) : (
           <button type="button" onClick={() => setEditing(true)}
-            className="h-11 px-4 rounded-xl border border-steel-200 bg-white text-sm font-semibold text-steel-700 hover:bg-steel-50">
+            className="h-11 px-4 rounded-ofc border border-ofc-line bg-ofc-surface text-sm font-semibold text-ofc-text-2 hover:bg-ofc-muted/60">
             Editar %
           </button>
         )}
       </div>
 
       {real && real.pct !== estPct && (
-        <div className="flex flex-wrap items-center gap-2 text-[12px] text-steel-600 bg-signal-50 rounded-lg px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 text-[12px] text-ofc-text-2 bg-ofc-success-soft rounded-lg px-3 py-2">
           <span className="flex-1 min-w-[180px]">
             Nas {real.count} peças com custo lançado, o custo médio é <strong>{real.pct}% do preço</strong>.
           </span>
-          <button type="button" onClick={() => onChange(real.pct)} className="h-9 px-3 rounded-lg bg-signal-600 text-white text-xs font-bold">
+          <button type="button" onClick={() => onChange(real.pct)} className="h-9 px-3 rounded-lg bg-ofc-success text-white text-xs font-bold">
             Usar {real.pct}%
           </button>
         </div>
@@ -474,14 +475,14 @@ function EstimateBar({ estPct, onChange, real, costReal, costEst, noParts, missi
 
       {total > 0 && (
         <div>
-          <div className="flex justify-between text-[11px] text-steel-500 mb-1">
+          <div className="flex justify-between text-[11px] text-ofc-text-3 mb-1">
             <span>Custo das peças: {fmtBRL(costReal)} lançado</span>
             <span>{fmtBRL(costEst)} estimado</span>
           </div>
-          <div className="h-2 rounded-full bg-pending-200 overflow-hidden">
-            <div className="h-full bg-signal-500" style={{ width: `${realShare ?? 0}%` }} />
+          <div className="h-2 rounded-full bg-ofc-warning-soft overflow-hidden">
+            <div className="h-full bg-ofc-success" style={{ width: `${realShare ?? 0}%` }} />
           </div>
-          <p className="text-[11px] text-steel-400 mt-1">
+          <p className="text-[11px] text-ofc-text-3 mt-1">
             {realShare === 100 ? 'Todo o custo vem das peças lançadas: lucro real.'
               : `${realShare}% do custo é real. ${noParts > 0 ? `${plural(noParts, 'serviço leva peça', 'serviços levam peça')} sem peça lançada. ` : ''}${missingCost ? 'Tem peça sem custo. ' : ''}Lance as peças com custo na OS (“+ detalhar peça”) e o estimado vai sumindo.`}
           </p>
@@ -494,28 +495,28 @@ function EstimateBar({ estPct, onChange, real, costReal, costEst, noParts, missi
 function Money({ label, value, sub, warn = false }: { label: string; value: number; sub?: string; warn?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-2">
-      <dt className="text-steel-600 min-w-0">
+      <dt className="text-ofc-text-2 min-w-0">
         {label}
-        {sub && <span className={`block text-[11px] ${warn ? 'text-pending-700' : 'text-steel-400'}`}>{sub}</span>}
+        {sub && <span className={`block text-[11px] ${warn ? 'text-ofc-warning' : 'text-ofc-text-3'}`}>{sub}</span>}
       </dt>
-      <dd className="font-semibold text-steel-900 shrink-0">{value < 0 ? `− ${fmtBRL(-value)}` : fmtBRL(value)}</dd>
+      <dd className="font-semibold text-ofc-text shrink-0">{value < 0 ? `− ${fmtBRL(-value)}` : fmtBRL(value)}</dd>
     </div>
   );
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-[11px] font-bold text-steel-500 uppercase tracking-widest mb-2">{children}</h2>;
+  return <h2 className="text-[11px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">{children}</h2>;
 }
 
 function Kpi({ label, value, note, highlight = false, tone }: {
   label: string; value: string; note?: string; highlight?: boolean; tone?: 'good' | 'bad';
 }) {
   return (
-    <div className={`card min-w-0 ${highlight ? '!bg-steel-900 text-white' : ''}`}>
-      <div className={`text-[10px] font-bold uppercase tracking-widest ${highlight ? 'text-steel-400' : 'text-steel-500'}`}>{label}</div>
+    <div className={`card min-w-0 ${highlight ? '!bg-ofc-navy text-white' : ''}`}>
+      <div className={`text-[10px] font-bold uppercase tracking-widest ${highlight ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>{label}</div>
       <div className={`text-xl lg:text-2xl font-bold font-display mt-1 tabular-nums break-words ${
-        tone === 'good' ? 'text-signal-600' : tone === 'bad' ? 'text-alert-600' : ''}`}>{value}</div>
-      {note && <div className={`text-[11px] mt-1 leading-snug ${highlight ? 'text-steel-400' : 'text-steel-400'}`}>{note}</div>}
+        tone === 'good' ? 'text-ofc-success' : tone === 'bad' ? 'text-ofc-danger' : ''}`}>{value}</div>
+      {note && <div className={`text-[11px] mt-1 leading-snug ${highlight ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>{note}</div>}
     </div>
   );
 }
@@ -523,8 +524,8 @@ function Kpi({ label, value, note, highlight = false, tone }: {
 function Now({ n, label, warn = false }: { n: number; label: string; warn?: boolean }) {
   return (
     <div className="px-1 min-w-0">
-      <div className={`text-xl font-bold font-display tabular-nums ${warn ? 'text-brand-600' : n ? 'text-steel-900' : 'text-steel-300'}`}>{n}</div>
-      <div className="text-[10px] text-steel-500 leading-tight">{label}</div>
+      <div className={`text-xl font-bold font-display tabular-nums ${warn ? 'text-ofc-info' : n ? 'text-ofc-text' : 'text-ofc-text-3'}`}>{n}</div>
+      <div className="text-[10px] text-ofc-text-3 leading-tight">{label}</div>
     </div>
   );
 }

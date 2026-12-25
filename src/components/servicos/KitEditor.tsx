@@ -1,3 +1,4 @@
+import { X as LcX } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -88,27 +89,27 @@ export function PartSearch({ parts, model, like, placeholder, autoFocus, onPick,
           else if (e.key === 'Escape') onCancel?.();
         }} />
       {show && (
-        <ul className="absolute z-20 left-0 right-0 mt-1 max-h-80 overflow-y-auto rounded-xl border border-steel-200 bg-white shadow-lg">
-          {!ws.length && <li className="px-3 pt-2 pb-1 text-xs font-semibold text-steel-500">Do mesmo tipo ({seed.length}) · digite para buscar outras</li>}
+        <ul className="absolute z-20 left-0 right-0 mt-1 max-h-80 overflow-y-auto rounded-ofc border border-ofc-line bg-ofc-surface shadow-ofc-pop">
+          {!ws.length && <li className="px-3 pt-2 pb-1 text-xs font-semibold text-ofc-text-3">Do mesmo tipo ({seed.length}) · digite para buscar outras</li>}
           {results.map((p, i) => (
             <li key={p.id}>
               <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => pick(p)}
-                className={`w-full px-3 py-2 text-left text-sm flex items-center justify-between gap-3 ${i === hi ? 'bg-brand-50' : 'hover:bg-steel-50'}`}>
+                className={`w-full px-3 py-2 text-left text-sm flex items-center justify-between gap-3 ${i === hi ? 'bg-ofc-primary-soft' : 'hover:bg-ofc-muted/60'}`}>
                 <span className="min-w-0">
-                  <span className="block font-medium text-steel-900 truncate">{p.name}</span>
-                  <span className="block text-xs text-steel-500">{[p.code ? `cód. ${p.code}` : null, `${Number(p.stock_qty ?? 0)} em estoque`].filter(Boolean).join(' · ')}</span>
+                  <span className="block font-medium text-ofc-text truncate">{p.name}</span>
+                  <span className="block text-xs text-ofc-text-3">{[p.code ? `cód. ${p.code}` : null, `${Number(p.stock_qty ?? 0)} em estoque`].filter(Boolean).join(' · ')}</span>
                 </span>
-                {p.cost != null && <span className="shrink-0 text-xs text-steel-500">custo {fmtBRL(Number(p.cost))}</span>}
+                {p.cost != null && <span className="shrink-0 text-xs text-ofc-text-3">custo {fmtBRL(Number(p.cost))}</span>}
               </button>
             </li>
           ))}
-          {ws.length > 0 && !results.length && <li className="px-3 py-2 text-sm text-steel-500">Nenhuma peça no cadastro com “{q.trim()}”.</li>}
+          {ws.length > 0 && !results.length && <li className="px-3 py-2 text-sm text-ofc-text-3">Nenhuma peça no cadastro com “{q.trim()}”.</li>}
           {onNew && ws.length > 0 && (
-            <li className="border-t border-steel-100">
+            <li className="border-t border-ofc-line">
               <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { onNew(q.trim()); setQ(''); }}
-                className="w-full px-3 py-2.5 text-left text-sm text-brand-700 font-semibold hover:bg-brand-50">
-                ＋ Cadastrar “{q.trim()}” como peça nova
-                <span className="block text-xs font-normal text-steel-500">Não achou? Cadastra com custo e categoria e já entra no kit</span>
+                className="w-full px-3 py-2.5 text-left text-sm text-ofc-info font-semibold hover:bg-ofc-primary-soft">
+                + Cadastrar “{q.trim()}” como peça nova
+                <span className="block text-xs font-normal text-ofc-text-3">Não achou? Cadastra com custo e categoria e já entra no kit</span>
               </button>
             </li>
           )}
@@ -131,13 +132,13 @@ export function KitMoney({ items, parts, servicePrice }: {
   const margin = price - cost;
   const pct = price > 0 ? (margin / price) * 100 : null;
   return (
-    <span className="text-xs text-steel-500 tabular-nums">
-      custo <strong className="text-steel-800">{fmtBRL(cost)}</strong>
+    <span className="text-xs text-ofc-text-3 tabular-nums">
+      custo <strong className="text-ofc-text">{fmtBRL(cost)}</strong>
       {price > 0 ? <>
         {' · '}serviço {fmtBRL(price)}{' · '}margem{' '}
-        <strong className={margin < 0 ? 'text-red-600' : 'text-signal-700'}>{fmtBRL(margin)}{pct != null ? ` (${pct.toFixed(0)}%)` : ''}</strong>
-      </> : <> · <span className="text-steel-400">serviço sem preço na tabela</span></>}
-      {missing > 0 && <span className="text-pending-700"> · {missing} peça{missing === 1 ? '' : 's'} sem custo</span>}
+        <strong className={margin < 0 ? 'text-red-600' : 'text-ofc-success'}>{fmtBRL(margin)}{pct != null ? ` (${pct.toFixed(0)}%)` : ''}</strong>
+      </> : <> · <span className="text-ofc-text-3">serviço sem preço na tabela</span></>}
+      {missing > 0 && <span className="text-ofc-warning"> · {missing} peça{missing === 1 ? '' : 's'} sem custo</span>}
     </span>
   );
 }
@@ -243,20 +244,20 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
     })));
     setSaving(false);
     if (error) return toast.error('Não foi possível criar o kit: ' + error.message);
-    toast.success('Kit criado ✓');
+    toast.success('Kit criado');
     onSaved();
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/50 flex items-end md:items-center justify-center md:p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-ofc-navy/50 flex items-end md:items-center justify-center md:p-6" onClick={onClose}>
       <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Novo kit"
-        className="bg-white w-full md:max-w-xl max-h-[94vh] rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col">
-        <div className="px-5 py-4 border-b border-steel-100 flex items-center justify-between">
+        className="bg-ofc-surface w-full md:max-w-xl max-h-[94vh] rounded-t-2xl md:rounded-ofc-card shadow-ofc-pop flex flex-col">
+        <div className="px-5 py-4 border-b border-ofc-line flex items-center justify-between">
           <div>
-            <h3 className="font-bold text-lg text-steel-900">Novo kit</h3>
-            <p className="text-xs text-steel-500">As peças que o serviço leva neste carro. Na OS, entram com um toque.</p>
+            <h3 className="font-bold text-lg text-ofc-text">Novo kit</h3>
+            <p className="text-xs text-ofc-text-3">As peças que o serviço leva neste carro. Na OS, entram com um toque.</p>
           </div>
-          <button type="button" onClick={onClose} className="h-11 w-11 rounded-xl grid place-items-center text-steel-500 hover:bg-steel-100" aria-label="Fechar">✕</button>
+          <button type="button" onClick={onClose} className="h-11 w-11 rounded-ofc grid place-items-center text-ofc-text-3 hover:bg-ofc-muted" aria-label="Fechar"><LcX className="w-4 h-4" aria-hidden /></button>
         </div>
 
         <div className="px-5 py-4 space-y-4 overflow-y-auto">
@@ -270,7 +271,7 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
             </div>
             <div>
               <label className="label" htmlFor="kit-svc">Serviço</label>
-              <select id="kit-svc" className="input disabled:bg-steel-50 disabled:text-steel-400" value={svc} disabled={!svcCat} onChange={e => setSvc(e.target.value)}>
+              <select id="kit-svc" className="input disabled:bg-ofc-muted/60 disabled:text-ofc-text-3" value={svc} disabled={!svcCat} onChange={e => setSvc(e.target.value)}>
                 <option value="">{svcCat ? 'Escolha o serviço…' : 'Escolha a categoria antes'}</option>
                 {services.filter(s => (s.category ?? 'Outro') === svcCat).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
@@ -280,7 +281,7 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
           <div>
             <div className="flex items-center justify-between">
               <span className="label !mb-0">Carro</span>
-              <label className="text-xs text-steel-600 flex items-center gap-1.5">
+              <label className="text-xs text-ofc-text-2 flex items-center gap-1.5">
                 <input type="checkbox" checked={anyCar} onChange={e => setAnyCar(e.target.checked)} /> Serve em qualquer carro
               </label>
             </div>
@@ -288,10 +289,10 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
               <div className="space-y-2 mt-1.5">
                 <input className="input uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal" placeholder="Placa (opcional) — preenche marca e modelo" value={plate}
                   maxLength={8} onChange={e => setPlate(e.target.value)} aria-label="Placa" />
-                {plateMsg && <p className={`text-xs ${plateMsg.ok ? 'text-steel-600' : 'text-pending-700'}`}>{plateMsg.text}</p>}
+                {plateMsg && <p className={`text-xs ${plateMsg.ok ? 'text-ofc-text-2' : 'text-ofc-warning'}`}>{plateMsg.text}</p>}
                 {askPaid && (
-                  <div className="rounded-xl border border-pending-200 bg-pending-50 px-3 py-2.5">
-                    <p className="text-sm text-steel-800">Esta placa não está no sistema. Consultar na Simples? <span className="text-steel-500">(consulta paga)</span></p>
+                  <div className="rounded-ofc border border-ofc-warning/30 bg-ofc-warning-soft px-3 py-2.5">
+                    <p className="text-sm text-ofc-text">Esta placa não está no sistema. Consultar na Simples? <span className="text-ofc-text-3">(consulta paga)</span></p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       <button type="button" className="btn-primary !py-1.5 text-sm" onClick={() => { setAskPaid(false); query(plateNorm(plate), true); }}>Consultar</button>
                       <button type="button" className="btn-secondary !py-1.5 text-sm" onClick={() => { setAskPaid(false); setPlateMsg({ ok: true, text: 'Escolha a marca e o modelo abaixo.' }); }}>Digitar o carro</button>
@@ -307,10 +308,10 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
                   {otherModel ? (
                     <div className="flex gap-1">
                       <input className="input flex-1 min-w-0" placeholder="Modelo" value={model} onChange={e => setModel(e.target.value)} aria-label="Modelo" autoFocus />
-                      <button type="button" className="px-2 text-xs text-steel-500 hover:underline" onClick={() => { setOtherModel(false); setModel(''); }}>lista</button>
+                      <button type="button" className="px-2 text-xs text-ofc-text-3 hover:underline" onClick={() => { setOtherModel(false); setModel(''); }}>lista</button>
                     </div>
                   ) : (
-                    <select className="input disabled:bg-steel-50 disabled:text-steel-400" value={model} disabled={!make} aria-label="Modelo"
+                    <select className="input disabled:bg-ofc-muted/60 disabled:text-ofc-text-3" value={model} disabled={!make} aria-label="Modelo"
                       onChange={e => { if (e.target.value === '__outro') { setOtherModel(true); setModel(''); } else setModel(e.target.value); }}>
                       <option value="">{make ? 'Modelo…' : 'Escolha a marca antes'}</option>
                       {modelList.map(m => <option key={m} value={m}>{m}</option>)}
@@ -326,7 +327,7 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
                   <input className="input" placeholder="Ano de" inputMode="numeric" value={yFrom} onChange={e => setYFrom(e.target.value)} aria-label="Ano de (opcional)" />
                   <input className="input" placeholder="Ano até" inputMode="numeric" value={yTo} onChange={e => setYTo(e.target.value)} aria-label="Ano até (opcional)" />
                 </div>
-                <p className="text-[11px] text-steel-500">Motor e anos são opcionais: use só quando as peças mudam (ex.: correia do 1.0 é diferente da do 1.6).</p>
+                <p className="text-[11px] text-ofc-text-3">Motor e anos são opcionais: use só quando as peças mudam (ex.: correia do 1.0 é diferente da do 1.6).</p>
               </div>
             )}
           </div>
@@ -342,13 +343,13 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
                       <input className="input !py-1.5 text-sm w-16 text-center shrink-0" value={l.quantity} aria-label="Quantidade"
                         onChange={e => setList(xs => xs.map((x, j) => j === i ? { ...x, quantity: e.target.value } : x))} />
                       <span className="flex-1 min-w-0 text-sm">
-                        <span className="block truncate text-steel-900">{l.description}</span>
-                        <span className={`block text-[11px] ${l.part_id ? 'text-steel-500' : 'text-pending-700'}`}>
+                        <span className="block truncate text-ofc-text">{l.description}</span>
+                        <span className={`block text-[11px] ${l.part_id ? 'text-ofc-text-3' : 'text-ofc-warning'}`}>
                           {l.part_id ? (cp?.cost != null ? `custo ${fmtBRL(Number(cp.cost))}` : 'do cadastro') : 'sem cadastro'}
                         </span>
                       </span>
-                      <button type="button" className="h-9 w-9 text-steel-400 hover:text-red-600" aria-label="Tirar a peça"
-                        onClick={() => setList(xs => xs.filter((_, j) => j !== i))}>✕</button>
+                      <button type="button" className="h-9 w-9 text-ofc-text-3 hover:text-red-600" aria-label="Tirar a peça"
+                        onClick={() => setList(xs => xs.filter((_, j) => j !== i))}><LcX className="w-4 h-4" aria-hidden /></button>
                     </div>
                   );
                 })}
@@ -371,7 +372,7 @@ export function NewKitModal({ wid, parts, onClose, onSaved }: {
             onSaved={p => { setExtra(x => [...x, p]); add({ part_id: p.id, description: p.name, quantity: '1' }); setNewName(null); }} />
         )}
 
-        <div className="px-5 py-3 border-t border-steel-100 flex justify-end gap-2">
+        <div className="px-5 py-3 border-t border-ofc-line flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={onClose}>Cancelar</button>
           <button type="button" className="btn-primary" disabled={saving} onClick={save}>{saving ? 'Salvando…' : 'Criar kit'}</button>
         </div>

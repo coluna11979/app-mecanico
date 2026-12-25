@@ -331,7 +331,7 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-ofc-ca
                       return (
                         <button key={l.id} type="button" onClick={() => toggleService(r, l.id)} aria-pressed={on}
                           className={`min-h-[36px] text-xs font-semibold px-3 rounded-ofc border transition ${
-                            on ? 'bg-ofc-navy text-white border-ofc-line-strong' : other ? 'bg-white text-ofc-text-3 border-ofc-line' : 'bg-white text-ofc-text border-ofc-line-strong'}`}>
+                            on ? 'bg-ofc-navy text-white border-ofc-line-strong' : other ? 'bg-ofc-surface text-ofc-text-3 border-ofc-line' : 'bg-ofc-surface text-ofc-text border-ofc-line-strong'}`}>
                           {on && <Check className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{l.description} · {brl(amt(l))}
                         </button>
                       );
@@ -351,7 +351,7 @@ export function OsCommission({ c, team, assign, className = 'mt-4 rounded-ofc-ca
                   <button key={m.key} type="button"
                     onClick={() => setRow(r.key, { mode: m.key, amount: m.key === 'fixo' ? moneyStr(c.valueOf(r)) : r.amount })}
                     className={`text-xs font-semibold px-2.5 py-1.5 rounded-ofc border transition ${
-                      r.mode === m.key ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-white text-ofc-text-2 border-ofc-line'}`}>
+                      r.mode === m.key ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                     {m.label}
                   </button>
                 ))}

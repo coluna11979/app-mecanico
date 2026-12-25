@@ -1,3 +1,4 @@
+import { X as LcX } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { fmtBRL } from '@/components/os/osHelpers';
@@ -68,7 +69,7 @@ export default function PriceLookupModal({ wid, showCost, onClose, initialQuery 
           };
         }),
         ...((svc.data ?? []) as { id: string; name: string; price: number; category: string | null }[]).map(s => ({
-          kind: 'service' as const, id: s.id, name: s.name, price: Number(s.price), sub: s.category ? `🔧 ${s.category}` : '🔧 Serviço',
+          kind: 'service' as const, id: s.id, name: s.name, price: Number(s.price), sub: s.category ? `${s.category}` : 'Serviço',
           text: norm(`${s.name} ${s.category ?? ''}`),
         })),
       ]);
@@ -87,55 +88,55 @@ export default function PriceLookupModal({ wid, showCost, onClose, initialQuery 
   }, [hits, q, tab]);
 
   return (
-    <div className="fixed inset-0 z-[90] bg-steel-900/60 flex items-start justify-center px-4 pt-[8vh]" onClick={onClose} role="dialog" aria-modal="true" aria-label="Consultar preço">
-      <div onClick={e => e.stopPropagation()} className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[84vh]">
-        <div className="p-4 border-b border-steel-100 space-y-3">
+    <div className="fixed inset-0 z-[90] bg-ofc-navy/60 flex items-start justify-center px-4 pt-[8vh]" onClick={onClose} role="dialog" aria-modal="true" aria-label="Consultar preço">
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface w-full max-w-2xl rounded-ofc-card shadow-ofc-pop flex flex-col max-h-[84vh]">
+        <div className="p-4 border-b border-ofc-line space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-lg">🏷️ Consultar preço</h2>
-            <button onClick={onClose} className="h-9 w-9 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100" aria-label="Fechar">✕</button>
+            <h2 className="font-bold text-lg">Consultar preço</h2>
+            <button onClick={onClose} className="h-9 w-9 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-muted" aria-label="Fechar"><LcX className="w-4 h-4" aria-hidden /></button>
           </div>
           <input ref={input} className="input" placeholder="Peça, serviço, código, marca ou carro (ex.: pastilha gol, 5w30, GC5008)"
             value={q} onChange={e => setQ(e.target.value)} />
           <div className="flex gap-2">
             {([['tudo', 'Tudo'], ['pecas', 'Peças'], ['servicos', 'Serviços']] as const).map(([k, l]) => (
               <button key={k} onClick={() => setTab(k)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${tab === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>{l}</button>
+                className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${tab === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>{l}</button>
             ))}
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
           {hits === null ? (
-            <div className="p-8 text-center text-sm text-steel-500">Carregando o cadastro…</div>
+            <div className="p-8 text-center text-sm text-ofc-text-3">Carregando o cadastro…</div>
           ) : !q.trim() ? (
-            <div className="p-8 text-center text-sm text-steel-500">Digite o nome, o código ou o carro.</div>
+            <div className="p-8 text-center text-sm text-ofc-text-3">Digite o nome, o código ou o carro.</div>
           ) : list.length === 0 ? (
-            <div className="p-8 text-center text-sm text-steel-500">Nada encontrado. Tente outra palavra.</div>
+            <div className="p-8 text-center text-sm text-ofc-text-3">Nada encontrado. Tente outra palavra.</div>
           ) : (
-            <ul className="divide-y divide-steel-100">
+            <ul className="divide-y divide-ofc-line">
               {list.slice(0, MAX).map(h => (
                 <li key={`${h.kind}${h.id}`} className="px-4 py-3 flex items-start gap-3">
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold text-steel-800">{h.name}</div>
-                    {h.sub && <div className="text-[11px] text-steel-500 truncate">{h.sub}</div>}
+                    <div className="text-sm font-semibold text-ofc-text">{h.name}</div>
+                    {h.sub && <div className="text-[11px] text-ofc-text-3 truncate">{h.sub}</div>}
                     {h.kind === 'part' && showCost && (
-                      <div className="text-[11px] text-steel-500 mt-0.5">
+                      <div className="text-[11px] text-ofc-text-3 mt-0.5">
                         custo {fmtBRL(h.cost)} · margem {fmtPct(marginOf(h.cost, h.price))} ·{' '}
-                        <span className={h.inStock ? 'text-signal-700 font-semibold' : 'text-alert-600 font-semibold'}>
+                        <span className={h.inStock ? 'text-ofc-success font-semibold' : 'text-ofc-danger font-semibold'}>
                           {h.inStock ? `estoque ${fmtQty(h.stock)} ${h.unit}` : 'sem estoque'}
                         </span>
-                        {' · '}{h.lastBuy ? <>última compra <strong className="text-steel-700">{fmtDate(h.lastBuy)}</strong></> : 'nunca comprada'}
+                        {' · '}{h.lastBuy ? <>última compra <strong className="text-ofc-text-2">{fmtDate(h.lastBuy)}</strong></> : 'nunca comprada'}
                       </div>
                     )}
-                    {h.kind === 'part' && !showCost && !h.inStock && <div className="text-[11px] text-alert-600 font-semibold mt-0.5">sem estoque</div>}
+                    {h.kind === 'part' && !showCost && !h.inStock && <div className="text-[11px] text-ofc-danger font-semibold mt-0.5">sem estoque</div>}
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-base font-bold text-steel-900">{fmtBRL(h.price)}</div>
-                    {h.kind === 'part' && <div className="text-[10px] text-steel-400">por {h.unit}</div>}
+                    <div className="text-base font-bold text-ofc-text">{fmtBRL(h.price)}</div>
+                    {h.kind === 'part' && <div className="text-[10px] text-ofc-text-3">por {h.unit}</div>}
                   </div>
                 </li>
               ))}
               {list.length > MAX && (
-                <li className="px-4 py-3 text-center text-xs text-steel-500">Mostrando {MAX} de {list.length}. Digite mais uma palavra para refinar.</li>
+                <li className="px-4 py-3 text-center text-xs text-ofc-text-3">Mostrando {MAX} de {list.length}. Digite mais uma palavra para refinar.</li>
               )}
             </ul>
           )}

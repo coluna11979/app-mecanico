@@ -1,3 +1,5 @@
+import { Wrench as LcWrench } from 'lucide-react';
+import { MessageCircle as LcMessageCircle } from 'lucide-react';
 import { useEffect, useState, useRef, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -132,35 +134,35 @@ export default function WorkshopMensagens() {
     in_progress: 'Em serviço', completed: 'Concluído', cancelled: 'Cancelado',
   };
   const statusColor: Record<string, string> = {
-    open: 'text-pending-600', assigned: 'text-brand-500',
-    in_progress: 'text-signal-600', completed: 'text-steel-400', cancelled: 'text-steel-400',
+    open: 'text-ofc-warning', assigned: 'text-ofc-info',
+    in_progress: 'text-ofc-success', completed: 'text-ofc-text-3', cancelled: 'text-ofc-text-3',
   };
 
   return (
     <WorkshopLayout>
-      <div className="flex flex-col" style={{ height: 'calc(100dvh - 56px - 32px)' }}>
+      <div className="ofc-os flex flex-col" style={{ height: 'calc(100dvh - 56px - 32px)' }}>
         <h1 className="text-2xl font-bold tracking-tight mb-4 lg:mb-0 shrink-0 lg:hidden">
-          💬 Mensagens
+          Mensagens
         </h1>
 
-        <div className="flex-1 min-h-0 flex rounded-2xl overflow-hidden border border-steel-200 bg-white shadow-card">
+        <div className="flex-1 min-h-0 flex rounded-ofc-card overflow-hidden border border-ofc-line bg-ofc-surface shadow-card">
 
           {/* ── Lista de conversas ── */}
           <div className={`
-            w-full lg:w-80 xl:w-96 shrink-0 border-r border-steel-100 flex flex-col
+            w-full lg:w-80 xl:w-96 shrink-0 border-r border-ofc-line flex flex-col
             ${mobileView === 'chat' ? 'hidden lg:flex' : 'flex'}
           `}>
-            <div className="px-4 py-3 border-b border-steel-100 flex items-center justify-between">
-              <span className="font-bold text-steel-800">Conversas</span>
-              <span className="text-xs text-steel-400">{jobs.length} jobs</span>
+            <div className="px-4 py-3 border-b border-ofc-line flex items-center justify-between">
+              <span className="font-bold text-ofc-text">Conversas</span>
+              <span className="text-xs text-ofc-text-3">{jobs.length} jobs</span>
             </div>
 
-            <div className="flex-1 overflow-y-auto divide-y divide-steel-50">
+            <div className="flex-1 overflow-y-auto divide-y divide-ofc-line">
               {jobs.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-full text-center px-6 py-12">
-                  <div className="text-4xl mb-3">💬</div>
-                  <p className="font-semibold text-steel-700">Nenhuma conversa ainda</p>
-                  <p className="text-sm text-steel-400 mt-1">
+                  <LcMessageCircle className="w-9 h-9 mb-3 mx-auto text-ofc-text-2" aria-hidden />
+                  <p className="font-semibold text-ofc-text-2">Nenhuma conversa ainda</p>
+                  <p className="text-sm text-ofc-text-3 mt-1">
                     Quando um mecânico enviar mensagem, aparecerá aqui.
                   </p>
                   <button
@@ -181,35 +183,35 @@ export default function WorkshopMensagens() {
                     key={j.id}
                     onClick={() => selectJob(j)}
                     className={`w-full text-left px-4 py-3.5 transition-colors ${
-                      isSelected ? 'bg-brand-50' : 'hover:bg-steel-50'
+                      isSelected ? 'bg-ofc-primary-soft' : 'hover:bg-ofc-muted/60'
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       {/* Avatar */}
-                      <div className="h-10 w-10 rounded-full bg-brand-500/10 grid place-items-center shrink-0 text-lg">
-                        🔧
+                      <div className="h-10 w-10 rounded-full bg-ofc-primary/10 grid place-items-center shrink-0 text-lg">
+                        <LcWrench className="w-5 h-5 text-ofc-text-2" aria-hidden />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-sm text-steel-900 truncate">{j.title}</span>
+                          <span className="font-semibold text-sm text-ofc-text truncate">{j.title}</span>
                           {j.last_message && (
-                            <span className="text-[10px] text-steel-400 shrink-0">
+                            <span className="text-[10px] text-ofc-text-3 shrink-0">
                               {new Date(j.last_message.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           )}
                         </div>
-                        <div className={`text-[11px] font-medium mt-0.5 ${statusColor[j.status] ?? 'text-steel-400'}`}>
+                        <div className={`text-[11px] font-medium mt-0.5 ${statusColor[j.status] ?? 'text-ofc-text-3'}`}>
                           {statusLabel[j.status] ?? j.status}
                           {j.mechanic_profile?.full_name && (
-                            <span className="text-steel-400 font-normal"> · {j.mechanic_profile.full_name}</span>
+                            <span className="text-ofc-text-3 font-normal"> · {j.mechanic_profile.full_name}</span>
                           )}
                         </div>
                         {hasMsg ? (
-                          <p className="text-xs text-steel-500 mt-0.5 truncate">
+                          <p className="text-xs text-ofc-text-3 mt-0.5 truncate">
                             {isMe ? 'Você: ' : ''}{j.last_message!.content}
                           </p>
                         ) : (
-                          <p className="text-xs text-steel-300 mt-0.5 italic">Sem mensagens ainda</p>
+                          <p className="text-xs text-ofc-text-3 mt-0.5 italic">Sem mensagens ainda</p>
                         )}
                       </div>
                     </div>
@@ -227,29 +229,29 @@ export default function WorkshopMensagens() {
             {!selected ? (
               /* Estado vazio desktop */
               <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-                <div className="text-6xl mb-4">💬</div>
-                <p className="text-xl font-bold text-steel-700">Selecione uma conversa</p>
-                <p className="text-sm text-steel-400 mt-2">
+                <LcMessageCircle className="w-12 h-12 mb-4 mx-auto text-ofc-text-2" aria-hidden />
+                <p className="text-xl font-bold text-ofc-text-2">Selecione uma conversa</p>
+                <p className="text-sm text-ofc-text-3 mt-2">
                   Escolha um job ao lado para ver e responder as mensagens.
                 </p>
               </div>
             ) : (
               <>
                 {/* Header do chat */}
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-steel-100 bg-white shrink-0">
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-ofc-line bg-ofc-surface shrink-0">
                   {/* Voltar (mobile) */}
                   <button
                     onClick={() => setMobileView('list')}
-                    className="lg:hidden h-8 w-8 rounded-lg bg-steel-100 grid place-items-center text-steel-600 mr-1"
+                    className="lg:hidden h-8 w-8 rounded-lg bg-ofc-muted grid place-items-center text-ofc-text-2 mr-1"
                   >
                     ←
                   </button>
-                  <div className="h-10 w-10 rounded-full bg-brand-500/10 grid place-items-center text-lg shrink-0">
-                    🔧
+                  <div className="h-10 w-10 rounded-full bg-ofc-primary/10 grid place-items-center text-lg shrink-0">
+                    <LcWrench className="w-5 h-5 text-ofc-text-2" aria-hidden />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-steel-900 truncate">{selected.title}</p>
-                    <p className="text-xs text-steel-500">
+                    <p className="font-bold text-ofc-text truncate">{selected.title}</p>
+                    <p className="text-xs text-ofc-text-3">
                       {selected.mechanic_profile?.full_name
                         ? `Mecânico: ${selected.mechanic_profile.full_name}`
                         : 'Aguardando mecânico'}
@@ -268,9 +270,9 @@ export default function WorkshopMensagens() {
                 </div>
 
                 {/* Mensagens */}
-                <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 bg-steel-50/40">
+                <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 bg-ofc-muted/60">
                   {messages.length === 0 && (
-                    <div className="text-center text-sm text-steel-400 py-10">
+                    <div className="text-center text-sm text-ofc-text-3 py-10">
                       Nenhuma mensagem ainda.<br />
                       <span className="text-xs">Diga olá para o mecânico!</span>
                     </div>
@@ -279,13 +281,13 @@ export default function WorkshopMensagens() {
                     const isMe = m.sender_id === user?.id;
                     return (
                       <div key={m.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[75%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
+                        <div className={`max-w-[75%] rounded-ofc-card px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
                           isMe
-                            ? 'bg-brand-500 text-white rounded-br-none'
-                            : 'bg-white text-steel-800 rounded-bl-none border border-steel-100'
+                            ? 'bg-ofc-primary text-ofc-on-primary rounded-br-none'
+                            : 'bg-ofc-surface text-ofc-text rounded-bl-none border border-ofc-line'
                         }`}>
                           <p>{m.content}</p>
-                          <p className={`text-[10px] mt-1 ${isMe ? 'text-white/60 text-right' : 'text-steel-400'}`}>
+                          <p className={`text-[10px] mt-1 ${isMe ? 'text-white/60 text-right' : 'text-ofc-text-3'}`}>
                             {new Date(m.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                           </p>
                         </div>
@@ -296,7 +298,7 @@ export default function WorkshopMensagens() {
                 </div>
 
                 {/* Input */}
-                <form onSubmit={send} className="flex gap-2 p-3 border-t border-steel-100 bg-white shrink-0">
+                <form onSubmit={send} className="flex gap-2 p-3 border-t border-ofc-line bg-ofc-surface shrink-0">
                   <input
                     className="input flex-1 !py-2.5 text-sm"
                     placeholder="Digite uma mensagem…"

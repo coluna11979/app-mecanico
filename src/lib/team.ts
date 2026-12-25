@@ -1,3 +1,5 @@
+import { Baby as LcBaby, Clock as LcClock, Hospital as LcHospital, NotebookPen as LcNotebookPen, Palmtree as LcPalmtree, Stethoscope as LcStethoscope } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { EmploymentType, TeamStatus } from '@/types/database';
 
 /** Funções da oficina (quem põe a mão no carro) */
@@ -149,13 +151,13 @@ export type Absence = {
   started_on: string; expected_return: string | null; returned_on: string | null; notes: string | null; created_at: string;
 };
 
-export const ABSENCE_REASONS: Record<AbsenceReason, { label: string; icon: string }> = {
-  vacation: { label: 'Férias',                         icon: '🏖️' },
-  medical:  { label: 'Atestado médico',                icon: '🩺' },
-  inss:     { label: 'Afastamento INSS',               icon: '🏥' },
-  leave:    { label: 'Licença (maternidade/paternidade…)', icon: '👶' },
-  time_off: { label: 'Folga / banco de horas',         icon: '🕒' },
-  other:    { label: 'Outro',                          icon: '📝' },
+export const ABSENCE_REASONS: Record<AbsenceReason, { label: string; icon: LucideIcon }> = {
+  vacation: { label: 'Férias',                         icon: LcPalmtree },
+  medical:  { label: 'Atestado médico',                icon: LcStethoscope },
+  inss:     { label: 'Afastamento INSS',               icon: LcHospital },
+  leave:    { label: 'Licença (maternidade/paternidade…)', icon: LcBaby },
+  time_off: { label: 'Folga / banco de horas',         icon: LcClock },
+  other:    { label: 'Outro',                          icon: LcNotebookPen },
 };
 
 const d0 = (iso: string) => new Date(`${iso}T00:00:00`).getTime();

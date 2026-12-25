@@ -1,3 +1,6 @@
+import type { LucideIcon } from 'lucide-react';
+import { Handshake as LcHandshake, Notebook as LcNotebook, Receipt as LcReceipt, Repeat as LcRepeat } from 'lucide-react';
+import { X as LcX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -18,14 +21,14 @@ const MODE: Record<MoveMode, { title: string; button: string; reasons: string[] 
 
 export function Sheet({ title, onClose, children, footer }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl">
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between gap-3">
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-ofc-card max-h-[94vh] flex flex-col shadow-ofc-pop">
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold truncate">{title}</h2>
-          <button type="button" onClick={onClose} className="h-8 w-8 shrink-0 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100">✕</button>
+          <button type="button" onClick={onClose} className="h-8 w-8 shrink-0 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-muted"><LcX className="w-4 h-4" aria-hidden /></button>
         </div>
         <div className="px-6 py-4 space-y-4 overflow-y-auto">{children}</div>
-        {footer && <div className="px-6 py-4 border-t border-steel-100 flex justify-end gap-2">{footer}</div>}
+        {footer && <div className="px-6 py-4 border-t border-ofc-line flex justify-end gap-2">{footer}</div>}
       </div>
     </div>
   );
@@ -68,7 +71,7 @@ export function StockMoveModal({ part, mode, canBuy, onClose, onSaved }: {
     const { error } = await supabase.rpc('stock_adjust', { p_part: part.id, p_counted: counted, p_note: note });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success(mode === 'ajuste' ? 'Estoque ajustado ✓' : mode === 'entrada' ? 'Entrada registrada ✓' : 'Saída registrada ✓');
+    toast.success(mode === 'ajuste' ? 'Estoque ajustado' : mode === 'entrada' ? 'Entrada registrada' : 'Saída registrada');
     onSaved();
   }
 
@@ -80,11 +83,11 @@ export function StockMoveModal({ part, mode, canBuy, onClose, onSaved }: {
       </>}>
       <div>
         <div className="text-sm font-semibold">{part.name}</div>
-        <div className="text-xs text-steel-500">Em estoque agora: <strong className={current < 0 ? 'text-alert-600' : 'text-steel-800'}>{fmtQty(current)} {part.unit}</strong></div>
+        <div className="text-xs text-ofc-text-3">Em estoque agora: <strong className={current < 0 ? 'text-ofc-danger' : 'text-ofc-text'}>{fmtQty(current)} {part.unit}</strong></div>
       </div>
 
       {mode !== 'ajuste' && (
-        <div className="rounded-xl bg-pending-50 border border-pending-100 px-3 py-2 text-xs text-pending-800">
+        <div className="rounded-ofc bg-ofc-warning-soft border border-ofc-warning/30 px-3 py-2 text-xs text-ofc-warning">
           {mode === 'entrada'
             ? <>Entrada manual <strong>não substitui a nota de compra</strong> e <strong>não gera conta a pagar</strong> nem muda o custo.
                 {canBuy && <> Comprou do fornecedor? <Link to={`/oficina/compras/nova?peca=${part.id}${part.supplier_id ? `&fornecedor=${part.supplier_id}` : ''}`} className="font-semibold underline">Lance a nota</Link>.</>}</>
@@ -95,7 +98,7 @@ export function StockMoveModal({ part, mode, canBuy, onClose, onSaved }: {
       <div>
         <label className="label">{mode === 'ajuste' ? `Quantas ${part.unit} existem na prateleira?` : `Quantidade (${part.unit})`}</label>
         <input className="input text-right text-lg" inputMode="decimal" autoFocus value={n} onChange={e => setN(e.target.value)} />
-        {valid && <p className="text-[11px] text-steel-500 mt-1">Estoque passa de {fmtQty(current)} para <strong className={next < 0 ? 'text-alert-600' : ''}>{fmtQty(next)}</strong> {part.unit}.</p>}
+        {valid && <p className="text-[11px] text-ofc-text-3 mt-1">Estoque passa de {fmtQty(current)} para <strong className={next < 0 ? 'text-ofc-danger' : ''}>{fmtQty(next)}</strong> {part.unit}.</p>}
       </div>
 
       {mode !== 'ajuste' && (
@@ -104,7 +107,7 @@ export function StockMoveModal({ part, mode, canBuy, onClose, onSaved }: {
           <div className="flex flex-wrap gap-1.5">
             {[...cfg.reasons, 'Outro'].map(r => (
               <button key={r} type="button" onClick={() => setReason(r)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${reason === r ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${reason === r ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                 {r}
               </button>
             ))}
@@ -117,11 +120,11 @@ export function StockMoveModal({ part, mode, canBuy, onClose, onSaved }: {
 }
 
 export type Settlement = 'sem_cobranca' | 'conta_corrente' | 'conta_a_pagar' | 'troca';
-export const SETTLEMENTS: { value: Settlement; icon: string; label: string; hint: string }[] = [
-  { value: 'sem_cobranca', icon: '🤝', label: 'Sem cobrança', hint: 'Só passa o estoque de uma loja para a outra. Nada fica devendo.' },
-  { value: 'conta_corrente', icon: '📒', label: 'Conta corrente', hint: 'Fica anotado quanto uma loja deve à outra. Vocês acertam depois, de uma vez (PIX, banco, caixa…).' },
-  { value: 'conta_a_pagar', icon: '🧾', label: 'Conta a pagar', hint: 'Cria uma conta a pagar na loja que recebe, com vencimento. Ela paga em Contas a pagar.' },
-  { value: 'troca', icon: '🔄', label: 'Troca por peça', hint: 'A loja que recebe devolve outra peça depois. Fica pendente até você marcar como devolvida.' },
+export const SETTLEMENTS: { value: Settlement; icon: LucideIcon; label: string; hint: string }[] = [
+  { value: 'sem_cobranca', icon: LcHandshake, label: 'Sem cobrança', hint: 'Só passa o estoque de uma loja para a outra. Nada fica devendo.' },
+  { value: 'conta_corrente', icon: LcNotebook, label: 'Conta corrente', hint: 'Fica anotado quanto uma loja deve à outra. Vocês acertam depois, de uma vez (PIX, banco, caixa…).' },
+  { value: 'conta_a_pagar', icon: LcReceipt, label: 'Conta a pagar', hint: 'Cria uma conta a pagar na loja que recebe, com vencimento. Ela paga em Contas a pagar.' },
+  { value: 'troca', icon: LcRepeat, label: 'Troca por peça', hint: 'A loja que recebe devolve outra peça depois. Fica pendente até você marcar como devolvida.' },
 ];
 
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -165,11 +168,11 @@ export function StockTransferModal({ part, stores, salePrice, onClose, onSaved }
     });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success(`${fmtQty(v)} ${part.unit} transferida(s) para ${destName} ✓`);
+    toast.success(`${fmtQty(v)} ${part.unit} transferida(s) para ${destName}`);
     onSaved();
   }
 
-  const chip = (on: boolean) => `text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`;
+  const chip = (on: boolean) => `text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`;
 
   return (
     <Sheet title="Transferir para outra loja" onClose={onClose}
@@ -179,14 +182,14 @@ export function StockTransferModal({ part, stores, salePrice, onClose, onSaved }
       </>}>
       <div>
         <div className="text-sm font-semibold">{part.name}</div>
-        <div className="text-xs text-steel-500">Em estoque agora: <strong className="text-steel-800">{fmtQty(current)} {part.unit}</strong></div>
+        <div className="text-xs text-ofc-text-3">Em estoque agora: <strong className="text-ofc-text">{fmtQty(current)} {part.unit}</strong></div>
       </div>
       <div>
         <label className="label">Para qual loja?</label>
         <div className="flex flex-wrap gap-1.5">
           {stores.map(s => (
             <button key={s.id} type="button" onClick={() => setDest(s.id)}
-              className={`text-sm font-semibold px-3 py-2 rounded-xl border transition ${dest === s.id ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-700 border-steel-200'}`}>
+              className={`text-sm font-semibold px-3 py-2 rounded-ofc border transition ${dest === s.id ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
               {s.business_name}
             </button>
           ))}
@@ -195,8 +198,8 @@ export function StockTransferModal({ part, stores, salePrice, onClose, onSaved }
       <div>
         <label className="label">Quantidade ({part.unit})</label>
         <input className="input text-right text-lg" inputMode="decimal" value={n} onChange={e => setN(e.target.value)} />
-        {Number.isFinite(v) && v > current && <p className="text-[11px] text-alert-600 mt-1">Só há {fmtQty(current)} {part.unit} em estoque.</p>}
-        {Number.isFinite(v) && v > 0 && v <= current && dest && <p className="text-[11px] text-steel-500 mt-1">Aqui fica {fmtQty(current - v)} {part.unit}; em {destName} entram {fmtQty(v)}.</p>}
+        {Number.isFinite(v) && v > current && <p className="text-[11px] text-ofc-danger mt-1">Só há {fmtQty(current)} {part.unit} em estoque.</p>}
+        {Number.isFinite(v) && v > 0 && v <= current && dest && <p className="text-[11px] text-ofc-text-3 mt-1">Aqui fica {fmtQty(current - v)} {part.unit}; em {destName} entram {fmtQty(v)}.</p>}
       </div>
 
       <div>
@@ -204,12 +207,12 @@ export function StockTransferModal({ part, stores, salePrice, onClose, onSaved }
         <div className="grid grid-cols-2 gap-2">
           {SETTLEMENTS.map(s => (
             <button key={s.value} type="button" onClick={() => setHow(s.value)}
-              className={`text-left rounded-xl border px-3 py-2 transition ${how === s.value ? 'border-steel-900 bg-steel-50 ring-1 ring-steel-900' : 'border-steel-200 bg-white'}`}>
-              <div className="text-sm font-semibold">{s.icon} {s.label}</div>
+              className={`text-left rounded-ofc border px-3 py-2 transition ${how === s.value ? 'border-ofc-navy bg-ofc-muted/60 ring-1 ring-steel-900' : 'border-ofc-line bg-ofc-surface'}`}>
+              <div className="text-sm font-semibold"><s.icon className="w-4 h-4 inline mr-1.5 align-[-3px]" aria-hidden />{s.label}</div>
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-steel-500 mt-1.5">{cfg.hint}</p>
+        <p className="text-[11px] text-ofc-text-3 mt-1.5">{cfg.hint}</p>
       </div>
 
       {priced && (
@@ -222,11 +225,11 @@ export function StockTransferModal({ part, stores, salePrice, onClose, onSaved }
             <button type="button" className={chip(priceMode === 'outro')} onClick={() => setPriceMode('outro')}>Outro valor</button>
           </div>
           {priceMode === 'margem' && (
-            <div className="flex items-center gap-2"><input className="input !w-24 text-right" inputMode="decimal" value={margin} onChange={e => setMargin(e.target.value)} /><span className="text-sm text-steel-500">% sobre o custo</span></div>
+            <div className="flex items-center gap-2"><input className="input !w-24 text-right" inputMode="decimal" value={margin} onChange={e => setMargin(e.target.value)} /><span className="text-sm text-ofc-text-3">% sobre o custo</span></div>
           )}
           {priceMode === 'outro' && <input className="input text-right" inputMode="decimal" placeholder="R$ por unidade" value={custom} onChange={e => setCustom(e.target.value)} />}
-          <div className="rounded-xl bg-steel-50 border border-steel-100 px-3 py-2 text-sm flex justify-between">
-            <span className="text-steel-600">{fmtQty(Number.isFinite(v) ? v : 0)} × {brl(Number.isFinite(unitPrice) ? unitPrice : 0)}</span>
+          <div className="rounded-ofc bg-ofc-muted/60 border border-ofc-line px-3 py-2 text-sm flex justify-between">
+            <span className="text-ofc-text-2">{fmtQty(Number.isFinite(v) ? v : 0)} × {brl(Number.isFinite(unitPrice) ? unitPrice : 0)}</span>
             <strong>{brl(total)}</strong>
           </div>
         </div>
@@ -246,7 +249,7 @@ export function StockTransferModal({ part, stores, salePrice, onClose, onSaved }
         <label className="label">Observação (opcional)</label>
         <input className="input" placeholder="Ex.: pedido do balcão da outra loja" value={note} onChange={e => setNote(e.target.value)} />
       </div>
-      <div className="rounded-xl bg-steel-50 border border-steel-100 px-3 py-2 text-xs text-steel-600">
+      <div className="rounded-ofc bg-ofc-muted/60 border border-ofc-line px-3 py-2 text-xs text-ofc-text-2">
         Se a outra loja já tem esta peça (mesmo código ou nome), o estoque soma lá e o custo vira a média. Se não tem, a peça é criada lá com a mesma categoria, margem e carros{priced ? ', e o custo dela é o preço do repasse' : ''}.
       </div>
     </Sheet>
@@ -269,25 +272,25 @@ export function StockHistoryModal({ part, onClose }: { part: WorkshopPart; onClo
 
   return (
     <Sheet title={`Histórico · ${part.name}`} onClose={onClose}>
-      <div className="text-xs text-steel-500">Em estoque agora: <strong className="text-steel-800">{fmtQty(part.stock_qty)} {part.unit}</strong></div>
+      <div className="text-xs text-ofc-text-3">Em estoque agora: <strong className="text-ofc-text">{fmtQty(part.stock_qty)} {part.unit}</strong></div>
       {moves === null ? (
-        <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-10 bg-steel-50 rounded-xl animate-pulse" />)}</div>
+        <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-10 bg-ofc-muted/60 rounded-ofc animate-pulse" />)}</div>
       ) : moves.length === 0 ? (
-        <p className="text-sm text-steel-500 text-center py-6">Nenhuma movimentação registrada ainda.</p>
+        <p className="text-sm text-ofc-text-3 text-center py-6">Nenhuma movimentação registrada ainda.</p>
       ) : (
-        <ul className="divide-y divide-steel-100 text-sm">
+        <ul className="divide-y divide-ofc-line text-sm">
           {moves.map(m => (
             <li key={m.id} className="py-2 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="font-medium">{MOVE_LABEL[m.kind]}</div>
-                <div className="text-xs text-steel-500 break-words">
+                <div className="text-xs text-ofc-text-3 break-words">
                   {fmtDate(m.created_at)}
-                  {m.service_order_id && <> · <Link to={`/oficina/os/${m.service_order_id}`} className="text-brand-700 font-semibold">{osLabel(m.so?.number ?? null, m.service_order_id)}</Link></>}
-                  {m.invoice_id && <> · <Link to={`/oficina/compras?nota=${m.invoice_id}`} className="text-brand-700 font-semibold">ver nota</Link></>}
+                  {m.service_order_id && <> · <Link to={`/oficina/os/${m.service_order_id}`} className="text-ofc-info font-semibold">{osLabel(m.so?.number ?? null, m.service_order_id)}</Link></>}
+                  {m.invoice_id && <> · <Link to={`/oficina/compras?nota=${m.invoice_id}`} className="text-ofc-info font-semibold">ver nota</Link></>}
                   {m.note && !m.service_order_id && <> · {m.note}</>}
                 </div>
               </div>
-              <span className={`shrink-0 font-semibold ${Number(m.qty) > 0 ? 'text-signal-700' : 'text-alert-600'}`}>
+              <span className={`shrink-0 font-semibold ${Number(m.qty) > 0 ? 'text-ofc-success' : 'text-ofc-danger'}`}>
                 {Number(m.qty) > 0 ? '+' : ''}{fmtQty(m.qty)}
               </span>
             </li>

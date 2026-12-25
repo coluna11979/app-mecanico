@@ -205,23 +205,23 @@ export default function ResponsibleTimers({ osId, workshopId, status, items, tea
   const allDone = !onlyMechanicId && groups.length > 0 && !unassigned && groups.every(g => stateOf(g).finished);
 
   return (
-    <div className="mt-4 rounded-xl border border-steel-200 divide-y divide-steel-100">
-      <div className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-steel-500">{legacy ? 'Tempo por responsável' : 'Tempo por serviço'}</div>
+    <div className="mt-4 rounded-ofc border border-ofc-line divide-y divide-ofc-line">
+      <div className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">{legacy ? 'Tempo por responsável' : 'Tempo por serviço'}</div>
       {groups.map(g => {
         const s = stateOf(g);
-        const tone = s.open ? 'text-brand-700' : s.finished ? 'text-signal-700' : s.pausedReason ? 'text-pending-800' : 'text-steel-400';
+        const tone = s.open ? 'text-ofc-info' : s.finished ? 'text-ofc-success' : s.pausedReason ? 'text-ofc-warning' : 'text-ofc-text-3';
         return (
           <div key={g.key} className="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex-1 min-w-[180px]">
               {g.itemId ? (
                 <>
                   <div className="font-semibold text-sm truncate">{g.services[0]}</div>
-                  <div className="text-xs text-steel-500 truncate">{g.platform && <Globe className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{g.name}</div>
+                  <div className="text-xs text-ofc-text-3 truncate">{g.platform && <Globe className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{g.name}</div>
                 </>
               ) : (
                 <>
                   <div className="font-semibold text-sm">{g.platform && <Globe className="inline w-3.5 h-3.5 mr-1" aria-hidden />}{g.name}</div>
-                  <div className="text-xs text-steel-500 truncate">{g.services.join(' · ')}</div>
+                  <div className="text-xs text-ofc-text-3 truncate">{g.services.join(' · ')}</div>
                 </>
               )}
             </div>
@@ -229,7 +229,7 @@ export default function ResponsibleTimers({ osId, workshopId, status, items, tea
               <div className={`text-lg font-bold font-display leading-none ${tone}`}>
                 {s.open && <span className="animate-pulse">● </span>}{fmtDur(s.worked)}
               </div>
-              <div className="text-[11px] text-steel-500 mt-0.5">
+              <div className="text-[11px] text-ofc-text-3 mt-0.5">
                 {s.open ? `trabalhando desde ${hhmm(s.open.started_at)}`
                   : s.finished ? 'terminou' : s.pausedReason ? `${s.pausedReason.toLowerCase()}` : 'não começou'}
               </div>
@@ -241,21 +241,21 @@ export default function ResponsibleTimers({ osId, workshopId, status, items, tea
                   <div className="text-[11px] mt-0.5 flex items-center justify-end gap-1.5">
                     {editing ? (
                       <>
-                        <span className="text-steel-500">médio</span>
+                        <span className="text-ofc-text-3">médio</span>
                         <input autoFocus inputMode="numeric" className="input !py-1 !px-2 !w-16 text-xs text-right" defaultValue={est?.minutes ?? ''}
                           onKeyDown={e => { if (e.key === 'Enter') saveEstimate(g.itemId!, (e.target as HTMLInputElement).value); if (e.key === 'Escape') setEditEst(null); }}
                           onChange={e => setEditEst({ id: g.itemId!, value: e.target.value })} />
-                        <span className="text-steel-500">min</span>
-                        <button type="button" onClick={() => saveEstimate(g.itemId!, editEst?.value ?? String(est?.minutes ?? ''))} className="font-semibold text-signal-700">OK</button>
+                        <span className="text-ofc-text-3">min</span>
+                        <button type="button" onClick={() => saveEstimate(g.itemId!, editEst?.value ?? String(est?.minutes ?? ''))} className="font-semibold text-ofc-success">OK</button>
                       </>
                     ) : (
                       <>
-                        <span className={over ? 'text-alert-600 font-semibold' : 'text-steel-500'} title={est?.from}>
+                        <span className={over ? 'text-ofc-danger font-semibold' : 'text-ofc-text-3'} title={est?.from}>
                           {est ? `médio ${fmtDur(est.minutes)}` : 'sem tempo médio'}{over ? ' · passou' : ''}
                         </span>
                         {!readOnly && !onlyMechanicId && (
                           <button type="button" onClick={() => setEditEst({ id: g.itemId!, value: String(est?.minutes ?? '') })}
-                            className="text-brand-600 hover:underline" aria-label="Editar tempo médio">{est ? 'editar' : 'definir'}</button>
+                            className="text-ofc-info hover:underline" aria-label="Editar tempo médio">{est ? 'editar' : 'definir'}</button>
                         )}
                       </>
                     )}
@@ -274,10 +274,10 @@ export default function ResponsibleTimers({ osId, workshopId, status, items, tea
                   <button onClick={() => setPausing(p => (p === g.key ? null : g.key))} disabled={busy} className="btn-secondary text-xs !py-1.5 !px-3">Pausar</button>
                 )}
                 {s.started && !s.finished && (
-                  <button onClick={() => close(g, { finished: true })} disabled={busy} className="btn-secondary text-xs !py-1.5 !px-3 !text-signal-700">Terminou</button>
+                  <button onClick={() => close(g, { finished: true })} disabled={busy} className="btn-secondary text-xs !py-1.5 !px-3 !text-ofc-success">Terminou</button>
                 )}
                 {s.finished && status !== 'completed' && (
-                  <button onClick={() => start(g)} disabled={busy} className="text-xs text-steel-500 underline">reabrir</button>
+                  <button onClick={() => start(g)} disabled={busy} className="text-xs text-ofc-text-3 underline">reabrir</button>
                 )}
               </div>
             )}
@@ -285,7 +285,7 @@ export default function ResponsibleTimers({ osId, workshopId, status, items, tea
               <div className="w-full flex flex-wrap gap-1.5">
                 {PAUSE_REASONS.map(r => (
                   <button key={r} onClick={() => close(g, { pause_reason: r })} disabled={busy}
-                    className="text-xs px-3 py-1.5 rounded-full border border-pending-200 bg-pending-50 text-pending-800">{r}</button>
+                    className="text-xs px-3 py-1.5 rounded-full border border-ofc-warning/30 bg-ofc-warning-soft text-ofc-warning">{r}</button>
                 ))}
               </div>
             )}
@@ -293,14 +293,14 @@ export default function ResponsibleTimers({ osId, workshopId, status, items, tea
         );
       })}
       {unassigned > 0 && (
-        <div className="px-4 py-2.5 text-xs text-pending-800 bg-pending-50">
+        <div className="px-4 py-2.5 text-xs text-ofc-warning bg-ofc-warning-soft">
           {unassigned === 1 ? '1 serviço está' : `${unassigned} serviços estão`} sem responsável — escolha em “Quem vai fazer” para ter o relógio dele.
         </div>
       )}
       {allDone && status !== 'completed' && !readOnly && (
-        <div className="px-4 py-3 flex items-center justify-between gap-3 bg-signal-50">
-          <span className="text-sm text-signal-800">Todos terminaram a sua parte.</span>
-          <button onClick={onAllDone} className="btn-primary text-xs !py-1.5 !bg-signal-600">Concluir OS</button>
+        <div className="px-4 py-3 flex items-center justify-between gap-3 bg-ofc-success-soft">
+          <span className="text-sm text-ofc-success">Todos terminaram a sua parte.</span>
+          <button onClick={onAllDone} className="btn-primary text-xs !py-1.5 !bg-ofc-success">Concluir OS</button>
         </div>
       )}
     </div>

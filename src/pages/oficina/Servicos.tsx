@@ -1,3 +1,5 @@
+import { Car as LcCar, Check as LcCheck, Clock as LcClock, Search as LcSearch, Tag as LcTag, Wrench as LcWrench } from 'lucide-react';
+import { Lock as LcLock, X as LcX } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { Download as DownloadIcon, Settings as SettingsIcon, Plus as PlusIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -96,7 +98,7 @@ export default function Servicos() {
     const { error } = await supabase.from('workshop_services').insert(history.map(h => ({ workshop_id: wid, name: h.name, price: h.price })));
     setBusy(false);
     if (error) return toast.error('Não foi possível importar: ' + error.message);
-    toast.success(`${history.length} serviço${history.length === 1 ? '' : 's'} adicionado${history.length === 1 ? '' : 's'} ✓`);
+    toast.success(`${history.length} serviço${history.length === 1 ? '' : 's'} adicionado${history.length === 1 ? '' : 's'}`);
     load();
   }
 
@@ -110,17 +112,17 @@ export default function Servicos() {
     const { error } = await supabase.from('workshop_services').insert(rows);
     setBusy(false);
     if (error) return toast.error('Não foi possível adicionar: ' + error.message);
-    toast.success(`${rows.length} serviços adicionados ✓`);
+    toast.success(`${rows.length} serviços adicionados`);
     load();
   }
 
   if (!allowed) {
     return (
       <WorkshopLayout>
-        <div className="max-w-md mx-auto card text-center py-12">
-          <div className="text-4xl mb-2">🔒</div>
+        <div className="ofc-os max-w-md mx-auto card text-center py-12">
+          <LcLock className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
           <h1 className="text-lg font-bold">Tabela de serviços restrita</h1>
-          <p className="text-sm text-steel-500 mt-1">Peça ao gestor a permissão “Peças e estoque” em Acessos e funções.</p>
+          <p className="text-sm text-ofc-text-3 mt-1">Peça ao gestor a permissão “Peças e estoque” em Acessos e funções.</p>
         </div>
       </WorkshopLayout>
     );
@@ -128,7 +130,7 @@ export default function Servicos() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-5">
+      <div className="ofc-os max-w-6xl mx-auto space-y-5">
         <PageHeader title="Tabela de serviços" subtitle="A mão de obra que a oficina cobra. Na OS, é só digitar o nome que o preço vem sozinho."
           actions={<>
             {history.length > 0 && (list?.length ?? 0) > 0 && (
@@ -141,41 +143,41 @@ export default function Servicos() {
           </>} />
 
         {list === null ? (
-          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : list.length === 0 ? (
           <div className="card text-center py-10 space-y-4">
-            <div className="text-4xl">🛠️</div>
+            <LcWrench className="w-8 h-8 mx-auto text-ofc-text-3" aria-hidden />
             <div>
               <h2 className="text-lg font-bold">Monte a tabela de mão de obra da oficina</h2>
-              <p className="text-sm text-steel-500 mt-1 max-w-lg mx-auto">
+              <p className="text-sm text-ofc-text-3 mt-1 max-w-lg mx-auto">
                 Com a tabela pronta, o orçamento sai mais rápido e todo mundo cobra o mesmo preço pelo mesmo serviço.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 justify-center">
               {history.length > 0 && (
                 <button className="btn-primary" onClick={importHistory} disabled={busy}>
-                  📥 Trazer os {history.length} serviços que já lancei nas OS
+                  Trazer os {history.length} serviços que já lancei nas OS
                 </button>
               )}
-              <button className={history.length ? 'btn-ghost border border-steel-200' : 'btn-primary'} onClick={importCommon} disabled={busy}>
-                📋 Começar com {COMMON_SERVICES.length} serviços comuns
+              <button className={history.length ? 'btn-ghost border border-ofc-line' : 'btn-primary'} onClick={importCommon} disabled={busy}>
+                Começar com {COMMON_SERVICES.length} serviços comuns
               </button>
-              <button className="btn-ghost border border-steel-200" onClick={() => setEditing('new')}>+ Cadastrar um por um</button>
+              <button className="btn-ghost border border-ofc-line" onClick={() => setEditing('new')}>+ Cadastrar um por um</button>
             </div>
           </div>
         ) : (
           <>
             {noPrice > 0 && (
-              <p className="text-xs text-steel-500">
+              <p className="text-xs text-ofc-text-3">
                 {noPrice} serviço{noPrice === 1 ? '' : 's'} sem preço fixo — o valor é colocado na OS, caso a caso.
                 Se algum tem preço de tabela (ex.: alinhamento), coloque aqui que ele já vem preenchido.
               </p>
             )}
 
-            <div className="inline-flex rounded-xl bg-steel-100 p-1">
-              {([['tabela', '🛠️ Tabela de preços'], ['veiculo', '🚗 Histórico por veículo'], ['kits', '📦 Kits por modelo']] as const).map(([k, label]) => (
+            <div className="inline-flex rounded-ofc bg-ofc-muted p-1">
+              {([['tabela', 'Tabela de preços'], ['veiculo', 'Histórico por veículo'], ['kits', 'Kits por modelo']] as const).map(([k, label]) => (
                 <button key={k} onClick={() => setTab(k)}
-                  className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition ${tab === k ? 'bg-white text-steel-900 shadow-sm' : 'text-steel-500 hover:text-steel-700'}`}>
+                  className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition ${tab === k ? 'bg-ofc-surface text-ofc-text shadow-sm' : 'text-ofc-text-3 hover:text-ofc-text-2'}`}>
                   {label}
                 </button>
               ))}
@@ -186,7 +188,7 @@ export default function Servicos() {
               <input className="input !w-auto flex-1 min-w-[220px]" placeholder="Buscar serviço"
                 value={q} onChange={e => setQ(e.target.value)} />
               {inactiveCount > 0 && (
-                <label className="text-sm text-steel-600 flex items-center gap-2">
+                <label className="text-sm text-ofc-text-2 flex items-center gap-2">
                   <input type="checkbox" checked={showInactive} onChange={e => setShowInactive(e.target.checked)} />
                   Mostrar desativados ({inactiveCount})
                 </label>
@@ -196,12 +198,12 @@ export default function Servicos() {
             {cats.length > 1 && (
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => setCat(null)}
-                  className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${cat === null ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                  className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${cat === null ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                   Todos
                 </button>
                 {cats.map(([c, n]) => (
                   <button key={c} onClick={() => setCat(cat === c ? null : c)}
-                    className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${cat === c ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                    className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${cat === c ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                     {c} <span className="opacity-60">({n})</span>
                   </button>
                 ))}
@@ -209,31 +211,31 @@ export default function Servicos() {
             )}
 
             {shown.length === 0 ? (
-              <div className="card text-center py-8 text-sm text-steel-500">Nenhum serviço encontrado.</div>
+              <div className="card text-center py-8 text-sm text-ofc-text-3">Nenhum serviço encontrado.</div>
             ) : (
               <div className="card !p-0 overflow-hidden">
-                <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-2 bg-steel-50 border-b border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider">
+                <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">
                   <div className="col-span-6">Serviço</div>
                   <div className="col-span-2 text-right">Tempo estimado</div>
                   <div className="col-span-3 text-right">Preço</div>
                   <div className="col-span-1" />
                 </div>
-                <ul className="divide-y divide-steel-100">
+                <ul className="divide-y divide-ofc-line">
                   {shown.map(s => (
                     <li key={s.id}>
                       <button onClick={() => setEditing(s)}
-                        className={`w-full text-left px-5 py-3 grid grid-cols-12 gap-2 items-center hover:bg-steel-50 transition ${s.active ? '' : 'opacity-50'}`}>
+                        className={`w-full text-left px-5 py-3 grid grid-cols-12 gap-2 items-center hover:bg-ofc-muted/60 transition ${s.active ? '' : 'opacity-50'}`}>
                         <div className="col-span-12 md:col-span-6 min-w-0">
-                          <div className="text-sm font-semibold truncate">{s.name}{!s.active && <span className="badge bg-steel-100 text-steel-500 ml-2">desativado</span>}</div>
-                          <div className="text-xs text-steel-500">{s.category ?? 'Sem categoria'}</div>
+                          <div className="text-sm font-semibold truncate">{s.name}{!s.active && <span className="badge bg-ofc-muted text-ofc-text-3 ml-2">desativado</span>}</div>
+                          <div className="text-xs text-ofc-text-3">{s.category ?? 'Sem categoria'}</div>
                         </div>
-                        <div className="col-span-6 md:col-span-2 text-sm md:text-right text-steel-600">⏱ {fmtMinutes(s.estimated_minutes)}</div>
+                        <div className="col-span-6 md:col-span-2 text-sm md:text-right text-ofc-text-2"><LcClock className="w-3.5 h-3.5 inline mr-1" aria-hidden />{fmtMinutes(s.estimated_minutes)}</div>
                         <div className="col-span-6 md:col-span-3 text-right">
                           {Number(s.price) > 0
                             ? <span className="text-sm font-bold">{fmtBRL(Number(s.price))}</span>
-                            : <span className="text-xs text-steel-400">preço na OS</span>}
+                            : <span className="text-xs text-ofc-text-3">preço na OS</span>}
                         </div>
-                        <div className="hidden md:block col-span-1 text-right text-steel-300">›</div>
+                        <div className="hidden md:block col-span-1 text-right text-ofc-text-3">›</div>
                       </button>
                     </li>
                   ))}
@@ -295,17 +297,17 @@ function ServiceForm({ wid, categories, service, charges, onClose, onSaved }: {
     }
     const ce = await commission.save(name);
     if (ce) return toast.error('Serviço salvo, mas a comissão não: ' + ce);
-    toast.success(service ? 'Serviço atualizado ✓' : 'Serviço cadastrado ✓');
+    toast.success(service ? 'Serviço atualizado' : 'Serviço cadastrado');
     onSaved();
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <form onSubmit={save} onClick={e => e.stopPropagation()}
-        className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl">
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
+        className="bg-ofc-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-ofc-card max-h-[94vh] flex flex-col shadow-ofc-pop">
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between">
           <h2 className="text-lg font-bold">{service ? 'Editar serviço' : 'Novo serviço'}</h2>
-          <button type="button" onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100">✕</button>
+          <button type="button" onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-muted"><LcX className="w-4 h-4" aria-hidden /></button>
         </div>
         <div className="px-6 py-4 space-y-4 overflow-y-auto">
           <div>
@@ -323,7 +325,7 @@ function ServiceForm({ wid, categories, service, charges, onClose, onSaved }: {
             <div>
               <label className="label">Preço (opcional)</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
                 <input className="input !pl-9 text-right" inputMode="decimal" placeholder="0,00" value={price}
                   onChange={e => setPrice(e.target.value)}
                   onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) setPrice(moneyInput(v)); }} />
@@ -333,26 +335,26 @@ function ServiceForm({ wid, categories, service, charges, onClose, onSaved }: {
               <label className="label">Tempo estimado</label>
               <div className="flex items-center gap-1">
                 <input className="input text-right !px-2" inputMode="numeric" placeholder="0" value={hours} onChange={e => setHours(e.target.value.replace(/\D/g, ''))} />
-                <span className="text-xs text-steel-500">h</span>
+                <span className="text-xs text-ofc-text-3">h</span>
                 <input className="input text-right !px-2" inputMode="numeric" placeholder="0" value={mins} onChange={e => setMins(e.target.value.replace(/\D/g, '').slice(0, 2))} />
-                <span className="text-xs text-steel-500">min</span>
+                <span className="text-xs text-ofc-text-3">min</span>
               </div>
             </div>
           </div>
-          <p className="text-[11px] text-steel-400">Opcional. Se o preço varia de carro para carro, deixe vazio e coloque na OS. Se tiver preço, ele vem sugerido na OS e dá para mudar lá.</p>
+          <p className="text-[11px] text-ofc-text-3">Opcional. Se o preço varia de carro para carro, deixe vazio e coloque na OS. Se tiver preço, ele vem sugerido na OS e dá para mudar lá.</p>
           <div>
             <label className="label">Este serviço usa peça?</label>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => setLevaPeca(true)}
-                className={`min-h-[44px] rounded-xl border text-sm font-semibold ${levaPeca ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>
-                🔩 Leva peça
+                className={`min-h-[44px] rounded-ofc border text-sm font-semibold ${levaPeca ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>
+                Leva peça
               </button>
               <button type="button" onClick={() => setLevaPeca(false)}
-                className={`min-h-[44px] rounded-xl border text-sm font-semibold ${levaPeca === false ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>
-                🔧 Só mão de obra
+                className={`min-h-[44px] rounded-ofc border text-sm font-semibold ${levaPeca === false ? 'border-ofc-primary/40 bg-ofc-primary-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>
+                Só mão de obra
               </button>
             </div>
-            <p className="text-[11px] text-steel-400 mt-1">
+            <p className="text-[11px] text-ofc-text-3 mt-1">
               {levaPeca == null ? 'Escolha uma das opções.' : levaPeca
                 ? 'A OS só conclui com a peça lançada dentro deste serviço (com o custo), ou com "Cliente trouxe a peça".'
                 : 'Serviço sem peça (ex.: alinhamento, diagnóstico). Comissão de mão de obra.'}
@@ -362,13 +364,13 @@ function ServiceForm({ wid, categories, service, charges, onClose, onSaved }: {
           {service && <ServiceKit wid={wid} service={service} />}
           {service && <PricesByVehicle service={service} charges={charges} />}
           {service && (
-            <label className="flex items-center gap-2 text-sm text-steel-700">
+            <label className="flex items-center gap-2 text-sm text-ofc-text-2">
               <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} />
               Serviço ativo (desmarque para não aparecer mais na OS)
             </label>
           )}
         </div>
-        <div className="px-6 py-4 border-t border-steel-100 flex justify-end gap-2">
+        <div className="px-6 py-4 border-t border-ofc-line flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={onClose} disabled={saving}>Cancelar</button>
           <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Salvando…' : service ? 'Salvar' : 'Cadastrar serviço'}</button>
         </div>
@@ -392,30 +394,30 @@ function PricesByVehicle({ service, charges }: { service: WorkshopService; charg
   }, [charges, service.name]);
 
   return (
-    <div className="rounded-xl border border-steel-200">
-      <div className="px-3 py-2 border-b border-steel-100 text-xs font-bold text-steel-600">🚗 Já cobrado por veículo</div>
+    <div className="rounded-ofc border border-ofc-line">
+      <div className="px-3 py-2 border-b border-ofc-line text-xs font-bold text-ofc-text-2">Já cobrado por veículo</div>
       {charges === null ? (
-        <p className="px-3 py-3 text-xs text-steel-400">Carregando histórico…</p>
+        <p className="px-3 py-3 text-xs text-ofc-text-3">Carregando histórico…</p>
       ) : rows.length === 0 ? (
-        <p className="px-3 py-3 text-xs text-steel-400">Esse serviço ainda não foi lançado em OS com veículo.</p>
+        <p className="px-3 py-3 text-xs text-ofc-text-3">Esse serviço ainda não foi lançado em OS com veículo.</p>
       ) : (
         <>
-          <ul className="divide-y divide-steel-100 max-h-56 overflow-y-auto">
+          <ul className="divide-y divide-ofc-line max-h-56 overflow-y-auto">
             {(all ? rows : rows.slice(0, 6)).map(r => (
               <li key={r.key} className="px-3 py-2 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-sm font-semibold truncate">{commonName(r.items, c => vehicleLabel({ ...c, year: null }))}</div>
-                  <div className="text-[11px] text-steel-500">{r.sum.count}× · último em {fmtDate(r.sum.lastDate.slice(0, 10))}</div>
+                  <div className="text-[11px] text-ofc-text-3">{r.sum.count}× · último em {fmtDate(r.sum.lastDate.slice(0, 10))}</div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="text-sm font-bold">{fmtBRL(r.sum.last)}</div>
-                  {r.sum.min !== r.sum.max && <div className="text-[11px] text-steel-500">{fmtRange(r.sum.min, r.sum.max)}</div>}
+                  {r.sum.min !== r.sum.max && <div className="text-[11px] text-ofc-text-3">{fmtRange(r.sum.min, r.sum.max)}</div>}
                 </div>
               </li>
             ))}
           </ul>
           {rows.length > 6 && (
-            <button type="button" onClick={() => setAll(v => !v)} className="w-full px-3 py-2 text-xs font-semibold text-brand-600 border-t border-steel-100">
+            <button type="button" onClick={() => setAll(v => !v)} className="w-full px-3 py-2 text-xs font-semibold text-ofc-info border-t border-ofc-line">
               {all ? 'Mostrar menos' : `Ver todos os ${rows.length} modelos`}
             </button>
           )}
@@ -525,7 +527,7 @@ function KitsByModel({ wid }: { wid: string }) {
     if (error) return toast.error('Não foi possível trocar: ' + error.message);
     setRows(xs => (xs ?? []).map(x => x.id === r.id ? { ...x, description: d, part_id } : x));
     setSwap(null);
-    toast.success('Peça trocada ✓');
+    toast.success('Peça trocada');
   }
   async function removeParts(ids: string[]) {
     const { error } = await supabase.from('workshop_service_parts').delete().in('id', ids);
@@ -544,7 +546,7 @@ function KitsByModel({ wid }: { wid: string }) {
     setRows(xs => [...(xs ?? []), { ...(data as unknown as KitListRow), workshop_services: base.workshop_services }]);
   }
 
-  if (rows === null) return <div className="text-sm text-steel-500 py-6">Carregando kits…</div>;
+  if (rows === null) return <div className="text-sm text-ofc-text-3 py-6">Carregando kits…</div>;
   const totalKits = tree.reduce((n, [, mm]) => n + [...mm.values()].reduce((m, sm) => m + sm.size, 0), 0);
   const toggle = (k: string) => setOpen(s => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
@@ -553,8 +555,8 @@ function KitsByModel({ wid }: { wid: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <input className="input !w-auto flex-1 min-w-[220px]" placeholder="Buscar marca, modelo, serviço ou peça"
           value={q} onChange={e => setQ(e.target.value)} />
-        <span className="text-sm text-steel-500">{totalKits} kit{totalKits === 1 ? '' : 's'} em {tree.length} marca{tree.length === 1 ? '' : 's'}</span>
-        <button type="button" className="btn-primary" onClick={() => setCreating(true)}>＋ Novo kit</button>
+        <span className="text-sm text-ofc-text-3">{totalKits} kit{totalKits === 1 ? '' : 's'} em {tree.length} marca{tree.length === 1 ? '' : 's'}</span>
+        <button type="button" className="btn-primary" onClick={() => setCreating(true)}>+ Novo kit</button>
       </div>
       {newPart && (
         <NewPartModal wid={wid} name={newPart.name} margins={margins}
@@ -574,49 +576,49 @@ function KitsByModel({ wid }: { wid: string }) {
           <option value="">Marca…</option>
           {makeOpts.map(([m, models]) => <option key={m} value={m}>{m} ({models.size})</option>)}
         </select>
-        <select className="input !w-auto min-w-[12rem] disabled:bg-steel-50 disabled:text-steel-400" value={fModel} disabled={!fMake} aria-label="Modelo"
+        <select className="input !w-auto min-w-[12rem] disabled:bg-ofc-muted/60 disabled:text-ofc-text-3" value={fModel} disabled={!fMake} aria-label="Modelo"
           onChange={e => setFModel(e.target.value)}>
           <option value="">{fMake ? 'Todos os modelos' : 'Escolha a marca antes'}</option>
           {[...(makeOpts.find(([m]) => m === fMake)?.[1] ?? [])].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(m => <option key={m} value={m}>{m}</option>)}
         </select>
-        {(fMake || fModel) && <button type="button" className="text-xs font-semibold text-brand-700 hover:underline" onClick={() => { setFMake(''); setFModel(''); }}>limpar</button>}
+        {(fMake || fModel) && <button type="button" className="text-xs font-semibold text-ofc-info hover:underline" onClick={() => { setFMake(''); setFModel(''); }}>limpar</button>}
       </div>
       {cats.length > 1 && (
         <div className="flex flex-wrap gap-1.5">
           {[null, ...cats].map(c => (
             <button key={c ?? 'all'} type="button" onClick={() => setCat(c)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold border ${cat === c ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-400'}`}>
+              className={`px-3 py-1 rounded-full text-xs font-semibold border ${cat === c ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-navy'}`}>
               {c ?? 'Todas as categorias'}
             </button>
           ))}
         </div>
       )}
       {!picked && (rows?.length ?? 0) > 0 && (
-        <div className="card p-6 text-sm text-steel-600">Escolha a marca e o modelo (ou busque pelo nome) para ver os kits.</div>
+        <div className="card p-6 text-sm text-ofc-text-2">Escolha a marca e o modelo (ou busque pelo nome) para ver os kits.</div>
       )}
       {picked && tree.length === 0 && (
-        <div className="card p-6 text-sm text-steel-600">
+        <div className="card p-6 text-sm text-ofc-text-2">
           Nenhum kit ainda. Ao salvar uma OS com peças dentro de um serviço, o sistema pergunta se você quer criar o kit.
         </div>
       )}
       {picked && tree.map(([make, models]) => (
         <section key={make} className="card overflow-hidden">
-          <h3 className="px-4 py-2.5 bg-steel-50 border-b border-steel-100 font-bold text-steel-900">
-            {make} <span className="font-normal text-steel-500 text-sm">· {models.size} modelo{models.size === 1 ? '' : 's'}</span>
+          <h3 className="px-4 py-2.5 bg-ofc-muted/60 border-b border-ofc-line font-bold text-ofc-text">
+            {make} <span className="font-normal text-ofc-text-3 text-sm">· {models.size} modelo{models.size === 1 ? '' : 's'}</span>
           </h3>
-          <div className="divide-y divide-steel-100">
+          <div className="divide-y divide-ofc-line">
             {[...models.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([model, svcs]) => (
               <div key={model} className="px-4 py-3">
-                <div className="font-semibold text-steel-800">{model} <span className="font-normal text-xs text-steel-500">· {svcs.size} kit{svcs.size === 1 ? '' : 's'}</span></div>
+                <div className="font-semibold text-ofc-text">{model} <span className="font-normal text-xs text-ofc-text-3">· {svcs.size} kit{svcs.size === 1 ? '' : 's'}</span></div>
                 <div className="mt-2 space-y-1.5">
                   {[...svcs.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([svc, parts]) => {
                     const k = `${make}|${model}|${svc}`;
                     const years = fmtYearRange(parts[0]) || null;
                     return (
-                      <div key={k} className="rounded-lg border border-steel-200">
+                      <div key={k} className="rounded-lg border border-ofc-line">
                         <button type="button" onClick={() => toggle(k)} className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-sm">
-                          <span className="font-medium text-steel-900">{svc}{parts[0].workshop_services?.category && <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-steel-500 bg-steel-100 rounded px-1.5 py-0.5">{parts[0].workshop_services.category}</span>}{years && <span className="text-xs text-steel-500"> · {years}</span>}</span>
-                          <span className="text-xs text-steel-500 shrink-0">{parts.length} peça{parts.length === 1 ? '' : 's'} {open.has(k) ? '▲' : '▼'}</span>
+                          <span className="font-medium text-ofc-text">{svc}{parts[0].workshop_services?.category && <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-ofc-text-3 bg-ofc-muted rounded px-1.5 py-0.5">{parts[0].workshop_services.category}</span>}{years && <span className="text-xs text-ofc-text-3"> · {years}</span>}</span>
+                          <span className="text-xs text-ofc-text-3 shrink-0">{parts.length} peça{parts.length === 1 ? '' : 's'} {open.has(k) ? '▲' : '▼'}</span>
                         </button>
                         <div className="px-3 pb-2 -mt-1">
                           <KitMoney items={parts.map(x => ({ part_id: x.part_id, quantity: Number(x.quantity) }))} parts={catalog}
@@ -634,9 +636,9 @@ function KitsByModel({ wid }: { wid: string }) {
                                     <PartSearch parts={catalog} model={p.vehicle_model} like={kindOf(catalog, p.description, p.part_id)} autoFocus placeholder={`Trocar “${p.description}” por… (ou digite para buscar)`}
                                       onPick={c => replacePart(p, c.name, c.id)} onNew={name => setNewPart({ name, row: p, mode: 'swap' })} onCancel={() => setSwap(null)} />
                                   ) : (
-                                    <div className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-steel-200 text-sm">
-                                      <span className="block truncate text-steel-900">{p.description}</span>
-                                      <span className={`block text-[11px] ${p.part_id ? 'text-steel-500' : 'text-pending-700'}`}>
+                                    <div className="flex-1 min-w-0 px-3 py-1.5 rounded-ofc border border-ofc-line text-sm">
+                                      <span className="block truncate text-ofc-text">{p.description}</span>
+                                      <span className={`block text-[11px] ${p.part_id ? 'text-ofc-text-3' : 'text-ofc-warning'}`}>
                                         {p.part_id
                                           ? [cp?.code ? `cód. ${cp.code}` : null, cp?.cost != null ? `custo ${fmtBRL(Number(cp.cost))}` : null, cp ? `${Number(cp.stock_qty ?? 0)} em estoque` : 'do cadastro'].filter(Boolean).join(' · ')
                                           : 'sem cadastro: toque em Trocar para escolher a peça'}
@@ -644,23 +646,23 @@ function KitsByModel({ wid }: { wid: string }) {
                                     </div>
                                   )}
                                   {swap === p.id
-                                    ? <button type="button" className="text-xs font-semibold text-steel-500 hover:underline px-1" onClick={() => setSwap(null)}>Cancelar</button>
-                                    : <button type="button" className="text-xs font-semibold text-brand-700 hover:underline px-1" onClick={() => setSwap(p.id)}>Trocar</button>}
-                                  <button type="button" className="text-steel-400 hover:text-red-600 px-1" title="Tirar a peça do kit"
-                                    onClick={() => removeParts([p.id])}>✕</button>
+                                    ? <button type="button" className="text-xs font-semibold text-ofc-text-3 hover:underline px-1" onClick={() => setSwap(null)}>Cancelar</button>
+                                    : <button type="button" className="text-xs font-semibold text-ofc-info hover:underline px-1" onClick={() => setSwap(p.id)}>Trocar</button>}
+                                  <button type="button" className="text-ofc-text-3 hover:text-red-600 px-1" title="Tirar a peça do kit"
+                                    onClick={() => removeParts([p.id])}><LcX className="w-4 h-4" aria-hidden /></button>
                                 </div>
                               );
                             })}
                             <div className="flex items-center gap-2 pt-1">
-                              <PartSearch parts={catalog} model={parts[0].vehicle_model} placeholder="＋ Adicionar peça ao kit (buscar no cadastro)"
+                              <PartSearch parts={catalog} model={parts[0].vehicle_model} placeholder="+ Adicionar peça ao kit (buscar no cadastro)"
                                 onPick={c => addPart(parts[0], c.name, c.id)} onNew={name => setNewPart({ name, row: parts[0], mode: 'add' })} />
                             </div>
                             <div className="pt-1 text-right">
                               {sure === k
                                 ? <span className="text-xs">Excluir este kit inteiro?{' '}
                                     <button type="button" className="font-bold text-red-600 hover:underline" onClick={() => { removeParts(parts.map(p => p.id)); setSure(null); }}>Sim, excluir</button>{' · '}
-                                    <button type="button" className="text-steel-500 hover:underline" onClick={() => setSure(null)}>Não</button></span>
-                                : <button type="button" className="text-xs text-steel-500 hover:text-red-600 hover:underline" onClick={() => setSure(k)}>Excluir kit</button>}
+                                    <button type="button" className="text-ofc-text-3 hover:underline" onClick={() => setSure(null)}>Não</button></span>
+                                : <button type="button" className="text-xs text-ofc-text-3 hover:text-red-600 hover:underline" onClick={() => setSure(k)}>Excluir kit</button>}
                             </div>
                           </div>
                         )}
@@ -678,15 +680,15 @@ function KitsByModel({ wid }: { wid: string }) {
 }
 
 function PriceBar({ min, max, last }: { min: number; max: number; last: number }) {
-  if (min === max) return <span className="text-[11px] text-steel-400">preço fixo</span>;
+  if (min === max) return <span className="text-[11px] text-ofc-text-3">preço fixo</span>;
   const pos = Math.min(100, Math.max(0, ((last - min) / (max - min)) * 100));
   return (
     <div className="w-full max-w-[150px] ml-auto" title={`De ${fmtBRL(min)} a ${fmtBRL(max)} · último ${fmtBRL(last)}`}>
-      <div className="relative h-1.5 rounded-full bg-steel-200">
-        <div className="absolute inset-y-0 left-0 right-0 rounded-full bg-brand-100" />
-        <div className="absolute top-1/2 h-3 w-3 -translate-y-1/2 -translate-x-1/2 rounded-full bg-brand-600 ring-2 ring-white" style={{ left: `${pos}%` }} />
+      <div className="relative h-1.5 rounded-full bg-ofc-line">
+        <div className="absolute inset-y-0 left-0 right-0 rounded-full bg-ofc-primary-soft" />
+        <div className="absolute top-1/2 h-3 w-3 -translate-y-1/2 -translate-x-1/2 rounded-full bg-ofc-primary ring-2 ring-white" style={{ left: `${pos}%` }} />
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-steel-400"><span>{fmtBRL(min)}</span><span>{fmtBRL(max)}</span></div>
+      <div className="mt-1 flex justify-between text-[10px] text-ofc-text-3"><span>{fmtBRL(min)}</span><span>{fmtBRL(max)}</span></div>
     </div>
   );
 }
@@ -778,33 +780,33 @@ function ByVehicle({ charges }: { charges: ServiceCharge[] | null }) {
     last: found.reduce((m, c) => (c.date > m ? c.date : m), ''),
   }), [found]);
 
-  if (charges === null) return <div className="h-40 bg-white rounded-2xl animate-pulse" />;
+  if (charges === null) return <div className="h-40 bg-ofc-surface rounded-ofc-card animate-pulse" />;
   if (charges.length === 0) {
-    return <div className="card text-center py-8 text-sm text-steel-500">Ainda não há serviços lançados em OS com veículo — conforme as OS forem feitas, o histórico por carro aparece aqui.</div>;
+    return <div className="card text-center py-8 text-sm text-ofc-text-3">Ainda não há serviços lançados em OS com veículo — conforme as OS forem feitas, o histórico por carro aparece aqui.</div>;
   }
 
   const row = (g: (typeof groups)[number]) => (
     <li key={g.key}>
                     <button onClick={() => setOpen(open === g.key ? null : g.key)}
-                      className="w-full text-left px-5 py-3 grid grid-cols-12 gap-x-3 gap-y-1 items-center hover:bg-steel-50 transition">
+                      className="w-full text-left px-5 py-3 grid grid-cols-12 gap-x-3 gap-y-1 items-center hover:bg-ofc-muted/60 transition">
                       <div className="col-span-9 md:col-span-5 min-w-0">
-                        <div className="text-sm font-semibold text-steel-900 truncate">{commonName(g.items, c => c.service)}</div>
-                        <div className="text-[11px] text-steel-500 md:hidden">{g.sum.count}× · {fmtDate(g.sum.lastDate.slice(0, 10))}</div>
+                        <div className="text-sm font-semibold text-ofc-text truncate">{commonName(g.items, c => c.service)}</div>
+                        <div className="text-[11px] text-ofc-text-3 md:hidden">{g.sum.count}× · {fmtDate(g.sum.lastDate.slice(0, 10))}</div>
                       </div>
-                      <div className="hidden md:block col-span-1 text-center text-sm text-steel-600">{g.sum.count}×</div>
-                      <div className="col-span-3 md:col-span-2 text-right text-base font-bold text-steel-900">{fmtBRL(g.sum.last)}</div>
+                      <div className="hidden md:block col-span-1 text-center text-sm text-ofc-text-2">{g.sum.count}×</div>
+                      <div className="col-span-3 md:col-span-2 text-right text-base font-bold text-ofc-text">{fmtBRL(g.sum.last)}</div>
                       <div className="col-span-12 md:col-span-2 md:text-right"><PriceBar min={g.sum.min} max={g.sum.max} last={g.sum.last} /></div>
-                      <div className="hidden md:flex col-span-2 items-center justify-end gap-2 text-xs text-steel-500">
-                        {fmtDate(g.sum.lastDate.slice(0, 10))}<span className="text-steel-300">{open === g.key ? '▾' : '›'}</span>
+                      <div className="hidden md:flex col-span-2 items-center justify-end gap-2 text-xs text-ofc-text-3">
+                        {fmtDate(g.sum.lastDate.slice(0, 10))}<span className="text-ofc-text-3">{open === g.key ? '▾' : '›'}</span>
                       </div>
                     </button>
                     {open === g.key && (
-                      <ul className="bg-steel-50 px-5 py-2 divide-y divide-steel-100 text-sm">
+                      <ul className="bg-ofc-muted/60 px-5 py-2 divide-y divide-ofc-line text-sm">
                         {[...g.items].sort((a, b) => b.date.localeCompare(a.date)).map((c, i) => (
                           <li key={`${c.osId}-${i}`} className="py-1.5 flex items-center justify-between gap-3">
                             <span className="min-w-0 truncate">
                               {vehicleLabel(c)}{c.plate ? ` · ${c.plate}` : ''}
-                              <span className="text-steel-400"> · {fmtDate(c.date.slice(0, 10))}{c.osNumber ? ` · OS ${c.osNumber}` : ''}</span>
+                              <span className="text-ofc-text-3"> · {fmtDate(c.date.slice(0, 10))}{c.osNumber ? ` · OS ${c.osNumber}` : ''}</span>
                             </span>
                             <strong className="shrink-0">{fmtBRL(c.price)}</strong>
                           </li>
@@ -820,9 +822,9 @@ function ByVehicle({ charges }: { charges: ServiceCharge[] | null }) {
         <>
           {/* Busca com sugestões */}
           <div className="relative">
-            <div className="flex items-center gap-3 rounded-2xl border border-steel-200 bg-white px-4 py-3 shadow-sm focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-100 transition">
-              <span className="text-lg text-steel-400" aria-hidden>🔎</span>
-              <input className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-steel-400"
+            <div className="flex items-center gap-3 rounded-ofc-card border border-ofc-line bg-ofc-surface px-4 py-3 shadow-sm focus-within:border-ofc-primary/40 focus-within:ring-4 focus-within:ring-brand-100 transition">
+              <LcSearch className="w-4 h-4 text-ofc-text-3" aria-hidden />
+              <input className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-ofc-text-3"
                 placeholder="Qual veículo? Ex.: Gol, Civic 2015 ou a placa"
                 value={q} autoComplete="off" spellCheck={false}
                 onChange={e => { setQ(e.target.value); setHi(0); setFocus(true); }}
@@ -833,18 +835,18 @@ function ByVehicle({ charges }: { charges: ServiceCharge[] | null }) {
                   else if (e.key === 'Enter') { e.preventDefault(); pick(hi); }
                   else if (e.key === 'Escape') setFocus(false);
                 }} />
-              {q && <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => setQ('')} className="h-6 w-6 rounded-full grid place-items-center text-steel-400 hover:bg-steel-100" aria-label="Limpar">✕</button>}
+              {q && <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => setQ('')} className="h-6 w-6 rounded-full grid place-items-center text-ofc-text-3 hover:bg-ofc-muted" aria-label="Limpar"><LcX className="w-4 h-4" aria-hidden /></button>}
             </div>
             {focus && q.trim() && (
-              <div className="absolute z-20 left-0 right-0 mt-2 rounded-2xl border border-steel-200 bg-white shadow-xl overflow-hidden">
+              <div className="absolute z-20 left-0 right-0 mt-2 rounded-ofc-card border border-ofc-line bg-ofc-surface shadow-ofc-pop overflow-hidden">
                 {sugs.length === 0 ? (
-                  <div className="px-4 py-3 text-sm text-steel-500">Nenhum veículo com “{q.trim()}” nas OS.</div>
+                  <div className="px-4 py-3 text-sm text-ofc-text-3">Nenhum veículo com “{q.trim()}” nas OS.</div>
                 ) : sugs.map((s, i) => (
                   <button key={s.id} type="button" onMouseDown={e => e.preventDefault()} onMouseEnter={() => setHi(i)} onClick={() => pick(i)}
-                    className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left transition ${i === hi ? 'bg-brand-50' : ''}`}>
-                    <span className="min-w-0 truncate"><span className="mr-2">{s.sel.kind === 'plate' ? '🔖' : '🚗'}</span><span className="font-semibold text-steel-900">{s.title}</span>
-                      {s.sel.kind === 'plate' && <span className="text-sm text-steel-500"> · {s.sub.split(' · ')[0]}</span>}</span>
-                    <span className="shrink-0 text-xs text-steel-500">{s.sel.kind === 'plate' ? s.sub.split(' · ').slice(-1)[0] : s.sub}</span>
+                    className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left transition ${i === hi ? 'bg-ofc-primary-soft' : ''}`}>
+                    <span className="min-w-0 truncate">{s.sel.kind === 'plate' ? <LcTag className="w-4 h-4 inline mr-2" aria-hidden /> : <LcCar className="w-4 h-4 inline mr-2" aria-hidden />}<span className="font-semibold text-ofc-text">{s.title}</span>
+                      {s.sel.kind === 'plate' && <span className="text-sm text-ofc-text-3"> · {s.sub.split(' · ')[0]}</span>}</span>
+                    <span className="shrink-0 text-xs text-ofc-text-3">{s.sel.kind === 'plate' ? s.sub.split(' · ').slice(-1)[0] : s.sub}</span>
                   </button>
                 ))}
               </div>
@@ -853,13 +855,13 @@ function ByVehicle({ charges }: { charges: ServiceCharge[] | null }) {
 
           {/* Atalhos */}
           <div>
-            <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider mb-2">Mais atendidos</div>
+            <div className="text-[11px] font-bold text-ofc-text-3 uppercase tracking-wider mb-2">Mais atendidos</div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
               {models.slice(0, 12).map(m => (
                 <button key={m.key} onClick={() => { setSel({ kind: 'model', key: m.key, label: m.label }); setYear(null); setCat(null); }}
-                  className="text-left rounded-xl border border-steel-200 bg-white px-3 py-2.5 hover:border-brand-300 hover:shadow-sm transition">
-                  <div className="text-sm font-semibold text-steel-900 truncate">{m.label}</div>
-                  <div className="text-[11px] text-steel-500">{m.os} OS</div>
+                  className="text-left rounded-ofc border border-ofc-line bg-ofc-surface px-3 py-2.5 hover:border-ofc-primary/40 hover:shadow-sm transition">
+                  <div className="text-sm font-semibold text-ofc-text truncate">{m.label}</div>
+                  <div className="text-[11px] text-ofc-text-3">{m.os} OS</div>
                 </button>
               ))}
             </div>
@@ -870,24 +872,24 @@ function ByVehicle({ charges }: { charges: ServiceCharge[] | null }) {
           {/* Veículo escolhido */}
           <div className="card !p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="h-11 w-11 shrink-0 rounded-xl bg-brand-50 grid place-items-center text-xl">🚗</div>
+              <div className="h-11 w-11 shrink-0 rounded-ofc bg-ofc-primary-soft grid place-items-center"><LcCar className="w-5 h-5" aria-hidden /></div>
               <div className="min-w-0">
-                <div className="text-lg font-bold text-steel-900 truncate">{sel.label}{year ? ` · ${year}` : ''}</div>
-                <div className="text-xs text-steel-500">
+                <div className="text-lg font-bold text-ofc-text truncate">{sel.label}{year ? ` · ${year}` : ''}</div>
+                <div className="text-xs text-ofc-text-3">
                   {stats.os} OS · {found.length} serviço{found.length === 1 ? '' : 's'}{stats.last ? ` · última vez em ${fmtDate(stats.last.slice(0, 10))}` : ''}
                 </div>
               </div>
             </div>
-            <button onClick={clear} className="text-sm font-semibold text-brand-700 px-3 py-1.5 rounded-lg border border-steel-200 bg-white hover:border-brand-300">Trocar veículo</button>
+            <button onClick={clear} className="text-sm font-semibold text-ofc-info px-3 py-1.5 rounded-lg border border-ofc-line bg-ofc-surface hover:border-ofc-primary/40">Trocar veículo</button>
           </div>
 
           {(years.length > 1 || base.length > 8) && (
             <div className="flex flex-wrap items-center gap-2">
               {years.length > 1 && <>
-                <button onClick={() => setYear(null)} className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${year === null ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>Todos os anos</button>
+                <button onClick={() => setYear(null)} className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${year === null ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>Todos os anos</button>
                 {years.map(({ y, n }) => (
                   <button key={y} onClick={() => setYear(year === y ? null : y)}
-                    className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${year === y ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                    className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${year === y ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                     {y} <span className="opacity-60">({n})</span>
                   </button>
                 ))}
@@ -899,12 +901,12 @@ function ByVehicle({ charges }: { charges: ServiceCharge[] | null }) {
           {cats.length > 1 && (
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setCat(null)}
-                className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${cat === null ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${cat === null ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                 Todas
               </button>
               {cats.map(c => (
                 <button key={c.name} onClick={() => setCat(cat === c.name ? null : c.name)}
-                  className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${cat === c.name ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200'}`}>
+                  className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${cat === c.name ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
                   {c.name} <span className="opacity-60">({c.n})</span>
                 </button>
               ))}
@@ -912,30 +914,30 @@ function ByVehicle({ charges }: { charges: ServiceCharge[] | null }) {
           )}
 
           {groups.length === 0 ? (
-            <div className="card text-center py-8 text-sm text-steel-500">Nenhum serviço encontrado com esse filtro.</div>
+            <div className="card text-center py-8 text-sm text-ofc-text-3">Nenhum serviço encontrado com esse filtro.</div>
           ) : (
             <div className="card !p-0 overflow-hidden">
-              <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-2 bg-steel-50 border-b border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider items-center">
+              <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider items-center">
                 <div className="col-span-5">Serviço</div>
                 <div className="col-span-1 text-center">
-                  <button onClick={() => setSort('vezes')} className={sort === 'vezes' ? 'text-brand-700' : 'hover:text-steel-700'}>Vezes{sort === 'vezes' ? ' ↓' : ''}</button>
+                  <button onClick={() => setSort('vezes')} className={sort === 'vezes' ? 'text-ofc-info' : 'hover:text-ofc-text-2'}>Vezes{sort === 'vezes' ? ' ↓' : ''}</button>
                 </div>
                 <div className="col-span-2 text-right">
-                  <button onClick={() => setSort('preco')} className={sort === 'preco' ? 'text-brand-700' : 'hover:text-steel-700'}>Último preço{sort === 'preco' ? ' ↓' : ''}</button>
+                  <button onClick={() => setSort('preco')} className={sort === 'preco' ? 'text-ofc-info' : 'hover:text-ofc-text-2'}>Último preço{sort === 'preco' ? ' ↓' : ''}</button>
                 </div>
                 <div className="col-span-2 text-right">Faixa cobrada</div>
                 <div className="col-span-2 text-right">
-                  <button onClick={() => setSort('recente')} className={sort === 'recente' ? 'text-brand-700' : 'hover:text-steel-700'}>Última vez{sort === 'recente' ? ' ↓' : ''}</button>
+                  <button onClick={() => setSort('recente')} className={sort === 'recente' ? 'text-ofc-info' : 'hover:text-ofc-text-2'}>Última vez{sort === 'recente' ? ' ↓' : ''}</button>
                 </div>
               </div>
               {sections.map(([name, gs]) => (
                 <div key={name}>
                   {!cat && cats.length > 1 && (
-                    <div className="px-5 py-2 bg-steel-50/70 border-b border-t border-steel-100 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-steel-600">
-                      <span>{name}</span><span className="font-medium normal-case tracking-normal text-steel-400">{gs.length} serviço{gs.length === 1 ? '' : 's'}</span>
+                    <div className="px-5 py-2 bg-ofc-muted/60 border-b border-t border-ofc-line flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-ofc-text-2">
+                      <span>{name}</span><span className="font-medium normal-case tracking-normal text-ofc-text-3">{gs.length} serviço{gs.length === 1 ? '' : 's'}</span>
                     </div>
                   )}
-                  <ul className="divide-y divide-steel-100">
+                  <ul className="divide-y divide-ofc-line">
                     {gs.map(g => row(g))}
                   </ul>
                 </div>
@@ -1058,7 +1060,7 @@ function ServiceKit({ wid, service }: { wid: string; service: WorkshopService })
 
   /** Sugerir pelo catálogo: se o kit já é de uma ficha, usa ela; se é só o nome do modelo, a oficina escolhe a versão */
   async function loadTechCars() {
-    if (!car) return toast.error('Escolha o carro primeiro (➕ Outro carro). O catálogo técnico é por carro.');
+    if (!car) return toast.error('Escolha o carro primeiro (botão Outro carro). O catálogo técnico é por carro.');
     if (car.techId) return pickTechCar(car.techId, car.key);
     setBusy(true);
     const cars = await searchTechVehicles(model, null);
@@ -1154,89 +1156,89 @@ function ServiceKit({ wid, service }: { wid: string; service: WorkshopService })
   const matches = words.length ? parts.filter(p => !inKit.has(p.id) && words.every(w => norm(`${p.name} ${p.code ?? ''} ${p.brand ?? ''}`).includes(w))).slice(0, 8) : [];
 
   return (
-    <div className="rounded-xl border border-steel-200">
-      <div className="px-3 py-2 border-b border-steel-100">
-        <div className="text-xs font-bold text-steel-600">🧰 Peças deste serviço</div>
-        <div className="text-[11px] text-steel-400">Na OS, ao escolher este serviço no catálogo, essas peças são oferecidas para entrar junto. Se o carro tiver kit próprio, ele vale no lugar do geral.</div>
+    <div className="rounded-ofc border border-ofc-line">
+      <div className="px-3 py-2 border-b border-ofc-line">
+        <div className="text-xs font-bold text-ofc-text-2">Peças deste serviço</div>
+        <div className="text-[11px] text-ofc-text-3">Na OS, ao escolher este serviço no catálogo, essas peças são oferecidas para entrar junto. Se o carro tiver kit próprio, ele vale no lugar do geral.</div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {[{ c: null as KitCar | null, label: 'Todos os carros' }, ...carsWithKit.map(c => ({ c: c as KitCar | null, label: carLabel(c) }))].map(o => (
             <button key={o.c?.key ?? '_all'} type="button" onClick={() => { setCar(o.c); setHist(null); setPick(null); setTech(null); setTechCars(null); }}
-              className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold border ${(car?.key ?? '') === (o.c?.key ?? '') ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-steel-200 text-steel-600 hover:bg-steel-50'}`}>
+              className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold border ${(car?.key ?? '') === (o.c?.key ?? '') ? 'bg-ofc-primary border-ofc-primary/40 text-ofc-on-primary' : 'bg-ofc-surface border-ofc-line text-ofc-text-2 hover:bg-ofc-muted/60'}`}>
               {o.label}
             </button>
           ))}
           {car && !carsWithKit.some(c => c.key === car.key) && (
-            <span className="min-h-[36px] px-3 rounded-lg text-xs font-semibold border border-brand-600 bg-brand-600 text-white inline-flex items-center">{carLabel(car)}</span>
+            <span className="min-h-[36px] px-3 rounded-lg text-xs font-semibold border border-ofc-primary/40 bg-ofc-primary text-ofc-on-primary inline-flex items-center">{carLabel(car)}</span>
           )}
           <button type="button" onClick={() => setPick(pick ? null : { text: '', results: null })}
-            className="min-h-[36px] px-3 rounded-lg text-xs font-semibold border border-dashed border-steel-300 text-brand-700 hover:bg-brand-50">➕ Outro carro</button>
+            className="min-h-[36px] px-3 rounded-lg text-xs font-semibold border border-dashed border-ofc-line-strong text-ofc-info hover:bg-ofc-primary-soft">Outro carro</button>
         </div>
         {pick && (
           <div className="mt-2 space-y-1.5">
             <input className="input !py-2 text-sm w-full" autoFocus placeholder="Marca, modelo e ano: Fiesta 2010, VW Gol, Onix 2016…" value={pick.text}
               onChange={e => setPick({ text: e.target.value, results: null })} />
             {pick.results && pick.results.length > 0 && (
-              <ul className="max-h-64 overflow-y-auto rounded-lg border border-steel-200 divide-y divide-steel-100 bg-white">
+              <ul className="max-h-64 overflow-y-auto rounded-lg border border-ofc-line divide-y divide-ofc-line bg-ofc-surface">
                 {pick.results.map(v => (
                   <li key={v.id}>
-                    <button type="button" onClick={() => openCar(carOfTech(v))} className="w-full text-left px-3 py-2 hover:bg-brand-50">
-                      <span className="block text-sm font-semibold text-steel-800">{v.make} {v.model}</span>
-                      <span className="block text-[11px] text-steel-500">{vehicleDetail(v) || 'sem detalhes'}</span>
+                    <button type="button" onClick={() => openCar(carOfTech(v))} className="w-full text-left px-3 py-2 hover:bg-ofc-primary-soft">
+                      <span className="block text-sm font-semibold text-ofc-text">{v.make} {v.model}</span>
+                      <span className="block text-[11px] text-ofc-text-3">{vehicleDetail(v) || 'sem detalhes'}</span>
                     </button>
                   </li>
                 ))}
               </ul>
             )}
-            {pick.results && pick.results.length === 0 && <p className="text-[11px] text-steel-500">Nenhum carro do catálogo técnico com esse nome.</p>}
+            {pick.results && pick.results.length === 0 && <p className="text-[11px] text-ofc-text-3">Nenhum carro do catálogo técnico com esse nome.</p>}
             {pick.text.trim().length >= 2 && (
               <button type="button" onClick={() => { const t = pick.text.trim(); openCar({ key: `m:${norm(t)}`, model: t, techId: null, make: null, engine: null, from: null, to: null }); }}
-                className="text-xs font-semibold text-brand-700 hover:underline">Não está no catálogo? Usar só “{pick.text.trim()}” como modelo</button>
+                className="text-xs font-semibold text-ofc-info hover:underline">Não está no catálogo? Usar só “{pick.text.trim()}” como modelo</button>
             )}
           </div>
         )}
-        {car && <div className="mt-2 text-[11px] text-steel-500">Peças que entram quando o carro da OS for <strong>{carLabel(car)}</strong>.</div>}
+        {car && <div className="mt-2 text-[11px] text-ofc-text-3">Peças que entram quando o carro da OS for <strong>{carLabel(car)}</strong>.</div>}
       </div>
 
       {items === null ? (
-        <p className="px-3 py-3 text-xs text-steel-400">Carregando…</p>
+        <p className="px-3 py-3 text-xs text-ofc-text-3">Carregando…</p>
       ) : items.length === 0 ? (
-        <div className="px-3 py-3 text-xs text-steel-400 space-y-1.5">
+        <div className="px-3 py-3 text-xs text-ofc-text-3 space-y-1.5">
           <p>{car ? `Nenhuma peça no kit do ${model} ainda. Enquanto estiver vazio, a OS usa o kit geral.` : 'Nenhuma peça no kit ainda.'}</p>
           {car && (all ?? []).some(r => !r.vehicle_model) && (
-            <button type="button" disabled={busy} onClick={copyFromGeneral} className="font-semibold text-brand-700 hover:underline">Copiar do kit geral</button>
+            <button type="button" disabled={busy} onClick={copyFromGeneral} className="font-semibold text-ofc-info hover:underline">Copiar do kit geral</button>
           )}
         </div>
       ) : (
-        <ul className="divide-y divide-steel-100">
+        <ul className="divide-y divide-ofc-line">
           {items.map(i => (
             <li key={i.id} className="px-3 py-2 flex items-center gap-2">
               <span className="flex-1 min-w-0 text-sm">
-                <span className="block truncate">{i.description}{!i.part_id && <span className="ml-1.5 text-[10px] text-steel-400">avulsa</span>}</span>
-                {i.part_id && (() => { const cp = parts.find(x => x.id === i.part_id); return cp ? <span className="block text-[11px] text-steel-500">{cp.cost > 0 ? `custo ${fmtBRL(cp.cost)}` : 'sem custo'} · {cp.stock_qty} em estoque</span> : null; })()}
+                <span className="block truncate">{i.description}{!i.part_id && <span className="ml-1.5 text-[10px] text-ofc-text-3">avulsa</span>}</span>
+                {i.part_id && (() => { const cp = parts.find(x => x.id === i.part_id); return cp ? <span className="block text-[11px] text-ofc-text-3">{cp.cost > 0 ? `custo ${fmtBRL(cp.cost)}` : 'sem custo'} · {cp.stock_qty} em estoque</span> : null; })()}
               </span>
               <input className="input !py-1 !px-2 w-16 text-right text-sm" inputMode="decimal" defaultValue={String(i.quantity).replace('.', ',')}
                 onBlur={e => setQty(i, e.target.value)} aria-label={`Quantidade de ${i.description}`} />
-              <button type="button" onClick={() => remove(i.id)} className="h-7 w-7 rounded-lg grid place-items-center text-steel-400 hover:bg-alert-50 hover:text-alert-600" aria-label="Remover">✕</button>
+              <button type="button" onClick={() => remove(i.id)} className="h-7 w-7 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-danger-soft hover:text-ofc-danger" aria-label="Remover"><LcX className="w-4 h-4" aria-hidden /></button>
             </li>
           ))}
         </ul>
       )}
 
       {items && items.length > 0 && (
-        <div className="px-3 py-2 border-t border-steel-100 space-y-2">
+        <div className="px-3 py-2 border-t border-ofc-line space-y-2">
           {!copy ? (
             <button type="button" onClick={() => setCopy({ text: '', results: null, sel: [] })}
-              className="text-xs font-semibold text-brand-700 hover:underline">📋 Copiar este kit para outros carros</button>
+              className="text-xs font-semibold text-ofc-info hover:underline">Copiar este kit para outros carros</button>
           ) : (
-            <div className="rounded-lg bg-steel-50 p-2 space-y-1.5">
-              <p className="text-[11px] text-steel-600">
+            <div className="rounded-lg bg-ofc-muted/60 p-2 space-y-1.5">
+              <p className="text-[11px] text-ofc-text-2">
                 Copiar as <strong>{items.length} peça(s)</strong> {car ? <>do kit do <strong>{carLabel(car)}</strong></> : 'do kit geral'} para outros carros.
                 Peça que o carro já tem não é repetida.
               </p>
               <input className="input !py-2 text-sm w-full" autoFocus placeholder="Marca, modelo e ano: Prisma, Onix 2016, VW Gol…" value={copy.text}
                 onChange={e => setCopy({ ...copy, text: e.target.value, results: null })} />
               {copy.results && copy.results.length > 0 && (
-                <ul className="max-h-56 overflow-y-auto rounded-lg border border-steel-200 divide-y divide-steel-100 bg-white">
+                <ul className="max-h-56 overflow-y-auto rounded-lg border border-ofc-line divide-y divide-ofc-line bg-ofc-surface">
                   {copy.results.filter(v => v.id !== car?.key).map(v => {
                     const c = carOfTech(v);
                     const on = copy.sel.some(x => x.key === c.key);
@@ -1244,69 +1246,69 @@ function ServiceKit({ wid, service }: { wid: string; service: WorkshopService })
                     return (
                       <li key={v.id}>
                         <button type="button" onClick={() => toggleCopy(c)} aria-pressed={on}
-                          className={`w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-brand-50 ${on ? 'bg-brand-50' : ''}`}>
-                          <span className={`h-4 w-4 shrink-0 rounded border grid place-items-center text-[10px] ${on ? 'bg-brand-600 border-brand-600 text-white' : 'border-steel-300 bg-white'}`}>{on ? '✓' : ''}</span>
+                          className={`w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-ofc-primary-soft ${on ? 'bg-ofc-primary-soft' : ''}`}>
+                          <span className={`h-4 w-4 shrink-0 rounded border grid place-items-center text-[10px] ${on ? 'bg-ofc-primary border-ofc-primary/40 text-ofc-on-primary' : 'border-ofc-line-strong bg-ofc-surface'}`}>{on && <LcCheck className="w-3 h-3" aria-hidden />}</span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-steel-800">{v.make} {v.model}</span>
-                            <span className="block text-[11px] text-steel-500">{vehicleDetail(v) || 'sem detalhes'}</span>
+                            <span className="block text-sm font-semibold text-ofc-text">{v.make} {v.model}</span>
+                            <span className="block text-[11px] text-ofc-text-3">{vehicleDetail(v) || 'sem detalhes'}</span>
                           </span>
-                          {has && <span className="text-[10px] text-steel-400 shrink-0">já tem kit</span>}
+                          {has && <span className="text-[10px] text-ofc-text-3 shrink-0">já tem kit</span>}
                         </button>
                       </li>
                     );
                   })}
                 </ul>
               )}
-              {copy.results && copy.results.length === 0 && <p className="text-[11px] text-steel-500">Nenhum carro do catálogo técnico com esse nome.</p>}
+              {copy.results && copy.results.length === 0 && <p className="text-[11px] text-ofc-text-3">Nenhum carro do catálogo técnico com esse nome.</p>}
               {copy.text.trim().length >= 2 && (
                 <button type="button" onClick={() => { const t = copy.text.trim(); toggleCopy({ key: `m:${norm(t)}`, model: t, techId: null, make: null, engine: null, from: null, to: null }); }}
-                  className="text-xs font-semibold text-brand-700 hover:underline">Não está no catálogo? Marcar só “{copy.text.trim()}” como modelo</button>
+                  className="text-xs font-semibold text-ofc-info hover:underline">Não está no catálogo? Marcar só “{copy.text.trim()}” como modelo</button>
               )}
               {copy.sel.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {copy.sel.map(c => (
                     <button key={c.key} type="button" onClick={() => toggleCopy(c)} title="Tirar da cópia"
-                      className="text-[11px] px-2 py-1 rounded-lg bg-brand-600 text-white">{carLabel(c)} ✕</button>
+                      className="text-[11px] px-2 py-1 rounded-lg bg-ofc-primary text-ofc-on-primary">{carLabel(c)} <LcX className="w-3 h-3 inline" aria-hidden /></button>
                   ))}
                 </div>
               )}
               <div className="flex gap-2 pt-0.5">
                 <button type="button" disabled={busy || copy.sel.length === 0} onClick={copyKit}
                   className="btn-primary text-xs !py-1.5 disabled:opacity-50">Copiar para {copy.sel.length || ''} carro(s)</button>
-                <button type="button" onClick={() => setCopy(null)} className="text-xs text-steel-500 hover:underline">Cancelar</button>
+                <button type="button" onClick={() => setCopy(null)} className="text-xs text-ofc-text-3 hover:underline">Cancelar</button>
               </div>
             </div>
           )}
         </div>
       )}
 
-      <div className="px-3 py-2 border-t border-steel-100 space-y-2">
+      <div className="px-3 py-2 border-t border-ofc-line space-y-2">
         <div className="relative">
           <input className="input !py-2 text-sm" placeholder="Adicionar peça: buscar no estoque ou digitar o nome" value={q} onChange={e => setQ(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (matches[0]) add([{ description: matches[0].name, part_id: matches[0].id, quantity: 1 }]); else if (q.trim().length >= 2) add([{ description: q, part_id: null, quantity: 1 }]); } }} />
           {q.trim().length >= 2 && (
-            <div className="absolute z-10 left-0 right-0 mt-1 rounded-xl border border-steel-200 bg-white shadow-lg overflow-hidden">
+            <div className="absolute z-10 left-0 right-0 mt-1 rounded-ofc border border-ofc-line bg-ofc-surface shadow-ofc-pop overflow-hidden">
               {matches.map(p => (
                 <button key={p.id} type="button" disabled={busy} onClick={() => add([{ description: p.name, part_id: p.id, quantity: 1 }])}
-                  className="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-brand-50">
+                  className="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-ofc-primary-soft">
                   <span className="min-w-0">
                     <span className="block truncate">{p.name}</span>
-                    <span className="block text-[11px] text-steel-500 truncate">{[p.code, p.brand].filter(Boolean).join(' · ') || 'já cadastrada'}</span>
+                    <span className="block text-[11px] text-ofc-text-3 truncate">{[p.code, p.brand].filter(Boolean).join(' · ') || 'já cadastrada'}</span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block text-xs font-bold text-steel-800">{p.cost > 0 ? `custo ${fmtBRL(p.cost)}` : 'sem custo'}</span>
-                    <span className={`block text-[11px] ${p.stock_qty <= 0 ? 'text-alert-600 font-semibold' : 'text-steel-500'}`}>{p.stock_qty} {p.unit ?? ''} em estoque</span>
+                    <span className="block text-xs font-bold text-ofc-text">{p.cost > 0 ? `custo ${fmtBRL(p.cost)}` : 'sem custo'}</span>
+                    <span className={`block text-[11px] ${p.stock_qty <= 0 ? 'text-ofc-danger font-semibold' : 'text-ofc-text-3'}`}>{p.stock_qty} {p.unit ?? ''} em estoque</span>
                   </span>
                 </button>
               ))}
               <button type="button" disabled={busy} onClick={() => setQuick(q.trim())}
-                className="w-full px-3 py-2 text-left text-sm text-brand-700 font-semibold hover:bg-brand-50 border-t border-steel-100">
-                ✚ Cadastrar “{q.trim()}” agora (com custo e preço)
+                className="w-full px-3 py-2 text-left text-sm text-ofc-info font-semibold hover:bg-ofc-primary-soft border-t border-ofc-line">
+                Cadastrar “{q.trim()}” agora (com custo e preço)
               </button>
               <button type="button" disabled={busy} onClick={() => add([{ description: q, part_id: null, quantity: 1 }])}
-                className="w-full px-3 py-2 text-left text-sm text-steel-600 hover:bg-brand-50 border-t border-steel-100">
-                {matches.length === 0 && <span className="block text-[11px] font-normal text-steel-500">Nenhuma peça cadastrada com esse nome.</span>}
-              ➕ Adicionar “{q.trim()}” como peça avulsa (sem cadastro)
+                className="w-full px-3 py-2 text-left text-sm text-ofc-text-2 hover:bg-ofc-primary-soft border-t border-ofc-line">
+                {matches.length === 0 && <span className="block text-[11px] font-normal text-ofc-text-3">Nenhuma peça cadastrada com esse nome.</span>}
+              Adicionar “{q.trim()}” como peça avulsa (sem cadastro)
               </button>
             </div>
           )}
@@ -1314,66 +1316,66 @@ function ServiceKit({ wid, service }: { wid: string; service: WorkshopService })
 
         {/\b(oleo|filtro|revisao)/.test(norm(service.name)) && (
           techCars ? (
-            <div className="rounded-lg bg-steel-50 p-2 space-y-1.5">
-              <p className="text-[11px] text-steel-500">Qual versão do <strong>{model}</strong>?</p>
+            <div className="rounded-lg bg-ofc-muted/60 p-2 space-y-1.5">
+              <p className="text-[11px] text-ofc-text-3">Qual versão do <strong>{model}</strong>?</p>
               <ul className="space-y-1">
                 {techCars.slice(0, 12).map(c => (
-                  <li key={c.id}><button type="button" disabled={busy} onClick={() => pickTechCar(c.id, car?.key ?? '')} className="w-full text-left text-sm px-2 py-1.5 rounded-lg bg-white border border-steel-200 hover:bg-brand-50">{vehicleDetail(c) || c.model}</button></li>
+                  <li key={c.id}><button type="button" disabled={busy} onClick={() => pickTechCar(c.id, car?.key ?? '')} className="w-full text-left text-sm px-2 py-1.5 rounded-lg bg-ofc-surface border border-ofc-line hover:bg-ofc-primary-soft">{vehicleDetail(c) || c.model}</button></li>
                 ))}
               </ul>
-              <button type="button" className="text-xs text-steel-500" onClick={() => setTechCars(null)}>Fechar</button>
+              <button type="button" className="text-xs text-ofc-text-3" onClick={() => setTechCars(null)}>Fechar</button>
             </div>
           ) : tech ? (
-            <div className="rounded-lg bg-steel-50 p-2 space-y-1.5">
-              <p className="text-[11px] text-steel-500">Do catálogo técnico: <strong>{tech.car.make} {tech.car.model}</strong> {vehicleDetail(tech.car)}. É sugestão — marque o que vale e ajuste a quantidade depois.{tech.unverified && <span className="block mt-0.5 font-semibold text-amber-700">Ficha ainda não verificada: confira óleo, litros e filtro antes de usar.</span>}</p>
+            <div className="rounded-lg bg-ofc-muted/60 p-2 space-y-1.5">
+              <p className="text-[11px] text-ofc-text-3">Do catálogo técnico: <strong>{tech.car.make} {tech.car.model}</strong> {vehicleDetail(tech.car)}. É sugestão — marque o que vale e ajuste a quantidade depois.{tech.unverified && <span className="block mt-0.5 font-semibold text-ofc-warning">Ficha ainda não verificada: confira óleo, litros e filtro antes de usar.</span>}</p>
               <ul className="space-y-1">
                 {tech.rows.map(r => (
                   <li key={r.key}>
                     <label className="flex items-start gap-2 text-sm">
                       <input type="checkbox" className="mt-1" checked={r.checked} onChange={e => setTech(t => t && ({ ...t, rows: t.rows.map(x => x.key === r.key ? { ...x, checked: e.target.checked } : x) }))} />
-                      <span className="flex-1 min-w-0"><span className="block truncate">{r.description}</span><span className="block text-[11px] text-steel-500">{r.hint}</span></span>
+                      <span className="flex-1 min-w-0"><span className="block truncate">{r.description}</span><span className="block text-[11px] text-ofc-text-3">{r.hint}</span></span>
                     </label>
                   </li>
                 ))}
               </ul>
               <div className="flex gap-3 pt-1">
-                <button type="button" disabled={busy || !tech.rows.some(r => r.checked)} className="text-xs font-semibold text-brand-700 disabled:opacity-40"
+                <button type="button" disabled={busy || !tech.rows.some(r => r.checked)} className="text-xs font-semibold text-ofc-info disabled:opacity-40"
                   onClick={async () => { await add(tech.rows.filter(r => r.checked)); setTech(null); }}>
                   Adicionar ao kit do {model}
                 </button>
-                <button type="button" className="text-xs text-steel-500" onClick={() => setTech(null)}>Fechar</button>
+                <button type="button" className="text-xs text-ofc-text-3" onClick={() => setTech(null)}>Fechar</button>
               </div>
             </div>
           ) : (
-            <button type="button" disabled={busy} onClick={loadTechCars} className="block text-xs font-semibold text-brand-700 hover:underline">🔧 Sugerir pelo catálogo técnico (óleo e filtros do carro)</button>
+            <button type="button" disabled={busy} onClick={loadTechCars} className="block text-xs font-semibold text-ofc-info hover:underline">Sugerir pelo catálogo técnico (óleo e filtros do carro)</button>
           )
         )}
 
         {norm(service.name).length >= 4 && (
           hist === null ? (
-            <button type="button" onClick={loadHistory} className="text-xs font-semibold text-brand-700 hover:underline">💡 Sugerir pelo histórico das OS</button>
+            <button type="button" onClick={loadHistory} className="text-xs font-semibold text-ofc-info hover:underline">Sugerir pelo histórico das OS</button>
           ) : hist.length === 0 ? (
-            <p className="text-[11px] text-steel-400">Nada novo no histórico para este serviço.</p>
+            <p className="text-[11px] text-ofc-text-3">Nada novo no histórico para este serviço.</p>
           ) : (
-            <div className="rounded-lg bg-steel-50 p-2 space-y-1.5">
-              <p className="text-[11px] text-steel-500">Peças que já saíram abaixo deste serviço nas OS. <strong>Confira antes de marcar:</strong> numa nota com vários serviços, nem tudo que aparece abaixo é deste.</p>
+            <div className="rounded-lg bg-ofc-muted/60 p-2 space-y-1.5">
+              <p className="text-[11px] text-ofc-text-3">Peças que já saíram abaixo deste serviço nas OS. <strong>Confira antes de marcar:</strong> numa nota com vários serviços, nem tudo que aparece abaixo é deste.</p>
               <ul className="space-y-1">
                 {hist.map(h => (
                   <li key={h.name}>
                     <label className="flex items-center gap-2 text-sm">
                       <input type="checkbox" checked={picked.has(h.name)} onChange={e => setPicked(s => { const n = new Set(s); if (e.target.checked) n.add(h.name); else n.delete(h.name); return n; })} />
                       <span className="flex-1 min-w-0 truncate">{h.name}</span>
-                      <span className="shrink-0 text-[11px] text-steel-400">{h.uses_all}× · {fmtBRL(Number(h.unit_price))}</span>
+                      <span className="shrink-0 text-[11px] text-ofc-text-3">{h.uses_all}× · {fmtBRL(Number(h.unit_price))}</span>
                     </label>
                   </li>
                 ))}
               </ul>
               <div className="flex gap-3 pt-1">
-                <button type="button" disabled={busy || picked.size === 0} className="text-xs font-semibold text-brand-700 disabled:opacity-40"
+                <button type="button" disabled={busy || picked.size === 0} className="text-xs font-semibold text-ofc-info disabled:opacity-40"
                   onClick={async () => { await add(hist.filter(h => picked.has(h.name)).map(h => ({ description: h.name, part_id: h.part_id, quantity: Number(h.qty) || 1 }))); setHist(null); }}>
                   Adicionar {picked.size || ''} selecionada{picked.size === 1 ? '' : 's'}
                 </button>
-                <button type="button" className="text-xs text-steel-500" onClick={() => setHist(null)}>Fechar</button>
+                <button type="button" className="text-xs text-ofc-text-3" onClick={() => setHist(null)}>Fechar</button>
               </div>
             </div>
           )

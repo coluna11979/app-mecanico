@@ -41,20 +41,20 @@ export default function PartSearchInput({ value, partId, catalog, className, onT
         onFocus={() => setOpen(true)}
         onChange={e => { onType(e.target.value); setTyped(true); setOpen(true); }} />
       {linked ? (
-        <div className="text-[11px] text-signal-700 mt-0.5 pl-1">
-          ✓ Do cadastro{linked.code ? ` · cód. ${linked.code}` : ''}{linked.brand ? ` · ${linked.brand}` : ''} · preço no cadastro {fmtBRL(linked.price)} · estoque {fmtQty(linked.stock)} {linked.unit}
+        <div className="text-[11px] text-ofc-success mt-0.5 pl-1">
+          Do cadastro{linked.code ? ` · cód. ${linked.code}` : ''}{linked.brand ? ` · ${linked.brand}` : ''} · preço no cadastro {fmtBRL(linked.price)} · estoque {fmtQty(linked.stock)} {linked.unit}
         </div>
       ) : value.trim() && typed && hits.length === 0 ? (
-        <div className="text-[11px] text-steel-400 mt-0.5 pl-1">Não achei no cadastro: entra como peça nova (se "Salvar no cadastro" estiver marcado).</div>
+        <div className="text-[11px] text-ofc-text-3 mt-0.5 pl-1">Não achei no cadastro: entra como peça nova (se "Salvar no cadastro" estiver marcado).</div>
       ) : null}
       {open && hits.length > 0 && (
-        <ul className="absolute z-30 left-0 right-0 mt-1 rounded-xl border border-steel-200 bg-white shadow-lg max-h-72 overflow-y-auto py-1">
+        <ul className="absolute z-30 left-0 right-0 mt-1 rounded-ofc border border-ofc-line bg-ofc-surface shadow-ofc-pop max-h-72 overflow-y-auto py-1">
           {hits.map(p => (
             <li key={p.id}>
               <button type="button" onClick={() => { onPick(p); setOpen(false); setTyped(false); }}
-                className="w-full text-left px-3 py-1.5 hover:bg-steel-50">
-                <div className="text-sm font-medium text-steel-800 truncate">{p.name}</div>
-                <div className="text-[11px] text-steel-500 truncate">
+                className="w-full text-left px-3 py-1.5 hover:bg-ofc-muted/60">
+                <div className="text-sm font-medium text-ofc-text truncate">{p.name}</div>
+                <div className="text-[11px] text-ofc-text-3 truncate">
                   {[p.code && `cód. ${p.code}`, p.brand, `${fmtBRL(p.price)}`, `estoque ${fmtQty(p.stock)}`].filter(Boolean).join(' · ')}
                 </div>
               </button>

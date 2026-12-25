@@ -170,7 +170,7 @@ export function AssignmentsModal({ os, team, title, wid, sid, onClose, onSaved }
   }
   return (
     <div className="ofc-os fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-ofc-card w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+      <div className="bg-ofc-surface rounded-ofc-card w-full max-w-lg max-h-[92vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-xl font-bold">Responsáveis · {title}</h2>
           <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-xl leading-none" aria-label="Fechar">×</button>

@@ -54,67 +54,67 @@ export default function Acessos() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto">
+      <div className="ofc-os max-w-6xl mx-auto">
         <div className="space-y-4 mb-5">
           <PageHeader title="Acessos e funções" subtitle="Defina em quais funções cada pessoa trabalha e o PIN pessoal dela."
             actions={<Link to="/oficina/equipe/novo" className="btn-secondary"><PlusIcon className="w-4 h-4" aria-hidden />Novo colaborador</Link>} />
           <TeamTabs />
         </div>
 
-        <div className="card bg-steel-900 text-white border-steel-900 mb-5">
+        <div className="card mb-5">
           <div className="font-bold">Como funciona o modo balcão</div>
-          <ol className="text-sm text-steel-300 mt-2 space-y-1 list-decimal list-inside">
+          <ol className="text-sm text-ofc-text-2 mt-2 space-y-1 list-decimal list-inside">
             <li>Cadastre o seu PIN de gestor e o PIN de cada colaborador aqui.</li>
-            <li>No computador do balcão, toque em <strong className="text-white">🔒 Ativar modo balcão</strong> no menu.</li>
+            <li>No computador do balcão, toque em <strong className="text-ofc-text">Ativar modo balcão</strong> no menu.</li>
             <li>Cada pessoa toca no nome, escolhe a função e digita o PIN. A tela mostra só o que aquela função usa.</li>
-            <li>Tudo o que for lançado fica registrado em nome de quem fez. Para trocar, é só tocar em <strong className="text-white">🔒 Trocar</strong>.</li>
+            <li>Tudo o que for lançado fica registrado em nome de quem fez. Para trocar, é só tocar em <strong className="text-ofc-text">Trocar</strong>.</li>
           </ol>
-          <div className="text-xs text-steel-400 mt-3">
+          <div className="text-xs text-ofc-text-3 mt-3">
             {configured === 0 ? 'Ninguém com acesso configurado ainda.' : `${configured} ${configured === 1 ? 'pessoa pronta' : 'pessoas prontas'} para usar o modo balcão.`}
           </div>
         </div>
 
         {!isOwner && (
-          <div className="card bg-pending-50 border-pending-200 text-sm text-pending-800 mb-5">
+          <div className="card bg-ofc-warning-soft border-ofc-warning/30 text-sm text-ofc-warning mb-5">
             Só o dono da oficina pode alterar os acessos.
           </div>
         )}
 
         <div className="grid sm:grid-cols-2 gap-3 mb-6">
           {ROLE_ORDER.map(r => (
-            <div key={r} className="rounded-2xl border border-steel-200 bg-white px-4 py-3">
-              <div className="font-semibold text-sm">{ROLES[r].icon} {ROLES[r].label}</div>
-              <div className="text-xs text-steel-500 mt-0.5">{ROLES[r].desc}</div>
+            <div key={r} className="rounded-ofc-card border border-ofc-line bg-ofc-surface px-4 py-3">
+              <div className="font-semibold text-sm">{ROLES[r].label}</div>
+              <div className="text-xs text-ofc-text-3 mt-0.5">{ROLES[r].desc}</div>
             </div>
           ))}
         </div>
 
         {rows === null ? (
-          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-20 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-20 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : (
-          <div className="card p-0 divide-y divide-steel-100">
+          <div className="card p-0 divide-y divide-ofc-line">
             {rows.map(r => {
               const op = r.op;
               const on = !!op && op.active && op.roles.length > 0;
               return (
                 <div key={r.key} className="flex items-center gap-3 px-4 py-3.5">
-                  <div className={`h-11 w-11 rounded-full grid place-items-center font-bold shrink-0 ${on ? 'bg-brand-500 text-white' : 'bg-steel-100 text-steel-400'}`}>
+                  <div className={`h-11 w-11 rounded-full grid place-items-center font-bold shrink-0 ${on ? 'bg-ofc-primary text-ofc-on-primary' : 'bg-ofc-muted text-ofc-text-3'}`}>
                     {r.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold truncate">{r.name}</div>
-                    <div className="text-xs text-steel-500 truncate">{r.subtitle}</div>
+                    <div className="text-xs text-ofc-text-3 truncate">{r.subtitle}</div>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {!on ? (
-                        <span className="badge text-[10px] bg-steel-100 text-steel-500">Sem acesso ao sistema</span>
+                        <span className="badge text-[10px] bg-ofc-muted text-ofc-text-3">Sem acesso ao sistema</span>
                       ) : (
                         <>
                           {ROLE_ORDER.filter(x => op!.roles.includes(x)).map(x => (
-                            <span key={x} className="badge text-[10px] bg-brand-50 text-brand-700">{ROLES[x].icon} {ROLES[x].label}</span>
+                            <span key={x} className="badge text-[10px] bg-ofc-primary-soft text-ofc-info">{ROLES[x].label}</span>
                           ))}
                           {op!.has_pin
-                            ? <span className="badge text-[10px] bg-signal-100 text-signal-700">PIN ok</span>
-                            : <span className="badge text-[10px] bg-pending-100 text-pending-800">Falta o PIN</span>}
+                            ? <span className="badge text-[10px] bg-ofc-success-soft text-ofc-success">PIN ok</span>
+                            : <span className="badge text-[10px] bg-ofc-warning-soft text-ofc-warning">Falta o PIN</span>}
                         </>
                       )}
                     </div>
@@ -131,8 +131,8 @@ export default function Acessos() {
         )}
 
         {rows && rows.length === 1 && (
-          <p className="text-sm text-steel-500 text-center mt-4">
-            Cadastre os colaboradores em <Link to="/oficina/equipe" className="text-brand-600 font-semibold">Equipe</Link> para liberar o acesso deles.
+          <p className="text-sm text-ofc-text-3 text-center mt-4">
+            Cadastre os colaboradores em <Link to="/oficina/equipe" className="text-ofc-info font-semibold">Equipe</Link> para liberar o acesso deles.
           </p>
         )}
       </div>
@@ -234,14 +234,14 @@ function AccessModal({ row, workshopId, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-steel-900/60 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-ofc-navy/60 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-ofc-surface rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">{row.name}</h2>
-            <div className="text-sm text-steel-500">{row.subtitle}</div>
+            <div className="text-sm text-ofc-text-3">{row.subtitle}</div>
           </div>
-          <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl leading-none" aria-label="Fechar">×</button>
+          <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text-2 text-xl leading-none" aria-label="Fechar">×</button>
         </div>
 
         <div className="label mt-5 mb-2">Funções</div>
@@ -249,12 +249,12 @@ function AccessModal({ row, workshopId, onClose, onSaved }: {
           {ROLE_ORDER.map(r => {
             const locked = row.isOwner && r === 'gestor';
             return (
-              <label key={r} className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 cursor-pointer transition ${
-                roles.includes(r) ? 'border-brand-500 bg-brand-50/50' : 'border-steel-200'} ${locked ? 'opacity-70 cursor-not-allowed' : ''}`}>
+              <label key={r} className={`flex items-start gap-3 rounded-ofc border px-3 py-2.5 cursor-pointer transition ${
+                roles.includes(r) ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'} ${locked ? 'opacity-70 cursor-not-allowed' : ''}`}>
                 <input type="checkbox" className="mt-1" checked={roles.includes(r)} disabled={locked} onChange={() => toggleRole(r)} />
                 <div>
-                  <div className="font-semibold text-sm">{ROLES[r].icon} {ROLES[r].label}</div>
-                  <div className="text-xs text-steel-500">{ROLES[r].desc}</div>
+                  <div className="font-semibold text-sm">{ROLES[r].label}</div>
+                  <div className="text-xs text-ofc-text-3">{ROLES[r].desc}</div>
                 </div>
               </label>
             );
@@ -263,33 +263,33 @@ function AccessModal({ row, workshopId, onClose, onSaved }: {
 
         <div className="label mt-5 mb-2">Permissões extras</div>
         {isGestor ? (
-          <div className="text-xs text-steel-500 rounded-xl bg-steel-50 px-3 py-2.5">A função Gestor já pode fazer tudo.</div>
+          <div className="text-xs text-ofc-text-3 rounded-ofc bg-ofc-muted/60 px-3 py-2.5">A função Gestor já pode fazer tudo.</div>
         ) : (
           <div className="space-y-3">
             {permGroups.map(g => (
               <div key={g.label}>
-                <div className="text-[11px] font-semibold text-steel-400 mb-1.5">{g.label}</div>
+                <div className="text-[11px] font-semibold text-ofc-text-3 mb-1.5">{g.label}</div>
                 <div className="grid sm:grid-cols-2 gap-2">
                   {g.perms.map(p => (
-                    <div key={p} className={`rounded-xl border px-3 py-2 transition ${perms.includes(p) ? 'border-brand-300 bg-brand-50/40' : 'border-steel-200'}`}>
+                    <div key={p} className={`rounded-ofc border px-3 py-2 transition ${perms.includes(p) ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'}`}>
                       <label className="flex items-start gap-2 cursor-pointer">
                         <input type="checkbox" className="mt-1" checked={perms.includes(p)} onChange={() => togglePerm(p)} />
                         <div>
                           <div className="text-sm font-semibold">{PERMS[p].label}</div>
-                          <div className="text-[11px] text-steel-500">{PERMS[p].desc}</div>
+                          <div className="text-[11px] text-ofc-text-3">{PERMS[p].desc}</div>
                         </div>
                       </label>
                       {multiRole && perms.includes(p) && (
-                        <div className="mt-2 pt-2 border-t border-brand-100">
-                          <div className="text-[10px] text-steel-500 mb-1">Vale quando entrar como:</div>
+                        <div className="mt-2 pt-2 border-t border-ofc-primary/40">
+                          <div className="text-[10px] text-ofc-text-3 mb-1">Vale quando entrar como:</div>
                           <div className="flex flex-wrap gap-1">
                             {ROLE_ORDER.filter(r => roles.includes(r)).map(r => {
                               const on = rolesOf(p).includes(r);
                               return (
                                 <button type="button" key={r} onClick={() => togglePermRole(p, r)}
                                   className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border transition ${
-                                    on ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-400 border-steel-200 line-through'}`}>
-                                  {ROLES[r].icon} {ROLES[r].label}
+                                    on ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-3 border-ofc-line line-through'}`}>
+                                  {ROLES[r].label}
                                 </button>
                               );
                             })}
@@ -313,14 +313,14 @@ function AccessModal({ row, workshopId, onClose, onSaved }: {
         </div>
 
         {!row.isOwner && (
-          <div className="mt-6 rounded-2xl border border-steel-200 bg-steel-50/70 p-4">
-            <div className="font-semibold text-sm">👥 Acesso pelo app (login + senha)</div>
-            <p className="text-xs text-steel-500 mt-0.5">
+          <div className="mt-6 rounded-ofc-card border border-ofc-line bg-ofc-muted/60 p-4">
+            <div className="font-semibold text-sm">Acesso pelo app (login + senha)</div>
+            <p className="text-xs text-ofc-text-3 mt-0.5">
               O colaborador entra do próprio celular em <strong>Acesso equipe</strong> e cai direto no painel da função dele — sem ver o painel da oficina.
             </p>
             {op?.login && (
-              <div className="text-[12px] text-signal-700 bg-signal-50 rounded-lg px-3 py-2 mt-3">
-                ✓ Login atual: <strong>{op.login}</strong>. Deixe a senha em branco para manter, ou preencha para trocar.
+              <div className="text-[12px] text-ofc-success bg-ofc-success-soft rounded-lg px-3 py-2 mt-3">
+                Login atual: <strong>{op.login}</strong>. Deixe a senha em branco para manter, ou preencha para trocar.
               </div>
             )}
             <div className="mt-3 space-y-2">
@@ -330,8 +330,8 @@ function AccessModal({ row, workshopId, onClose, onSaved }: {
                   placeholder={op?.login || 'ex: rafael.jotacar'} value={loginInput}
                   onChange={e => setLoginInput(e.target.value)} />
                 {loginInput.trim() && (
-                  <div className="text-[11px] text-steel-400 mt-1">
-                    Salvo como <strong className="text-steel-600">{sanitizeLogin(loginInput) || '—'}</strong>
+                  <div className="text-[11px] text-ofc-text-3 mt-1">
+                    Salvo como <strong className="text-ofc-text-2">{sanitizeLogin(loginInput) || '—'}</strong>
                   </div>
                 )}
               </div>
@@ -348,7 +348,7 @@ function AccessModal({ row, workshopId, onClose, onSaved }: {
         {!row.isOwner && op && (
           <label className="flex items-center gap-2 mt-5 text-sm">
             <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} />
-            Acesso ativo <span className="text-steel-400 text-xs">(desmarque para bloquear sem apagar o histórico)</span>
+            Acesso ativo <span className="text-ofc-text-3 text-xs">(desmarque para bloquear sem apagar o histórico)</span>
           </label>
         )}
 

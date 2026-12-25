@@ -36,19 +36,19 @@ export default function NfeCard({ osId, workshopId, customerId }: { osId: string
 
   return (
     <div className="card">
-      <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">Nota fiscal (peças)</div>
+      <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">Nota fiscal (peças)</div>
       {!configured ? (
-        <p className="text-sm text-steel-500">Falta configurar a Focus NFe. <Link to="/oficina/fiscal" className="text-brand-600 hover:underline">Abrir configurações</Link></p>
+        <p className="text-sm text-ofc-text-3">Falta configurar a Focus NFe. <Link to="/oficina/fiscal" className="text-ofc-info hover:underline">Abrir configurações</Link></p>
       ) : (
         <div className="space-y-2">
           {notes.map(n => (
             <div key={n.id} className="text-sm flex flex-wrap items-center gap-2">
               <span className="font-semibold">{n.modelo === 'nfce' ? 'NFC-e' : 'NF-e'} {n.numero}</span>
               <span className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${NFE_STATUS[n.status].cls}`}>{NFE_STATUS[n.status].label}</span>
-              {n.ambiente === 'homologacao' && <span className="text-[10px] font-bold text-pending-700">TESTE</span>}
-              <span className="text-steel-500">{fmtBRL(n.valor_total)}</span>
-              {n.danfe_url && <a href={n.danfe_url} target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:underline">{n.modelo === 'nfce' ? 'Cupom' : 'DANFE'}</a>}
-              {n.mensagem && n.status !== 'autorizado' && <div className="w-full text-xs text-alert-700">{n.mensagem}</div>}
+              {n.ambiente === 'homologacao' && <span className="text-[10px] font-bold text-ofc-warning">TESTE</span>}
+              <span className="text-ofc-text-3">{fmtBRL(n.valor_total)}</span>
+              {n.danfe_url && <a href={n.danfe_url} target="_blank" rel="noopener noreferrer" className="text-ofc-info hover:underline">{n.modelo === 'nfce' ? 'Cupom' : 'DANFE'}</a>}
+              {n.mensagem && n.status !== 'autorizado' && <div className="w-full text-xs text-ofc-danger">{n.mensagem}</div>}
             </div>
           ))}
           {!active && (
@@ -56,13 +56,13 @@ export default function NfeCard({ osId, workshopId, customerId }: { osId: string
               <button className="btn-primary w-full text-sm !py-2" onClick={() => setOpen('nfce')}>
                 Emitir cupom das peças (sem CPF){ambiente === 'homologacao' ? ' · teste' : ''}
               </button>
-              <button className="btn-ghost border border-steel-200 w-full text-sm !py-2" onClick={() => setOpen('nfe')} disabled={!customerId}>
+              <button className="btn-ghost border border-ofc-line w-full text-sm !py-2" onClick={() => setOpen('nfe')} disabled={!customerId}>
                 Emitir NF-e com CPF (DANFE)
               </button>
             </>
           )}
-          {!customerId && !active && <p className="text-xs text-steel-500">A NF-e com CPF precisa de um cliente na OS. O cupom não.</p>}
-          {active?.status === 'processando_autorizacao' && <Link to="/oficina/fiscal" className="text-xs text-brand-600 hover:underline">Acompanhar em Notas emitidas</Link>}
+          {!customerId && !active && <p className="text-xs text-ofc-text-3">A NF-e com CPF precisa de um cliente na OS. O cupom não.</p>}
+          {active?.status === 'processando_autorizacao' && <Link to="/oficina/fiscal" className="text-xs text-ofc-info hover:underline">Acompanhar em Notas emitidas</Link>}
         </div>
       )}
       {open && (open === 'nfce' || customerId) && (
@@ -191,18 +191,18 @@ export function EmitModal({ osId, customerId, ambiente, modelo = 'nfe', onClose,
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl">
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-ofc-card max-h-[94vh] flex flex-col shadow-ofc-pop">
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between">
           <h2 className="text-lg font-bold">{cupom ? 'Emitir cupom das peças (sem CPF)' : 'Emitir NF-e das peças'}</h2>
-          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100"><X className="w-4 h-4" aria-hidden /></button>
+          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-muted"><X className="w-4 h-4" aria-hidden /></button>
         </div>
-        {!cupom && !c ? <div className="p-6"><div className="h-24 bg-steel-50 rounded-xl animate-pulse" /></div> : (
+        {!cupom && !c ? <div className="p-6"><div className="h-24 bg-ofc-muted/60 rounded-ofc animate-pulse" /></div> : (
           <div className="px-6 py-4 space-y-3 overflow-y-auto">
             {cupom
-              ? <p className="text-sm text-steel-600">Cupom (NFC-e) para <b>consumidor não identificado</b>. Entram só as peças; a OS não muda.</p>
-              : c && <p className="text-sm text-steel-600">Confira o destinatário: <b>{c.full_name}</b>. A nota precisa do endereço completo.</p>}
-            {ambiente === 'homologacao' && <p className="text-xs rounded-lg bg-pending-100 text-pending-700 px-3 py-2">Ambiente de teste: a nota não tem valor fiscal.</p>}
+              ? <p className="text-sm text-ofc-text-2">Cupom (NFC-e) para <b>consumidor não identificado</b>. Entram só as peças; a OS não muda.</p>
+              : c && <p className="text-sm text-ofc-text-2">Confira o destinatário: <b>{c.full_name}</b>. A nota precisa do endereço completo.</p>}
+            {ambiente === 'homologacao' && <p className="text-xs rounded-lg bg-ofc-warning-soft text-ofc-warning px-3 py-2">Ambiente de teste: a nota não tem valor fiscal.</p>}
             {cupom && (
               <div><label className="label">Forma de pagamento</label>
                 <select className="input" value={pg} onChange={e => setPg(e.target.value)}>
@@ -222,32 +222,32 @@ export function EmitModal({ osId, customerId, ambiente, modelo = 'nfe', onClose,
             </div>}
             <div>
               <div className="label">Valor de cada peça na nota</div>
-              {!lines ? <div className="h-12 bg-steel-50 rounded-xl animate-pulse" /> : (
+              {!lines ? <div className="h-12 bg-ofc-muted/60 rounded-ofc animate-pulse" /> : (
                 <div className="space-y-2">
                   {lines.map(l => (
-                    <div key={l.id} className="rounded-xl border border-steel-100 p-3 space-y-2">
+                    <div key={l.id} className="rounded-ofc border border-ofc-line p-3 space-y-2">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold">{l.description}</div>
-                        <div className="text-xs text-steel-500">{l.quantity} un.{l.ncm ? ` · NCM ${l.ncm}` : ' · sem NCM'}{l.osPrice <= 0 ? ' · valor sugerido: preço de balcão' : ''}</div>
+                        <div className="text-xs text-ofc-text-3">{l.quantity} un.{l.ncm ? ` · NCM ${l.ncm}` : ' · sem NCM'}{l.osPrice <= 0 ? ' · valor sugerido: preço de balcão' : ''}</div>
                         {!l.ncm && (
                           <input className="input !py-1 !text-xs mt-1 !w-44" inputMode="numeric" placeholder="NCM (8 dígitos) *" value={l.ncmNew} onChange={e => setNcmNew(l.id, e.target.value)} />
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="text-[11px] text-steel-500">Valor de 1 unidade (R$)</label>
+                          <label className="text-[11px] text-ofc-text-3">Valor de 1 unidade (R$)</label>
                           <input className="input text-right" inputMode="decimal" value={l.price} onChange={e => setPrice(l.id, e.target.value)} />
                         </div>
                         <div>
-                          <label className="text-[11px] text-steel-500">Total das {l.quantity} un. (R$)</label>
+                          <label className="text-[11px] text-ofc-text-3">Total das {l.quantity} un. (R$)</label>
                           <input className="input text-right" inputMode="decimal" value={l.totalStr} onChange={e => setLineTotal(l.id, e.target.value)} />
                         </div>
                       </div>
                     </div>
                   ))}
-                  <div className="flex justify-between text-sm font-bold pt-1 border-t border-steel-100"><span>Total da nota</span><span>{fmtBRL(total)}</span></div>
+                  <div className="flex justify-between text-sm font-bold pt-1 border-t border-ofc-line"><span>Total da nota</span><span>{fmtBRL(total)}</span></div>
                   {osTotal !== null && osTotal > 0 && (
-                    <div className={`text-xs rounded-lg px-3 py-2 ${total > osTotal + 0.005 ? 'bg-alert-100 text-alert-700 font-semibold' : 'bg-steel-50 text-steel-600'}`}>
+                    <div className={`text-xs rounded-lg px-3 py-2 ${total > osTotal + 0.005 ? 'bg-ofc-danger-soft text-ofc-danger font-semibold' : 'bg-ofc-muted/60 text-ofc-text-2'}`}>
                       Peças na nota: {fmtBRL(total)} · Total da OS: {fmtBRL(osTotal)}
                       {total > osTotal + 0.005 && ' — as peças passam do total da OS. Confira os valores.'}
                     </div>
@@ -255,10 +255,10 @@ export function EmitModal({ osId, customerId, ambiente, modelo = 'nfe', onClose,
                 </div>
               )}
             </div>
-            <p className="text-xs text-steel-500">Entram só as peças da OS (serviços ficam de fora). O valor digitado vale só para esta nota: não muda a OS nem o estoque.</p>
+            <p className="text-xs text-ofc-text-3">Entram só as peças da OS (serviços ficam de fora). O valor digitado vale só para esta nota: não muda a OS nem o estoque.</p>
           </div>
         )}
-        <div className="px-6 py-4 border-t border-steel-100 flex justify-end gap-2">
+        <div className="px-6 py-4 border-t border-ofc-line flex justify-end gap-2">
           <button className="btn-ghost" onClick={onClose}>Voltar</button>
           <button className="btn-primary" disabled={busy || (!cupom && !c)} onClick={emit}>{busy ? 'Enviando… (até 30 s)' : 'Emitir nota'}</button>
         </div>

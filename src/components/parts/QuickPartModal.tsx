@@ -1,3 +1,4 @@
+import { X as LcX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/Toast';
@@ -158,7 +159,7 @@ export default function QuickPartModal({ wid, osLabel, initialName, quantity, de
           }
         }
       }
-      toast.success(bought ? (oldStock ? 'Peça cadastrada e estoque lançado ✓' : 'Peça cadastrada e compra lançada ✓') : 'Peça cadastrada ✓');
+      toast.success(bought ? (oldStock ? 'Peça cadastrada e estoque lançado' : 'Peça cadastrada e compra lançada') : 'Peça cadastrada');
       onSaved({ part_id: partId, name: name.trim(), cost: c, price, unit, quantity: bought ? q : 1, category,
         universal: fit === 'universal', vehicle: fit === 'car' ? { brand: brand.trim(), model: model.trim() } : null });
     } catch (err: unknown) {
@@ -169,15 +170,15 @@ export default function QuickPartModal({ wid, osLabel, initialName, quantity, de
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <form onSubmit={save} onClick={e => e.stopPropagation()}
-        className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl">
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
+        className="bg-ofc-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-ofc-card max-h-[94vh] flex flex-col shadow-ofc-pop">
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold">Cadastrar peça</h2>
-            <p className="text-xs text-steel-500">Fica no cadastro para as próximas OS.</p>
+            <p className="text-xs text-ofc-text-3">Fica no cadastro para as próximas OS.</p>
           </div>
-          <button type="button" onClick={onClose} className="h-11 w-11 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100">✕</button>
+          <button type="button" onClick={onClose} className="h-11 w-11 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-muted"><LcX className="w-4 h-4" aria-hidden /></button>
         </div>
 
         <div className="px-6 py-4 space-y-4 overflow-y-auto">
@@ -188,13 +189,13 @@ export default function QuickPartModal({ wid, osLabel, initialName, quantity, de
           <CategorySelects name={name} category={category ?? ''} sub={sub} onSub={setSub}
             onCategory={c => { setCategory(c || null); setCatTouched(true); }}
             hint={category ? 'É pela categoria e pelo tipo que a peça aparece na OS.' : undefined} />
-          {!category && <p className="text-[11px] text-pending-700 -mt-2">Escolha a categoria para a peça aparecer no serviço certo.</p>}
+          {!category && <p className="text-[11px] text-ofc-warning -mt-2">Escolha a categoria para a peça aparecer no serviço certo.</p>}
           <div>
             <label className="label">Serve em</label>
             <div className="grid grid-cols-3 gap-2">
               {([['car', hasCar ? 'Este carro' : 'Um carro'], ['universal', 'Qualquer carro'], ['none', 'Não sei']] as const).map(([v, l]) => (
                 <button key={v} type="button" onClick={() => setFit(v)}
-                  className={`min-h-[44px] px-2 rounded-xl border text-sm font-semibold ${fit === v ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-600'}`}>{l}</button>
+                  className={`min-h-[44px] px-2 rounded-ofc border text-sm font-semibold ${fit === v ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>{l}</button>
               ))}
             </div>
             {fit === 'car' && (
@@ -203,7 +204,7 @@ export default function QuickPartModal({ wid, osLabel, initialName, quantity, de
                 <input className="input" placeholder="Modelo (ex.: Cruze)" value={model} onChange={e => { setModel(e.target.value); if (!brandTouched) { const mk = makeOfModel(e.target.value); if (mk) setBrand(mk); } }} aria-label="Modelo" />
               </div>
             )}
-            <p className="text-[11px] text-steel-500 mt-1">
+            <p className="text-[11px] text-ofc-text-3 mt-1">
               {fit === 'car' ? 'Aparece nas OS desse modelo. Outros carros você inclui depois em Peças e estoque.'
                 : fit === 'universal' ? 'Aparece em todas as OS (ex.: pneu, óleo, lâmpada).' : 'A peça pode não aparecer na busca da OS até informar o carro.'}
             </p>
@@ -211,30 +212,30 @@ export default function QuickPartModal({ wid, osLabel, initialName, quantity, de
           <div>
             <label className="label">Fornecedor / autopeças {bought && !oldStock && '*'}</label>
             {oldStock ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-steel-200 bg-steel-50 px-3 py-2.5 text-sm">
-                <span>📦 <strong>Estoque antigo</strong> <span className="text-steel-500">· sem fornecedor</span></span>
-                <button type="button" className="text-xs font-semibold text-brand-700 hover:underline" onClick={() => setOldStock(false)}>trocar</button>
+              <div className="flex items-center justify-between gap-2 rounded-ofc border border-ofc-line bg-ofc-muted/60 px-3 py-2.5 text-sm">
+                <span><strong>Estoque antigo</strong> <span className="text-ofc-text-3">· sem fornecedor</span></span>
+                <button type="button" className="text-xs font-semibold text-ofc-info hover:underline" onClick={() => setOldStock(false)}>trocar</button>
               </div>
             ) : (
               <>
                 <SupplierPicker wid={wid} value={supplier?.id ?? null} onChange={setSupplier} />
                 {!registerOnly && (
                   <button type="button" onClick={() => { setOldStock(true); setSupplier(null); setBought(true); }}
-                    className="mt-1.5 text-xs font-semibold text-brand-700 hover:underline">📦 Estoque antigo: não sei de quem comprei</button>
+                    className="mt-1.5 text-xs font-semibold text-ofc-info hover:underline">Estoque antigo: não sei de quem comprei</button>
                 )}
               </>
             )}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setMode('custo')}
-              className={`px-3 py-2 rounded-xl border text-sm font-semibold ${mode === 'custo' ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-600'}`}>
+              className={`px-3 py-2 rounded-ofc border text-sm font-semibold ${mode === 'custo' ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>
               Tenho o custo
-              <span className={`block text-[10px] font-normal ${mode === 'custo' ? 'text-steel-300' : 'text-steel-400'}`}>venda = custo + margem</span>
+              <span className={`block text-[10px] font-normal ${mode === 'custo' ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>venda = custo + margem</span>
             </button>
             <button type="button" onClick={() => { setMode('venda'); if (!oldStock) setBought(false); }}
-              className={`px-3 py-2 rounded-xl border text-sm font-semibold ${mode === 'venda' ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-600'}`}>
+              className={`px-3 py-2 rounded-ofc border text-sm font-semibold ${mode === 'venda' ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>
               Só preço de venda
-              <span className={`block text-[10px] font-normal ${mode === 'venda' ? 'text-steel-300' : 'text-steel-400'}`}>custo depois</span>
+              <span className={`block text-[10px] font-normal ${mode === 'venda' ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>custo depois</span>
             </button>
           </div>
 
@@ -242,20 +243,20 @@ export default function QuickPartModal({ wid, osLabel, initialName, quantity, de
             <div>
               <label className="label">Preço de venda *</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
                 <input className="input !pl-9 text-right text-lg font-bold" inputMode="decimal" placeholder="0,00" value={salePrice} autoFocus
                   onChange={e => setSalePrice(e.target.value)}
                   onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) setSalePrice(moneyInput(v)); }} />
               </div>
-              <p className="text-[11px] text-steel-500 mt-1">Sem custo, o lucro dessa peça não aparece nos relatórios até alguém informar o custo em <strong>Peças e estoque</strong>.</p>
+              <p className="text-[11px] text-ofc-text-3 mt-1">Sem custo, o lucro dessa peça não aparece nos relatórios até alguém informar o custo em <strong>Peças e estoque</strong>.</p>
             </div>
           )}
 
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-1">
-              <label className="label">Custo unit. {mode === 'custo' ? '*' : <span className="font-normal text-steel-400">(opcional)</span>}</label>
+              <label className="label">Custo unit. {mode === 'custo' ? '*' : <span className="font-normal text-ofc-text-3">(opcional)</span>}</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-steel-400 text-sm">R$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-sm">R$</span>
                 <input className="input !pl-9 text-right" inputMode="decimal" placeholder="0,00" value={cost} autoFocus={!!initialName}
                   onChange={e => setCost(e.target.value)}
                   onBlur={e => { const v = parseMoney(e.target.value); if (Number.isFinite(v)) setCost(moneyInput(v)); }} />
@@ -273,64 +274,64 @@ export default function QuickPartModal({ wid, osLabel, initialName, quantity, de
             </div>
           </div>
 
-          {mode === 'custo' && <div className="grid grid-cols-3 gap-2 bg-steel-50 rounded-xl p-3 text-center">
+          {mode === 'custo' && <div className="grid grid-cols-3 gap-2 bg-ofc-muted/60 rounded-ofc p-3 text-center">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Venda</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Venda</div>
               <div className="text-lg font-bold font-display">{fmtBRL(price)}</div>
             </div>
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Lucro</div>
-              <div className="text-lg font-bold font-display text-signal-700">{fmtBRL(price - c)}</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Lucro</div>
+              <div className="text-lg font-bold font-display text-ofc-success">{fmtBRL(price - c)}</div>
             </div>
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Margem</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Margem</div>
               <div className="relative mx-auto w-24 mt-0.5">
                 <input className="input !py-1 !pr-6 text-right font-bold" inputMode="decimal" value={marginStr} onChange={e => { setMarginStr(e.target.value); setMarginTouched(true); }} />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-steel-400 text-xs">%</span>
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs">%</span>
               </div>
-              <div className="text-[10px] text-steel-400 mt-0.5">{Math.abs((marginOk ? m : baseMargin) - baseMargin) < 0.001 ? 'padrão' : `padrão é ${baseMargin}%`}</div>
+              <div className="text-[10px] text-ofc-text-3 mt-0.5">{Math.abs((marginOk ? m : baseMargin) - baseMargin) < 0.001 ? 'padrão' : `padrão é ${baseMargin}%`}</div>
             </div>
           </div>}
 
-          {!registerOnly && <label className="flex items-start gap-2 rounded-xl border border-steel-200 p-3 cursor-pointer">
+          {!registerOnly && <label className="flex items-start gap-2 rounded-ofc border border-ofc-line p-3 cursor-pointer">
             <input type="checkbox" className="mt-1" checked={bought} onChange={e => setBought(e.target.checked)} />
             <span>
               <span className="text-sm font-semibold">{oldStock ? 'Lançar no estoque para esta OS' : 'Comprei agora para esta OS'}</span>
-              <span className="block text-xs text-steel-500">{oldStock
+              <span className="block text-xs text-ofc-text-3">{oldStock
                 ? 'A peça entra no estoque sem nota e sem conta a pagar, e sai quando a OS for concluída.'
                 : 'Lança a compra: entra no estoque, sai quando a OS for concluída, e a conta vai para o financeiro.'}</span>
             </span>
           </label>}
 
           {bought && (
-            <div className="rounded-2xl border border-steel-200 p-4 space-y-3">
+            <div className="rounded-ofc-card border border-ofc-line p-4 space-y-3">
               <div className="flex items-end gap-3">
                 <div className="w-24">
                   <label className="label">Quantidade</label>
                   <input className="input text-right" inputMode="decimal" value={qty} onChange={e => setQty(e.target.value)} />
                 </div>
-                {!oldStock && <div className="text-sm text-steel-600 pb-2.5">Total da compra: <strong>{fmtBRL(total)}</strong></div>}
+                {!oldStock && <div className="text-sm text-ofc-text-2 pb-2.5">Total da compra: <strong>{fmtBRL(total)}</strong></div>}
               </div>
-              {oldStock && <p className="text-xs text-steel-500">Peça que a loja já tinha: não gera conta a pagar nem mexe no caixa. Fica no histórico da peça como “Estoque antigo”.</p>}
+              {oldStock && <p className="text-xs text-ofc-text-3">Peça que a loja já tinha: não gera conta a pagar nem mexe no caixa. Fica no histórico da peça como “Estoque antigo”.</p>}
               {!oldStock && <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setPayNow(true)}
-                  className={`px-3 py-2 rounded-xl border text-sm font-semibold ${payNow ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-600'}`}>
+                  className={`px-3 py-2 rounded-ofc border text-sm font-semibold ${payNow ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>
                   Paguei na hora
                 </button>
                 <button type="button" onClick={() => setPayNow(false)}
-                  className={`px-3 py-2 rounded-xl border text-sm font-semibold ${!payNow ? 'bg-steel-900 text-white border-steel-900' : 'bg-white border-steel-200 text-steel-600'}`}>
+                  className={`px-3 py-2 rounded-ofc border text-sm font-semibold ${!payNow ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>
                   Vou pagar depois
                 </button>
               </div>}
               {!oldStock && (payNow ? (
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => setFrom('banco')}
-                    className={`px-3 py-2 rounded-xl border text-xs font-semibold ${from === 'banco' ? 'bg-brand-50 border-brand-300 text-brand-700' : 'bg-white border-steel-200 text-steel-600'}`}>
-                    🏦 PIX / cartão / banco
+                    className={`px-3 py-2 rounded-ofc border text-xs font-semibold ${from === 'banco' ? 'bg-ofc-primary-soft border-ofc-primary/40 text-ofc-info' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>
+                    PIX / cartão / banco
                   </button>
                   <button type="button" onClick={() => setFrom('caixa')} disabled={!hasRegister}
-                    className={`px-3 py-2 rounded-xl border text-xs font-semibold disabled:opacity-40 ${from === 'caixa' ? 'bg-brand-50 border-brand-300 text-brand-700' : 'bg-white border-steel-200 text-steel-600'}`}>
-                    💰 Dinheiro do caixa
+                    className={`px-3 py-2 rounded-ofc border text-xs font-semibold disabled:opacity-40 ${from === 'caixa' ? 'bg-ofc-primary-soft border-ofc-primary/40 text-ofc-info' : 'bg-ofc-surface border-ofc-line text-ofc-text-2'}`}>
+                    Dinheiro do caixa
                   </button>
                 </div>
               ) : (
@@ -343,7 +344,7 @@ export default function QuickPartModal({ wid, osLabel, initialName, quantity, de
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-steel-100 flex justify-end gap-2">
+        <div className="px-6 py-4 border-t border-ofc-line flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={onClose} disabled={saving}>Cancelar</button>
           <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Salvando…' : bought ? (oldStock ? 'Cadastrar e lançar estoque' : 'Cadastrar e lançar compra') : 'Cadastrar peça'}</button>
         </div>

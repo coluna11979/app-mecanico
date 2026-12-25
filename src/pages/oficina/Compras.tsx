@@ -1,3 +1,4 @@
+import { Receipt as LcReceipt, X as LcX } from 'lucide-react';
 import { Camera as CameraIcon, Receipt as ReceiptIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -22,10 +23,10 @@ type Row = PurchaseInvoice & {
 export type InvoiceStatus = 'paga' | 'aberto' | 'vencida' | 'estornada';
 
 export const STATUS: Record<InvoiceStatus, { label: string; cls: string }> = {
-  paga:      { label: 'Paga',      cls: 'bg-signal-100 text-signal-700' },
-  aberto:    { label: 'Em aberto', cls: 'bg-pending-100 text-pending-800' },
-  vencida:   { label: 'Vencida',   cls: 'bg-alert-100 text-alert-700' },
-  estornada: { label: 'Estornada', cls: 'bg-steel-100 text-steel-500' },
+  paga:      { label: 'Paga',      cls: 'bg-ofc-success-soft text-ofc-success' },
+  aberto:    { label: 'Em aberto', cls: 'bg-ofc-warning-soft text-ofc-warning' },
+  vencida:   { label: 'Vencida',   cls: 'bg-ofc-danger-soft text-ofc-danger' },
+  estornada: { label: 'Estornada', cls: 'bg-ofc-muted text-ofc-text-3' },
 };
 
 /** Situação da nota pelas parcelas dela (as mesmas de Contas a pagar) */
@@ -38,7 +39,7 @@ export function invoiceStatus(n: Pick<PurchaseInvoice, 'status'> & { payables: P
 
 type Period = 'hoje' | 'ontem' | '7' | '30' | 'mes' | 'tudo' | 'datas';
 const PERIODS: [Period, string][] = [
-  ['tudo', 'Todo período'], ['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês'], ['datas', '📅 Escolher datas'],
+  ['tudo', 'Todo período'], ['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês'], ['datas', 'Escolher datas'],
 ];
 /** Período em dias AAAA-MM-DD, os dois inclusivos ('' = sem limite) */
 function periodRange(p: Period, from: string, to: string): [string, string] {
@@ -115,26 +116,26 @@ export default function Compras() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto space-y-4">
+      <div className="ofc-os max-w-6xl mx-auto space-y-4">
         <StockTabs title="Compras" subtitle="Cada nota lançada coloca as peças no estoque e as parcelas nas contas a pagar."
           actions={<>
-            <Link to="/oficina/compras/importar" className="btn-ghost border border-steel-200 text-sm !py-2"><CameraIcon className="w-4 h-4" aria-hidden />Importar fotos das notas</Link>
+            <Link to="/oficina/compras/importar" className="btn-ghost border border-ofc-line text-sm !py-2"><CameraIcon className="w-4 h-4" aria-hidden />Importar fotos das notas</Link>
             <Link to="/oficina/compras/nova" className="btn-primary text-sm !py-2"><ReceiptIcon className="w-4 h-4" aria-hidden />Lançar nota</Link>
           </>} />
 
         {list === null ? (
-          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-2xl animate-pulse" />)}</div>
+          <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-ofc-surface rounded-ofc-card animate-pulse" />)}</div>
         ) : list.length === 0 ? (
           <div className="card text-center py-12">
-            <div className="text-4xl mb-2">🧾</div>
+            <LcReceipt className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
             <h2 className="text-lg font-bold">Nenhuma nota lançada ainda</h2>
-            <p className="text-sm text-steel-500 mt-1 max-w-md mx-auto">Lance a primeira nota de compra: as peças entram no estoque e o boleto vai para as contas a pagar.</p>
+            <p className="text-sm text-ofc-text-3 mt-1 max-w-md mx-auto">Lance a primeira nota de compra: as peças entram no estoque e o boleto vai para as contas a pagar.</p>
             <Link to="/oficina/compras/nova" className="btn-primary mt-5 inline-flex">+ Lançar nota</Link>
           </div>
         ) : (
           <>
             <div className="flex flex-col sm:flex-row gap-2">
-              <input className="input flex-1" placeholder="🔍 Buscar por nº da nota ou fornecedor" value={q} onChange={e => setQ(e.target.value)} />
+              <input className="input flex-1" placeholder="Buscar por nº da nota ou fornecedor" value={q} onChange={e => setQ(e.target.value)} />
               <div className="flex gap-2">
                 <select className="input !py-2 flex-1 sm:!w-auto text-sm" value={supplierF} onChange={e => setSupplierF(e.target.value)}>
                   <option value="">Todos os fornecedores</option>
@@ -151,12 +152,12 @@ export default function Compras() {
               {PERIODS.map(([k, l]) => (
                 <button key={k} onClick={() => setPeriod(k)}
                   className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
-                    period === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
+                    period === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
                   {l}
                 </button>
               ))}
               {period === 'datas' && (
-                <div className="flex items-center gap-1.5 text-xs text-steel-500">
+                <div className="flex items-center gap-1.5 text-xs text-ofc-text-3">
                   <input type="date" className="input !py-1.5 !text-xs !w-auto" value={from}
                     onChange={e => { setFrom(e.target.value); if (!to || to < e.target.value) setTo(e.target.value); }} />
                   até
@@ -174,30 +175,30 @@ export default function Compras() {
                   </Chip>
                 ))}
               </div>
-              <div className="text-sm text-steel-600">Total: <strong className="text-steel-900">{fmtBRL(total)}</strong></div>
+              <div className="text-sm text-ofc-text-2">Total: <strong className="text-ofc-text">{fmtBRL(total)}</strong></div>
             </div>
 
             {shown.length === 0 ? (
-              <div className="card text-center py-8 text-sm text-steel-500">Nenhuma nota com esses filtros.</div>
+              <div className="card text-center py-8 text-sm text-ofc-text-3">Nenhuma nota com esses filtros.</div>
             ) : (
               <div className="card !p-0 overflow-hidden">
-                <div className="hidden md:grid grid-cols-[96px_minmax(0,2fr)_minmax(0,1fr)_70px_120px_110px] gap-3 px-5 py-2 bg-steel-50 border-b border-steel-100 text-[10px] font-bold text-steel-500 uppercase tracking-wider">
+                <div className="hidden md:grid grid-cols-[96px_minmax(0,2fr)_minmax(0,1fr)_70px_120px_110px] gap-3 px-5 py-2 bg-ofc-muted/60 border-b border-ofc-line text-[10px] font-bold text-ofc-text-3 uppercase tracking-wider">
                   <div>Data</div><div>Fornecedor</div><div>Nota</div><div className="text-right">Itens</div><div className="text-right">Valor</div><div className="text-right">Status</div>
                 </div>
-                <ul className="divide-y divide-steel-100">
+                <ul className="divide-y divide-ofc-line">
                   {shown.map(n => {
                     const st = invoiceStatus(n);
                     const count = n.items[0]?.count ?? 0;
                     return (
                       <li key={n.id}>
                         <button onClick={() => setParams({ nota: n.id })}
-                          className={`w-full text-left px-5 py-3 hover:bg-steel-50 ${st === 'estornada' ? 'opacity-60' : ''}`}>
+                          className={`w-full text-left px-5 py-3 hover:bg-ofc-muted/60 ${st === 'estornada' ? 'opacity-60' : ''}`}>
                           {/* Desktop */}
                           <div className="hidden md:grid grid-cols-[96px_minmax(0,2fr)_minmax(0,1fr)_70px_120px_110px] gap-3 items-center text-sm">
-                            <div className="text-steel-600">{fmtDate(n.issue_date)}</div>
+                            <div className="text-ofc-text-2">{fmtDate(n.issue_date)}</div>
                             <div className="font-semibold truncate">{n.supplier?.name ?? 'Fornecedor'}</div>
-                            <div className="text-steel-600 truncate">{n.number ?? 's/ nº'}</div>
-                            <div className="text-right text-steel-600">{count}</div>
+                            <div className="text-ofc-text-2 truncate">{n.number ?? 's/ nº'}</div>
+                            <div className="text-right text-ofc-text-2">{count}</div>
                             <div className="text-right font-bold">{fmtBRL(n.total)}</div>
                             <div className="text-right"><span className={`badge ${STATUS[st].cls}`}>{STATUS[st].label}</span></div>
                           </div>
@@ -205,7 +206,7 @@ export default function Compras() {
                           <div className="md:hidden flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               <div className="text-sm font-semibold truncate">{n.supplier?.name ?? 'Fornecedor'}</div>
-                              <div className="text-xs text-steel-500">{fmtDate(n.issue_date)} · nota {n.number ?? 's/ nº'} · {count} ite{count === 1 ? 'm' : 'ns'}</div>
+                              <div className="text-xs text-ofc-text-3">{fmtDate(n.issue_date)} · nota {n.number ?? 's/ nº'} · {count} ite{count === 1 ? 'm' : 'ns'}</div>
                             </div>
                             <div className="text-right shrink-0">
                               <div className="text-sm font-bold">{fmtBRL(n.total)}</div>
@@ -231,8 +232,8 @@ export default function Compras() {
 function Chip({ on, warn, onClick, children }: { on: boolean; warn?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-steel-900 text-white border-steel-900'
-        : warn ? 'bg-alert-50 text-alert-700 border-alert-200' : 'bg-white text-steel-600 border-steel-200'}`}>
+      className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${on ? 'bg-ofc-navy text-white border-ofc-navy'
+        : warn ? 'bg-ofc-danger-soft text-ofc-danger border-ofc-danger/30' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line'}`}>
       {children}
     </button>
   );
@@ -282,33 +283,33 @@ function InvoiceDetail({ id, onClose, onChanged }: { id: string; onClose: () => 
   const hasPaid = pays.some(p => p.paid_at && !p.cancelled_at);
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl max-h-[94vh] flex flex-col shadow-2xl">
-        <div className="px-6 pt-5 pb-3 border-b border-steel-100 flex items-center justify-between">
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface w-full sm:max-w-xl rounded-t-3xl sm:rounded-ofc-card max-h-[94vh] flex flex-col shadow-ofc-pop">
+        <div className="px-6 pt-5 pb-3 border-b border-ofc-line flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold">{inv ? `${inv.supplier?.name ?? 'Fornecedor'} · nota ${inv.number ?? 's/ nº'}` : '…'}</h2>
-            {inv && <div className="text-xs text-steel-500">{fmtDate(inv.issue_date)}{inv.status === 'cancelled' && ` · estornada: ${inv.cancel_reason}`}</div>}
+            {inv && <div className="text-xs text-ofc-text-3">{fmtDate(inv.issue_date)}{inv.status === 'cancelled' && ` · estornada: ${inv.cancel_reason}`}</div>}
           </div>
-          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-steel-500 hover:bg-steel-100">✕</button>
+          <button onClick={onClose} className="h-8 w-8 rounded-lg grid place-items-center text-ofc-text-3 hover:bg-ofc-muted"><LcX className="w-4 h-4" aria-hidden /></button>
         </div>
         {inv && (
           <div className="px-6 py-4 space-y-5 overflow-y-auto">
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500 mb-2">Peças</div>
-              <ul className="divide-y divide-steel-100 text-sm">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3 mb-2">Peças</div>
+              <ul className="divide-y divide-ofc-line text-sm">
                 {items.map(i => (
                   <li key={i.id} className="py-1.5 flex justify-between gap-3">
                     <span className="min-w-0">
                       <span className="block truncate">{fmtQty(i.quantity)} × {i.description}</span>
-                      {i.part?.code && <span className="block text-[11px] text-steel-500">Código <strong className="text-steel-700">{i.part.code}</strong></span>}
+                      {i.part?.code && <span className="block text-[11px] text-ofc-text-3">Código <strong className="text-ofc-text-2">{i.part.code}</strong></span>}
                     </span>
                     {(() => {
                       const onNote = i.note_cost != null ? Number(i.note_cost) : Number(i.unit_cost);
                       const real = Number(i.unit_cost);
                       return (
-                        <span className="shrink-0 text-steel-600 text-right">
-                          {fmtBRL(onNote)} <strong className="text-steel-900 ml-2">{fmtBRL(Number(i.quantity) * onNote)}</strong>
-                          {Math.abs(onNote - real) > 0.004 && <span className="block text-[11px] text-signal-700">custo real {fmtBRL(real)} (desconto/frete da nota)</span>}
+                        <span className="shrink-0 text-ofc-text-2 text-right">
+                          {fmtBRL(onNote)} <strong className="text-ofc-text ml-2">{fmtBRL(Number(i.quantity) * onNote)}</strong>
+                          {Math.abs(onNote - real) > 0.004 && <span className="block text-[11px] text-ofc-success">custo real {fmtBRL(real)} (desconto/frete da nota)</span>}
                         </span>
                       );
                     })()}
@@ -316,43 +317,43 @@ function InvoiceDetail({ id, onClose, onChanged }: { id: string; onClose: () => 
                 ))}
               </ul>
               <div className="mt-2 text-sm space-y-1 max-w-xs ml-auto">
-                {Number(inv.freight) > 0 && <div className="flex justify-between text-steel-600"><span>Frete</span><span>{fmtBRL(inv.freight)}</span></div>}
-                {Number(inv.discount) > 0 && <div className="flex justify-between text-steel-600"><span>Desconto</span><span>− {fmtBRL(inv.discount)}</span></div>}
+                {Number(inv.freight) > 0 && <div className="flex justify-between text-ofc-text-2"><span>Frete</span><span>{fmtBRL(inv.freight)}</span></div>}
+                {Number(inv.discount) > 0 && <div className="flex justify-between text-ofc-text-2"><span>Desconto</span><span>− {fmtBRL(inv.discount)}</span></div>}
                 <div className="flex justify-between font-bold"><span>Total</span><span>{fmtBRL(inv.total)}</span></div>
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500 mb-2">Parcelas</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3 mb-2">Parcelas</div>
               <ul className="space-y-1.5 text-sm">
                 {pays.map(p => (
                   <li key={p.id} className="flex justify-between items-center gap-3">
                     <span>{p.installment ?? 'Única'} · vence {fmtDate(p.due_date)}</span>
                     <span className="flex items-center gap-2">
                       {fmtBRL(p.amount)}
-                      <span className={`badge ${p.cancelled_at ? 'bg-steel-100 text-steel-500' : p.paid_at ? 'bg-signal-100 text-signal-700' : 'bg-pending-100 text-pending-800'}`}>
+                      <span className={`badge ${p.cancelled_at ? 'bg-ofc-muted text-ofc-text-3' : p.paid_at ? 'bg-ofc-success-soft text-ofc-success' : 'bg-ofc-warning-soft text-ofc-warning'}`}>
                         {p.cancelled_at ? 'cancelada' : p.paid_at ? `paga ${fmtDate(p.paid_at)}` : 'em aberto'}
                       </span>
                     </span>
                   </li>
                 ))}
               </ul>
-              {inv.status === 'posted' && <Link to="/oficina/contas-a-pagar" className="text-xs font-semibold text-brand-700 mt-2 inline-block">Ver em Contas a pagar →</Link>}
+              {inv.status === 'posted' && <Link to="/oficina/contas-a-pagar" className="text-xs font-semibold text-ofc-info mt-2 inline-block">Ver em Contas a pagar →</Link>}
             </div>
-            {inv.notes && <p className="text-sm text-steel-600">📝 {inv.notes}</p>}
+            {inv.notes && <p className="text-sm text-ofc-text-2">{inv.notes}</p>}
 
             {inv.status === 'posted' && (
-              <div className="border-t border-steel-100 pt-4">
+              <div className="border-t border-ofc-line pt-4">
                 {!cancelling ? (
-                  <button className="text-sm text-alert-600 font-semibold" onClick={() => setCancelling(true)}>Estornar esta nota…</button>
+                  <button className="text-sm text-ofc-danger font-semibold" onClick={() => setCancelling(true)}>Estornar esta nota…</button>
                 ) : hasPaid ? (
-                  <p className="text-sm text-alert-700 bg-alert-50 rounded-lg px-3 py-2">Há parcela paga desta nota. Desfaça o pagamento em Contas a pagar antes de estornar.</p>
+                  <p className="text-sm text-ofc-danger bg-ofc-danger-soft rounded-lg px-3 py-2">Há parcela paga desta nota. Desfaça o pagamento em Contas a pagar antes de estornar.</p>
                 ) : (
                   <div className="space-y-2">
-                    <p className="text-xs text-steel-600">O estorno tira as peças do estoque, volta o custo anterior e cancela as parcelas.</p>
+                    <p className="text-xs text-ofc-text-2">O estorno tira as peças do estoque, volta o custo anterior e cancela as parcelas.</p>
                     <input className="input" placeholder="Motivo (ex.: nota lançada em duplicidade)" value={reason} onChange={e => setReason(e.target.value)} />
                     <div className="flex gap-2 justify-end">
                       <button className="btn-ghost" onClick={() => setCancelling(false)} disabled={busy}>Voltar</button>
-                      <button className="btn-primary !bg-alert-600 hover:!bg-alert-700" onClick={cancel} disabled={busy}>{busy ? 'Estornando…' : 'Confirmar estorno'}</button>
+                      <button className="btn-primary !bg-ofc-danger hover:!bg-ofc-danger" onClick={cancel} disabled={busy}>{busy ? 'Estornando…' : 'Confirmar estorno'}</button>
                     </div>
                   </div>
                 )}

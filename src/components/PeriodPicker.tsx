@@ -57,14 +57,14 @@ export default function PeriodPicker({ period }: { period: ReturnType<typeof use
       {PRESETS.map(p => (
         <button key={p.key} onClick={() => setPreset(p.key)}
           className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition ${
-            preset === p.key ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
+            preset === p.key ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
           {p.label}
         </button>
       ))}
       {preset === 'custom' && (
         <div className="flex items-center gap-1.5">
           <input type="date" className="input !py-1.5 !w-auto text-sm" value={custom.from} onChange={e => setCustom(c => ({ ...c, from: e.target.value }))} />
-          <span className="text-steel-400 text-sm">a</span>
+          <span className="text-ofc-text-3 text-sm">a</span>
           <input type="date" className="input !py-1.5 !w-auto text-sm" value={custom.to} onChange={e => setCustom(c => ({ ...c, to: e.target.value }))} />
         </div>
       )}

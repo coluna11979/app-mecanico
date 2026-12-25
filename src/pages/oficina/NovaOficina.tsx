@@ -1,3 +1,4 @@
+import { Store as LcStore } from 'lucide-react';
 import { ChangeEvent, FormEvent, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
@@ -132,15 +133,15 @@ export default function NovaOficina() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-2xl mx-auto">
+      <div className="ofc-os max-w-2xl mx-auto">
         <div className="mb-4">
-          <button onClick={() => nav(-1)} className="text-sm text-steel-500 hover:text-brand-500">← Voltar</button>
+          <button onClick={() => nav(-1)} className="text-sm text-ofc-text-3 hover:text-ofc-info">← Voltar</button>
         </div>
 
         <div className="card">
           <div className="badge-brand mb-2">Nova oficina</div>
           <h1 className="text-2xl font-bold tracking-tight">Cadastrar mais uma oficina</h1>
-          <p className="text-steel-500 text-sm mt-1">
+          <p className="text-ofc-text-3 text-sm mt-1">
             Você pode gerenciar quantas oficinas quiser na mesma conta. Cada uma tem seus próprios jobs, OS, clientes e mecânicos — você só troca pelo seletor no topo.
           </p>
 
@@ -148,7 +149,7 @@ export default function NovaOficina() {
 
             {/* ── 1. Identificação ── */}
             <div>
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">1. Identificação</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">1. Identificação</div>
               <div className="space-y-3">
                 <div>
                   <label className="label">Razão social / Nome fantasia</label>
@@ -174,14 +175,14 @@ export default function NovaOficina() {
 
             {/* ── 2. Foto ── */}
             <div>
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">2. Foto da oficina (opcional)</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">2. Foto da oficina (opcional)</div>
               <div className="flex items-center gap-4">
                 {photoPreview ? (
                   <img src={photoPreview} alt=""
-                    className="h-20 w-20 rounded-2xl object-cover border-2 border-steel-200" />
+                    className="h-20 w-20 rounded-ofc-card object-cover border-2 border-ofc-line" />
                 ) : (
-                  <div className="h-20 w-20 rounded-2xl bg-steel-100 grid place-items-center text-3xl border-2 border-dashed border-steel-300">
-                    🏪
+                  <div className="h-20 w-20 rounded-ofc-card bg-ofc-muted grid place-items-center text-3xl border-2 border-dashed border-ofc-line-strong">
+                    <LcStore className="w-7 h-7 text-ofc-text-3" aria-hidden />
                   </div>
                 )}
                 <div className="flex-1">
@@ -196,14 +197,14 @@ export default function NovaOficina() {
                     className="btn-ghost text-sm !py-2">
                     {photo ? 'Trocar foto' : 'Escolher foto'}
                   </button>
-                  <p className="text-xs text-steel-500 mt-1">JPG/PNG até 5MB</p>
+                  <p className="text-xs text-ofc-text-3 mt-1">JPG/PNG até 5MB</p>
                 </div>
               </div>
             </div>
 
             {/* ── 3. Endereço ── */}
             <div>
-              <div className="text-[10px] font-bold text-steel-500 uppercase tracking-widest mb-2">3. Endereço</div>
+              <div className="text-[10px] font-bold text-ofc-text-3 uppercase tracking-widest mb-2">3. Endereço</div>
               <div className="space-y-3">
                 <div>
                   <label className="label">CEP</label>
@@ -213,11 +214,11 @@ export default function NovaOficina() {
                       placeholder="00000-000" />
                     {cepLoading && (
                       <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                        <div className="h-4 w-4 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                        <div className="h-4 w-4 rounded-full border-2 border-ofc-primary/40 border-t-transparent animate-spin" />
                       </div>
                     )}
                   </div>
-                  {cepError && <p className="text-xs text-alert-600 mt-1">⚠️ {cepError}</p>}
+                  {cepError && <p className="text-xs text-ofc-danger mt-1">{cepError}</p>}
                 </div>
 
                 <div className="grid sm:grid-cols-3 gap-3">
@@ -257,8 +258,8 @@ export default function NovaOficina() {
             </div>
 
             {err && (
-              <div className="text-sm text-alert-600 bg-alert-500/10 px-3 py-2 rounded-lg">
-                ⚠️ {err}
+              <div className="text-sm text-ofc-danger bg-ofc-danger/10 px-3 py-2 rounded-lg">
+                {err}
               </div>
             )}
 
@@ -271,8 +272,8 @@ export default function NovaOficina() {
           </form>
         </div>
 
-        <div className="mt-4 bg-signal-500/10 border border-signal-500/20 rounded-2xl px-4 py-3 text-sm text-signal-700">
-          💡 Depois de criar, ela aparece no seletor 🏪 no topo do menu — você troca entre as suas oficinas a qualquer momento sem deslogar.
+        <div className="mt-4 bg-ofc-success/10 border border-ofc-success/30 rounded-ofc-card px-4 py-3 text-sm text-ofc-success">
+          Depois de criar, ela aparece no seletor no topo do menu — você troca entre as suas oficinas a qualquer momento sem deslogar.
         </div>
       </div>
     </WorkshopLayout>

@@ -1,3 +1,4 @@
+import { HardHat as LcHardHat } from 'lucide-react';
 import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -85,7 +86,7 @@ export default function Desempenho() {
 
   return (
     <WorkshopLayout>
-      <div className="max-w-6xl mx-auto">
+      <div className="ofc-os max-w-6xl mx-auto">
         <div className="space-y-4 mb-4">
         <PageHeader title="Desempenho" subtitle="O que cada colaborador concluiu no período, pelas OS."
           actions={
@@ -93,7 +94,7 @@ export default function Desempenho() {
             {PERIODS.map(p => (
               <button key={p.key} onClick={() => setPeriod(p.key)}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
-                  period === p.key ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
+                  period === p.key ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
                 {p.label}
               </button>
             ))}
@@ -104,10 +105,10 @@ export default function Desempenho() {
         <TeamTabs />
 
         {loading ? (
-          <div className="h-60 bg-white rounded-2xl animate-pulse" />
+          <div className="h-60 bg-ofc-surface rounded-ofc-card animate-pulse" />
         ) : mechs.length === 0 ? (
           <div className="card text-center py-14">
-            <div className="text-4xl mb-2">👷</div>
+            <LcHardHat className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
             <h2 className="text-lg font-bold">Cadastre sua equipe primeiro</h2>
             <Link to="/oficina/equipe/novo" className="btn-primary mt-5 inline-block">+ Novo colaborador</Link>
           </div>
@@ -118,7 +119,7 @@ export default function Desempenho() {
                 team={mechs.filter(m => m.active !== false && m.status !== 'terminated').map(m => ({ id: m.id, name: m.name }))} />
             )}
             {r.shop.unassigned > 0 && (
-              <div className="card !py-3 border-l-4 border-l-pending-500 text-sm text-steel-700">
+              <div className="card !py-3 border-l-4 border-l-pending-500 text-sm text-ofc-text-2">
                 {r.shop.unassigned} OS concluída{r.shop.unassigned > 1 ? 's' : ''} no período sem responsável não entra{r.shop.unassigned > 1 ? 'm' : ''} na conta de ninguém. Defina quem executou na OS.
               </div>
             )}
@@ -126,7 +127,7 @@ export default function Desempenho() {
             {/* Desktop: tabela simples */}
             <div className="card !p-0 overflow-hidden hidden md:block">
               <table className="w-full text-sm">
-                <thead className="bg-steel-50 border-b border-steel-100">
+                <thead className="bg-ofc-muted/60 border-b border-ofc-line">
                   <tr>
                     <Th left>Colaborador</Th>
                     <Th>OS concluídas</Th>
@@ -135,18 +136,18 @@ export default function Desempenho() {
                     {showReturns && <Th>Retornos por falha</Th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-steel-100">
+                <tbody className="divide-y divide-ofc-line">
                   {rows.map(x => (
                     <tr key={x.id}>
                       <td className="px-4 py-3"><Name m={x} /></td>
                       <Td>{x.services || '—'}</Td>
                       {canRevenue && <Td>{revenue.get(x.id) ? fmtBRL(revenue.get(x.id)!) : '—'}</Td>}
-                      {showTime && <Td>{x.timed >= MIN_SAMPLE && x.avgMin != null ? fmtDur(x.avgMin) : <span className="text-steel-400">poucos dados</span>}</Td>}
+                      {showTime && <Td>{x.timed >= MIN_SAMPLE && x.avgMin != null ? fmtDur(x.avgMin) : <span className="text-ofc-text-3">poucos dados</span>}</Td>}
                       {showReturns && <Td>{x.returnsCounted || '—'}</Td>}
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="bg-steel-50 border-t border-steel-100 text-steel-600">
+                <tfoot className="bg-ofc-muted/60 border-t border-ofc-line text-ofc-text-2">
                   <tr>
                     <td className="px-4 py-2.5 text-xs font-semibold">Oficina</td>
                     <Td>{total}</Td>
@@ -173,10 +174,10 @@ export default function Desempenho() {
               ))}
             </div>
 
-            <p className="text-[11px] text-steel-400 leading-relaxed">
+            <p className="text-[11px] text-ofc-text-3 leading-relaxed">
               OS concluída no período em que a pessoa foi a responsável (retornos não contam como serviço).
               {canRevenue && ' Faturamento = valor dessas OS.'}
-              {!showTime && ' Tempo médio aparece quando houver pelo menos ' + MIN_SAMPLE + ' OS cronometradas (▶ Iniciar e ✓ Concluir na OS) por pessoa.'}
+              {!showTime && ' Tempo médio aparece quando houver pelo menos ' + MIN_SAMPLE + ' OS cronometradas (Iniciar e Concluir na OS) por pessoa.'}
               {showReturns && ' Retorno só conta quando a causa é falha na execução ou diagnóstico errado.'}
             </p>
           </div>
@@ -188,27 +189,27 @@ export default function Desempenho() {
 
 function Name({ m }: { m: MechanicPerf }) {
   return (
-    <Link to={`/oficina/equipe/${m.id}`} className="flex items-center gap-2.5 min-w-0 hover:text-brand-600">
-      <div className="h-8 w-8 rounded-full bg-brand-500/10 grid place-items-center text-brand-600 font-bold text-sm shrink-0">{m.name.charAt(0).toUpperCase()}</div>
+    <Link to={`/oficina/equipe/${m.id}`} className="flex items-center gap-2.5 min-w-0 hover:text-ofc-info">
+      <div className="h-8 w-8 rounded-full bg-ofc-primary/10 grid place-items-center text-ofc-info font-bold text-sm shrink-0">{m.name.charAt(0).toUpperCase()}</div>
       <span className="min-w-0">
         <span className="block font-semibold truncate">{m.name}</span>
-        {m.inactive && <span className="block text-[10px] text-steel-400">inativo</span>}
+        {m.inactive && <span className="block text-[10px] text-ofc-text-3">inativo</span>}
       </span>
     </Link>
   );
 }
 
 function Th({ children, left = false }: { children: React.ReactNode; left?: boolean }) {
-  return <th className={`px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-steel-500 whitespace-nowrap ${left ? 'text-left' : 'text-right'}`}>{children}</th>;
+  return <th className={`px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-ofc-text-3 whitespace-nowrap ${left ? 'text-left' : 'text-right'}`}>{children}</th>;
 }
 function Td({ children }: { children?: React.ReactNode }) {
   return <td className="px-4 py-3 text-right whitespace-nowrap">{children}</td>;
 }
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-steel-50 py-2">
+    <div className="rounded-ofc bg-ofc-muted/60 py-2">
       <div className="text-sm font-bold">{value}</div>
-      <div className="text-[10px] text-steel-500">{label}</div>
+      <div className="text-[10px] text-ofc-text-3">{label}</div>
     </div>
   );
 }
