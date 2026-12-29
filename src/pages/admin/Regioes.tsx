@@ -11,6 +11,7 @@ import { Button, PageHeader, ListSkeleton, EmptyState } from '@/components/ofici
 import { ANY_DATE, dateRangeOf, inDateRange, type DateFilterValue } from '@/lib/dateRange';
 import { MATCH_KM, servedBy } from '@/lib/regionMatch';
 import { normPlace } from '@/lib/regions';
+import { STRUCTURE_RATINGS, structureLabel, useStructureRatings, type StructureRating } from '@/lib/structureRating';
 import { useLocatedRows } from '@/lib/useLocatedRows';
 import { fetchAll } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase';
@@ -65,6 +66,8 @@ export default function AdminRegioes() {
   const kind: RegionKind = view === 'workshop' ? 'workshop' : 'mechanic';
   const [status, setStatus] = useState('all');
   const [search, setSearch] = useState('');
+  const [structureFilter, setStructureFilter] = useState('all');
+  const { ratings, failed: ratingsFailed, rate } = useStructureRatings();
   const [dateFilter, setDateFilter] = useState<DateFilterValue>(ANY_DATE);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -90,7 +93,10 @@ export default function AdminRegioes() {
   const otherKind: RegionKind = kind === 'mechanic' ? 'workshop' : 'mechanic';
   const inOther = searching ? dated(otherKind).length : 0;
   const goTo = (v: View) => { const p = VIEWS.find(x => x.key === v)!.param; setParams(p ? { tipo: p } : {}, { replace: true }); };
-  const shown = status === 'all' ? rows : rows.filter(r => r.status === status);
+  const byStatus = status === 'all' ? rows : rows.filter(r => r.status === status);
+  const inStructure = (key: string) => byStatus.filter(r => (ratings?.[r.id] ?? 'none') === key);
+  const filterLabel = structureFilter === 'all' ? undefined : structureLabel(structureFilter as StructureRating);
+  const shown = kind === 'workshop' && ratings && structureFilter !== 'all' ? inStructure(structureFilter) : byStatus;
 
   return (
     <AdminLayout>
@@ -101,7 +107,8 @@ export default function AdminRegioes() {
             ? 'Quais mecânicos podem atender cada oficina, por distância e tipo de veículo.'
             : 'Escolha a região para ver os bairros e os nomes. A zona vem do CEP.'}
           actions={view !== 'match' && !loading && !failed && shown.length > 0
-            ? <DownloadList rows={shown} kind={kind} label="todas as regiões" text={`Baixar todas (${shown.length})`} />
+            ? <DownloadList rows={shown} kind={kind} label="todas as regiões" text={`Baixar todas (${shown.length})`}
+                ratings={kind === 'workshop' && ratings ? ratings : undefined} suffix={kind === 'workshop' ? filterLabel : undefined} />
             : undefined}
         />
 
@@ -120,6 +127,14 @@ export default function AdminRegioes() {
               className="h-11 sm:h-9 rounded-ofc border border-ofc-line-strong bg-ofc-surface pl-3 pr-8 text-base sm:text-ofc-body text-ofc-text">
               {FILTERS.map(f => <option key={f.key} value={f.key}>{f.label} ({f.key === 'all' ? rows.length : rows.filter(r => r.status === f.key).length})</option>)}
             </select>
+            {kind === 'workshop' && ratings && (
+              <select aria-label="Estrutura" value={structureFilter} onChange={e => setStructureFilter(e.target.value)}
+                className={`${FIELD} pl-3 pr-8`}>
+                <option value="all">Toda estrutura ({byStatus.length})</option>
+                {STRUCTURE_RATINGS.map(r => <option key={r.key} value={r.key}>{r.label} ({inStructure(r.key).length})</option>)}
+                <option value="none">Sem qualificação ({inStructure('none').length})</option>
+              </select>
+            )}
             <DateFilter value={dateFilter} onChange={setDateFilter} />
           </div>
         )}
@@ -137,6 +152,7 @@ export default function AdminRegioes() {
             <p className="text-xs text-ofc-text-3 mb-3">
               Pode atender = mecânico a até {MATCH_KM} km (linha reta) de pelo menos uma oficina dali, com o mesmo tipo de veículo.
               Cada mecânico conta uma vez; rejeitados ficam de fora.
+              {ratingsFailed && <span className="text-ofc-danger"> A qualificação da estrutura não carregou. Atualize a página.</span>}
               {cepsFailed > 0 && <span className="text-ofc-danger"> {cepsFailed} CEPs não foram localizados agora. Atualize a página para tentar de novo.</span>}
             </p>
           )}
@@ -147,10 +163,11 @@ export default function AdminRegioes() {
                   ? `${inOther} ${inOther === 1 ? 'oficina encontrada' : 'oficinas encontradas'} com essa busca`
                   : `${inOther} ${inOther === 1 ? 'mecânico encontrado' : 'mecânicos encontrados'} com essa busca`}
               </span>
-              <Button size="sm" onClick={() => { setStatus('all'); goTo(otherKind); }}>{otherKind === 'workshop' ? 'Ver oficinas' : 'Ver mecânicos'}</Button>
+              <Button size="sm" onClick={() => { setStatus('all'); setStructureFilter('all'); goTo(otherKind); }}>{otherKind === 'workshop' ? 'Ver oficinas' : 'Ver mecânicos'}</Button>
             </div>
           )}
-          <RegionBreakdown key={kind} rows={shown} kind={kind} expandAll={searching} served={kind === 'workshop' ? served : undefined} />
+          <RegionBreakdown key={kind} rows={shown} kind={kind} expandAll={searching} served={kind === 'workshop' ? served : undefined}
+            structure={kind === 'workshop' && ratings ? { ratings, rate, filterLabel } : undefined} />
         </>
       )}
     </AdminLayout>

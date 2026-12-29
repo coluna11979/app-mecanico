@@ -19,6 +19,7 @@ import { VEHICLE_TYPES, vehicleTypeInfo, type VehicleType } from '@/lib/vehicleT
 import { NewUserModal } from '@/components/admin/NewUserModal';
 import { MechanicVerification } from '@/components/admin/MechanicVerification';
 import { sendApprovalEmail } from '@/lib/approvalEmail';
+import { fillMissingLocations, pendingLocationText } from '@/lib/locateWorkshop';
 import { getApprovalAttachmentUrl } from '@/lib/approvalAttachments';
 import {
   docSlotsFor, docStates, docsSummary, summarizeDocs, type DocSlot, type DocsSummary,
@@ -466,6 +467,12 @@ function ApprovalDrawer({
     if (isFinalDecision) {
       const template = status === 'approved' || status === 'rejected' ? status : undefined;
       void sendApprovalEmail(row.id, content, kind, template);
+    }
+
+    // Oficina aprovada sem localização: preenche se o endereço for confirmado; na dúvida, avisa
+    if (status === 'approved' && row.role === 'workshop') {
+      const pending = await fillMissingLocations(row.id);
+      if (pending.length) alert(pendingLocationText(pending));
     }
 
     setBusy(null);

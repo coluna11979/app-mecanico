@@ -1,16 +1,24 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
 import { sendApprovalEmail } from '@/lib/approvalEmail';
+import type { Point } from '@/lib/cepGeo';
+import {
+  addressKey, fillMissingLocations, locateWorkshop, pendingLocationText, pointToSave, type LocateResult,
+} from '@/lib/locateWorkshop';
 import { ArrowLeft, Building2, Check, CircleAlert, MapPin, Trash2, UserX, Wrench } from 'lucide-react';
 import { Button, EmptyState, ListSkeleton, buttonClass } from '@/components/oficina-ui';
 import { StatusTag } from '@/components/admin/ui';
 import type { Profile, Mechanic, Workshop, ApprovalMessage, ProfileStatus } from '@/types/database';
 
+const PointMap = lazy(() => import('@/components/admin/PointMap'));
+
 export default function AdminUserDetail() {
   const { id } = useParams();
+  // Loja aberta (?oficina=): o mesmo login pode ter mais de uma, e recarregar não pode voltar para a primeira
+  const [params, setParams] = useSearchParams();
   const nav = useNavigate();
   const [profile, setProfile]   = useState<Profile | null>(null);
   const [mechanic, setMechanic] = useState<Mechanic | null>(null);
@@ -48,9 +56,24 @@ export default function AdminUserDetail() {
   });
 
   const [geoLoading, setGeoLoading] = useState(false);
-  const [geoMsg, setGeoMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [geoState, setGeoState] = useState<{ key: string; result: LocateResult } | null>(null);
+  // Endereço a que o ponto do formulário se refere: se o endereço mudar depois, o ponto não vale mais
+  const pointFor = useRef('');
+  const editRef = useRef(edit);
+  editRef.current = edit;
+  // Resultado de um endereço que já foi editado não aparece nem pode ser aceito
+  const geo = geoState?.key === addressKey(edit) ? geoState.result : null;
 
   useEffect(() => { if (id) load(); }, [id]);
+
+  // Oficina sem localização: procura sozinho ao abrir. Só grava quando o admin salva ou aprova.
+  useEffect(() => {
+    setGeoState(null);
+    if (!workshop) return;
+    pointFor.current = addressKey(workshop);
+    if (workshop.lat == null || workshop.lng == null) void findPoint();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workshop]);
 
   async function load() {
     if (!id) return;
@@ -98,7 +121,7 @@ export default function AdminUserDetail() {
         .order('created_at', { ascending: true });
       const all = (list as Workshop[]) ?? [];
       setWorkshops(all);
-      const w = all[0] ?? null;
+      const w = all.find(x => x.id === params.get('oficina')) ?? all[0] ?? null;
       setWorkshop(w);
       setEdit(e => ({
         ...e,
@@ -129,6 +152,7 @@ export default function AdminUserDetail() {
   function selectWorkshop(wid: string) {
     const w = workshops.find(x => x.id === wid);
     if (!w) return;
+    setParams({ oficina: w.id }, { replace: true });
     setWorkshop(w);
     setEdit(e => ({
       ...e,
@@ -174,7 +198,9 @@ export default function AdminUserDetail() {
     }
 
     if (profile.role === 'workshop' && workshop) {
-      await supabase.from('workshops').update({
+      const current = edit.lat != null && edit.lng != null ? { lat: edit.lat, lng: edit.lng } : null;
+      const point = await pointToSave(edit, current, pointFor.current);
+      const { error } = await supabase.from('workshops').update({
         business_name: edit.business_name.trim(),
         cnpj:    edit.cnpj.trim(),
         address: edit.address.trim(),
@@ -184,9 +210,10 @@ export default function AdminUserDetail() {
         city:    edit.city.trim(),
         state:   edit.state.trim().toUpperCase(),
         description: edit.description.trim() || null,
-        lat:     edit.lat,
-        lng:     edit.lng,
+        lat:     point?.lat ?? null,
+        lng:     point?.lng ?? null,
       }).eq('id', workshop.id);
+      if (error) { setBusy(false); alert('Não foi possível salvar a oficina: ' + error.message); return; }
     }
 
     setBusy(false);
@@ -195,30 +222,36 @@ export default function AdminUserDetail() {
     load();
   }
 
-  /** Geocodifica o endereço da oficina via Nominatim (OpenStreetMap, gratuito) */
-  async function geocodeAddress() {
-    const query = [edit.address, edit.city, edit.state, 'Brasil'].filter(Boolean).join(', ');
-    if (!query.trim()) {
-      setGeoMsg({ text: 'Preencha o endereço antes de localizar.', ok: false });
-      return;
-    }
+  /** Procura o ponto do endereço que está no formulário; só preenche quando duas fontes confirmam */
+  async function findPoint() {
+    const key = addressKey(editRef.current);
     setGeoLoading(true);
-    setGeoMsg(null);
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1&countrycodes=br`;
-      const res  = await fetch(url, { headers: { 'Accept-Language': 'pt-BR' } });
-      const data = await res.json();
-      if (!data?.length) {
-        setGeoMsg({ text: 'Endereço não encontrado. Verifique e tente novamente.', ok: false });
-      } else {
-        setEdit(s => ({ ...s, lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) }));
-        setGeoMsg({ text: 'Localização encontrada! Clique em Salvar pra gravar.', ok: true });
-      }
-    } catch {
-      setGeoMsg({ text: 'Erro ao buscar localização. Verifique conexão.', ok: false });
-    }
+    const r = await locateWorkshop(editRef.current);
     setGeoLoading(false);
-    setTimeout(() => setGeoMsg(null), 5000);
+    if (addressKey(editRef.current) !== key) return; // trocou de oficina ou de endereço no meio
+    setGeoState({ key, result: r });
+    if (r.status === 'sure') {
+      pointFor.current = key;
+      setEdit(e => ({ ...e, lat: r.point.lat, lng: r.point.lng }));
+    }
+  }
+
+  /** Ponto escolhido pelo admin (arrastou o pino, colou ou aceitou a sugestão) */
+  function pickPoint(p: Point) {
+    pointFor.current = addressKey(editRef.current);
+    setGeoState(null);
+    setEdit(e => ({ ...e, lat: p.lat, lng: p.lng }));
+  }
+
+  /** Aceita colar "-23.55, -46.63", como o Google Maps copia */
+  function typePoint(axis: 'lat' | 'lng', text: string) {
+    const pair = text.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
+    if (pair) { pickPoint({ lat: Number(pair[1]), lng: Number(pair[2]) }); return; }
+    const n = text.trim() ? Number(text) : null;
+    if (n !== null && !Number.isFinite(n)) return;
+    pointFor.current = addressKey(editRef.current);
+    setGeoState(null);
+    setEdit(e => ({ ...e, [axis]: n }));
   }
 
   async function saveEmail() {
@@ -253,6 +286,11 @@ export default function AdminUserDetail() {
         profile_id: profile.id, sender_id: user?.id, sender_role: 'admin', kind: 'status_change', content,
       });
       void sendApprovalEmail(profile.id, content, 'status_change', status);
+    }
+
+    if (status === 'approved' && profile.role === 'workshop') {
+      const pending = await fillMissingLocations(profile.id);
+      if (pending.length) alert(pendingLocationText(pending));
     }
 
     setBusy(false);
@@ -359,7 +397,7 @@ export default function AdminUserDetail() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
         {/* ── Coluna 1: dados editáveis ── */}
         <div className="space-y-5">
           <div className="card space-y-4">
@@ -607,7 +645,7 @@ export default function AdminUserDetail() {
                 <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">Localização no mapa</h3>
                 <button
                   type="button"
-                  onClick={geocodeAddress}
+                  onClick={() => void findPoint()}
                   disabled={geoLoading || !edit.address}
                   className="btn-primary !py-1.5 !px-3 text-xs disabled:opacity-60 flex items-center gap-1.5"
                 >
@@ -619,42 +657,66 @@ export default function AdminUserDetail() {
               </div>
 
               <p className="text-xs text-ofc-text-3 leading-relaxed">
-                Coordenadas usadas pra os mecânicos verem a oficina no mapa e calcularem ETA.
-                Clique em <strong>"Localizar endereço"</strong> pra converter o endereço acima em coordenadas.
+                É o ponto que o mecânico usa para chegar na oficina. O sistema procura sozinho e só preenche
+                quando duas fontes confirmam o mesmo lugar.
               </p>
+
+              {(() => {
+                const point = edit.lat != null && edit.lng != null ? { lat: edit.lat, lng: edit.lng } : null;
+                const guess = !point && geo?.status === 'doubt' ? geo.guess : null;
+                const stale = !!point && pointFor.current !== addressKey(edit);
+                const unsaved = !!point && (point.lat !== workshop?.lat || point.lng !== workshop?.lng);
+                const shown = point ?? guess;
+                const [tone, Icon, text] =
+                  geoLoading ? ['text-ofc-text-2', MapPin, 'Procurando o endereço no mapa…'] as const
+                  : geo?.status === 'doubt' ? ['text-ofc-warning', CircleAlert, `Confira o local: ${geo.reason}`] as const
+                  : stale ? ['text-ofc-warning', CircleAlert, 'O endereço mudou. Ao salvar, o sistema procura o ponto de novo.'] as const
+                  : point && unsaved ? ['text-ofc-success', Check, geo?.status === 'sure'
+                      ? 'Local confirmado em duas fontes. Clique em Salvar para gravar.'
+                      : 'Ponto escolhido por você. Clique em Salvar para gravar.'] as const
+                  : point ? ['text-ofc-success', Check, 'Localização gravada. Aparece no mapa dos mecânicos.'] as const
+                  : ['text-ofc-warning', CircleAlert, 'Sem localização. A oficina não aparece no mapa dos mecânicos.'] as const;
+                return (
+                  <>
+                    <div className={`flex items-start gap-1.5 text-xs font-semibold ${tone}`} role="status">
+                      <Icon className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
+                      <span>{text}</span>
+                    </div>
+                    {shown && (
+                      <Suspense fallback={<div className="h-56 rounded-xl bg-ofc-line/40 animate-pulse" />}>
+                        <PointMap key={workshop?.id} point={shown} onMove={pickPoint} />
+                      </Suspense>
+                    )}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                      {guess && (
+                        <Button size="sm" onClick={() => pickPoint(guess)}>O ponto está certo, usar</Button>
+                      )}
+                      {shown && <span className="text-ofc-text-3">Se estiver fora do lugar, arraste o pino.</span>}
+                      <a
+                        className="font-semibold text-ofc-text-2 underline underline-offset-2"
+                        target="_blank" rel="noreferrer"
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          [edit.address, edit.number, edit.neighborhood, edit.city, edit.state, edit.cep].filter(Boolean).join(', '))}`}
+                      >
+                        Ver o endereço no Google Maps
+                      </a>
+                    </div>
+                  </>
+                );
+              })()}
 
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Latitude">
-                  <input className="input font-mono text-sm" type="number" step="any"
-                    placeholder="-23.5505"
-                    value={edit.lat ?? ''}
-                    onChange={e => setEdit(s => ({ ...s, lat: e.target.value ? Number(e.target.value) : null }))} />
+                  <input className="input font-mono text-sm" inputMode="text" placeholder="-23.5505"
+                    key={`lat${edit.lat ?? ''}`} defaultValue={edit.lat ?? ''}
+                    onBlur={e => { if (e.target.value !== String(edit.lat ?? '')) typePoint('lat', e.target.value); }} />
                 </Field>
                 <Field label="Longitude">
-                  <input className="input font-mono text-sm" type="number" step="any"
-                    placeholder="-46.6333"
-                    value={edit.lng ?? ''}
-                    onChange={e => setEdit(s => ({ ...s, lng: e.target.value ? Number(e.target.value) : null }))} />
+                  <input className="input font-mono text-sm" inputMode="text" placeholder="-46.6333"
+                    key={`lng${edit.lng ?? ''}`} defaultValue={edit.lng ?? ''}
+                    onBlur={e => { if (e.target.value !== String(edit.lng ?? '')) typePoint('lng', e.target.value); }} />
                 </Field>
               </div>
-
-              {geoMsg && (
-                <p className={`text-xs font-semibold ${geoMsg.ok ? 'text-ofc-success' : 'text-ofc-danger'}`}>
-                  {geoMsg.text}
-                </p>
-              )}
-
-              {edit.lat && edit.lng ? (
-                <div className="flex items-center gap-1.5 text-xs text-ofc-success font-semibold">
-                  <Check className="w-3.5 h-3.5 shrink-0" aria-hidden />
-                  <span>Localização configurada — visível no mapa dos mecânicos</span>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5 text-xs text-ofc-warning font-semibold">
-                  <CircleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden />
-                  <span>Sem coordenadas — oficina não aparece no mapa dos mecânicos</span>
-                </div>
-              )}
             </div>
           )}
 
