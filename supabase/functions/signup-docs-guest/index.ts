@@ -38,6 +38,7 @@ const SLOTS = {
     id_front: 'Documento do responsável, frente',
     id_back: 'Documento do responsável, verso',
     address_proof: 'Comprovante de endereço da oficina',
+    facade: 'Foto da fachada da oficina', // opcional
   },
 } as const;
 type Role = keyof typeof SLOTS;
