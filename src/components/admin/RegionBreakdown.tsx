@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 import { groupByRegion, type Address, type AreaGroup } from '@/lib/regions';
 
 /** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
-export type RegionRow = Address & { id: string; profileId: string; name: string; status: string };
+export type RegionRow = Address & {
+  id: string; profileId: string; name: string; status: string;
+  vehicleTypes: string[]; lat: number | null; lng: number | null;
+};
 export type RegionKind = 'mechanic' | 'workshop';
 
-const STATUS: Record<string, { label: string; cls: string }> = {
+export const STATUS: Record<string, { label: string; cls: string }> = {
   approved:        { label: 'Aprovado',          cls: 'bg-signal-500/10 text-signal-700' },
   pending:         { label: 'Novo',              cls: 'bg-brand-50 text-brand-700' },
   under_review:    { label: 'Em análise',        cls: 'bg-pending-500/10 text-pending-700' },
@@ -118,7 +121,7 @@ function Area({ area, prefix, open, toggle }: {
   );
 }
 
-function Chevron({ open }: { open: boolean }) {
+export function Chevron({ open }: { open: boolean }) {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden
       className={`h-4 w-4 shrink-0 text-steel-400 transition-transform ${open ? 'rotate-180' : ''}`}>
