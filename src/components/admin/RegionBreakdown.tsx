@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { dateTimeBR } from '@/lib/relativeTime';
 import { groupByRegion, type Address, type AreaGroup } from '@/lib/regions';
 
 /** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
 export type RegionRow = Address & {
-  id: string; profileId: string; name: string; status: string;
+  id: string; profileId: string; name: string; status: string; createdAt: string;
   vehicleTypes: string[]; lat: number | null; lng: number | null;
 };
 export type RegionKind = 'mechanic' | 'workshop';
@@ -103,8 +104,11 @@ function Area({ area, prefix, open, toggle }: {
                   {n.rows.map(m => (
                     <li key={m.id}>
                       <Link to={`/admin/usuario/${m.profileId}`}
-                        className="min-h-[44px] flex items-center gap-2 rounded-lg bg-steel-50 px-3 text-sm hover:bg-steel-100 transition">
-                        <span className="flex-1 min-w-0 truncate font-semibold text-steel-900">{m.name || 'Sem nome'}</span>
+                        className="min-h-[52px] flex items-center gap-2 rounded-lg bg-steel-50 px-3 py-1.5 text-sm hover:bg-steel-100 transition">
+                        <span className="flex-1 min-w-0">
+                          <span className="block truncate font-semibold text-steel-900">{m.name || 'Sem nome'}</span>
+                          <span className="block text-xs text-steel-500">Cadastro em {dateTimeBR(m.createdAt)}</span>
+                        </span>
                         <span className={`shrink-0 text-xs font-bold rounded-full px-2.5 py-0.5 ${STATUS[m.status]?.cls ?? 'bg-steel-100 text-steel-700'}`}>
                           {STATUS[m.status]?.label ?? m.status}
                         </span>

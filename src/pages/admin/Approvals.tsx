@@ -3,6 +3,7 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
+import { dateTimeBR } from '@/lib/relativeTime';
 import { VehicleTypePicker } from '@/components/VehicleTypePicker';
 import { VEHICLE_TYPES, vehicleTypeInfo, type VehicleType } from '@/lib/vehicleTypes';
 import { NewUserModal } from '@/components/admin/NewUserModal';
@@ -389,7 +390,7 @@ function RowCard({ row, onOpen }: { row: Row; onOpen: () => void }) {
             {row.phone}
           </div>
           <div className="text-xs text-steel-400 mt-0.5">
-            Cadastrado em {new Date(row.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}
+            Cadastrado em {dateTimeBR(row.created_at)}
           </div>
         </div>
         <span className="text-steel-400 text-xl shrink-0">→</span>

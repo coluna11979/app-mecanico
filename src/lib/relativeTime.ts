@@ -22,6 +22,14 @@ export function timeAgo(iso: string | null | undefined): string {
   });
 }
 
+/** Data e hora do cadastro: "28/12/2026 às 09:37" */
+export function dateTimeBR(iso: string | null | undefined): string {
+  const d = new Date(iso ?? '');
+  if (Number.isNaN(d.getTime())) return '';
+  const date = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `${date} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 /** true se a data está dentro dos últimos N dias (default 7). */
 export function isRecent(iso: string | null | undefined, days = 7): boolean {
   if (!iso) return false;

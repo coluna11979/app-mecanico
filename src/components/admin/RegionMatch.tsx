@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Chevron, STATUS, type RegionRow } from '@/components/admin/RegionBreakdown';
 import { cleanCep, geocodeCeps, pointOfCep, type Point } from '@/lib/cepGeo';
 import { formatDistance } from '@/lib/geo';
+import { dateTimeBR } from '@/lib/relativeTime';
 import { matchWorkshop } from '@/lib/regionMatch';
 import { vehicleTypeInfo } from '@/lib/vehicleTypes';
 
@@ -93,6 +94,7 @@ export function RegionMatch({ workshops, mechanics }: { workshops: RegionRow[]; 
               </button>
               {isOpen && (
                 <div className="border-t border-steel-100 px-4 py-3">
+                  <p className="text-xs text-steel-500 mb-2">Oficina cadastrada em {dateTimeBR(w.createdAt)}</p>
                   {matches.length === 0 && (
                     <p className="text-sm text-steel-500">Nenhum mecânico compatível nessa distância. Aumente os km.</p>
                   )}
@@ -106,6 +108,7 @@ export function RegionMatch({ workshops, mechanics }: { workshops: RegionRow[]; 
                             <span className="block truncate text-xs text-steel-500">
                               {[m.neighborhood, ...vehicleLabels(m.vehicleTypes)].filter(Boolean).join(' · ')}
                             </span>
+                            <span className="block text-xs text-steel-500">Cadastro em {dateTimeBR(m.createdAt)}</span>
                           </span>
                           <span className="shrink-0 text-right">
                             <span className="block font-bold tabular-nums">{m.approx || w.approx ? '~' : ''}{formatDistance(km)}</span>
