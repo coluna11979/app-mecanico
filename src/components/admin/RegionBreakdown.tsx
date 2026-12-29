@@ -6,6 +6,8 @@ import { groupByRegion, type Address, type AreaGroup } from '@/lib/regions';
 /** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
 export type RegionRow = Address & {
   id: string; profileId: string; name: string; status: string; createdAt: string;
+  /** Só oficina */
+  googleUrl: string | null;
   vehicleTypes: string[]; lat: number | null; lng: number | null;
 };
 export type RegionKind = 'mechanic' | 'workshop';
@@ -102,9 +104,9 @@ function Area({ area, prefix, open, toggle }: {
               {isOpen && (
                 <ul className="pb-2 space-y-1">
                   {n.rows.map(m => (
-                    <li key={m.id}>
+                    <li key={m.id} className="flex gap-1">
                       <Link to={`/admin/usuario/${m.profileId}`}
-                        className="min-h-[52px] flex items-center gap-2 rounded-lg bg-steel-50 px-3 py-1.5 text-sm hover:bg-steel-100 transition">
+                        className="flex-1 min-w-0 min-h-[52px] flex items-center gap-2 rounded-lg bg-steel-50 px-3 py-1.5 text-sm hover:bg-steel-100 transition">
                         <span className="flex-1 min-w-0">
                           <span className="block truncate font-semibold text-steel-900">{m.name || 'Sem nome'}</span>
                           <span className="block text-xs text-steel-500">Cadastro em {dateTimeBR(m.createdAt)}</span>
@@ -113,6 +115,7 @@ function Area({ area, prefix, open, toggle }: {
                           {STATUS[m.status]?.label ?? m.status}
                         </span>
                       </Link>
+                      {m.googleUrl && <GoogleLink url={m.googleUrl} name={m.name} />}
                     </li>
                   ))}
                 </ul>
@@ -122,6 +125,15 @@ function Area({ area, prefix, open, toggle }: {
         })}
       </ul>
     </div>
+  );
+}
+
+export function GoogleLink({ url, name }: { url: string; name: string }) {
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${name} no Google`}
+      className="shrink-0 min-h-[44px] px-3 inline-flex items-center rounded-lg border border-steel-200 bg-white text-xs font-bold text-steel-700 hover:border-steel-400 transition">
+      Google
+    </a>
   );
 }
 

@@ -3,6 +3,7 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
+import { googleMapsLink } from '@/lib/googleLink';
 import { dateTimeBR } from '@/lib/relativeTime';
 import { VehicleTypePicker } from '@/components/VehicleTypePicker';
 import { VEHICLE_TYPES, vehicleTypeInfo, type VehicleType } from '@/lib/vehicleTypes';
@@ -704,6 +705,10 @@ function ApprovalDrawer({
               <Field label="Razão social">{row.workshop.business_name}</Field>
               <Field label="CNPJ">{row.workshop.cnpj}</Field>
               <Field label="Sobre">{row.workshop.description || '—'}</Field>
+              <Field label="Google">
+                <a href={googleMapsLink(row.workshop)} target="_blank" rel="noopener noreferrer"
+                  className="font-bold text-brand-700 underline">Ver no Google Maps</a>
+              </Field>
             </Section>
           )}
 

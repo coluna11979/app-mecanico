@@ -3,11 +3,13 @@ import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { RegionBreakdown, type RegionKind, type RegionRow } from '@/components/admin/RegionBreakdown';
 import { RegionMatch } from '@/components/admin/RegionMatch';
+import { googleMapsLink } from '@/lib/googleLink';
 import { fetchAll } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase';
 
 type DbRow = {
   id: string; profile_id: string; business_name?: string;
+  address?: string | null; number?: string | null; google_review_url?: string | null;
   vehicle_types: string[] | null; lat?: number | null; lng?: number | null;
   cep: string | null; neighborhood: string | null; city: string | null; state: string | null;
   profile: { full_name: string; status: string; created_at: string };
@@ -34,13 +36,14 @@ async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: u
   const { data, error } = await fetchAll<DbRow>((from, to) => (
     kind === 'mechanic'
       ? supabase.from('mechanics').select(base).eq('profile.role', 'mechanic').order('id').range(from, to)
-      : supabase.from('workshops').select(`business_name, lat, lng, ${base}`).order('id').range(from, to)
+      : supabase.from('workshops').select(`business_name, address, number, google_review_url, lat, lng, ${base}`).order('id').range(from, to)
   ) as unknown as PromiseLike<{ data: DbRow[] | null; error: unknown }>);
   return {
     error,
     rows: data.map(r => ({
       id: r.id, profileId: r.profile_id, name: r.business_name ?? r.profile.full_name, status: r.profile.status,
       createdAt: r.profile.created_at,
+      googleUrl: r.business_name ? googleMapsLink({ ...r, business_name: r.business_name }) : null,
       cep: r.cep, neighborhood: r.neighborhood, city: r.city, state: r.state,
       vehicleTypes: r.vehicle_types ?? [], lat: r.lat ?? null, lng: r.lng ?? null,
     })),

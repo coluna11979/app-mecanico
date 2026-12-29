@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Chevron, STATUS, type RegionRow } from '@/components/admin/RegionBreakdown';
+import { Chevron, GoogleLink, STATUS, type RegionRow } from '@/components/admin/RegionBreakdown';
 import { cleanCep, geocodeCeps, pointOfCep, type Point } from '@/lib/cepGeo';
 import { formatDistance } from '@/lib/geo';
 import { dateTimeBR } from '@/lib/relativeTime';
@@ -128,8 +128,11 @@ export function RegionMatch({ workshops, mechanics }: { workshops: RegionRow[]; 
                       </li>
                     ))}
                   </ul>
-                  <Link to={`/admin/usuario/${w.profileId}`}
-                    className="mt-2 min-h-[44px] flex items-center text-sm font-bold text-brand-700">Abrir cadastro da oficina</Link>
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <Link to={`/admin/usuario/${w.profileId}`}
+                      className="min-h-[44px] flex items-center text-sm font-bold text-brand-700">Abrir cadastro da oficina</Link>
+                    {w.googleUrl && <GoogleLink url={w.googleUrl} name={w.name} />}
+                  </div>
                 </div>
               )}
             </section>
