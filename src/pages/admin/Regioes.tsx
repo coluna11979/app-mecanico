@@ -16,7 +16,7 @@ type DbRow = {
   address?: string | null; number?: string | null; google_review_url?: string | null;
   vehicle_types: string[] | null; lat?: number | null; lng?: number | null;
   cep: string | null; neighborhood: string | null; city: string | null; state: string | null;
-  profile: { full_name: string; status: string; created_at: string };
+  profile: { full_name: string; phone: string | null; status: string; created_at: string };
 };
 
 const FILTERS = [
@@ -36,7 +36,7 @@ const VIEWS: { key: View; label: string; param: string | null }[] = [
 ];
 
 async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: unknown }> {
-  const base = 'id, profile_id, vehicle_types, cep, neighborhood, city, state, profile:profiles!inner(full_name, status, created_at)';
+  const base = 'id, profile_id, vehicle_types, cep, neighborhood, city, state, profile:profiles!inner(full_name, phone, status, created_at)';
   const { data, error } = await fetchAll<DbRow>((from, to) => (
     kind === 'mechanic'
       ? supabase.from('mechanics').select(base).eq('profile.role', 'mechanic').order('id').range(from, to)
@@ -46,7 +46,7 @@ async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: u
     error,
     rows: data.map(r => ({
       id: r.id, profileId: r.profile_id, name: r.business_name ?? r.profile.full_name, status: r.profile.status,
-      createdAt: r.profile.created_at,
+      createdAt: r.profile.created_at, phone: r.profile.phone, ownerName: r.profile.full_name,
       googleUrl: r.business_name ? googleMapsLink({ ...r, business_name: r.business_name }) : null,
       cep: r.cep, neighborhood: r.neighborhood, city: r.city, state: r.state,
       vehicleTypes: r.vehicle_types ?? [], lat: r.lat ?? null, lng: r.lng ?? null,
