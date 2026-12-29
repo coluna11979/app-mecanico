@@ -1,0 +1,36 @@
+/*
+ * Painel admin: usa os mesmos tokens do CRM da oficina (.ofc, em oficina.css) e acrescenta .adm
+ * para padronizar as classes antigas. Só o AdminLayout recebe as duas classes.
+ */
+.ofc.adm .card,
+.ofc.adm .admin-card {
+  border: 1px solid rgb(var(--ofc-line));
+  border-radius: 12px;
+  box-shadow: var(--ofc-shadow);
+}
+.ofc.adm .admin-h1 { font-size: 22px; line-height: 28px; color: rgb(var(--ofc-text)); }
+.ofc.adm .admin-num,
+.ofc.adm .font-display { font-family: inherit; font-variant-numeric: tabular-nums; }
+.ofc.adm table { font-variant-numeric: tabular-nums; }
+
+.ofc.adm .btn-primary,
+.ofc.adm .btn-secondary,
+.ofc.adm .btn-ghost { border-radius: 8px; box-shadow: none; }
+.ofc.adm .btn-primary { background-color: rgb(var(--ofc-primary)); color: rgb(var(--ofc-on-primary)); font-weight: 700; }
+.ofc.adm .btn-primary:hover { background-color: rgb(var(--ofc-primary-hover)); }
+.ofc.adm .btn-secondary { background-color: rgb(var(--ofc-surface)); color: rgb(var(--ofc-text)); border: 1px solid rgb(var(--ofc-line-strong)); }
+.ofc.adm .btn-secondary:hover { background-color: rgb(var(--ofc-muted)); }
+
+.ofc.adm .input { border-radius: 8px; border-color: rgb(var(--ofc-line-strong)); }
+.ofc.adm .input:focus { border-color: rgb(var(--ofc-primary)); }
+
+/* Tabelas largas rolam dentro do cartão em vez de cortar colunas */
+.ofc.adm .adm-table > div { overflow-x: auto; }
+
+/* Valores alinhados dígito a dígito */
+.ofc.adm td.text-right { font-variant-numeric: tabular-nums; }
+
+/* números alinhados nos cards de resumo */
+.ofc.adm .text-2xl, .ofc.adm .text-3xl { font-variant-numeric: tabular-nums; }
+/* botão de fechar (×) com área de toque confortável */
+.ofc.adm button.text-2xl { min-width: 40px; min-height: 40px; }

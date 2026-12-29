@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -18,7 +19,7 @@ function loadPerson() {
 }
 
 async function copy(text: string, what: string) {
-  try { await navigator.clipboard.writeText(text); toast.success(`${what} ✓`); }
+  try { await navigator.clipboard.writeText(text); toast.success(`${what}`); }
   catch { toast.error('Não deu pra copiar. Selecione e copie manualmente.'); }
 }
 
@@ -34,35 +35,31 @@ export default function AdminMaterialGrafico() {
     try {
       const blob = await buildArsenalZip(tracked, zipTheme, (d, t) => setZipping(`${d}/${t}`));
       download('mecanicoapp-material-grafico.zip', blob);
-      toast.success('Arsenal baixado ✓');
+      toast.success('Arsenal baixado');
     } catch (e) { toast.error(`Não deu pra montar: ${(e as Error).message}`); }
     setZipping(null);
   }
 
   return (
     <AdminLayout>
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Material gráfico</h1>
-          <p className="text-steel-500 text-sm mt-1">
-            Tudo para a captação na rua: cada peça já sai no tamanho certo, em PDF pronto para a gráfica e com o texto do pedido.
-            Logos, cores e posts para redes ficam no <Link to="/admin/kit-marca" className="text-brand-600 font-semibold hover:underline">Kit da marca</Link>.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className="mb-4">
+        <PageHeader title="Material gráfico"
+          subtitle={<>Tudo para a captação na rua: cada peça já sai no tamanho certo, em PDF pronto para a gráfica e com o texto do pedido.
+            Logos, cores e posts para redes ficam no <Link to="/admin/kit-marca" className="text-ofc-info font-semibold hover:underline">Kit da marca</Link>.</>}
+          actions={<>
           <select className="input !w-auto min-h-[44px]" value={zipTheme} onChange={e => setZipTheme(e.target.value as ThemeId)} aria-label="Tema do arsenal">
             {THEME_IDS.map(t => <option key={t} value={t}>Tema {THEMES[t].label}</option>)}
           </select>
           <button onClick={downloadArsenal} disabled={!!zipping} className="btn-primary min-h-[44px]">
-            {zipping ? `Gerando ${zipping}…` : '⬇ Baixar arsenal completo (PDFs)'}
+            {zipping ? `Gerando ${zipping}…` : 'Baixar arsenal completo (PDFs)'}
           </button>
-        </div>
+          </>} />
       </div>
 
-      <label className="flex items-start gap-3 bg-white border border-steel-200 rounded-2xl p-3 mb-5 cursor-pointer">
-        <input type="checkbox" className="mt-0.5 h-5 w-5 rounded border-steel-300 text-brand-500 shrink-0"
+      <label className="flex items-start gap-3 bg-ofc-surface border border-ofc-line rounded-ofc-card p-3 mb-5 cursor-pointer">
+        <input type="checkbox" className="mt-0.5 h-5 w-5 rounded border-ofc-line-strong text-ofc-info shrink-0"
           checked={tracked} onChange={e => setTracked(e.target.checked)} />
-        <span className="text-sm text-steel-700">
+        <span className="text-sm text-ofc-text-2">
           <b>Medir quem veio do material impresso</b> (recomendado). Quem se cadastrar pelos QR codes aparece no Painel de Marketing como “impresso”.
         </span>
       </label>
@@ -70,8 +67,8 @@ export default function AdminMaterialGrafico() {
       <div className="space-y-6">
         {GROUPS.map(g => (
           <section key={g.id}>
-            <h2 className="text-lg font-bold text-steel-900">{g.label}</h2>
-            <p className="text-sm text-steel-500 mb-3">{g.hint}</p>
+            <h2 className="text-lg font-bold text-ofc-text">{g.label}</h2>
+            <p className="text-sm text-ofc-text-3 mb-3">{g.hint}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {MATERIALS.filter(m => m.group === g.id).map(m => (
                 <MaterialCard key={m.id} m={m} tracked={tracked} onOpen={() => setOpen(m)} />
@@ -106,20 +103,20 @@ function usePreview(m: Material, o: MaterialOptions, height: number) {
 function MaterialCard({ m, tracked, onOpen }: { m: Material; tracked: boolean; onOpen: () => void }) {
   const srcs = usePreview(m, defaultOptions('oficina', tracked), 160);
   return (
-    <button onClick={onOpen} className="text-left bg-white border border-steel-200 rounded-2xl p-3 hover:border-brand-400 hover:shadow-sm transition">
-      <div className="h-44 bg-steel-100 rounded-xl grid place-items-center overflow-hidden px-2">
+    <button onClick={onOpen} className="text-left bg-ofc-surface border border-ofc-line rounded-ofc-card p-3 hover:border-ofc-primary/40 hover:shadow-sm transition">
+      <div className="h-44 bg-ofc-muted rounded-ofc grid place-items-center overflow-hidden px-2">
         <div className="flex gap-2 items-center justify-center max-h-40">
           {srcs.map((s, i) => <img key={i} src={s} alt="" className="max-h-40 max-w-full object-contain shadow-sm" />)}
         </div>
       </div>
       <div className="mt-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="font-bold text-steel-900">{m.emoji} {m.name}</div>
-          <div className="text-xs text-steel-500">{m.size}{m.pages.length > 1 ? ' · frente e verso' : ''}</div>
+          <div className="font-bold text-ofc-text">{m.name}</div>
+          <div className="text-xs text-ofc-text-3">{m.size}{m.pages.length > 1 ? ' · frente e verso' : ''}</div>
         </div>
-        <span className="text-xs font-semibold text-brand-600 shrink-0 mt-1">Abrir →</span>
+        <span className="text-xs font-semibold text-ofc-info shrink-0 mt-1">Abrir →</span>
       </div>
-      <p className="text-sm text-steel-600 mt-1.5 line-clamp-2">{m.use}</p>
+      <p className="text-sm text-ofc-text-2 mt-1.5 line-clamp-2">{m.use}</p>
     </button>
   );
 }
@@ -142,7 +139,7 @@ function MaterialDetail({ m, tracked, onClose }: { m: Material; tracked: boolean
 
   async function pdf() {
     setBusy('pdf');
-    try { download(`${materialFileBase(m, o)}.pdf`, await materialPdf(m, o)); toast.success('PDF baixado ✓'); }
+    try { download(`${materialFileBase(m, o)}.pdf`, await materialPdf(m, o)); toast.success('PDF baixado'); }
     catch (e) { toast.error((e as Error).message); }
     setBusy(null);
   }
@@ -157,16 +154,16 @@ function MaterialDetail({ m, tracked, onClose }: { m: Material; tracked: boolean
   }
 
   return (
-    <Modal title={`${m.emoji} ${m.name}`} onClose={onClose}>
+    <Modal title={m.name} onClose={onClose}>
       <div className="space-y-4">
-        <p className="text-sm text-steel-600">{m.use}</p>
+        <p className="text-sm text-ofc-text-2">{m.use}</p>
 
-        <div className="bg-steel-100 rounded-xl p-3 flex gap-3 justify-center items-center flex-wrap min-h-[200px]">
-          {srcs.length === 0 && <span className="text-steel-400 text-sm">Gerando…</span>}
+        <div className="bg-ofc-muted rounded-ofc p-3 flex gap-3 justify-center items-center flex-wrap min-h-[200px]">
+          {srcs.length === 0 && <span className="text-ofc-text-3 text-sm">Gerando…</span>}
           {srcs.map((s, i) => (
             <figure key={i} className="text-center">
               <img src={s} alt={m.pages[i]} className="max-h-[340px] max-w-full object-contain shadow" />
-              {m.pages.length > 1 && <figcaption className="text-xs text-steel-500 mt-1">{m.pages[i]}</figcaption>}
+              {m.pages.length > 1 && <figcaption className="text-xs text-ofc-text-3 mt-1">{m.pages[i]}</figcaption>}
             </figure>
           ))}
         </div>
@@ -174,10 +171,10 @@ function MaterialDetail({ m, tracked, onClose }: { m: Material; tracked: boolean
         {m.options.audience && (
           <div>
             <div className="label">Para quem</div>
-            <div className="inline-flex bg-steel-100 rounded-xl p-1 w-full">
-              {([['oficina', '🏭 Oficinas'], ['mecanico', '🔧 Mecânicos']] as const).map(([a, l]) => (
+            <div className="inline-flex bg-ofc-muted rounded-ofc p-1 w-full">
+              {([['oficina', 'Oficinas'], ['mecanico', 'Mecânicos']] as const).map(([a, l]) => (
                 <button key={a} onClick={() => setAudience(a)}
-                  className={`flex-1 px-3 py-2 min-h-[40px] rounded-lg text-sm font-semibold transition ${o.audience === a ? 'bg-white shadow text-steel-900' : 'text-steel-500'}`}>
+                  className={`flex-1 px-3 py-2 min-h-[40px] rounded-lg text-sm font-semibold transition ${o.audience === a ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3'}`}>
                   {l}
                 </button>
               ))}
@@ -207,7 +204,7 @@ function MaterialDetail({ m, tracked, onClose }: { m: Material; tracked: boolean
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {THEME_IDS.map(t => (
                 <button key={t} onClick={() => setO(p => ({ ...p, theme: t }))}
-                  className={`min-h-[44px] rounded-lg border-2 text-sm font-semibold transition ${o.theme === t ? 'border-brand-500 text-brand-700 bg-brand-50' : 'border-steel-200 text-steel-600'}`}>
+                  className={`min-h-[44px] rounded-lg border-2 text-sm font-semibold transition ${o.theme === t ? 'border-ofc-primary/40 text-ofc-info bg-ofc-primary-soft' : 'border-ofc-line text-ofc-text-2'}`}>
                   {THEMES[t].label}
                 </button>
               ))}
@@ -231,28 +228,28 @@ function MaterialDetail({ m, tracked, onClose }: { m: Material; tracked: boolean
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button className="btn-primary min-h-[44px]" onClick={pdf} disabled={!!busy}>
-            {busy === 'pdf' ? 'Gerando PDF…' : '⬇ PDF para a gráfica'}
+            {busy === 'pdf' ? 'Gerando PDF…' : 'PDF para a gráfica'}
           </button>
           <button className="btn-secondary min-h-[44px]" onClick={png} disabled={!!busy}>
-            {busy === 'png' ? 'Gerando…' : `⬇ PNG${m.pages.length > 1 ? ' (frente e verso)' : ''}`}
+            {busy === 'png' ? 'Gerando…' : `PNG${m.pages.length > 1 ? ' (frente e verso)' : ''}`}
           </button>
         </div>
 
-        <div className="border border-steel-200 rounded-xl p-3">
+        <div className="border border-ofc-line rounded-ofc p-3">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <div className="font-semibold text-steel-900 text-sm">Pedido para a gráfica</div>
-            <button className="text-sm font-semibold text-brand-600 hover:underline min-h-[36px]" onClick={() => copy(orderText(m), 'Pedido copiado')}>
+            <div className="font-semibold text-ofc-text text-sm">Pedido para a gráfica</div>
+            <button className="text-sm font-semibold text-ofc-info hover:underline min-h-[36px]" onClick={() => copy(orderText(m), 'Pedido copiado')}>
               Copiar texto
             </button>
           </div>
           <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-sm">
-            <dt className="text-steel-500">Tamanho</dt><dd className="text-steel-800">{m.size}{m.mm.bleed ? ` (+${m.mm.bleed} mm de sangria no arquivo)` : ''}</dd>
-            <dt className="text-steel-500">Cores</dt><dd className="text-steel-800">{m.colors}</dd>
-            <dt className="text-steel-500">Material</dt><dd className="text-steel-800">{m.paper}</dd>
-            <dt className="text-steel-500">Acabamento</dt><dd className="text-steel-800">{m.finish}</dd>
-            <dt className="text-steel-500">Quantidade</dt><dd className="text-steel-800">{m.qty} (sugestão)</dd>
+            <dt className="text-ofc-text-3">Tamanho</dt><dd className="text-ofc-text">{m.size}{m.mm.bleed ? ` (+${m.mm.bleed} mm de sangria no arquivo)` : ''}</dd>
+            <dt className="text-ofc-text-3">Cores</dt><dd className="text-ofc-text">{m.colors}</dd>
+            <dt className="text-ofc-text-3">Material</dt><dd className="text-ofc-text">{m.paper}</dd>
+            <dt className="text-ofc-text-3">Acabamento</dt><dd className="text-ofc-text">{m.finish}</dd>
+            <dt className="text-ofc-text-3">Quantidade</dt><dd className="text-ofc-text">{m.qty} (sugestão)</dd>
           </dl>
-          <p className="text-xs text-steel-500 mt-2">Cole no WhatsApp ou e-mail da gráfica e anexe o PDF.</p>
+          <p className="text-xs text-ofc-text-3 mt-2">Cole no WhatsApp ou e-mail da gráfica e anexe o PDF.</p>
         </div>
       </div>
     </Modal>

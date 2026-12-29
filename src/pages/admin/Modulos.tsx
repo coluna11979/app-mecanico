@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui';
+import { Monitor as LcMonitor, Smartphone as LcSmartphone } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -178,19 +180,24 @@ export default function AdminModulos() {
 
   return (
     <AdminLayout>
-      <div className="mb-6">
-        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Módulos por oficina</h1>
-        <p className="text-sm text-steel-500 mt-1">
-          Escolha o que cada oficina pode usar. Módulo desligado some do menu e a tela fica bloqueada para todos da oficina, inclusive o dono.
-          Início, Perfil e Avisos ficam sempre liberados. Desmarque 📱 para liberar o módulo só no computador (fica bloqueado no celular e no tablet).
+      <div className="mb-4">
+        <PageHeader title="Módulos por oficina"
+          subtitle={<>
+          Escolha o que cada oficina pode usar.
+          <details className="mt-1">
+            <summary className="cursor-pointer font-semibold text-ofc-info min-h-[32px]">Como funciona</summary>
+            <p className="mt-1">
+          Módulo desligado some do menu e a tela fica bloqueada para todos da oficina, inclusive o dono.
+          Início, Perfil e Avisos ficam sempre liberados. Desmarque “Celular” para liberar o módulo só no computador (fica bloqueado no celular e no tablet).
           Em “Ferramentas” você escolhe o que fica liberado dentro de cada módulo.
           Módulos “opcionais” nascem desligados e só ligam clicando neles (o “Liberar tudo” não liga).
           Em “Plano mensal” você libera o pacote vendido de uma vez. Ligar um módulo liga também o que ele precisa.
           Na “Trilha de liberação” cada etapa soma as anteriores: comece em “Só mecânicos” (oficina que já tem sistema próprio entra direto nas Demandas) e vá subindo.
-        </p>
+            </p>
+          </details></>} />
       </div>
 
-      <div className="grid lg:grid-cols-[300px_1fr] gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 items-start">
         {/* Lista de oficinas */}
         <div className="card p-3">
           <input className="input w-full mb-3" placeholder="Buscar oficina…" value={search} onChange={e => setSearch(e.target.value)} />
@@ -203,17 +210,17 @@ export default function AdminModulos() {
                   key={s.id}
                   type="button"
                   onClick={() => setSelected(s.id)}
-                  className={`w-full text-left px-3 py-2 rounded-xl transition ${active ? 'bg-brand-50 ring-1 ring-brand-300' : 'hover:bg-steel-50'}`}
+                  className={`w-full text-left px-3 py-2 rounded-ofc transition ${active ? 'bg-ofc-primary-soft ring-1 ring-ofc-primary/40' : 'hover:bg-ofc-muted/60'}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-sm truncate">{s.business_name}</span>
-                    <span className={`text-[11px] font-bold shrink-0 ${on === total ? 'text-emerald-600' : 'text-amber-600'}`}>{on}/{total}</span>
+                    <span className={`text-[11px] font-bold shrink-0 ${on === total ? 'text-ofc-success' : 'text-ofc-warning'}`}>{on}/{total}</span>
                   </div>
-                  <div className="text-xs text-steel-500 truncate">{[s.owner, s.city].filter(Boolean).join(' · ')}</div>
+                  <div className="text-xs text-ofc-text-3 truncate">{[s.owner, s.city].filter(Boolean).join(' · ')}</div>
                 </button>
               );
             })}
-            {!filtered.length && <p className="text-sm text-steel-500 px-3 py-2">Nenhuma oficina.</p>}
+            {!filtered.length && <p className="text-sm text-ofc-text-3 px-3 py-2">Nenhuma oficina.</p>}
           </div>
         </div>
 
@@ -223,7 +230,7 @@ export default function AdminModulos() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-lg font-bold">{shop.business_name}</h2>
-                <p className="text-xs text-steel-500">
+                <p className="text-xs text-ofc-text-3">
                   {countOn(cfg)} de {total} módulos liberados
                   {cfg.mobileOff.filter(isModule).length > 0 && ` · ${cfg.mobileOff.filter(isModule).length} só no computador`}
                   {off.some(k => !isModule(k)) && ` · ${off.filter(k => !isModule(k)).length} ferramentas desligadas`}
@@ -245,20 +252,20 @@ export default function AdminModulos() {
             <StageTrail current={currentStage} onPick={applyStage} />
 
             {/* Pacotes extras por cima da etapa */}
-            <div className="mb-6 rounded-xl border border-steel-200 p-3">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-steel-500 mb-2">Pacotes extras</p>
+            <div className="mb-6 rounded-ofc border border-ofc-line p-3">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-ofc-text-3 mb-2">Pacotes extras</p>
               <div className="grid sm:grid-cols-2 gap-2">
                 {ADDONS.map(a => {
                   const isOn = addonOn(a.keys, off, cfg.on);
                   return (
-                    <div key={a.key} className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${isOn ? 'border-emerald-300 bg-emerald-50/60' : 'border-steel-200'}`}>
+                    <div key={a.key} className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${isOn ? 'border-ofc-success/30 bg-ofc-success-soft' : 'border-ofc-line'}`}>
                       <span className="text-xl" aria-hidden>{a.icon}</span>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-semibold text-steel-900">{a.label} {isOn && <span className="text-[10px] font-bold text-emerald-700 uppercase ml-1">ligado</span>}</div>
-                        <div className="text-[11px] text-steel-600 leading-snug">{a.desc}</div>
+                        <div className="text-sm font-semibold text-ofc-text">{a.label} {isOn && <span className="text-[10px] font-bold text-ofc-success uppercase ml-1">ligado</span>}</div>
+                        <div className="text-[11px] text-ofc-text-2 leading-snug">{a.desc}</div>
                       </div>
                       <button type="button" onClick={() => toggleAddon(a)}
-                        className={`shrink-0 h-9 px-3 rounded-lg text-xs font-bold ${isOn ? 'border border-steel-300 bg-white text-steel-700' : 'bg-emerald-600 text-white'}`}>
+                        className={`shrink-0 h-9 px-3 rounded-lg text-xs font-bold ${isOn ? 'border border-ofc-line-strong bg-ofc-surface text-ofc-text-2' : 'bg-ofc-success text-white'}`}>
                         {isOn ? 'Desligar' : 'Ligar'}
                       </button>
                     </div>
@@ -273,8 +280,8 @@ export default function AdminModulos() {
                 return (
                   <div key={g.label}>
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-steel-500">{g.label}</p>
-                      <button type="button" className="text-xs font-semibold text-brand-600 hover:underline" onClick={() => setGroup(g.keys, !allOn)}>
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-ofc-text-3">{g.label}</p>
+                      <button type="button" className="text-xs font-semibold text-ofc-info hover:underline" onClick={() => setGroup(g.keys, !allOn)}>
                         {allOn ? 'Desligar grupo' : 'Liberar grupo'}
                       </button>
                     </div>
@@ -291,26 +298,26 @@ export default function AdminModulos() {
                         return (
                           <div
                             key={k}
-                            className={`p-3 rounded-xl border transition ${on ? 'border-emerald-200 bg-emerald-50/50' : 'border-steel-200 bg-steel-50 opacity-70'}`}
+                            className={`p-3 rounded-ofc border transition ${on ? 'border-ofc-success/30 bg-ofc-success-soft' : 'border-ofc-line bg-ofc-muted/60 opacity-70'}`}
                           >
                             <div className="flex items-start gap-3">
                               <label className="flex items-start gap-3 flex-1 min-w-0 cursor-pointer">
-                                <input type="checkbox" className="mt-1 accent-emerald-600" checked={on} onChange={() => toggle(k)} />
+                                <input type="checkbox" className="mt-1 accent-ofc-success" checked={on} onChange={() => toggle(k)} />
                                 <span className="text-lg leading-none mt-0.5">{m.icon}</span>
                                 <span className="min-w-0">
                                   <span className="block text-sm font-semibold">
                                     {m.label}
-                                    {isOptIn(k) && <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wide text-brand-600">opcional</span>}
+                                    {isOptIn(k) && <span className="ml-1.5 text-[10px] font-bold uppercase tracking-wide text-ofc-info">opcional</span>}
                                   </span>
-                                  <span className="block text-xs text-steel-500">{m.desc}</span>
+                                  <span className="block text-xs text-ofc-text-3">{m.desc}</span>
                                 </span>
                               </label>
                               {on && <MobileChip on={mobileOn} onClick={() => toggleMobile(k)} />}
                             </div>
 
                             {missing.length > 0 && (
-                              <p className="mt-2 ml-7 text-[11px] font-semibold text-amber-700">
-                                ⚠️ Depende de {missing.map(d => MODULES[d].label).join(' e ')}: sem isso a tela fica vazia
+                              <p className="mt-2 ml-7 text-[11px] font-semibold text-ofc-warning">
+                                Depende de {missing.map(d => MODULES[d].label).join(' e ')}: sem isso a tela fica vazia
                               </p>
                             )}
 
@@ -322,11 +329,11 @@ export default function AdminModulos() {
                                 type="button"
                                 onClick={() => toggleExpanded(k)}
                                 aria-expanded={isOpen}
-                                className="mt-2 ml-7 text-xs font-semibold text-steel-600 hover:text-steel-900 inline-flex items-center gap-1"
+                                className="mt-2 ml-7 text-xs font-semibold text-ofc-text-2 hover:text-ofc-text inline-flex items-center gap-1"
                               >
                                 <span className={`text-[9px] transition-transform ${isOpen ? '' : '-rotate-90'}`}>▼</span>
                                 Ferramentas
-                                <span className={featsOn === feats.length ? 'text-emerald-600' : 'text-amber-600'}>({featsOn}/{feats.length})</span>
+                                <span className={featsOn === feats.length ? 'text-ofc-success' : 'text-ofc-warning'}>({featsOn}/{feats.length})</span>
                               </button>
                             )}
                             {isOpen && (
@@ -335,12 +342,12 @@ export default function AdminModulos() {
                                   const fOn = !off.includes(f.key);
                                   const fMobile = fOn && !cfg.mobileOff.includes(f.key);
                                   return (
-                                    <div key={f.key} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${fOn ? 'bg-white' : 'bg-steel-100 opacity-70'}`}>
+                                    <div key={f.key} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${fOn ? 'bg-ofc-surface' : 'bg-ofc-muted opacity-70'}`}>
                                       <label className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
-                                        <input type="checkbox" className="accent-emerald-600" checked={fOn} onChange={() => toggle(f.key)} />
+                                        <input type="checkbox" className="accent-ofc-success" checked={fOn} onChange={() => toggle(f.key)} />
                                         <span className="min-w-0">
                                           <span className="block text-xs font-semibold">{f.label}</span>
-                                          {f.desc && <span className="block text-[11px] text-steel-500">{f.desc}</span>}
+                                          {f.desc && <span className="block text-[11px] text-ofc-text-3">{f.desc}</span>}
                                         </span>
                                       </label>
                                       {/* Módulo já só no PC: a ferramenta segue o módulo */}
@@ -360,7 +367,7 @@ export default function AdminModulos() {
             </div>
           </div>
         ) : (
-          <div className="card p-6 text-sm text-steel-500">Selecione uma oficina.</div>
+          <div className="card p-6 text-sm text-ofc-text-3">Selecione uma oficina.</div>
         )}
       </div>
     </AdminLayout>
@@ -370,10 +377,10 @@ export default function AdminModulos() {
 /** Trilha de liberação: etapas acumulativas, da contratação de mecânicos até a gestão completa */
 function StageTrail({ current, onPick }: { current: number | null; onPick: (n: number) => void }) {
   return (
-    <div className="mb-6 rounded-xl border border-steel-200 p-3">
+    <div className="mb-6 rounded-ofc border border-ofc-line p-3">
       <div className="flex items-center justify-between gap-2 mb-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-steel-500">Trilha de liberação</p>
-        <span className={`text-xs font-semibold ${current === null ? 'text-amber-600' : 'text-emerald-600'}`}>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-ofc-text-3">Trilha de liberação</p>
+        <span className={`text-xs font-semibold ${current === null ? 'text-ofc-warning' : 'text-ofc-success'}`}>
           {current === null ? 'Configuração própria (fora da trilha)' : `Etapa ${current + 1} de ${STAGES.length}`}
         </span>
       </div>
@@ -387,14 +394,14 @@ function StageTrail({ current, onPick }: { current: number | null; onPick: (n: n
                 onClick={() => onPick(n)}
                 title={`Liberar até aqui: ${s.desc}`}
                 className={`w-full h-full text-left rounded-lg border px-2.5 py-2 transition ${n === current
-                  ? 'border-emerald-400 bg-emerald-50 ring-1 ring-emerald-300'
-                  : done ? 'border-emerald-200 bg-emerald-50/50' : 'border-steel-200 hover:bg-steel-50'}`}
+                  ? 'border-ofc-success/30 bg-ofc-success-soft ring-1 ring-ofc-success/30'
+                  : done ? 'border-ofc-success/30 bg-ofc-success-soft' : 'border-ofc-line hover:bg-ofc-muted/60'}`}
               >
-                <span className={`block text-[10px] font-bold ${done ? 'text-emerald-600' : 'text-steel-400'}`}>
-                  {done ? '✓ ' : ''}ETAPA {n + 1}
+                <span className={`block text-[10px] font-bold ${done ? 'text-ofc-success' : 'text-ofc-text-3'}`}>
+                  {done ? '' : ''}ETAPA {n + 1}
                 </span>
                 <span className="block text-sm font-semibold leading-tight">{s.label}</span>
-                <span className="block text-[11px] text-steel-500 leading-snug mt-0.5">{s.desc}</span>
+                <span className="block text-[11px] text-ofc-text-3 leading-snug mt-0.5">{s.desc}</span>
               </button>
             </li>
           );
@@ -404,7 +411,7 @@ function StageTrail({ current, onPick }: { current: number | null; onPick: (n: n
   );
 }
 
-/** Chave 📱 Celular / 🖥️ Só PC */
+/** Chave Celular / Só PC */
 function MobileChip({ on, onClick, small }: { on: boolean; onClick: () => void; small?: boolean }) {
   return (
     <button
@@ -412,10 +419,10 @@ function MobileChip({ on, onClick, small }: { on: boolean; onClick: () => void; 
       onClick={onClick}
       title={on ? 'Liberado no celular/tablet — clique para liberar só no computador' : 'Só no computador — clique para liberar também no celular/tablet'}
       className={`shrink-0 font-semibold rounded-lg border transition ${small ? 'text-[10px] px-1.5 py-0.5' : 'text-[11px] px-2 py-1'} ${on
-        ? 'border-emerald-300 bg-white text-emerald-700'
-        : 'border-amber-300 bg-amber-50 text-amber-700'}`}
+        ? 'border-ofc-success/30 bg-ofc-surface text-ofc-success'
+        : 'border-ofc-warning/30 bg-ofc-warning-soft text-ofc-warning'}`}
     >
-      {on ? '📱 Celular ✓' : '🖥️ Só PC'}
+      {on ? <><LcSmartphone className="inline w-3 h-3 mr-1" aria-hidden />Celular</> : <><LcMonitor className="inline w-3 h-3 mr-1" aria-hidden />Só PC</>}
     </button>
   );
 }
@@ -439,7 +446,7 @@ function InboxInstance({ workshopId }: { workshopId: string }) {
     setBusy(true);
     try {
       const r = await inboxCall<{ status: string }>('whatsapp-instance', { action: 'link', workshop_id: workshopId, token: token.trim() });
-      toast.success(r.status === 'connected' ? 'Instância ligada e conectada ✓' : 'Instância ligada — falta conectar o número pelo QR code no Inbox');
+      toast.success(r.status === 'connected' ? 'Instância ligada e conectada' : 'Instância ligada — falta conectar o número pelo QR code no Inbox');
       setToken('');
       setOpen(false);
       load();
@@ -452,9 +459,9 @@ function InboxInstance({ workshopId }: { workshopId: string }) {
 
   const connected = inst?.status === 'connected';
   return (
-    <div className="mt-2 ml-7 rounded-lg bg-white px-2.5 py-2 text-xs space-y-1.5">
-      <p className="text-steel-600">
-        <span className={`inline-block h-2 w-2 rounded-full mr-1.5 ${connected ? 'bg-emerald-500' : inst ? 'bg-alert-500' : 'bg-steel-300'}`} />
+    <div className="mt-2 ml-7 rounded-lg bg-ofc-surface px-2.5 py-2 text-xs space-y-1.5">
+      <p className="text-ofc-text-2">
+        <span className={`inline-block h-2 w-2 rounded-full mr-1.5 ${connected ? 'bg-ofc-success' : inst ? 'bg-ofc-danger' : 'bg-ofc-line-strong'}`} />
         {!inst ? 'Nenhum número ligado ainda' : connected
           ? `Conectado${inst.phone_number ? ` · ${fmtPhone(inst.phone_number)}` : ''} (${inst.instance_name})`
           : `Desconectado (${inst.instance_name})`}
@@ -468,7 +475,7 @@ function InboxInstance({ workshopId }: { workshopId: string }) {
           </button>
         </div>
       ) : (
-        <button type="button" className="font-semibold text-brand-600 hover:underline" onClick={() => setOpen(true)}>
+        <button type="button" className="font-semibold text-ofc-info hover:underline" onClick={() => setOpen(true)}>
           {inst ? 'Trocar por outra instância (token)' : 'Usar instância que já existe (token)'}
         </button>
       )}

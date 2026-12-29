@@ -1,3 +1,5 @@
+import { Star as LcStar } from 'lucide-react';
+import { PageHeader } from '@/components/oficina-ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -65,13 +67,10 @@ export default function AdminEmbaixadores() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">🌟 Embaixadores</h1>
-          <p className="text-steel-500 text-sm mt-1">
-            Ganham <strong>20% da nossa comissão</strong> (não do bruto) sobre cada serviço dos indicados — enquanto ativos e dentro do programa de 12 meses.
-          </p>
-        </div>
+      <div className="mb-4">
+        <PageHeader title="Embaixadores"
+          subtitle={<>
+            Ganham <strong>20% da nossa comissão</strong> (não do bruto) sobre cada serviço dos indicados — enquanto ativos e dentro do programa de 12 meses.</>} />
       </div>
 
       {/* KPIs */}
@@ -84,14 +83,14 @@ export default function AdminEmbaixadores() {
 
       {loading ? (
         <div className="space-y-3">
-          {[1,2].map(i => <div key={i} className="card h-24 animate-pulse bg-steel-100" />)}
+          {[1,2].map(i => <div key={i} className="card h-24 animate-pulse bg-ofc-muted" />)}
         </div>
       ) : rows.length === 0 ? (
-        <div className="card text-center py-16 text-steel-500">
-          <div className="text-4xl mb-3">🌟</div>
+        <div className="card text-center py-16 text-ofc-text-3">
+          <LcStar className="w-8 h-8 mx-auto mb-3 text-ofc-text-3" aria-hidden />
           <div className="font-semibold mb-2">Nenhum embaixador ainda</div>
           <p className="text-sm max-w-md mx-auto">
-            Abra a página de um mecânico em <Link className="text-brand-500 hover:underline" to="/admin/mecanicos">Mecânicos</Link> e
+            Abra a página de um mecânico em <Link className="text-ofc-info hover:underline" to="/admin/mecanicos">Mecânicos</Link> e
             use o botão <strong>"Tornar embaixador"</strong> pra começar.
           </p>
         </div>
@@ -102,17 +101,17 @@ export default function AdminEmbaixadores() {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <Link to={`/admin/usuario/${r.profile_id}`} className="font-bold text-steel-900 hover:text-brand-500 truncate">
+                    <Link to={`/admin/usuario/${r.profile_id}`} className="font-bold text-ofc-text hover:text-ofc-info truncate">
                       {r.full_name}
                     </Link>
                     <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 ${
-                      r.ativo ? 'bg-signal-500/10 text-signal-700' : 'bg-alert-500/10 text-alert-700'
+                      r.ativo ? 'bg-ofc-success/10 text-ofc-success' : 'bg-ofc-danger/10 text-ofc-danger'
                     }`}>
                       {r.ativo ? '● ATIVO' : '○ INATIVO'}
                     </span>
                   </div>
-                  <div className="text-xs text-steel-500 flex flex-wrap gap-x-3 gap-y-0.5">
-                    {r.phone && <span>📱 {r.phone}</span>}
+                  <div className="text-xs text-ofc-text-3 flex flex-wrap gap-x-3 gap-y-0.5">
+                    {r.phone && <span>{r.phone}</span>}
                     {r.embaixador_desde && (
                       <span>
                         Desde {new Date(r.embaixador_desde).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -125,14 +124,14 @@ export default function AdminEmbaixadores() {
                     )}
                   </div>
                   <div className="mt-2 flex gap-2 items-center">
-                    <span className="font-mono text-xs bg-brand-50 text-brand-700 border border-brand-200 rounded px-2 py-1">
+                    <span className="font-mono text-xs bg-ofc-info-soft text-ofc-info border border-ofc-primary/40 rounded px-2 py-1">
                       {r.codigo_indicacao}
                     </span>
                     <button
                       onClick={() => r.codigo_indicacao && copiarLink(r.codigo_indicacao)}
-                      className="text-xs text-brand-600 hover:text-brand-700 font-semibold"
+                      className="text-xs text-ofc-info hover:text-ofc-info font-semibold"
                     >
-                      {copied === r.codigo_indicacao ? '✓ link copiado' : 'Copiar link →'}
+                      {copied === r.codigo_indicacao ? 'link copiado' : 'Copiar link →'}
                     </button>
                   </div>
                 </div>
@@ -149,9 +148,9 @@ export default function AdminEmbaixadores() {
               </div>
 
               {r.comissao_pendente > 0 && (
-                <div className="mt-3 pt-3 border-t border-steel-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                  <p className="text-xs text-steel-600">
-                    Tem <strong className="text-signal-700">R$ {Number(r.comissao_pendente).toFixed(2).replace('.', ',')}</strong> pendentes.
+                <div className="mt-3 pt-3 border-t border-ofc-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                  <p className="text-xs text-ofc-text-2">
+                    Tem <strong className="text-ofc-success">R$ {Number(r.comissao_pendente).toFixed(2).replace('.', ',')}</strong> pendentes.
                     Pague via PIX e marque como pago abaixo.
                   </p>
                   <button
@@ -159,7 +158,7 @@ export default function AdminEmbaixadores() {
                     disabled={busy === r.mechanic_id}
                     className="btn-primary text-xs !py-2 !px-4 disabled:opacity-50"
                   >
-                    {busy === r.mechanic_id ? 'Marcando…' : '✓ Marcar como pago'}
+                    {busy === r.mechanic_id ? 'Marcando…' : 'Marcar como pago'}
                   </button>
                 </div>
               )}
@@ -173,18 +172,18 @@ export default function AdminEmbaixadores() {
 
 function Kpi({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className={`card ${highlight ? 'border-2 border-signal-500/40 bg-signal-500/5' : ''}`}>
-      <div className="text-[11px] uppercase tracking-widest text-steel-500 font-bold mb-1">{label}</div>
-      <div className={`text-2xl font-bold ${highlight ? 'text-signal-700' : 'text-steel-900'}`}>{value}</div>
+    <div className={`card ${highlight ? 'border-2 border-ofc-success/30 bg-ofc-success/5' : ''}`}>
+      <div className="text-[11px] uppercase tracking-widest text-ofc-text-3 font-bold mb-1">{label}</div>
+      <div className={`text-2xl font-bold ${highlight ? 'text-ofc-success' : 'text-ofc-text'}`}>{value}</div>
     </div>
   );
 }
 
 function StatMini({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-xl p-2 text-center ${highlight ? 'bg-signal-500/10' : 'bg-steel-50'}`}>
-      <div className="text-[9px] uppercase tracking-wider text-steel-500 font-bold">{label}</div>
-      <div className={`font-bold text-sm mt-0.5 ${highlight ? 'text-signal-700' : 'text-steel-900'}`}>{value}</div>
+    <div className={`rounded-ofc p-2 text-center ${highlight ? 'bg-ofc-success/10' : 'bg-ofc-muted/60'}`}>
+      <div className="text-[9px] uppercase tracking-wider text-ofc-text-3 font-bold">{label}</div>
+      <div className={`font-bold text-sm mt-0.5 ${highlight ? 'text-ofc-success' : 'text-ofc-text'}`}>{value}</div>
     </div>
   );
 }

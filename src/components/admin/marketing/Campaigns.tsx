@@ -29,9 +29,9 @@ const DESTINATIONS = [
 ];
 
 const STATUS_STYLE: Record<Campaign['status'], string> = {
-  ativa: 'bg-signal-500/10 text-signal-700',
-  pausada: 'bg-pending-500/10 text-pending-700',
-  encerrada: 'bg-steel-100 text-steel-500',
+  ativa: 'bg-ofc-success/10 text-ofc-success',
+  pausada: 'bg-ofc-warning/10 text-ofc-warning',
+  encerrada: 'bg-ofc-muted text-ofc-text-3',
 };
 
 export const campaignUrl = (slug: string) => `${appOrigin()}/c/${slug}`;
@@ -64,14 +64,14 @@ export default function Campaigns() {
   }
 
   async function copyLink(c: Campaign) {
-    if (await copy(campaignUrl(c.slug))) toast.success('Link copiado ✓');
+    if (await copy(campaignUrl(c.slug))) toast.success('Link copiado');
     else toast.error('Não deu pra copiar — selecione o link e copie manualmente.');
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-sm text-steel-500 max-w-xl">
+        <p className="text-sm text-ofc-text-3 max-w-xl">
           Cada campanha ganha um link curto (e QR code). Quem entrar por ele fica marcado, e você vê aqui quantos cadastros cada uma trouxe.
         </p>
         <button className="btn-primary" onClick={() => setEditing({ channel: 'instagram', audience: 'all', destination: '/', cost: 0, status: 'ativa' })}>
@@ -80,9 +80,9 @@ export default function Campaigns() {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-steel-200 rounded-2xl p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : list.length === 0 ? (
-        <Empty emoji="📣" title="Nenhuma campanha ainda"
+        <Empty title="Nenhuma campanha ainda"
           text="Crie a primeira: por exemplo, um post no Instagram para mecânicos. Você recebe o link pra colocar na bio ou no anúncio." />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -90,21 +90,21 @@ export default function Campaigns() {
             const s = stats[c.id];
             const ch = channelLabel(c.channel);
             return (
-              <div key={c.id} className="bg-white border border-steel-200 rounded-2xl p-4">
+              <div key={c.id} className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-bold text-steel-900 truncate">{ch.emoji} {c.name}</div>
-                    <div className="text-xs text-steel-500 mt-0.5">
+                    <div className="font-bold text-ofc-text truncate">{c.name}</div>
+                    <div className="text-xs text-ofc-text-3 mt-0.5">
                       {ch.label} · {audienceLabel(c.audience)}{c.cost > 0 && ` · ${brl(c.cost)}`}
                     </div>
                   </div>
                   <span className={`text-xs font-semibold px-2 py-1 rounded-lg shrink-0 ${STATUS_STYLE[c.status]}`}>{c.status}</span>
                 </div>
 
-                <div className="mt-3 flex items-center gap-2 bg-steel-50 border border-steel-200 rounded-xl px-3 py-2">
-                  <code className="text-xs text-steel-700 truncate flex-1">{campaignUrl(c.slug).replace(/^https?:\/\//, '')}</code>
-                  <button onClick={() => copyLink(c)} className="text-xs font-semibold text-brand-600 hover:underline min-h-[36px] px-1">Copiar</button>
-                  <button onClick={() => setQr(c)} className="text-xs font-semibold text-brand-600 hover:underline min-h-[36px] px-1">QR</button>
+                <div className="mt-3 flex items-center gap-2 bg-ofc-muted/60 border border-ofc-line rounded-ofc px-3 py-2">
+                  <code className="text-xs text-ofc-text-2 truncate flex-1">{campaignUrl(c.slug).replace(/^https?:\/\//, '')}</code>
+                  <button onClick={() => copyLink(c)} className="text-xs font-semibold text-ofc-info hover:underline min-h-[36px] px-1">Copiar</button>
+                  <button onClick={() => setQr(c)} className="text-xs font-semibold text-ofc-info hover:underline min-h-[36px] px-1">QR</button>
                 </div>
 
                 <div className="grid grid-cols-4 gap-2 mt-3 text-center">
@@ -119,7 +119,7 @@ export default function Campaigns() {
                   {c.status === 'ativa'
                     ? <button className="btn-ghost text-sm" onClick={() => setStatus(c, 'pausada')}>Pausar</button>
                     : <button className="btn-ghost text-sm" onClick={() => setStatus(c, 'ativa')}>Reativar</button>}
-                  {c.status !== 'encerrada' && <button className="btn-ghost text-sm text-steel-500" onClick={() => setStatus(c, 'encerrada')}>Encerrar</button>}
+                  {c.status !== 'encerrada' && <button className="btn-ghost text-sm text-ofc-text-3" onClick={() => setStatus(c, 'encerrada')}>Encerrar</button>}
                 </div>
               </div>
             );
@@ -135,9 +135,9 @@ export default function Campaigns() {
 
 function Stat({ label, v, sub }: { label: string; v: number; sub?: string }) {
   return (
-    <div className="bg-steel-50 rounded-xl py-2">
-      <div className="text-lg font-bold text-steel-900">{v}</div>
-      <div className="text-[10px] uppercase tracking-wide text-steel-500">{label}{sub && sub !== '—' ? ` · ${sub}` : ''}</div>
+    <div className="bg-ofc-muted/60 rounded-ofc py-2">
+      <div className="text-lg font-bold text-ofc-text">{v}</div>
+      <div className="text-[10px] uppercase tracking-wide text-ofc-text-3">{label}{sub && sub !== '—' ? ` · ${sub}` : ''}</div>
     </div>
   );
 }
@@ -175,7 +175,7 @@ function CampaignForm({ initial, onClose, onSaved }: { initial: Partial<Campaign
       : await supabase.from('marketing_campaigns').update(row).eq('id', initial.id!);
     setSaving(false);
     if (error) return toast.error(/duplicate|unique/i.test(error.message) ? 'Já existe uma campanha com esse link. Troque o final do link.' : error.message);
-    toast.success(isNew ? 'Campanha criada ✓' : 'Campanha salva ✓');
+    toast.success(isNew ? 'Campanha criada' : 'Campanha salva');
     onSaved();
   }
 
@@ -190,17 +190,17 @@ function CampaignForm({ initial, onClose, onSaved }: { initial: Partial<Campaign
         <div>
           <label className="label">Link</label>
           <div className="flex items-center input !p-0 overflow-hidden">
-            <span className="pl-3 text-steel-400 text-sm whitespace-nowrap">/c/</span>
+            <span className="pl-3 text-ofc-text-3 text-sm whitespace-nowrap">/c/</span>
             <input className="flex-1 px-1 py-2.5 outline-none bg-transparent" value={f.slug}
               onChange={e => { setSlugTouched(true); up('slug', slugify(e.target.value)); }} />
           </div>
-          {!isNew && <p className="text-xs text-pending-700 mt-1">Mudar o link quebra os que já foram divulgados.</p>}
+          {!isNew && <p className="text-xs text-ofc-warning mt-1">Mudar o link quebra os que já foram divulgados.</p>}
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label">Canal</label>
             <select className="input" value={f.channel} onChange={e => up('channel', e.target.value)}>
-              {CHANNELS.map(c => <option key={c.v} value={c.v}>{c.emoji} {c.label}</option>)}
+              {CHANNELS.map(c => <option key={c.v} value={c.v}>{c.label}</option>)}
             </select>
           </div>
           <div>
@@ -250,9 +250,9 @@ function QrModal({ campaign, onClose }: { campaign: Campaign; onClose: () => voi
   return (
     <Modal title={`QR code — ${campaign.name}`} onClose={onClose}>
       <div className="text-center">
-        {src ? <img src={src} alt="QR code da campanha" className="mx-auto w-64 h-64" /> : <div className="h-64 grid place-items-center text-steel-400">Gerando…</div>}
-        <p className="text-xs text-steel-500 mt-2 break-all">{url}</p>
-        <p className="text-sm text-steel-600 mt-3">Use em panfleto, adesivo, cartão ou banner. Cada leitura conta como clique.</p>
+        {src ? <img src={src} alt="QR code da campanha" className="mx-auto w-64 h-64" /> : <div className="h-64 grid place-items-center text-ofc-text-3">Gerando…</div>}
+        <p className="text-xs text-ofc-text-3 mt-2 break-all">{url}</p>
+        <p className="text-sm text-ofc-text-2 mt-3">Use em panfleto, adesivo, cartão ou banner. Cada leitura conta como clique.</p>
         {src && (
           <a href={src} download={`qr-${campaign.slug}.png`} className="btn-primary inline-block mt-4">Baixar PNG</a>
         )}

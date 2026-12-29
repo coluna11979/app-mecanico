@@ -35,7 +35,7 @@ function ProfileInputs({ value, onChange }: { value: Profile; onChange: (p: Prof
     <>
       {PROFILE_FIELDS.map(f => (
         <label key={f.key} className={`block${f.wide ? ' sm:col-span-2' : ''}`}>
-          <span className="text-xs text-steel-500">{f.label}</span>
+          <span className="text-xs text-ofc-text-3">{f.label}</span>
           <input className="input mt-1" value={value[f.key]}
             onChange={e => onChange({ ...value, [f.key]: f.key === 'cpf' ? maskCpf(e.target.value) : e.target.value })} />
         </label>
@@ -117,59 +117,59 @@ export default function InvestorsTab({ investors, reload }: { investors: Investo
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 grid sm:grid-cols-2 gap-3">
+      <div className="rounded-ofc border border-ofc-line p-4 grid sm:grid-cols-2 gap-3">
         <h2 className="font-semibold sm:col-span-2">Novo investidor</h2>
-        <label className="block"><span className="text-xs text-steel-500">Nome completo</span><input className="input mt-1" value={f.name} onChange={e => set('name', e.target.value)} /></label>
-        <label className="block"><span className="text-xs text-steel-500">E-mail de acesso</span><input className="input mt-1" type="email" value={f.email} onChange={e => set('email', e.target.value)} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">Nome completo</span><input className="input mt-1" value={f.name} onChange={e => set('name', e.target.value)} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">E-mail de acesso</span><input className="input mt-1" type="email" value={f.email} onChange={e => set('email', e.target.value)} /></label>
         <ProfileInputs value={pf} onChange={setPf} />
-        <label className="block"><span className="text-xs text-steel-500">Valor aportado (R$)</span><input className="input mt-1" inputMode="decimal" value={f.amount} onChange={e => set('amount', maskMoney(e.target.value))} /></label>
-        <label className="block"><span className="text-xs text-steel-500">Data do aporte</span>
+        <label className="block"><span className="text-xs text-ofc-text-3">Valor aportado (R$)</span><input className="input mt-1" inputMode="decimal" value={f.amount} onChange={e => set('amount', maskMoney(e.target.value))} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">Data do aporte</span>
           <input className="input mt-1" type="date" value={f.invested_at} onChange={e => set('invested_at', e.target.value)} /></label>
-        <label className="block"><span className="text-xs text-steel-500">Instrumento</span>
+        <label className="block"><span className="text-xs text-ofc-text-3">Instrumento</span>
           <select className="input mt-1" value={f.instrument} onChange={e => set('instrument', e.target.value)}>
             {Object.entries(INSTRUMENTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select></label>
-        <label className="block"><span className="text-xs text-steel-500">% do resultado distribuível</span><input className="input mt-1" inputMode="decimal" value={f.share_pct} onChange={e => set('share_pct', e.target.value)} /></label>
-        <label className="block sm:col-span-2"><span className="text-xs text-steel-500">Condições (campo livre: teto, desconto, observações)</span>
+        <label className="block"><span className="text-xs text-ofc-text-3">% do resultado distribuível</span><input className="input mt-1" inputMode="decimal" value={f.share_pct} onChange={e => set('share_pct', e.target.value)} /></label>
+        <label className="block sm:col-span-2"><span className="text-xs text-ofc-text-3">Condições (campo livre: teto, desconto, observações)</span>
           <textarea className="input mt-1" rows={2} value={f.conditions} onChange={e => set('conditions', e.target.value)} /></label>
         <button className="btn-primary sm:col-span-2" onClick={add}>Cadastrar investidor</button>
       </div>
 
-      <p className="text-sm text-steel-500">{investors.filter(i => i.active).length} ativo(s) · total aportado <b>{brl(total)}</b></p>
+      <p className="text-sm text-ofc-text-3">{investors.filter(i => i.active).length} ativo(s) · total aportado <b>{brl(total)}</b></p>
       {investors.map(i => (
-        <div key={i.id} className={`rounded-xl border border-steel-200 dark:border-steel-700 p-4 ${i.active ? '' : 'opacity-60'}`}>
+        <div key={i.id} className={`rounded-ofc border border-ofc-line p-4 ${i.active ? '' : 'opacity-60'}`}>
           <div className="flex justify-between gap-3 flex-wrap">
             <div>
-              <div className="font-semibold">{i.name} <span className="text-xs font-normal text-steel-500">· {INSTRUMENTS[i.instrument]}</span></div>
-              <div className="text-xs text-steel-500">{i.email} · {i.user_id ? 'já acessou' : 'ainda não acessou'}</div>
-              <div className="text-xs text-steel-500">{i.cpf ? `CPF ${i.cpf}` : 'CPF não informado'}{i.phone ? ` · ${i.phone}` : ''}</div>
+              <div className="font-semibold">{i.name} <span className="text-xs font-normal text-ofc-text-3">· {INSTRUMENTS[i.instrument]}</span></div>
+              <div className="text-xs text-ofc-text-3">{i.email} · {i.user_id ? 'já acessou' : 'ainda não acessou'}</div>
+              <div className="text-xs text-ofc-text-3">{i.cpf ? `CPF ${i.cpf}` : 'CPF não informado'}{i.phone ? ` · ${i.phone}` : ''}</div>
             </div>
             <div className="text-right">
               <div className="font-semibold">{brl(i.amount)}</div>
-              <div className="text-xs text-steel-500">{i.share_pct}% do resultado</div>
-              <div className="text-xs font-semibold text-brand-600" title={PARTICIPATION_NOTE}>
+              <div className="text-xs text-ofc-text-3">{i.share_pct}% do resultado</div>
+              <div className="text-xs font-semibold text-ofc-info" title={PARTICIPATION_NOTE}>
                 {part(i) === null ? 'defina o valuation' : `participação estimada ${pctLabel(part(i)!)}`}
               </div>
             </div>
           </div>
-          {i.conditions && <p className="text-sm mt-2 text-steel-600 dark:text-steel-300">{i.conditions}</p>}
+          {i.conditions && <p className="text-sm mt-2 text-ofc-text-2">{i.conditions}</p>}
           <div className="mt-3 flex gap-3 text-sm flex-wrap">
-            <button className="text-brand-600" onClick={() => setOpen(open === i.id ? null : i.id)}>Documentos</button>
-            <button className="text-brand-600" onClick={() => startEdit(i)}>Editar cadastro</button>
-            <button className="text-brand-600" onClick={() => setContractFor(contractFor === i.id ? null : i.id)}>Gerar contrato</button>
-            <button className="text-steel-500" onClick={() => toggleActive(i)}>{i.active ? 'Desativar' : 'Reativar'}</button>
+            <button className="text-ofc-info" onClick={() => setOpen(open === i.id ? null : i.id)}>Documentos</button>
+            <button className="text-ofc-info" onClick={() => startEdit(i)}>Editar cadastro</button>
+            <button className="text-ofc-info" onClick={() => setContractFor(contractFor === i.id ? null : i.id)}>Gerar contrato</button>
+            <button className="text-ofc-text-3" onClick={() => toggleActive(i)}>{i.active ? 'Desativar' : 'Reativar'}</button>
           </div>
 
           {editing === i.id && (
-            <div className="mt-3 rounded-lg bg-steel-50 dark:bg-steel-900 p-3 grid sm:grid-cols-2 gap-3">
-              <label className="block sm:col-span-2"><span className="text-xs text-steel-500">Nome completo</span>
+            <div className="mt-3 rounded-lg bg-ofc-muted/60 p-3 grid sm:grid-cols-2 gap-3">
+              <label className="block sm:col-span-2"><span className="text-xs text-ofc-text-3">Nome completo</span>
                 <input className="input mt-1" value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} /></label>
               <ProfileInputs value={edPf} onChange={setEdPf} />
-              <label className="block"><span className="text-xs text-steel-500">% do resultado distribuível</span>
+              <label className="block"><span className="text-xs text-ofc-text-3">% do resultado distribuível</span>
                 <input className="input mt-1" inputMode="decimal" value={ed.share_pct} onChange={e => setEd({ ...ed, share_pct: e.target.value })} /></label>
-              <label className="block sm:col-span-2"><span className="text-xs text-steel-500">Condições</span>
+              <label className="block sm:col-span-2"><span className="text-xs text-ofc-text-3">Condições</span>
                 <textarea className="input mt-1" rows={2} value={ed.conditions} onChange={e => setEd({ ...ed, conditions: e.target.value })} /></label>
-              <p className="text-xs text-steel-500 sm:col-span-2">O % vale a partir do próximo fechamento. Meses já fechados não mudam.</p>
+              <p className="text-xs text-ofc-text-3 sm:col-span-2">O % vale a partir do próximo fechamento. Meses já fechados não mudam.</p>
               <div className="flex gap-3 sm:col-span-2">
                 <button className="btn-primary" onClick={() => saveEdit(i.id)}>Salvar</button>
                 <button className="btn-ghost" onClick={() => setEditing(null)}>Cancelar</button>
@@ -179,8 +179,8 @@ export default function InvestorsTab({ investors, reload }: { investors: Investo
 
           {open === i.id && (
             <div className="mt-2 space-y-1">
-              {docs.map(d => <button key={d.id} className="block text-sm text-brand-600 underline" onClick={() => openFile(d.path)}>{d.name}</button>)}
-              {docs.length === 0 && <p className="text-xs text-steel-500">Nenhum documento.</p>}
+              {docs.map(d => <button key={d.id} className="block text-sm text-ofc-info underline" onClick={() => openFile(d.path)}>{d.name}</button>)}
+              {docs.length === 0 && <p className="text-xs text-ofc-text-3">Nenhum documento.</p>}
               <input type="file" className="text-sm" onChange={e => addDoc(i.id, e.target.files?.[0])} />
             </div>
           )}

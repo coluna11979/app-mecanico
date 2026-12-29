@@ -18,11 +18,11 @@ export type RegionRow = Address & {
 export type RegionKind = 'mechanic' | 'workshop';
 
 export const STATUS: Record<string, { label: string; cls: string }> = {
-  approved:        { label: 'Aprovado',          cls: 'bg-signal-500/10 text-signal-700' },
-  pending:         { label: 'Novo',              cls: 'bg-brand-50 text-brand-700' },
-  under_review:    { label: 'Em análise',        cls: 'bg-pending-500/10 text-pending-700' },
-  awaiting_region: { label: 'Aguardando região', cls: 'bg-steel-100 text-steel-700' },
-  rejected:        { label: 'Rejeitado',         cls: 'bg-alert-500/10 text-alert-700' },
+  approved:        { label: 'Aprovado',          cls: 'bg-ofc-success/10 text-ofc-success' },
+  pending:         { label: 'Novo',              cls: 'bg-ofc-warning-soft text-ofc-warning' },
+  under_review:    { label: 'Em análise',        cls: 'bg-ofc-warning/10 text-ofc-warning' },
+  awaiting_region: { label: 'Aguardando região', cls: 'bg-ofc-muted text-ofc-text-2' },
+  rejected:        { label: 'Rejeitado',         cls: 'bg-ofc-danger/10 text-ofc-danger' },
 };
 
 type Served = Map<string, Located[]>;
@@ -47,7 +47,7 @@ export function RegionBreakdown({ rows, kind, served }: {
   }
 
   if (regions.length === 0) {
-    return <div className="card p-8 text-center text-steel-500">{fem ? 'Nenhuma oficina' : 'Nenhum mecânico'} com esse status.</div>;
+    return <div className="card p-8 text-center text-ofc-text-3">{fem ? 'Nenhuma oficina' : 'Nenhum mecânico'} com esse status.</div>;
   }
 
   return (
@@ -59,19 +59,19 @@ export function RegionBreakdown({ rows, kind, served }: {
         return (
           <section key={r.key} className="card p-0 overflow-hidden">
             <button type="button" onClick={() => toggle(r.key)} aria-expanded={isOpen}
-              className="w-full text-left px-4 py-3 hover:bg-steel-50 transition">
+              className="w-full text-left px-4 py-3 hover:bg-ofc-muted/60 transition">
               <div className="flex items-center gap-3">
-                <span className="flex-1 min-w-0 font-bold text-steel-900">{r.label}</span>
+                <span className="flex-1 min-w-0 font-bold text-ofc-text">{r.label}</span>
                 <span className="text-right shrink-0">
                   <span className="text-xl font-bold tabular-nums">{r.rows.length}</span>
-                  <span className="text-xs text-steel-500 ml-1.5">{Math.round((r.rows.length / rows.length) * 100)}%</span>
+                  <span className="text-xs text-ofc-text-3 ml-1.5">{Math.round((r.rows.length / rows.length) * 100)}%</span>
                 </span>
                 <Chevron open={isOpen} />
               </div>
-              <div className="mt-2 h-2 rounded-full bg-steel-100 overflow-hidden" aria-hidden>
-                <div className="h-full rounded-full bg-brand-500" style={{ width: `${(r.rows.length / max) * 100}%` }} />
+              <div className="mt-2 h-2 rounded-full bg-ofc-muted overflow-hidden" aria-hidden>
+                <div className="h-full rounded-full bg-ofc-primary" style={{ width: `${(r.rows.length / max) * 100}%` }} />
               </div>
-              <p className="mt-1.5 text-xs text-steel-500">
+              <p className="mt-1.5 text-xs text-ofc-text-3">
                 {approved === 0
                   ? (fem ? 'Nenhuma aprovada' : 'Nenhum aprovado')
                   : `${approved} aprovad${fem ? 'a' : 'o'}${approved > 1 ? 's' : ''}`}
@@ -82,7 +82,7 @@ export function RegionBreakdown({ rows, kind, served }: {
               <DownloadList rows={r.rows} kind={kind} label={r.label} text={`Baixar lista (${r.rows.length})`} />
             </div>
             {isOpen && (
-              <div className="border-t border-steel-100 px-4 py-3 space-y-4">
+              <div className="border-t border-ofc-line px-4 py-3 space-y-4">
                 {r.areas.map(a => (
                   <Area key={a.key} area={a} prefix={`${r.key}|${a.key}`} open={open} toggle={toggle} served={served} />
                 ))}
@@ -101,12 +101,12 @@ function Area({ area, prefix, open, toggle, served }: {
   return (
     <div>
       {area.label && (
-        <h3 className="flex justify-between gap-3 text-sm font-bold text-steel-700 mb-1">
+        <h3 className="flex justify-between gap-3 text-sm font-bold text-ofc-text-2 mb-1">
           <span className="min-w-0">{area.label}<Serving rows={area.rows} served={served} /></span>
           <span className="tabular-nums">{area.rows.length}</span>
         </h3>
       )}
-      <ul className="divide-y divide-steel-100">
+      <ul className="divide-y divide-ofc-line">
         {area.neighborhoods.map(n => {
           const key = `${prefix}|${n.key}`;
           const isOpen = open.has(key);
@@ -114,7 +114,7 @@ function Area({ area, prefix, open, toggle, served }: {
             <li key={key}>
               <button type="button" onClick={() => toggle(key)} aria-expanded={isOpen}
                 className="w-full min-h-[44px] flex items-center gap-3 text-left text-sm">
-                <span className="flex-1 min-w-0 py-1 text-steel-700">{n.label}<Serving rows={n.rows} served={served} /></span>
+                <span className="flex-1 min-w-0 py-1 text-ofc-text-2">{n.label}<Serving rows={n.rows} served={served} /></span>
                 <span className="font-bold tabular-nums">{n.rows.length}</span>
                 <Chevron open={isOpen} />
               </button>
@@ -123,13 +123,13 @@ function Area({ area, prefix, open, toggle, served }: {
                   {n.rows.map(m => (
                     <li key={m.id} className="flex gap-1">
                       <Link to={`/admin/usuario/${m.profileId}`}
-                        className="flex-1 min-w-0 min-h-[52px] flex items-center gap-2 rounded-lg bg-steel-50 px-3 py-1.5 text-sm hover:bg-steel-100 transition">
+                        className="flex-1 min-w-0 min-h-[52px] flex items-center gap-2 rounded-lg bg-ofc-muted/60 px-3 py-1.5 text-sm hover:bg-ofc-muted transition">
                         <span className="flex-1 min-w-0">
-                          <span className="block truncate font-semibold text-steel-900">{m.name || 'Sem nome'}</span>
-                          <span className="block text-xs text-steel-500">Cadastro em {dateTimeBR(m.createdAt)}</span>
+                          <span className="block truncate font-semibold text-ofc-text">{m.name || 'Sem nome'}</span>
+                          <span className="block text-xs text-ofc-text-3">Cadastro em {dateTimeBR(m.createdAt)}</span>
                           <Serving rows={[m]} served={served} />
                         </span>
-                        <span className={`shrink-0 text-xs font-bold rounded-full px-2.5 py-0.5 ${STATUS[m.status]?.cls ?? 'bg-steel-100 text-steel-700'}`}>
+                        <span className={`shrink-0 text-xs font-bold rounded-full px-2.5 py-0.5 ${STATUS[m.status]?.cls ?? 'bg-ofc-muted text-ofc-text-2'}`}>
                           {STATUS[m.status]?.label ?? m.status}
                         </span>
                       </Link>
@@ -153,15 +153,15 @@ function Serving({ rows, served }: { rows: RegionRow[]; served?: Served | null }
   if (active.length === 0) return null;
   const n = served && countServing(active.map(r => r.id), served);
   const [cls, text] =
-    !served       ? ['text-steel-500', 'Contando mecânicos…'] :
-    !n            ? ['text-steel-500', 'Sem CEP para contar mecânicos'] :
-    n.total === 0 ? ['text-alert-700 font-bold', 'Nenhum mecânico para atender'] :
-                    ['text-steel-700 font-bold', `🔧 ${n.total} ${n.total === 1 ? 'mecânico pode' : 'mecânicos podem'} atender`];
+    !served       ? ['text-ofc-text-3', 'Contando mecânicos…'] :
+    !n            ? ['text-ofc-text-3', 'Sem CEP para contar mecânicos'] :
+    n.total === 0 ? ['text-ofc-danger font-bold', 'Nenhum mecânico para atender'] :
+                    ['text-ofc-text-2 font-bold', `${n.total} ${n.total === 1 ? 'mecânico pode' : 'mecânicos podem'} atender`];
   return (
     <span className={`block mt-0.5 text-xs ${cls}`}>
       {text}
       {!!n?.total && (
-        <span className="font-normal text-steel-500 whitespace-nowrap">
+        <span className="font-normal text-ofc-text-3 whitespace-nowrap">
           {' · '}{n.approved === 0 ? 'nenhum aprovado' : `${n.approved} aprovado${n.approved > 1 ? 's' : ''}`}
         </span>
       )}
@@ -185,7 +185,7 @@ function DownloadList({ rows, kind, label, text }: { rows: RegionRow[]; kind: Re
   return (
     <button type="button" disabled={busy} aria-label={`${text}: ${label}, com nome e telefone`}
       onClick={download}
-      className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-steel-200 bg-white text-xs font-bold text-steel-700 hover:border-steel-400 transition disabled:opacity-60">
+      className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-ofc-line bg-ofc-surface text-xs font-bold text-ofc-text-2 hover:border-ofc-navy transition disabled:opacity-60">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="h-4 w-4">
         <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 16h12" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -197,7 +197,7 @@ function DownloadList({ rows, kind, label, text }: { rows: RegionRow[]; kind: Re
 export function GoogleLink({ url, name }: { url: string; name: string }) {
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${name} no Google`}
-      className="shrink-0 min-h-[44px] px-3 inline-flex items-center rounded-lg border border-steel-200 bg-white text-xs font-bold text-steel-700 hover:border-steel-400 transition">
+      className="shrink-0 min-h-[44px] px-3 inline-flex items-center rounded-lg border border-ofc-line bg-ofc-surface text-xs font-bold text-ofc-text-2 hover:border-ofc-navy transition">
       Google
     </a>
   );
@@ -206,7 +206,7 @@ export function GoogleLink({ url, name }: { url: string; name: string }) {
 export function Chevron({ open }: { open: boolean }) {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden
-      className={`h-4 w-4 shrink-0 text-steel-400 transition-transform ${open ? 'rotate-180' : ''}`}>
+      className={`h-4 w-4 shrink-0 text-ofc-text-3 transition-transform ${open ? 'rotate-180' : ''}`}>
       <path d="M5 7.5l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

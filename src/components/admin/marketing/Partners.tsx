@@ -53,29 +53,29 @@ export default function Partners() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-sm text-steel-500 max-w-xl">
+        <p className="text-sm text-ofc-text-3 max-w-xl">
           Parceiros aparecem em “Benefícios para você” no painel e na tela Para você. Os cliques mostram o interesse de cada um, um bom argumento para vender esse espaço.
         </p>
         <button className="btn-primary min-h-[44px]" onClick={() => setEditing({ ...EMPTY, starts_at: new Date().toISOString() })}>+ Novo parceiro</button>
       </div>
 
       {loading ? (
-        <div className="bg-white border border-steel-200 rounded-2xl p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : list.length === 0 ? (
-        <Empty emoji="🤝" title="Nenhum parceiro ainda" text="Cadastre autopeças, lojas de ferramentas, cursos e outros parceiros que dão desconto para oficinas e mecânicos." />
+        <Empty title="Nenhum parceiro ainda" text="Cadastre autopeças, lojas de ferramentas, cursos e outros parceiros que dão desconto para oficinas e mecânicos." />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {list.map(p => (
             <div key={p.id} className={`space-y-2 ${p.active ? '' : 'opacity-60'}`}>
               <div className="pointer-events-none"><PartnerCard p={p} preview /></div>
-              <div className="flex items-center justify-between gap-2 px-1 text-xs text-steel-500 flex-wrap">
+              <div className="flex items-center justify-between gap-2 px-1 text-xs text-ofc-text-3 flex-wrap">
                 <span>{AUDIENCE_LABEL[p.audience]} · {partnerCategory(p.category).label}{p.active ? '' : ' · pausado'}</span>
                 <span>{p.views} vistos · {p.clicks} cliques ({pct(p.clicks, p.views)})</span>
               </div>
               <div className="flex gap-2">
                 <button className="btn-ghost text-sm" onClick={() => setEditing({ ...p })}>Editar</button>
                 <button className="btn-ghost text-sm" onClick={() => toggle(p)}>{p.active ? 'Pausar' : 'Reativar'}</button>
-                <button className="btn-ghost text-sm text-steel-500 hover:text-alert-600" onClick={() => remove(p)}>Apagar</button>
+                <button className="btn-ghost text-sm text-ofc-text-3 hover:text-ofc-danger" onClick={() => remove(p)}>Apagar</button>
               </div>
             </div>
           ))}
@@ -120,7 +120,7 @@ function PartnerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: (
       : await supabase.from('panel_partners').update(row).eq('id', initial.id!);
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success(isNew ? 'Parceiro publicado ✓' : 'Parceiro salvo ✓');
+    toast.success(isNew ? 'Parceiro publicado' : 'Parceiro salvo');
     onSaved();
   }
 
@@ -129,7 +129,7 @@ function PartnerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: (
   return (
     <Modal title={isNew ? 'Novo parceiro' : 'Editar parceiro'} onClose={onClose}>
       <form onSubmit={save} className="space-y-4">
-        <div className="bg-steel-100 rounded-xl p-3">
+        <div className="bg-ofc-muted rounded-ofc p-3">
           <div className="max-w-[280px] mx-auto pointer-events-none"><PartnerCard p={previewP} preview /></div>
         </div>
         <div>
@@ -137,7 +137,7 @@ function PartnerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: (
           <div className="grid grid-cols-3 gap-2">
             {(['mechanic', 'workshop', 'all'] as Audience[]).map(a => (
               <button key={a} type="button" onClick={() => up('audience', a)}
-                className={`min-h-[44px] rounded-lg border-2 text-sm font-semibold ${f.audience === a ? 'border-brand-500 text-brand-700 bg-brand-50' : 'border-steel-200 text-steel-600'}`}>
+                className={`min-h-[44px] rounded-lg border-2 text-sm font-semibold ${f.audience === a ? 'border-ofc-primary/40 text-ofc-info bg-ofc-primary-soft' : 'border-ofc-line text-ofc-text-2'}`}>
                 {AUDIENCE_LABEL[a]}
               </button>
             ))}
@@ -148,7 +148,7 @@ function PartnerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: (
             <input className="input" value={f.name} maxLength={50} onChange={e => up('name', e.target.value)} /></div>
           <div><label className="label">Categoria</label>
             <select className="input" value={f.category} onChange={e => up('category', e.target.value)}>
-              {PARTNER_CATEGORIES.map(c => <option key={c.v} value={c.v}>{c.emoji} {c.label}</option>)}
+              {PARTNER_CATEGORIES.map(c => <option key={c.v} value={c.v}>{c.label}</option>)}
             </select></div>
         </div>
         <div><label className="label">Benefício (aparece em destaque)</label>
@@ -166,7 +166,7 @@ function PartnerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: (
             {uploading ? 'Enviando…' : f.logo_url ? 'Trocar logo' : 'Enviar logo do parceiro'}
             <input type="file" accept="image/*" className="hidden" onChange={e => { void onLogo(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
-          {f.logo_url && <button type="button" className="text-sm text-steel-600" onClick={() => up('logo_url', null)}>Tirar logo</button>}
+          {f.logo_url && <button type="button" className="text-sm text-ofc-text-2" onClick={() => up('logo_url', null)}>Tirar logo</button>}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label className="label">Sai do ar (opcional)</label>

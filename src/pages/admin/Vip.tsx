@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui';
 import { useEffect, useMemo, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -73,7 +74,7 @@ export default function AdminVip() {
       await supabase.from('vip_requests')
         .update({ status: 'activated', handled_by: user?.id ?? null, handled_at: new Date().toISOString() }).eq('id', reqId);
     }
-    toast.success('VIP liberado ⭐');
+    toast.success('VIP liberado');
     setActivating(null);
     load();
   }
@@ -89,18 +90,18 @@ export default function AdminVip() {
   return (
     <AdminLayout>
       <div className="max-w-5xl space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">⭐ Plano VIP</h1>
-            <p className="text-sm text-steel-500">Oficinas pedem pelo app → um colaborador entra em contato, combina o pagamento e libera aqui.</p>
-          </div>
-          <button onClick={() => setActivating({ workshopId: '' })} className="btn-primary text-sm !py-2">+ Liberar VIP manualmente</button>
-        </div>
+        <div className="mb-4">
+        <PageHeader title="Plano VIP"
+          subtitle="Oficinas pedem pelo app; um colaborador entra em contato, combina o pagamento e libera aqui."
+          actions={<>
+            <button onClick={() => setActivating({ workshopId: '' })} className="btn-primary text-sm !py-2">+ Liberar VIP manualmente</button>
+          </>} />
+      </div>
 
         <div className="grid grid-cols-3 gap-3">
-          <Stat label="Aguardando contato" value={reqs.filter(r => r.status === 'pending').length} tone="text-pending-700" />
-          <Stat label="Em negociação" value={reqs.filter(r => r.status === 'contacted').length} tone="text-brand-700" />
-          <Stat label="Planos pagos ativos" value={activeVips.length} tone="text-signal-700" />
+          <Stat label="Aguardando contato" value={reqs.filter(r => r.status === 'pending').length} tone="text-ofc-warning" />
+          <Stat label="Em negociação" value={reqs.filter(r => r.status === 'contacted').length} tone="text-ofc-info" />
+          <Stat label="Planos pagos ativos" value={activeVips.length} tone="text-ofc-success" />
         </div>
 
         {activating && (
@@ -110,10 +111,10 @@ export default function AdminVip() {
             onConfirm={(wid, until, note) => activate(wid, until, note, activating.reqId)} />
         )}
 
-        <div className="flex gap-1 bg-steel-100 rounded-xl p-1 w-fit">
+        <div className="flex gap-1 bg-ofc-muted rounded-ofc p-1 w-fit">
           {([['open', `Solicitações (${openReqs.length})`], ['vip', `Planos pagos (${activeVips.length})`], ['closed', 'Histórico']] as [Tab, string][]).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`text-sm font-semibold px-3.5 py-1.5 rounded-lg transition ${tab === k ? 'bg-white shadow-sm text-steel-900' : 'text-steel-500 hover:text-steel-800'}`}>
+              className={`text-sm font-semibold px-3.5 py-1.5 rounded-lg transition ${tab === k ? 'bg-ofc-surface shadow-sm text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text'}`}>
               {l}
             </button>
           ))}
@@ -123,7 +124,7 @@ export default function AdminVip() {
           <>
             {tab === 'open' && (
               openReqs.length === 0
-                ? <div className="card text-sm text-steel-500">Nenhuma solicitação em aberto.</div>
+                ? <div className="card text-sm text-ofc-text-3">Nenhuma solicitação em aberto.</div>
                 : <div className="space-y-3">{openReqs.map(r => (
                     <RequestCard key={r.id} r={r}
                       onContacted={() => setStatus(r, 'contacted')}
@@ -136,35 +137,35 @@ export default function AdminVip() {
             {tab === 'vip' && (
               <div className="card !p-0 overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-steel-50 border-b border-steel-100 text-[10px] uppercase tracking-wider text-steel-500">
+                  <thead className="bg-ofc-muted/60 border-b border-ofc-line text-[10px] uppercase tracking-wider text-ofc-text-3">
                     <tr>
                       <th className="text-left px-4 py-2">Oficina</th><th className="text-left px-4 py-2">Plano</th><th className="text-left px-4 py-2">Desde</th>
                       <th className="text-left px-4 py-2">Válido até</th><th className="text-left px-4 py-2">Combinado</th><th />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-steel-100">
+                  <tbody className="divide-y divide-ofc-line">
                     {[...activeVips, ...expired].map(p => {
                       const active = isVipActive(p);
                       return (
                         <tr key={p.workshop_id} className={active ? '' : 'opacity-60'}>
                           <td className="px-4 py-2.5"><strong>{p.workshop?.business_name ?? '—'}</strong>
-                            <span className="block text-xs text-steel-500">{[p.workshop?.city, p.workshop?.state].filter(Boolean).join('/')}</span></td>
+                            <span className="block text-xs text-ofc-text-3">{[p.workshop?.city, p.workshop?.state].filter(Boolean).join('/')}</span></td>
                           <td className="px-4 py-2.5">{planLabel(p.tier) ?? 'VIP sem plano definido'}
-                            {p.price_month != null && <span className="block text-xs text-steel-500">{Number(p.price_month).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês</span>}
-                          {p.setup_fee != null && <span className="block text-xs text-steel-500">implantação {Number(p.setup_fee).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>}</td>
+                            {p.price_month != null && <span className="block text-xs text-ofc-text-3">{Number(p.price_month).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês</span>}
+                          {p.setup_fee != null && <span className="block text-xs text-ofc-text-3">implantação {Number(p.setup_fee).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>}</td>
                           <td className="px-4 py-2.5">{fmtDate(p.vip_since)}</td>
-                          <td className="px-4 py-2.5">{p.vip_until ? fmtDate(p.vip_until) : 'sem prazo'}{!active && <span className="block text-xs text-alert-600">vencido</span>}</td>
-                          <td className="px-4 py-2.5 text-xs text-steel-600 max-w-xs">{p.price_note ?? '—'}</td>
+                          <td className="px-4 py-2.5">{p.vip_until ? fmtDate(p.vip_until) : 'sem prazo'}{!active && <span className="block text-xs text-ofc-danger">vencido</span>}</td>
+                          <td className="px-4 py-2.5 text-xs text-ofc-text-2 max-w-xs">{p.price_note ?? '—'}</td>
                           <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                            <button onClick={() => setActivating({ workshopId: p.workshop_id })} className="text-xs font-semibold text-brand-600 hover:underline mr-3">
+                            <button onClick={() => setActivating({ workshopId: p.workshop_id })} className="text-xs font-semibold text-ofc-info hover:underline mr-3">
                               {active ? 'Editar' : 'Renovar'}
                             </button>
-                            {active && <button onClick={() => removeVip(p)} className="text-xs text-alert-600 hover:underline">Remover</button>}
+                            {active && <button onClick={() => removeVip(p)} className="text-xs text-ofc-danger hover:underline">Remover</button>}
                           </td>
                         </tr>
                       );
                     })}
-                    {plans.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-steel-500">Nenhuma oficina com plano pago ainda.</td></tr>}
+                    {plans.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-ofc-text-3">Nenhuma oficina com plano pago ainda.</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -172,7 +173,7 @@ export default function AdminVip() {
 
             {tab === 'closed' && (
               closedReqs.length === 0
-                ? <div className="card text-sm text-steel-500">Nada no histórico ainda.</div>
+                ? <div className="card text-sm text-ofc-text-3">Nada no histórico ainda.</div>
                 : <div className="space-y-3">{closedReqs.map(r => <RequestCard key={r.id} r={r} onNotes={n => saveNotes(r, n)} />)}</div>
             )}
           </>
@@ -185,7 +186,7 @@ export default function AdminVip() {
 function Stat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
     <div className="card">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">{label}</div>
+      <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">{label}</div>
       <div className={`text-2xl font-bold mt-1 ${tone}`}>{value}</div>
     </div>
   );
@@ -203,30 +204,30 @@ function RequestCard({ r, onContacted, onDecline, onActivate, onNotes }: {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <strong className="text-steel-900">{r.workshop?.business_name ?? 'Oficina'}</strong>
+            <strong className="text-ofc-text">{r.workshop?.business_name ?? 'Oficina'}</strong>
             <span className={`badge ${st.color}`}>{st.label}</span>
           </div>
-          <div className="text-xs text-steel-500 mt-0.5">
+          <div className="text-xs text-ofc-text-3 mt-0.5">
             {[r.workshop?.city, r.workshop?.state].filter(Boolean).join('/')} · pedido em {new Date(r.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
           </div>
           <div className="text-sm mt-2">
-            👤 {r.contact_name ?? '—'} · 📞 {r.phone ?? '—'} · 🕒 {r.best_time ?? '—'}
+            {r.contact_name ?? '—'} · Tel. {r.phone ?? '—'} · Horário: {r.best_time ?? '—'}
           </div>
-          {r.message && <p className="text-sm text-steel-600 mt-1.5 bg-steel-50 rounded-lg px-3 py-2">“{r.message}”</p>}
+          {r.message && <p className="text-sm text-ofc-text-2 mt-1.5 bg-ofc-muted/60 rounded-lg px-3 py-2">“{r.message}”</p>}
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
-          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm !py-1.5 border border-signal-300 text-signal-700">💬 WhatsApp</a>}
-          {r.phone && <a href={`tel:${r.phone.replace(/\D/g, '')}`} className="btn-ghost text-sm !py-1.5 border border-steel-200">📞 Ligar</a>}
-          {onContacted && r.status === 'pending' && <button onClick={onContacted} className="btn-ghost text-sm !py-1.5 border border-steel-200">Marcar em contato</button>}
-          {onActivate && <button onClick={onActivate} className="btn-primary text-sm !py-1.5 !bg-signal-600">⭐ Liberar VIP</button>}
-          {onDecline && <button onClick={onDecline} className="btn-ghost text-sm !py-1.5 text-steel-500">Não fechou</button>}
+          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm !py-1.5 border border-ofc-success/30 text-ofc-success">WhatsApp</a>}
+          {r.phone && <a href={`tel:${r.phone.replace(/\D/g, '')}`} className="btn-ghost text-sm !py-1.5 border border-ofc-line">Ligar</a>}
+          {onContacted && r.status === 'pending' && <button onClick={onContacted} className="btn-ghost text-sm !py-1.5 border border-ofc-line">Marcar em contato</button>}
+          {onActivate && <button onClick={onActivate} className="btn-primary text-sm !py-1.5">Liberar VIP</button>}
+          {onDecline && <button onClick={onDecline} className="btn-ghost text-sm !py-1.5 text-ofc-text-3">Não fechou</button>}
         </div>
       </div>
       <div className="mt-3 flex gap-2">
         <input className="input !py-1.5 text-sm" placeholder="Anotações internas (ex.: ligar quinta, quer parcelar)" value={notes}
           onChange={e => setNotes(e.target.value)} />
         <button onClick={() => onNotes(notes)} disabled={notes === (r.admin_notes ?? '')}
-          className="btn-ghost text-sm !py-1.5 border border-steel-200 shrink-0 disabled:opacity-40">Salvar</button>
+          className="btn-ghost text-sm !py-1.5 border border-ofc-line shrink-0 disabled:opacity-40">Salvar</button>
       </div>
     </div>
   );
@@ -248,21 +249,21 @@ function ActivateForm({ shops, initialWorkshopId, current, onCancel, onConfirm }
   const quick = (months: number) => { const d = new Date(); d.setMonth(d.getMonth() + months); setUntil(d.toISOString().slice(0, 10)); };
 
   return (
-    <div className="card border-2 border-signal-300 space-y-3">
-      <div className="font-bold">⭐ Liberar VIP</div>
+    <div className="card border-2 border-ofc-success/30 space-y-3">
+      <div className="font-bold">Liberar VIP</div>
       {shop ? (
-        <div className="flex items-center justify-between gap-2 bg-steel-50 rounded-xl px-3 py-2">
-          <div><strong>{shop.business_name}</strong> <span className="text-xs text-steel-500">{[shop.city, shop.state].filter(Boolean).join('/')}</span></div>
-          {!initialWorkshopId && <button onClick={() => setWid('')} className="text-xs text-steel-500 hover:underline">trocar</button>}
+        <div className="flex items-center justify-between gap-2 bg-ofc-muted/60 rounded-ofc px-3 py-2">
+          <div><strong>{shop.business_name}</strong> <span className="text-xs text-ofc-text-3">{[shop.city, shop.state].filter(Boolean).join('/')}</span></div>
+          {!initialWorkshopId && <button onClick={() => setWid('')} className="text-xs text-ofc-text-3 hover:underline">trocar</button>}
         </div>
       ) : (
         <div>
           <input className="input" placeholder="Buscar oficina pelo nome…" value={search} onChange={e => setSearch(e.target.value)} autoFocus />
           {matches.length > 0 && (
-            <div className="mt-1 border border-steel-200 rounded-xl divide-y divide-steel-100 overflow-hidden">
+            <div className="mt-1 border border-ofc-line rounded-ofc divide-y divide-ofc-line overflow-hidden">
               {matches.map(s => (
-                <button key={s.id} onClick={() => { setWid(s.id); setSearch(''); }} className="w-full text-left px-3 py-2 text-sm hover:bg-steel-50">
-                  {s.business_name} <span className="text-xs text-steel-500">{[s.city, s.state].filter(Boolean).join('/')}</span>
+                <button key={s.id} onClick={() => { setWid(s.id); setSearch(''); }} className="w-full text-left px-3 py-2 text-sm hover:bg-ofc-muted/60">
+                  {s.business_name} <span className="text-xs text-ofc-text-3">{[s.city, s.state].filter(Boolean).join('/')}</span>
                 </button>
               ))}
             </div>
@@ -274,8 +275,8 @@ function ActivateForm({ shops, initialWorkshopId, current, onCancel, onConfirm }
           <label className="label">Válido até (vazio = sem prazo)</label>
           <input type="date" className="input" value={until} onChange={e => setUntil(e.target.value)} />
           <div className="flex gap-2 mt-1.5 text-xs">
-            {[1, 3, 6, 12].map(m => <button key={m} type="button" onClick={() => quick(m)} className="text-brand-600 hover:underline">+{m} {m === 1 ? 'mês' : 'meses'}</button>)}
-            <button type="button" onClick={() => setUntil('')} className="text-steel-500 hover:underline">sem prazo</button>
+            {[1, 3, 6, 12].map(m => <button key={m} type="button" onClick={() => quick(m)} className="text-ofc-info hover:underline">+{m} {m === 1 ? 'mês' : 'meses'}</button>)}
+            <button type="button" onClick={() => setUntil('')} className="text-ofc-text-3 hover:underline">sem prazo</button>
           </div>
         </div>
         <div>
@@ -284,7 +285,7 @@ function ActivateForm({ shops, initialWorkshopId, current, onCancel, onConfirm }
         </div>
       </div>
       <div className="flex gap-2">
-        <button onClick={() => wid && onConfirm(wid, until, note)} disabled={!wid} className="btn-primary text-sm !py-2 !bg-signal-600 disabled:opacity-50">Confirmar liberação</button>
+        <button onClick={() => wid && onConfirm(wid, until, note)} disabled={!wid} className="btn-primary text-sm !py-2 disabled:opacity-50">Confirmar liberação</button>
         <button onClick={onCancel} className="btn-ghost text-sm !py-2">Cancelar</button>
       </div>
     </div>

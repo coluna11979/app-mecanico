@@ -1,3 +1,5 @@
+import { Inbox as LcInbox } from 'lucide-react';
+import { PageHeader } from '@/components/oficina-ui';
 import { DragEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -9,13 +11,13 @@ import { LeadTagsInput, LeadTagsPills } from '@/components/admin/LeadTagsInput';
 import { MergeLeadsModal } from '@/components/admin/MergeLeadsModal';
 import { LeadsTabs } from '@/components/admin/LeadsTabs';
 
-const STATUS_META: Record<LeadStatus, { label: string; emoji: string; cls: string }> = {
-  lead_novo:         { label: 'Novo',               emoji: '🆕', cls: 'bg-brand-50 text-brand-700 border-brand-200' },
-  contato_feito:     { label: 'Contato feito',      emoji: '📞', cls: 'bg-pending-500/10 text-pending-700 border-pending-300' },
-  interessado:       { label: 'Interessado',        emoji: '🔥', cls: 'bg-orange-50 text-orange-700 border-orange-200' },
-  cadastro_iniciado: { label: 'Cadastro iniciado',  emoji: '📝', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
-  convertido:        { label: 'Convertido',         emoji: '✅', cls: 'bg-signal-500/10 text-signal-700 border-signal-300' },
-  perdido:           { label: 'Perdido',            emoji: '🚫', cls: 'bg-steel-100 text-steel-600 border-steel-200' },
+const STATUS_META: Record<LeadStatus, { label: string; cls: string; dot: string }> = {
+  lead_novo:         { label: 'Novo',               cls: 'bg-ofc-info-soft text-ofc-info border-ofc-info/30', dot: 'bg-ofc-info' },
+  contato_feito:     { label: 'Contato feito',      cls: 'bg-ofc-warning/10 text-ofc-warning border-ofc-warning/30', dot: 'bg-ofc-warning' },
+  interessado:       { label: 'Interessado',        cls: 'bg-ofc-warning-soft text-ofc-warning border-ofc-warning/30', dot: 'bg-ofc-warning' },
+  cadastro_iniciado: { label: 'Cadastro iniciado',  cls: 'bg-ofc-muted text-ofc-text-2 border-ofc-line', dot: 'bg-ofc-navy' },
+  convertido:        { label: 'Convertido',         cls: 'bg-ofc-success/10 text-ofc-success border-ofc-success/30', dot: 'bg-ofc-success' },
+  perdido:           { label: 'Perdido',            cls: 'bg-ofc-muted text-ofc-text-2 border-ofc-line', dot: 'bg-ofc-line-strong' },
 };
 
 const STATUS_ORDER: LeadStatus[] = [
@@ -37,9 +39,9 @@ const ORIGEM_META: Record<LeadOrigem, string> = {
   outro:           'Outro',
 };
 
-const INTENT_META: Record<LeadIntent, { label: string; emoji: string }> = {
-  mechanic: { label: 'Mecânico', emoji: '🔧' },
-  workshop: { label: 'Oficina',  emoji: '🏭' },
+const INTENT_META: Record<LeadIntent, { label: string }> = {
+  mechanic: { label: 'Mecânico' },
+  workshop: { label: 'Oficina',  },
 };
 
 type Filtros = {
@@ -151,26 +153,23 @@ export default function AdminLeads() {
 
   return (
     <AdminLayout>
-      <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
-        <div>
-          <h1 className="admin-h1">Leads</h1>
-          <p className="text-steel-500 text-sm mt-0.5">Pipeline, importação e métricas de captação.</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex bg-steel-100 rounded-lg p-0.5 text-xs">
+      <div className="mb-4">
+        <PageHeader title="Leads" subtitle="Pipeline, importação e métricas de captação."
+          actions={<>
+          <div className="inline-flex bg-ofc-muted rounded-lg p-0.5 text-xs">
             <button onClick={() => setView('kanban')}
-              className={`px-2.5 py-1 rounded-md font-semibold transition ${view === 'kanban' ? 'bg-white shadow-sm text-steel-900' : 'text-steel-500 hover:text-steel-700'}`}>Kanban</button>
+              className={`px-2.5 py-1 rounded-md font-semibold transition ${view === 'kanban' ? 'bg-ofc-surface shadow-sm text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'}`}>Kanban</button>
             <button onClick={() => setView('lista')}
-              className={`px-2.5 py-1 rounded-md font-semibold transition ${view === 'lista' ? 'bg-white shadow-sm text-steel-900' : 'text-steel-500 hover:text-steel-700'}`}>Lista</button>
+              className={`px-2.5 py-1 rounded-md font-semibold transition ${view === 'lista' ? 'bg-ofc-surface shadow-sm text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'}`}>Lista</button>
           </div>
           <button
             onClick={() => { setBulkMode(v => !v); clearSel(); }}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border ${bulkMode ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-steel-700 border-steel-200 hover:bg-steel-50'}`}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border ${bulkMode ? 'bg-ofc-primary text-ofc-on-primary border-ofc-primary/40' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:bg-ofc-muted/60'}`}
           >
-            {bulkMode ? '✓ Selecionando' : 'Selecionar'}
+            {bulkMode ? 'Selecionando' : 'Selecionar'}
           </button>
           <AddDropdown onNewLead={() => setModal('new')} />
-        </div>
+          </>} />
       </div>
 
       <LeadsTabs />
@@ -178,26 +177,26 @@ export default function AdminLeads() {
       {/* Stats line + filters — tudo em 1 bloco compacto */}
       <div className="flex flex-col gap-2 mb-3">
         {/* Linha fininha de métricas (quem quer análise, vai pra aba Métricas) */}
-        <div className="flex items-center gap-3 text-xs text-steel-500 flex-wrap">
-          <span><span className="admin-num font-bold text-steel-800">{leads.length}</span> leads</span>
-          <span className="text-steel-300">·</span>
-          <span><span className="admin-num font-bold text-steel-800">{stats.ativos}</span> em pipeline</span>
-          <span className="text-steel-300">·</span>
-          <span><span className="admin-num font-bold text-signal-700">{stats.convertidos}</span> convertido{stats.convertidos === 1 ? '' : 's'}</span>
-          <span className="text-steel-300">·</span>
+        <div className="flex items-center gap-3 text-xs text-ofc-text-3 flex-wrap">
+          <span><span className="admin-num font-bold text-ofc-text">{leads.length}</span> leads</span>
+          <span className="text-ofc-text-3">·</span>
+          <span><span className="admin-num font-bold text-ofc-text">{stats.ativos}</span> em pipeline</span>
+          <span className="text-ofc-text-3">·</span>
+          <span><span className="admin-num font-bold text-ofc-success">{stats.convertidos}</span> convertido{stats.convertidos === 1 ? '' : 's'}</span>
+          <span className="text-ofc-text-3">·</span>
           <span>
             <span className={`admin-num font-bold ${conversaoCls(stats.conversao)}`}>{stats.conversao}%</span>
-            <span className="text-steel-400 ml-1">conversão</span>
+            <span className="text-ofc-text-3 ml-1">conversão</span>
           </span>
-          <span className="ml-auto text-steel-400">
+          <span className="ml-auto text-ofc-text-3">
             {filtered.length === leads.length ? `${leads.length} itens` : `${filtered.length} de ${leads.length}`}
           </span>
         </div>
 
         {/* Barra de filtros compacta: 1 linha, inputs pequenos */}
-        <div className="flex items-center gap-2 bg-white border border-steel-200 rounded-lg px-2 py-1.5 flex-wrap">
+        <div className="flex items-center gap-2 bg-ofc-surface border border-ofc-line rounded-lg px-2 py-1.5 flex-wrap">
           <div className="relative flex-1 min-w-[180px]">
-            <svg className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-steel-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <svg className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ofc-text-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             <input
               value={filtros.busca}
               onChange={e => setFiltros(f => ({ ...f, busca: e.target.value }))}
@@ -205,37 +204,37 @@ export default function AdminLeads() {
               className="w-full pl-7 pr-2 py-1 text-sm bg-transparent outline-none"
             />
           </div>
-          <span className="w-px h-5 bg-steel-200" />
+          <span className="w-px h-5 bg-ofc-line" />
           <select
             value={filtros.status}
             onChange={e => setFiltros(f => ({ ...f, status: e.target.value as LeadStatus | 'all' }))}
-            className="text-xs font-medium bg-transparent border-0 outline-none cursor-pointer hover:text-brand-600 py-1"
+            className="text-xs font-medium bg-transparent border-0 outline-none cursor-pointer hover:text-ofc-info py-1"
           >
             <option value="all">Status: todos</option>
             {STATUS_ORDER.map(s => <option key={s} value={s}>Status: {STATUS_META[s].label}</option>)}
           </select>
-          <span className="w-px h-5 bg-steel-200" />
+          <span className="w-px h-5 bg-ofc-line" />
           <select
             value={filtros.intent}
             onChange={e => setFiltros(f => ({ ...f, intent: e.target.value as LeadIntent | 'all' }))}
-            className="text-xs font-medium bg-transparent border-0 outline-none cursor-pointer hover:text-brand-600 py-1"
+            className="text-xs font-medium bg-transparent border-0 outline-none cursor-pointer hover:text-ofc-info py-1"
           >
             <option value="all">Tipo: todos</option>
             <option value="mechanic">Tipo: mecânico</option>
             <option value="workshop">Tipo: oficina</option>
           </select>
-          <span className="w-px h-5 bg-steel-200" />
+          <span className="w-px h-5 bg-ofc-line" />
           <select
             value={filtros.origem}
             onChange={e => setFiltros(f => ({ ...f, origem: e.target.value as LeadOrigem | 'all' }))}
-            className="text-xs font-medium bg-transparent border-0 outline-none cursor-pointer hover:text-brand-600 py-1"
+            className="text-xs font-medium bg-transparent border-0 outline-none cursor-pointer hover:text-ofc-info py-1"
           >
             <option value="all">Origem: todas</option>
             {(Object.keys(ORIGEM_META) as LeadOrigem[]).map(o => <option key={o} value={o}>Origem: {ORIGEM_META[o]}</option>)}
           </select>
           {(filtros.busca || filtros.status !== 'all' || filtros.intent !== 'all' || filtros.origem !== 'all') && (
             <button onClick={() => setFiltros({ status: 'all', intent: 'all', origem: 'all', busca: '' })}
-              className="text-xs text-steel-500 hover:text-alert-600 ml-auto px-1.5 py-0.5">
+              className="text-xs text-ofc-text-3 hover:text-ofc-danger ml-auto px-1.5 py-0.5">
               × limpar
             </button>
           )}
@@ -244,12 +243,12 @@ export default function AdminLeads() {
 
       {/* Conteúdo */}
       {loading ? (
-        <div className="bg-white border border-steel-200 rounded-2xl p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white border border-steel-200 rounded-2xl p-10 text-center">
-          <div className="text-5xl mb-2">📭</div>
-          <p className="text-steel-700 font-semibold">Nenhum lead encontrado</p>
-          <p className="text-steel-500 text-sm mt-1">Clique em "Novo lead" ou ajuste os filtros.</p>
+        <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-10 text-center">
+          <LcInbox className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
+          <p className="text-ofc-text-2 font-semibold">Nenhum lead encontrado</p>
+          <p className="text-ofc-text-3 text-sm mt-1">Clique em "Novo lead" ou ajuste os filtros.</p>
         </div>
       ) : view === 'kanban' ? (
         <KanbanBoard
@@ -307,24 +306,24 @@ function AddDropdown({ onNewLead }: { onNewLead: () => void }) {
   return (
     <div className="relative">
       <button onClick={() => setOpen(v => !v)}
-        className="bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
+        className="bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary font-semibold text-sm px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
         + Adicionar <span className="text-xs opacity-70">▾</span>
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-1 w-56 bg-white border border-steel-200 rounded-xl shadow-lg z-40 py-1 text-sm">
+          <div className="absolute right-0 top-full mt-1 w-56 bg-ofc-surface border border-ofc-line rounded-ofc shadow-ofc-pop z-40 py-1 text-sm">
             <button onClick={() => { setOpen(false); onNewLead(); }}
-              className="w-full text-left px-3 py-2 hover:bg-steel-50 flex items-center gap-2.5">
-              <span className="text-base">➕</span> Novo lead (manual)
+              className="w-full text-left px-3 py-2 hover:bg-ofc-muted/60 flex items-center gap-2.5">
+              Novo lead (manual)
             </button>
             <Link to="/admin/leads/importar-csv" onClick={() => setOpen(false)}
-              className="w-full text-left px-3 py-2 hover:bg-steel-50 flex items-center gap-2.5">
-              <span className="text-base">📥</span> Importar CSV
+              className="w-full text-left px-3 py-2 hover:bg-ofc-muted/60 flex items-center gap-2.5">
+              Importar CSV
             </Link>
             <Link to="/admin/leads/importar" onClick={() => setOpen(false)}
-              className="w-full text-left px-3 py-2 hover:bg-steel-50 flex items-center gap-2.5">
-              <span className="text-base">🔎</span> Importar do Google
+              className="w-full text-left px-3 py-2 hover:bg-ofc-muted/60 flex items-center gap-2.5">
+              Importar do Google
             </Link>
           </div>
         </>
@@ -347,40 +346,40 @@ function BulkToolbar({
   const [tagOpen, setTagOpen] = useState(false);
   const [tag, setTag] = useState('');
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-steel-900 text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3 flex-wrap z-40 max-w-[95vw]">
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-ofc-navy text-white rounded-ofc-card shadow-ofc-pop px-4 py-3 flex items-center gap-3 flex-wrap z-40 max-w-[95vw]">
       <span className="font-bold text-sm">{count} selecionado{count === 1 ? '' : 's'}</span>
-      <div className="h-6 w-px bg-steel-700" />
+      <div className="h-6 w-px bg-white/20" />
       <select
         onChange={e => { if (e.target.value) { onStatus(e.target.value as LeadStatus); e.target.value = ''; } }}
         defaultValue=""
-        className="bg-steel-800 border border-steel-700 text-xs rounded-lg px-2 py-1.5 cursor-pointer">
+        className="bg-ofc-navy border border-white/20 text-xs rounded-lg px-2 py-1.5 cursor-pointer">
         <option value="">Mudar status…</option>
-        {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_META[s].emoji} {STATUS_META[s].label}</option>)}
+        {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
       </select>
       <div className="relative">
-        <button onClick={() => setTagOpen(v => !v)} className="bg-steel-800 border border-steel-700 text-xs rounded-lg px-3 py-1.5 hover:bg-steel-700">
-          🏷️ Adicionar tag
+        <button onClick={() => setTagOpen(v => !v)} className="bg-ofc-navy border border-white/20 text-xs rounded-lg px-3 py-1.5 hover:bg-white/10">
+          Adicionar tag
         </button>
         {tagOpen && (
-          <div className="absolute bottom-full mb-2 right-0 bg-white text-steel-800 rounded-xl shadow-xl p-3 w-56 border border-steel-200">
+          <div className="absolute bottom-full mb-2 right-0 bg-ofc-surface text-ofc-text rounded-ofc shadow-ofc-pop p-3 w-56 border border-ofc-line">
             <input autoFocus value={tag} onChange={e => setTag(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && tag.trim()) { onAddTag(tag); setTag(''); setTagOpen(false); } }}
               placeholder="nome_da_tag"
-              className="w-full px-2 py-1.5 border border-steel-200 rounded-lg text-sm" />
-            <p className="text-[10px] text-steel-400 mt-1">Enter aplica a todos</p>
+              className="w-full px-2 py-1.5 border border-ofc-line rounded-lg text-sm" />
+            <p className="text-[10px] text-ofc-text-3 mt-1">Enter aplica a todos</p>
           </div>
         )}
       </div>
       {count >= 2 && (
-        <button onClick={onMerge} className="bg-brand-500 hover:bg-brand-600 text-xs font-bold rounded-lg px-3 py-1.5">
-          🔗 Mesclar {count}
+        <button onClick={onMerge} className="bg-ofc-primary hover:bg-ofc-primary text-xs font-bold rounded-lg px-3 py-1.5">
+          Mesclar {count}
         </button>
       )}
-      <button onClick={onDelete} className="bg-alert-600 hover:bg-alert-700 text-xs font-bold rounded-lg px-3 py-1.5">
-        🗑️ Excluir
+      <button onClick={onDelete} className="bg-ofc-danger hover:bg-ofc-danger text-xs font-bold rounded-lg px-3 py-1.5">
+        Excluir
       </button>
-      <div className="h-6 w-px bg-steel-700" />
-      <button onClick={onClear} className="text-xs text-steel-400 hover:text-white">Limpar</button>
+      <div className="h-6 w-px bg-white/20" />
+      <button onClick={onClear} className="text-xs text-ofc-text-3 hover:text-white">Limpar</button>
     </div>
   );
 }
@@ -440,16 +439,16 @@ function KanbanBoard({
             onDragOver={(e: DragEvent) => { e.preventDefault(); setDragOver(status); }}
             onDragLeave={() => setDragOver(d => d === status ? null : d)}
             onDrop={() => handleDrop(status)}
-            className={`flex-shrink-0 w-64 bg-steel-100/60 rounded-xl p-2 transition ${isOver ? 'ring-2 ring-brand-400 bg-brand-50' : ''}`}
+            className={`flex-shrink-0 w-64 bg-ofc-muted/60 rounded-ofc p-2 transition ${isOver ? 'ring-2 ring-ofc-primary bg-ofc-primary-soft' : ''}`}
           >
             <div className="flex items-center justify-between mb-2 px-1 gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`admin-dot ${meta.cls.includes('brand') ? 'bg-brand-500' : meta.cls.includes('signal') ? 'bg-signal-500' : meta.cls.includes('pending') ? 'bg-pending-500' : meta.cls.includes('orange') ? 'bg-orange-500' : meta.cls.includes('blue') ? 'bg-blue-500' : 'bg-steel-400'}`} />
-                <span className="text-xs font-semibold text-steel-700 truncate">{meta.label}</span>
-                <span className="admin-num text-xs font-bold text-steel-500">{cards.length}</span>
+                <span className={`admin-dot ${meta.dot}`} />
+                <span className="text-xs font-semibold text-ofc-text-2 truncate">{meta.label}</span>
+                <span className="admin-num text-xs font-bold text-ofc-text-3">{cards.length}</span>
               </div>
               {stale > 0 && (
-                <span className="admin-num text-[10px] font-bold text-alert-600 bg-alert-50 border border-alert-200 rounded-full px-1.5" title={`${stale} esquecidos há 7+ dias`}>
+                <span className="admin-num text-[10px] font-bold text-ofc-danger bg-ofc-danger-soft border border-ofc-danger/30 rounded-full px-1.5" title={`${stale} esquecidos há 7+ dias`}>
                   ⏱ {stale}
                 </span>
               )}
@@ -466,36 +465,36 @@ function KanbanBoard({
                     onDragStart={() => setDragId(l.id)}
                     onDragEnd={() => { setDragId(null); setDragOver(null); }}
                     onClick={() => bulkMode ? onToggleSel(l.id) : onOpen(l)}
-                    className={`bg-white rounded-md px-2 py-1 border transition leading-tight
-                      ${bulkMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing hover:border-brand-300'}
-                      ${isSel ? 'border-brand-500 ring-1 ring-brand-300' : 'border-steel-200'}
+                    className={`bg-ofc-surface rounded-md px-2 py-1 border transition leading-tight
+                      ${bulkMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing hover:border-ofc-primary/40'}
+                      ${isSel ? 'border-ofc-primary/40 ring-1 ring-ofc-primary' : 'border-ofc-line'}
                       ${dragId === l.id ? 'opacity-40' : ''}`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       {bulkMode && (
                         <input type="checkbox" checked={isSel} onChange={() => onToggleSel(l.id)}
                           onClick={e => e.stopPropagation()}
-                          className="h-3 w-3 accent-brand-500 shrink-0" />
+                          className="h-3 w-3 accent-ofc-navy shrink-0" />
                       )}
                       <span className={`admin-dot shrink-0 ${tMeta.dotCls}`} title={tMeta.label} />
-                      <span className="text-xs font-semibold text-steel-800 truncate flex-1">{l.name}</span>
-                      <span className={`text-[9px] font-bold rounded px-1 shrink-0 ${l.intent === 'mechanic' ? 'bg-brand-50 text-brand-700' : 'bg-steel-100 text-steel-600'}`}
+                      <span className="text-xs font-semibold text-ofc-text truncate flex-1">{l.name}</span>
+                      <span className={`text-[9px] font-bold rounded px-1 shrink-0 ${l.intent === 'mechanic' ? 'bg-ofc-info-soft text-ofc-info' : 'bg-ofc-muted text-ofc-text-2'}`}
                         title={INTENT_META[l.intent].label}>
                         {l.intent === 'mechanic' ? 'MEC' : 'OFI'}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-steel-500 min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] text-ofc-text-3 min-w-0">
                       {l.phone && l.phone !== '—' && (
                         <span className="admin-num truncate">{l.phone}</span>
                       )}
                       {l.cidade && (
-                        <span className="truncate text-steel-400">· {l.cidade}{l.estado ? `/${l.estado}` : ''}</span>
+                        <span className="truncate text-ofc-text-3">· {l.cidade}{l.estado ? `/${l.estado}` : ''}</span>
                       )}
                     </div>
                     {(l.proxima_acao || (l.tags && l.tags.length > 0)) && (
-                      <div className="flex items-center gap-1.5 mt-0.5 pt-0.5 border-t border-steel-100">
+                      <div className="flex items-center gap-1.5 mt-0.5 pt-0.5 border-t border-ofc-line">
                         {l.proxima_acao && (
-                          <span className="text-[10px] text-brand-700 truncate flex-1 font-medium">
+                          <span className="text-[10px] text-ofc-info truncate flex-1 font-medium">
                             {l.data_proxima_acao && <span className="admin-num">{fmtData(l.data_proxima_acao)} </span>}
                             {l.proxima_acao}
                           </span>
@@ -507,7 +506,7 @@ function KanbanBoard({
                 );
               })}
               {cards.length === 0 && (
-                <div className="text-[11px] text-steel-400 text-center py-4 italic">—</div>
+                <div className="text-[11px] text-ofc-text-3 text-center py-4 italic">—</div>
               )}
             </div>
           </div>
@@ -530,18 +529,18 @@ function ListaView({
 }) {
   const allChecked = leads.length > 0 && leads.every(l => selectedIds.has(l.id));
   return (
-    <div className="bg-white border border-steel-200 rounded-2xl overflow-hidden">
+    <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-steel-50 text-steel-600 text-xs uppercase tracking-wider">
+          <thead className="bg-ofc-muted/60 text-ofc-text-2 text-xs uppercase tracking-wider">
             <tr>
               {bulkMode && (
                 <th className="w-10 px-3 py-3">
-                  <input type="checkbox" checked={allChecked} onChange={onSelAll} className="h-4 w-4 accent-brand-500" />
+                  <input type="checkbox" checked={allChecked} onChange={onSelAll} className="h-4 w-4 accent-ofc-navy" />
                 </th>
               )}
               <th className="text-left px-4 py-3">Nome</th>
-              <th className="text-left px-4 py-3">🌡️</th>
+              <th className="text-left px-4 py-3">Temp.</th>
               <th className="text-left px-4 py-3">Tipo</th>
               <th className="text-left px-4 py-3">Status</th>
               <th className="text-left px-4 py-3">Origem</th>
@@ -552,7 +551,7 @@ function ListaView({
               <th className="text-left px-4 py-3">Criado</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-steel-100">
+          <tbody className="divide-y divide-ofc-line">
             {leads.map(l => {
               const temp = calcTemperatura(l);
               const tMeta = TEMPERATURA_META[temp];
@@ -560,32 +559,32 @@ function ListaView({
               return (
                 <tr key={l.id}
                   onClick={() => bulkMode ? onToggleSel(l.id) : onOpen(l)}
-                  className={`hover:bg-steel-50 cursor-pointer ${isSel ? 'bg-brand-50/40' : ''}`}>
+                  className={`hover:bg-ofc-muted/60 cursor-pointer ${isSel ? 'bg-ofc-primary-soft' : ''}`}>
                   {bulkMode && (
                     <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
-                      <input type="checkbox" checked={isSel} onChange={() => onToggleSel(l.id)} className="h-4 w-4 accent-brand-500" />
+                      <input type="checkbox" checked={isSel} onChange={() => onToggleSel(l.id)} className="h-4 w-4 accent-ofc-navy" />
                     </td>
                   )}
-                  <td className="px-4 py-3 font-semibold text-steel-800">{l.name}</td>
+                  <td className="px-4 py-3 font-semibold text-ofc-text">{l.name}</td>
                   <td className="px-4 py-3" title={tMeta.label}>
                     <span className={`inline-block w-2.5 h-2.5 rounded-full ${tMeta.dotCls}`} />
                   </td>
-                  <td className="px-4 py-3">{INTENT_META[l.intent].emoji} {INTENT_META[l.intent].label}</td>
+                  <td className="px-4 py-3">{INTENT_META[l.intent].label}</td>
                   <td className="px-4 py-3">
                     <span className={`text-xs font-bold rounded-full px-2.5 py-0.5 border ${STATUS_META[l.status].cls}`}>
-                      {STATUS_META[l.status].emoji} {STATUS_META[l.status].label}
+                      {STATUS_META[l.status].label}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-steel-600">{ORIGEM_META[l.origem]}</td>
-                  <td className="px-4 py-3 text-steel-600">{l.cidade ?? '—'}</td>
-                  <td className="px-4 py-3 text-steel-600">{l.phone ?? '—'}</td>
+                  <td className="px-4 py-3 text-ofc-text-2">{ORIGEM_META[l.origem]}</td>
+                  <td className="px-4 py-3 text-ofc-text-2">{l.cidade ?? '—'}</td>
+                  <td className="px-4 py-3 text-ofc-text-2">{l.phone ?? '—'}</td>
                   <td className="px-4 py-3"><LeadTagsPills tags={l.tags ?? []} max={2} /></td>
-                  <td className="px-4 py-3 text-steel-600 max-w-[200px] truncate">
+                  <td className="px-4 py-3 text-ofc-text-2 max-w-[200px] truncate">
                     {l.proxima_acao
-                      ? <span>{l.data_proxima_acao ? <b className="text-brand-600">{fmtData(l.data_proxima_acao)}</b> : null} {l.proxima_acao}</span>
-                      : <span className="text-steel-400">—</span>}
+                      ? <span>{l.data_proxima_acao ? <b className="text-ofc-info">{fmtData(l.data_proxima_acao)}</b> : null} {l.proxima_acao}</span>
+                      : <span className="text-ofc-text-3">—</span>}
                   </td>
-                  <td className="px-4 py-3 text-steel-500 text-xs">{fmtDataHora(l.created_at)}</td>
+                  <td className="px-4 py-3 text-ofc-text-3 text-xs">{fmtDataHora(l.created_at)}</td>
                 </tr>
               );
             })}
@@ -597,9 +596,9 @@ function ListaView({
 }
 
 function conversaoCls(pct: number): string {
-  if (pct >= 20) return 'text-signal-700';
-  if (pct >= 10) return 'text-pending-700';
-  return 'text-alert-700';
+  if (pct >= 20) return 'text-ofc-success';
+  if (pct >= 10) return 'text-ofc-warning';
+  return 'text-ofc-danger';
 }
 
 function fmtData(iso: string) {
@@ -720,71 +719,71 @@ function LeadModal({ lead, onClose, onSaved, tagSuggestions }: { lead: Lead | nu
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-auto" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-ofc-surface rounded-ofc-card max-w-xl w-full max-h-[90vh] overflow-auto" onClick={e => e.stopPropagation()}>
         <form onSubmit={salvar} className="p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-xl font-bold">{isNew ? 'Novo lead' : 'Editar lead'}</h2>
-            <button type="button" onClick={onClose} className="text-steel-500 hover:text-steel-800 text-2xl leading-none">×</button>
+            <button type="button" onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-2xl leading-none">×</button>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Nome *" cols={2}>
               <input value={f.name} onChange={e => setF({ ...f, name: e.target.value })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm" required />
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm" required />
             </Field>
             <Field label="Telefone / WhatsApp">
               <input value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm" />
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm" />
             </Field>
             <Field label="E-mail">
               <input type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm" />
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm" />
             </Field>
             <Field label="Cidade">
               <input value={f.cidade} onChange={e => setF({ ...f, cidade: e.target.value })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm" />
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm" />
             </Field>
             <Field label="UF">
               <input value={f.estado} maxLength={2}
                 onChange={e => setF({ ...f, estado: e.target.value.toUpperCase() })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm uppercase" />
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm uppercase" />
             </Field>
             <Field label="Tipo *">
               <select value={f.intent} onChange={e => setF({ ...f, intent: e.target.value as LeadIntent })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm bg-white">
-                <option value="mechanic">🔧 Mecânico</option>
-                <option value="workshop">🏭 Oficina</option>
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm bg-ofc-surface">
+                <option value="mechanic">Mecânico</option>
+                <option value="workshop">Oficina</option>
               </select>
             </Field>
             <Field label="Origem">
               <select value={f.origem} onChange={e => setF({ ...f, origem: e.target.value as LeadOrigem })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm bg-white">
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm bg-ofc-surface">
                 {(Object.keys(ORIGEM_META) as LeadOrigem[]).map(o => <option key={o} value={o}>{ORIGEM_META[o]}</option>)}
               </select>
             </Field>
             <Field label="Status" cols={2}>
               <select value={f.status} onChange={e => setF({ ...f, status: e.target.value as LeadStatus })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm bg-white">
-                {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_META[s].emoji} {STATUS_META[s].label}</option>)}
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm bg-ofc-surface">
+                {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
               </select>
             </Field>
             <Field label="Próxima ação">
               <input value={f.proxima_acao} onChange={e => setF({ ...f, proxima_acao: e.target.value })}
                 placeholder="Ex: Ligar amanhã, enviar proposta…"
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm" />
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm" />
             </Field>
             <Field label="Quando">
               <input type="date" value={f.data_proxima_acao ?? ''}
                 onChange={e => setF({ ...f, data_proxima_acao: e.target.value || null })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm" />
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm" />
             </Field>
             <Field label="Tags" cols={2}>
               <LeadTagsInput value={f.tags} onChange={ts => setF({ ...f, tags: ts })} suggestions={tagSuggestions} />
             </Field>
             <Field label="Notas internas" cols={2}>
               <textarea value={f.notas} onChange={e => setF({ ...f, notas: e.target.value })}
-                rows={4} className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm resize-none" />
+                rows={4} className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm resize-none" />
             </Field>
           </div>
 
@@ -793,55 +792,55 @@ function LeadModal({ lead, onClose, onSaved, tagSuggestions }: { lead: Lead | nu
             const tMeta = TEMPERATURA_META[temp];
             return (
               <div className={`mt-4 inline-flex items-center gap-2 text-xs font-bold rounded-full px-3 py-1 border ${tMeta.badgeCls}`}>
-                {tMeta.emoji} Temperatura: {tMeta.label}
+                Temperatura: {tMeta.label}
               </div>
             );
           })()}
 
-          {err && <p className="mt-3 text-sm text-alert-700 bg-alert-50 border border-alert-200 rounded-lg px-3 py-2">{err}</p>}
+          {err && <p className="mt-3 text-sm text-ofc-danger bg-ofc-danger-soft border border-ofc-danger/30 rounded-lg px-3 py-2">{err}</p>}
 
           {!isNew && lead && lead.status !== 'convertido' && (
-            <div className="mt-5 p-3 bg-brand-50 border border-brand-200 rounded-xl">
+            <div className="mt-5 p-3 bg-ofc-primary-soft border border-ofc-primary/40 rounded-ofc">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-700">🔗 Link de convite</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-ofc-info">Link de convite</span>
               </div>
-              <p className="text-xs text-steel-600 mb-2.5">
+              <p className="text-xs text-ofc-text-2 mb-2.5">
                 Gera um link com os dados do lead já preenchidos. Quando ele terminar o cadastro, o status vira "Convertido" automaticamente.
               </p>
               <div className="flex gap-2">
                 <button type="button" onClick={copiarLink}
-                  className="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-white border border-brand-300 text-brand-700 hover:bg-brand-100">
-                  {copied ? '✓ Copiado!' : '📋 Copiar link'}
+                  className="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-ofc-surface border border-ofc-primary/40 text-ofc-info hover:bg-ofc-primary-soft">
+                  {copied ? 'Copiado!' : 'Copiar link'}
                 </button>
                 <button type="button" onClick={abrirWhatsapp}
-                  className="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-signal-500 hover:bg-signal-600 text-white">
-                  💬 Enviar WhatsApp
+                  className="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-ofc-success hover:bg-ofc-success text-white">
+                  Enviar WhatsApp
                 </button>
               </div>
             </div>
           )}
 
           {!isNew && lead?.converted_profile_id && (
-            <div className="mt-5 p-3 bg-signal-500/10 border border-signal-300 rounded-xl text-sm">
-              <span className="font-bold text-signal-700">✅ Lead convertido</span>
-              {lead.converted_at && <span className="text-steel-600 ml-2">em {fmtDataHora(lead.converted_at)}</span>}
+            <div className="mt-5 p-3 bg-ofc-success/10 border border-ofc-success/30 rounded-ofc text-sm">
+              <span className="font-bold text-ofc-success">Lead convertido</span>
+              {lead.converted_at && <span className="text-ofc-text-2 ml-2">em {fmtDataHora(lead.converted_at)}</span>}
             </div>
           )}
 
           <div className="flex items-center justify-between gap-3 mt-5">
             {!isNew && (
               <button type="button" onClick={excluir} disabled={saving}
-                className="text-sm font-semibold text-alert-600 hover:text-alert-700 disabled:opacity-50">
+                className="text-sm font-semibold text-ofc-danger hover:text-ofc-danger disabled:opacity-50">
                 Excluir
               </button>
             )}
             <div className="ml-auto flex gap-2">
               <button type="button" onClick={onClose}
-                className="px-4 py-2 rounded-xl text-sm font-semibold text-steel-700 hover:bg-steel-100">
+                className="px-4 py-2 rounded-ofc text-sm font-semibold text-ofc-text-2 hover:bg-ofc-muted">
                 Cancelar
               </button>
               <button type="submit" disabled={saving}
-                className="px-5 py-2 rounded-xl text-sm font-bold bg-brand-500 hover:bg-brand-600 text-white disabled:opacity-50">
+                className="px-5 py-2 rounded-ofc text-sm font-bold bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary disabled:opacity-50">
                 {saving ? 'Salvando…' : (isNew ? 'Criar lead' : 'Salvar')}
               </button>
             </div>
@@ -855,7 +854,7 @@ function LeadModal({ lead, onClose, onSaved, tagSuggestions }: { lead: Lead | nu
 function Field({ label, cols = 1, children }: { label: string; cols?: 1 | 2; children: React.ReactNode }) {
   return (
     <label className={`flex flex-col gap-1 ${cols === 2 ? 'col-span-2' : ''}`}>
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-steel-500">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-ofc-text-3">{label}</span>
       {children}
     </label>
   );

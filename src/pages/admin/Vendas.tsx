@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui';
 import { useEffect, useMemo, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -35,19 +36,19 @@ interface Ficha {
 interface Mensagem { mensagem: string; alternativas: string[]; dica: string }
 
 // ─── Constantes ───────────────────────────────────────────────────────────
-const SEGMENTOS: Record<Segmento, { label: string; emoji: string; desc: string }> = {
-  proposta:  { label: 'Pronta p/ proposta', emoji: '🔥', desc: 'Usa todo dia e ainda está no grátis' },
-  comecando: { label: 'Começando',          emoji: '🌱', desc: 'Já lançou OS e segue entrando' },
-  sumiu:     { label: 'Sumiu',              emoji: '💤', desc: 'Usou e parou de entrar' },
-  parado:    { label: 'Cadastrou e parou',  emoji: '🧊', desc: 'Criou a conta e não lançou nenhuma OS' },
-  lead:      { label: 'Lead (sem conta)',   emoji: '🎯', desc: 'Oficina no funil de leads' },
+const SEGMENTOS: Record<Segmento, { label: string; desc: string }> = {
+  proposta:  { label: 'Pronta p/ proposta', desc: 'Usa todo dia e ainda está no grátis' },
+  comecando: { label: 'Começando',          desc: 'Já lançou OS e segue entrando' },
+  sumiu:     { label: 'Sumiu',              desc: 'Usou e parou de entrar' },
+  parado:    { label: 'Cadastrou e parou',  desc: 'Criou a conta e não lançou nenhuma OS' },
+  lead:      { label: 'Lead (sem conta)',   desc: 'Oficina no funil de leads' },
 };
 const ESTAGIOS: Record<Estagio, { label: string; cls: string }> = {
-  a_abordar:   { label: 'A abordar',   cls: 'bg-steel-100 text-steel-600' },
-  conversando: { label: 'Conversando', cls: 'bg-blue-50 text-blue-700' },
-  proposta:    { label: 'Proposta',    cls: 'bg-pending-50 text-pending-700' },
-  assinou:     { label: 'Assinou',     cls: 'bg-signal-50 text-signal-700' },
-  perdeu:      { label: 'Perdeu',      cls: 'bg-alert-50 text-alert-700' },
+  a_abordar:   { label: 'A abordar',   cls: 'bg-ofc-muted text-ofc-text-2' },
+  conversando: { label: 'Conversando', cls: 'bg-ofc-muted text-ofc-text-2' },
+  proposta:    { label: 'Proposta',    cls: 'bg-ofc-warning-soft text-ofc-warning' },
+  assinou:     { label: 'Assinou',     cls: 'bg-ofc-success-soft text-ofc-success' },
+  perdeu:      { label: 'Perdeu',      cls: 'bg-ofc-danger-soft text-ofc-danger' },
 };
 const TIPOS_MSG: { key: TipoMsg; label: string }[] = [
   { key: 'primeiro_contato', label: 'Primeiro contato' },
@@ -179,45 +180,45 @@ export default function AdminVendas() {
 
   return (
     <AdminLayout>
-      <div className="flex items-start justify-between gap-4 mb-3 flex-wrap">
-        <div>
-          <h1 className="admin-h1">Assistente de vendas</h1>
-          <p className="text-steel-500 text-sm mt-0.5">Quem chamar hoje para assinar o plano mensal, com a ficha e a mensagem prontas pela IA. Você revisa e manda.</p>
-        </div>
-        <div className="flex bg-steel-100 rounded-lg p-0.5 text-xs font-semibold">
+      <div className="mb-3">
+        <PageHeader title="Assistente de vendas"
+          subtitle="Quem chamar hoje para assinar o plano mensal, com a ficha e a mensagem prontas pela IA. Você revisa e manda."
+          actions={
+            <div className="flex bg-ofc-muted rounded-lg p-0.5 text-xs font-semibold">
           {(['abordar', 'playbook'] as const).map(k => (
             <button key={k} onClick={() => setAba(k)}
-              className={`px-3 py-1.5 rounded-md ${aba === k ? 'bg-white text-steel-900 shadow-sm' : 'text-steel-500 hover:text-steel-800'}`}>
-              {k === 'abordar' ? 'Quem abordar' : `Playbook${playbookVazio ? ' ⚠' : ''}`}
+              className={`px-3 py-1.5 rounded-md ${aba === k ? 'bg-ofc-surface text-ofc-text shadow-sm' : 'text-ofc-text-3 hover:text-ofc-text'}`}>
+              {k === 'abordar' ? 'Quem abordar' : `Playbook${playbookVazio ? ' (preencher)' : ''}`}
             </button>
           ))}
         </div>
+          } />
       </div>
 
-      {err && <div className="bg-alert-50 border border-alert-200 rounded-xl p-3 text-sm text-alert-700 mb-4">{err}</div>}
+      {err && <div className="bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc p-3 text-sm text-ofc-danger mb-4">{err}</div>}
 
       {aba === 'playbook' ? (
         playbook && <PlaybookForm pb={playbook} onSaved={pb => setPlaybook(pb)} />
       ) : loading ? (
-        <div className="admin-card p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="admin-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : (
         <>
           {playbookVazio && (
             <button onClick={() => setAba('playbook')}
-              className="w-full text-left bg-pending-50 border border-pending-200 rounded-xl px-3 py-2.5 text-sm text-pending-800 mb-3 hover:bg-pending-100">
-              ⚠ <b>Preencha o Playbook</b> (preço e o que o plano inclui). Sem ele, a IA não fala de valor na proposta. <span className="underline">Abrir playbook →</span>
+              className="w-full text-left bg-ofc-warning-soft border border-ofc-warning/30 rounded-ofc px-3 py-2.5 text-sm text-ofc-warning mb-3 hover:bg-ofc-warning-soft">
+              <b>Preencha o Playbook</b> (preço e o que o plano inclui). Sem ele, a IA não fala de valor na proposta. <span className="underline">Abrir playbook →</span>
             </button>
           )}
 
-          <div className="flex items-center gap-3 text-xs text-steel-500 flex-wrap mb-3">
-            <span><b className="admin-num text-steel-800">{vips}</b> assinante{vips === 1 ? '' : 's'} (VIP)</span>
-            <span className="text-steel-300">·</span>
-            <span><b className="admin-num text-blue-700">{emConversa}</b> em conversa</span>
-            <span className="text-steel-300">·</span>
-            <span><b className="admin-num text-signal-700">{assinaram}</b> fechados pelo assistente</span>
+          <div className="flex items-center gap-3 text-xs text-ofc-text-3 flex-wrap mb-3">
+            <span><b className="admin-num text-ofc-text">{vips}</b> assinante{vips === 1 ? '' : 's'} (VIP)</span>
+            <span className="text-ofc-text-3">·</span>
+            <span><b className="admin-num text-ofc-text-2">{emConversa}</b> em conversa</span>
+            <span className="text-ofc-text-3">·</span>
+            <span><b className="admin-num text-ofc-success">{assinaram}</b> fechados pelo assistente</span>
             {nRetornar > 0 && (<>
-              <span className="text-steel-300">·</span>
-              <span className="text-alert-700 font-semibold">⏰ <b className="admin-num">{nRetornar}</b> para retornar hoje</span>
+              <span className="text-ofc-text-3">·</span>
+              <span className="text-ofc-danger font-semibold">⏰ <b className="admin-num">{nRetornar}</b> para retornar hoje</span>
             </>)}
           </div>
 
@@ -226,7 +227,7 @@ export default function AdminVendas() {
             {nRetornar > 0 && <Chip ativo={filtro === 'retornar'} onClick={() => setFiltro('retornar')}>⏰ Retornar hoje <N n={nRetornar} /></Chip>}
             {(Object.keys(SEGMENTOS) as Segmento[]).map(s => (
               <Chip key={s} ativo={filtro === s} onClick={() => setFiltro(s)} title={SEGMENTOS[s].desc}>
-                {SEGMENTOS[s].emoji} {SEGMENTOS[s].label} <N n={contagem(s)} />
+                {SEGMENTOS[s].label} <N n={contagem(s)} />
               </Chip>
             ))}
             <Chip ativo={filtro === 'fechados'} onClick={() => setFiltro('fechados')}>Assinou / Perdeu</Chip>
@@ -234,30 +235,29 @@ export default function AdminVendas() {
 
           <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-3 items-start">
             {/* Lista */}
-            <div className="admin-card divide-y divide-steel-100 overflow-hidden">
-              {lista.length === 0 && <div className="p-8 text-center text-sm text-steel-400">Ninguém aqui.</div>}
+            <div className="admin-card divide-y divide-ofc-line overflow-hidden">
+              {lista.length === 0 && <div className="p-8 text-center text-sm text-ofc-text-3">Ninguém aqui.</div>}
               {lista.map(a => (
                 <button key={a.key} onClick={() => setSelKey(a.key)}
-                  className={`w-full text-left px-3 py-2.5 flex items-start gap-3 hover:bg-steel-50 ${selKey === a.key ? 'bg-brand-50/60' : ''}`}>
+                  className={`w-full text-left px-3 py-2.5 flex items-start gap-3 hover:bg-ofc-muted/60 ${selKey === a.key ? 'bg-ofc-primary-soft' : ''}`}>
                   <ScoreRing v={a.score} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-sm font-semibold text-steel-800 truncate">{a.nome}</span>
-                      <span className="text-[10px] shrink-0" title={SEGMENTOS[a.segmento].desc}>{SEGMENTOS[a.segmento].emoji}</span>
+                      <span className="text-sm font-semibold text-ofc-text truncate">{a.nome}</span>
                     </div>
-                    <div className="text-[11px] text-steel-500 truncate">
+                    <div className="text-[11px] text-ofc-text-3 truncate">
                       {[primeiroNome(a.pessoa), a.cidade].filter(Boolean).join(' · ')}
                     </div>
-                    <div className="text-[11px] text-steel-400 truncate mt-0.5">{a.motivos.slice(0, 3).join(' · ')}</div>
+                    <div className="text-[11px] text-ofc-text-3 truncate mt-0.5">{a.motivos.slice(0, 3).join(' · ')}</div>
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     {a.contato && <span className={`text-[10px] font-bold rounded px-1.5 py-px ${ESTAGIOS[a.contato.estagio].cls}`}>{ESTAGIOS[a.contato.estagio].label}</span>}
-                    {retornar(a) && <span className="text-[10px] font-bold text-alert-600">⏰ hoje</span>}
-                    {!retornar(a) && a.contato?.proximo_contato && <span className="text-[10px] text-steel-400 admin-num">{fmt(a.contato.proximo_contato)}</span>}
+                    {retornar(a) && <span className="text-[10px] font-bold text-ofc-danger">⏰ hoje</span>}
+                    {!retornar(a) && a.contato?.proximo_contato && <span className="text-[10px] text-ofc-text-3 admin-num">{fmt(a.contato.proximo_contato)}</span>}
                   </div>
                 </button>
               ))}
-              <label className="flex items-center gap-2 px-3 py-2 text-[11px] text-steel-400 cursor-pointer">
+              <label className="flex items-center gap-2 px-3 py-2 text-[11px] text-ofc-text-3 cursor-pointer">
                 <input type="checkbox" checked={mostrarTestes} onChange={e => setMostrarTestes(e.target.checked)} /> mostrar contas de teste (Check All, "teste")
               </label>
             </div>
@@ -267,7 +267,7 @@ export default function AdminVendas() {
               {sel ? (
                 <PainelAlvo key={sel.key} a={sel} onChanged={load} />
               ) : (
-                <div className="admin-card p-8 text-center text-sm text-steel-400">
+                <div className="admin-card p-8 text-center text-sm text-ofc-text-3">
                   Escolha uma oficina na lista para ver a ficha e gerar a mensagem.
                 </div>
               )}
@@ -308,7 +308,7 @@ function PainelAlvo({ a, onChanged }: { a: Alvo; onChanged: () => void }) {
       .upsert(payload, { onConflict: a.tipo === 'oficina' ? 'workshop_id' : 'lead_id' });
     setSalvando(false);
     if (error) { setSalvoMsg(error.message); return; }
-    setSalvoMsg('Salvo ✓');
+    setSalvoMsg('Salvo');
     onChanged();
   }
 
@@ -357,17 +357,17 @@ function PainelAlvo({ a, onChanged }: { a: Alvo; onChanged: () => void }) {
         <div className="flex items-start gap-3">
           <ScoreRing v={a.score} grande />
           <div className="flex-1 min-w-0">
-            <div className="text-base font-bold text-steel-900 truncate">{a.nome}</div>
-            <div className="text-xs text-steel-500">{SEGMENTOS[a.segmento].emoji} {SEGMENTOS[a.segmento].label} · {SEGMENTOS[a.segmento].desc}</div>
-            <div className="text-xs text-steel-600 mt-1 space-x-2">
-              {a.pessoa && <span>👤 {a.pessoa}</span>}
-              {a.telefone && <span className="admin-num">📞 {a.telefone}</span>}
-              {a.email && <span className="break-all">✉ {a.email}</span>}
+            <div className="text-base font-bold text-ofc-text truncate">{a.nome}</div>
+            <div className="text-xs text-ofc-text-3">{SEGMENTOS[a.segmento].label} · {SEGMENTOS[a.segmento].desc}</div>
+            <div className="text-xs text-ofc-text-2 mt-1 space-x-2">
+              {a.pessoa && <span>{a.pessoa}</span>}
+              {a.telefone && <span className="admin-num">{a.telefone}</span>}
+              {a.email && <span className="break-all">{a.email}</span>}
             </div>
           </div>
           {wa && (
             <a href={wa} target="_blank" rel="noreferrer"
-              className="shrink-0 text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg px-2.5 py-1.5">WhatsApp</a>
+              className="shrink-0 text-xs font-semibold bg-ofc-navy hover:bg-ofc-navy text-white rounded-lg px-2.5 py-1.5">WhatsApp</a>
           )}
         </div>
         {o && (
@@ -384,43 +384,43 @@ function PainelAlvo({ a, onChanged }: { a: Alvo; onChanged: () => void }) {
       <div className="admin-card p-3 space-y-2">
         <div className="flex items-center justify-between">
           <span className="admin-label">Andamento</span>
-          {a.contato?.ultimo_contato && <span className="text-[11px] text-steel-400">último contato {fmt(a.contato.ultimo_contato)}</span>}
+          {a.contato?.ultimo_contato && <span className="text-[11px] text-ofc-text-3">último contato {fmt(a.contato.ultimo_contato)}</span>}
         </div>
         <div className="flex flex-wrap gap-1">
           {(Object.keys(ESTAGIOS) as Estagio[]).map(k => (
             <button key={k} onClick={() => setEstagio(k)}
-              className={`text-xs font-semibold rounded-md px-2 py-1 border ${estagio === k ? `${ESTAGIOS[k].cls} border-current` : 'border-steel-200 text-steel-500 hover:bg-steel-50'}`}>
+              className={`text-xs font-semibold rounded-md px-2 py-1 border ${estagio === k ? `${ESTAGIOS[k].cls} border-current` : 'border-ofc-line text-ofc-text-3 hover:bg-ofc-muted/60'}`}>
               {ESTAGIOS[k].label}
             </button>
           ))}
         </div>
         {estagio === 'assinou' && a.tipo === 'oficina' && (
-          <p className="text-[11px] text-signal-700 bg-signal-50 rounded-md px-2 py-1.5">
+          <p className="text-[11px] text-ofc-success bg-ofc-success-soft rounded-md px-2 py-1.5">
             Fechou? Libere o plano em <a href="/admin/vip" className="underline font-semibold">VIP</a>.
           </p>
         )}
         {estagio === 'perdeu' && (
           <input value={motivo} onChange={e => setMotivo(e.target.value)} placeholder="Motivo (preço, não usa, já tem sistema…)"
-            className="w-full px-2.5 py-1.5 border border-steel-200 rounded-lg text-sm" />
+            className="w-full px-2.5 py-1.5 border border-ofc-line rounded-lg text-sm" />
         )}
         <div className="flex items-center gap-2">
-          <label className="text-xs text-steel-500 shrink-0">Próximo contato</label>
+          <label className="text-xs text-ofc-text-3 shrink-0">Próximo contato</label>
           <input type="date" value={proximo} onChange={e => setProximo(e.target.value)}
-            className="px-2 py-1 border border-steel-200 rounded-lg text-sm" />
+            className="px-2 py-1 border border-ofc-line rounded-lg text-sm" />
         </div>
         <textarea value={notas} onChange={e => setNotas(e.target.value)} rows={2}
           placeholder="Anotações da conversa (a IA lê isso para escrever a próxima mensagem)"
-          className="w-full px-2.5 py-1.5 border border-steel-200 rounded-lg text-sm resize-y" />
+          className="w-full px-2.5 py-1.5 border border-ofc-line rounded-lg text-sm resize-y" />
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={registrarContato} disabled={salvando}
-            className="text-xs font-semibold bg-steel-900 hover:bg-steel-800 text-white rounded-lg px-3 py-1.5 disabled:opacity-50">
-            ✓ Já chamei hoje
+            className="text-xs font-semibold bg-ofc-navy hover:bg-ofc-navy text-white rounded-lg px-3 py-1.5 disabled:opacity-50">
+            Já chamei hoje
           </button>
           <button onClick={() => salvar()} disabled={salvando}
-            className="text-xs font-semibold border border-steel-200 hover:bg-steel-50 rounded-lg px-3 py-1.5 disabled:opacity-50">
+            className="text-xs font-semibold border border-ofc-line hover:bg-ofc-muted/60 rounded-lg px-3 py-1.5 disabled:opacity-50">
             Salvar
           </button>
-          {salvoMsg && <span className="text-[11px] text-steel-500">{salvoMsg}</span>}
+          {salvoMsg && <span className="text-[11px] text-ofc-text-3">{salvoMsg}</span>}
         </div>
       </div>
 
@@ -429,19 +429,19 @@ function PainelAlvo({ a, onChanged }: { a: Alvo; onChanged: () => void }) {
         <div className="flex items-center justify-between mb-2">
           <span className="admin-label">Ficha de vendas (IA)</span>
           <button onClick={() => ia('ficha')} disabled={!!gerando}
-            className="text-xs font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50">
-            {gerando === 'ficha' ? 'Analisando…' : ficha ? '↻ Refazer' : '✨ Gerar ficha'}
+            className="text-xs font-semibold text-ofc-info hover:text-ofc-info disabled:opacity-50">
+            {gerando === 'ficha' ? 'Analisando…' : ficha ? 'Refazer' : 'Gerar ficha'}
           </button>
         </div>
         {ficha ? (
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className={`text-[10px] font-bold uppercase rounded px-1.5 py-px ${ficha.chance === 'alta' ? 'bg-signal-50 text-signal-700' : ficha.chance === 'media' ? 'bg-pending-50 text-pending-700' : 'bg-steel-100 text-steel-600'}`}>
+              <span className={`text-[10px] font-bold uppercase rounded px-1.5 py-px ${ficha.chance === 'alta' ? 'bg-ofc-success-soft text-ofc-success' : ficha.chance === 'media' ? 'bg-ofc-warning-soft text-ofc-warning' : 'bg-ofc-muted text-ofc-text-2'}`}>
                 chance {ficha.chance}
               </span>
-              <span className="text-xs text-steel-600">{ficha.momento}</span>
+              <span className="text-xs text-ofc-text-2">{ficha.momento}</span>
             </div>
-            <p className="text-steel-700">{ficha.resumo}</p>
+            <p className="text-ofc-text-2">{ficha.resumo}</p>
             <Linha t="Por que essa chance" v={ficha.por_que} />
             <Linha t="Dor provável" v={ficha.dor_provavel} />
             <Linha t="Argumento" v={ficha.argumento} />
@@ -451,9 +451,9 @@ function PainelAlvo({ a, onChanged }: { a: Alvo; onChanged: () => void }) {
                 <div className="admin-label mb-1">Objeções prováveis</div>
                 <div className="space-y-1.5">
                   {ficha.objecoes.map((ob, i) => (
-                    <div key={i} className="bg-steel-50 rounded-lg px-2.5 py-1.5">
-                      <div className="text-xs font-semibold text-steel-800">“{ob.objecao}”</div>
-                      <div className="text-xs text-steel-600 mt-0.5">→ {ob.resposta}</div>
+                    <div key={i} className="bg-ofc-muted/60 rounded-lg px-2.5 py-1.5">
+                      <div className="text-xs font-semibold text-ofc-text">“{ob.objecao}”</div>
+                      <div className="text-xs text-ofc-text-2 mt-0.5">→ {ob.resposta}</div>
                     </div>
                   ))}
                 </div>
@@ -461,7 +461,7 @@ function PainelAlvo({ a, onChanged }: { a: Alvo; onChanged: () => void }) {
             )}
           </div>
         ) : (
-          <p className="text-xs text-steel-400">A IA olha o uso do app e as suas anotações e diz em que momento a oficina está, a dor, o argumento e as objeções.</p>
+          <p className="text-xs text-ofc-text-3">A IA olha o uso do app e as suas anotações e diz em que momento a oficina está, a dor, o argumento e as objeções.</p>
         )}
       </div>
 
@@ -471,37 +471,37 @@ function PainelAlvo({ a, onChanged }: { a: Alvo; onChanged: () => void }) {
         <div className="flex flex-wrap gap-1">
           {TIPOS_MSG.map(t => (
             <button key={t.key} onClick={() => setTipo(t.key)}
-              className={`text-xs font-semibold rounded-md px-2 py-1 border ${tipo === t.key ? 'bg-brand-50 text-brand-700 border-brand-300' : 'border-steel-200 text-steel-500 hover:bg-steel-50'}`}>
+              className={`text-xs font-semibold rounded-md px-2 py-1 border ${tipo === t.key ? 'bg-ofc-info-soft text-ofc-info border-ofc-primary/40' : 'border-ofc-line text-ofc-text-3 hover:bg-ofc-muted/60'}`}>
               {t.label}
             </button>
           ))}
         </div>
         <textarea value={contexto} onChange={e => setContexto(e.target.value)} rows={2}
           placeholder={tipo === 'objecao' ? 'Cole aqui o que a oficina respondeu (ex.: "tá caro", "já uso caderno")' : 'Algo a mais para a IA considerar? (opcional)'}
-          className="w-full px-2.5 py-1.5 border border-steel-200 rounded-lg text-sm resize-y" />
+          className="w-full px-2.5 py-1.5 border border-ofc-line rounded-lg text-sm resize-y" />
         <button onClick={() => ia('mensagem')} disabled={!!gerando || (tipo === 'objecao' && !contexto.trim())}
-          className="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm rounded-lg py-2 disabled:opacity-50">
-          {gerando === 'mensagem' ? 'Escrevendo…' : '✨ Gerar mensagem'}
+          className="w-full bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary font-semibold text-sm rounded-lg py-2 disabled:opacity-50">
+          {gerando === 'mensagem' ? 'Escrevendo…' : 'Gerar mensagem'}
         </button>
-        {erroIa && <p className="text-xs text-alert-700 bg-alert-50 border border-alert-200 rounded-lg px-2.5 py-1.5">{erroIa}</p>}
+        {erroIa && <p className="text-xs text-ofc-danger bg-ofc-danger-soft border border-ofc-danger/30 rounded-lg px-2.5 py-1.5">{erroIa}</p>}
         {msg && (
           <div className="space-y-2">
             {[msg.mensagem, ...(msg.alternativas ?? [])].map((t, i) => (
-              <div key={i} className={`rounded-lg border px-2.5 py-2 ${i === 0 ? 'border-brand-200 bg-brand-50/40' : 'border-steel-200'}`}>
-                <div className="text-[10px] font-bold text-steel-400 uppercase mb-1">{i === 0 ? 'Sugerida' : `Opção ${i + 1}`}</div>
-                <p className="text-sm text-steel-800 whitespace-pre-wrap">{t}</p>
+              <div key={i} className={`rounded-lg border px-2.5 py-2 ${i === 0 ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-ofc-line'}`}>
+                <div className="text-[10px] font-bold text-ofc-text-3 uppercase mb-1">{i === 0 ? 'Sugerida' : `Opção ${i + 1}`}</div>
+                <p className="text-sm text-ofc-text whitespace-pre-wrap">{t}</p>
                 <div className="flex gap-2 mt-1.5">
-                  <button onClick={() => copiar(t, i)} className="text-[11px] font-semibold text-steel-600 hover:text-steel-900">
-                    {copiado === i ? 'Copiado ✓' : '⧉ Copiar'}
+                  <button onClick={() => copiar(t, i)} className="text-[11px] font-semibold text-ofc-text-2 hover:text-ofc-text">
+                    {copiado === i ? 'Copiado' : 'Copiar'}
                   </button>
                   {waLink(a.telefone, t) && (
                     <a href={waLink(a.telefone, t)!} target="_blank" rel="noreferrer"
-                      className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800">Abrir no WhatsApp com o texto</a>
+                      className="text-[11px] font-semibold text-ofc-text-2 hover:text-ofc-text-2">Abrir no WhatsApp com o texto</a>
                   )}
                 </div>
               </div>
             ))}
-            {msg.dica && <p className="text-[11px] text-steel-500">💡 {msg.dica}</p>}
+            {msg.dica && <p className="text-[11px] text-ofc-text-3">{msg.dica}</p>}
           </div>
         )}
       </div>
@@ -520,7 +520,7 @@ function PlaybookForm({ pb, onSaved }: { pb: Playbook; onSaved: (pb: Playbook) =
     const { error } = await supabase.from('admin_vendas_playbook').update({ ...f, updated_at: new Date().toISOString() }).eq('id', 1);
     setSaving(false);
     if (error) { setMsg(error.message); return; }
-    setMsg('Playbook salvo ✓ — a IA já usa na próxima ficha/mensagem.');
+    setMsg('Playbook salvo — a IA já usa na próxima ficha/mensagem.');
     onSaved(f);
   }
 
@@ -528,13 +528,13 @@ function PlaybookForm({ pb, onSaved }: { pb: Playbook; onSaved: (pb: Playbook) =
     <label className="flex flex-col gap-1">
       <span className="admin-label">{label}</span>
       <textarea value={(f[k] as string) ?? ''} onChange={e => setF({ ...f, [k]: e.target.value })} rows={rows} placeholder={ph}
-        className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm resize-y" />
+        className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm resize-y" />
     </label>
   );
 
   return (
     <div className="admin-card p-4 max-w-3xl space-y-3">
-      <p className="text-sm text-steel-600">Tudo o que a IA sabe sobre o que você vende vem daqui. O que ficar em branco ela não inventa.</p>
+      <p className="text-sm text-ofc-text-2">Tudo o que a IA sabe sobre o que você vende vem daqui. O que ficar em branco ela não inventa.</p>
       {campo('produto', 'Nome do produto', 'Assinatura MecânicoApp Gestão', 1)}
       {campo('preco', 'Preço', 'Ex.: R$ 197/mês, sem fidelidade, cancela quando quiser', 2)}
       {campo('inclui', 'O que inclui', 'Ex.: OS ilimitadas, orçamento com aprovação pelo link, CRM de clientes, comissão da equipe, financeiro, estoque, site da oficina…', 5)}
@@ -545,10 +545,10 @@ function PlaybookForm({ pb, onSaved }: { pb: Playbook; onSaved: (pb: Playbook) =
       {campo('tom', 'Tom de voz', 'Direto, de igual para igual…', 2)}
       <div className="flex items-center gap-3">
         <button onClick={salvar} disabled={saving}
-          className="bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-4 py-2 rounded-lg disabled:opacity-50">
+          className="bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary font-semibold text-sm px-4 py-2 rounded-lg disabled:opacity-50">
           {saving ? 'Salvando…' : 'Salvar playbook'}
         </button>
-        {msg && <span className="text-xs text-steel-500">{msg}</span>}
+        {msg && <span className="text-xs text-ofc-text-3">{msg}</span>}
       </div>
     </div>
   );
@@ -558,7 +558,7 @@ function PlaybookForm({ pb, onSaved }: { pb: Playbook; onSaved: (pb: Playbook) =
 function Chip({ ativo, onClick, title, children }: { ativo: boolean; onClick: () => void; title?: string; children: React.ReactNode }) {
   return (
     <button onClick={onClick} title={title}
-      className={`shrink-0 h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap ${ativo ? 'bg-steel-900 text-white' : 'bg-white border border-steel-200 text-steel-600 hover:border-steel-300'}`}>
+      className={`shrink-0 h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap ${ativo ? 'bg-ofc-navy text-white' : 'bg-ofc-surface border border-ofc-line text-ofc-text-2 hover:border-ofc-line-strong'}`}>
       {children}
     </button>
   );
@@ -567,12 +567,12 @@ function N({ n }: { n: number }) {
   return <span className="admin-num text-[10px] font-bold opacity-70">{n}</span>;
 }
 function ScoreRing({ v, grande }: { v: number; grande?: boolean }) {
-  const cor = v >= 60 ? 'text-signal-600' : v >= 35 ? 'text-pending-600' : 'text-steel-400';
+  const cor = v >= 60 ? 'text-ofc-success' : v >= 35 ? 'text-ofc-warning' : 'text-ofc-text-3';
   const s = grande ? 44 : 34, r = s / 2 - 3, c = 2 * Math.PI * r;
   return (
     <div className="relative shrink-0" style={{ width: s, height: s }} title={`Chance de assinar: ${v}/100`}>
       <svg width={s} height={s} className="-rotate-90">
-        <circle cx={s / 2} cy={s / 2} r={r} fill="none" stroke="currentColor" strokeWidth="3" className="text-steel-100" />
+        <circle cx={s / 2} cy={s / 2} r={r} fill="none" stroke="currentColor" strokeWidth="3" className="text-ofc-muted" />
         <circle cx={s / 2} cy={s / 2} r={r} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)} className={cor} />
       </svg>
@@ -582,18 +582,18 @@ function ScoreRing({ v, grande }: { v: number; grande?: boolean }) {
 }
 function Kpi({ label, v }: { label: string; v: number | string }) {
   return (
-    <div className="bg-steel-50 rounded-lg px-2 py-1.5">
-      <div className="text-[10px] text-steel-500">{label}</div>
-      <div className="admin-num text-sm font-bold text-steel-800">{v}</div>
+    <div className="bg-ofc-muted/60 rounded-lg px-2 py-1.5">
+      <div className="text-[10px] text-ofc-text-3">{label}</div>
+      <div className="admin-num text-sm font-bold text-ofc-text">{v}</div>
     </div>
   );
 }
 function Linha({ t, v, destaque }: { t: string; v: string; destaque?: boolean }) {
   if (!v) return null;
   return (
-    <div className={destaque ? 'bg-brand-50 rounded-lg px-2.5 py-1.5' : ''}>
-      <span className="text-[11px] font-semibold text-steel-500">{t}: </span>
-      <span className="text-sm text-steel-700">{v}</span>
+    <div className={destaque ? 'bg-ofc-primary-soft rounded-lg px-2.5 py-1.5' : ''}>
+      <span className="text-[11px] font-semibold text-ofc-text-3">{t}: </span>
+      <span className="text-sm text-ofc-text-2">{v}</span>
     </div>
   );
 }

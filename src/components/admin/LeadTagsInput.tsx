@@ -40,12 +40,12 @@ export function LeadTagsInput({
 
   return (
     <div>
-      <div className="flex flex-wrap gap-1.5 px-2 py-2 border border-steel-200 rounded-lg bg-white min-h-[42px] focus-within:border-brand-500">
+      <div className="flex flex-wrap gap-1.5 px-2 py-2 border border-ofc-line rounded-lg bg-ofc-surface min-h-[42px] focus-within:border-ofc-primary/40">
         {value.map(t => (
-          <span key={t} className="inline-flex items-center gap-1 bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold px-2 py-0.5 rounded-full">
+          <span key={t} className="inline-flex items-center gap-1 bg-ofc-primary-soft border border-ofc-primary/40 text-ofc-info text-xs font-semibold px-2 py-0.5 rounded-full">
             {t}
             <button type="button" onClick={() => remove(t)}
-              className="text-brand-500 hover:text-brand-700 leading-none text-sm" aria-label={`Remover ${t}`}>×</button>
+              className="text-ofc-info hover:text-ofc-info leading-none text-sm" aria-label={`Remover ${t}`}>×</button>
           </span>
         ))}
         <input
@@ -61,13 +61,13 @@ export function LeadTagsInput({
         <div className="mt-1 flex flex-wrap gap-1">
           {filtered.map(s => (
             <button key={s} type="button" onClick={() => add(s)}
-              className="text-xs text-steel-600 bg-steel-100 hover:bg-steel-200 px-2 py-0.5 rounded-full">
+              className="text-xs text-ofc-text-2 bg-ofc-muted hover:bg-ofc-line px-2 py-0.5 rounded-full">
               + {s}
             </button>
           ))}
         </div>
       )}
-      <p className="text-[11px] text-steel-400 mt-1">Enter ou vírgula para adicionar</p>
+      <p className="text-[11px] text-ofc-text-3 mt-1">Enter ou vírgula para adicionar</p>
     </div>
   );
 }
@@ -79,11 +79,11 @@ export function LeadTagsPills({ tags, max = 3 }: { tags: string[]; max?: number 
   return (
     <div className="flex flex-wrap gap-1">
       {shown.map(t => (
-        <span key={t} className="text-[10px] font-semibold bg-steel-100 text-steel-600 border border-steel-200 rounded-full px-1.5 py-0.5">
+        <span key={t} className="text-[10px] font-semibold bg-ofc-muted text-ofc-text-2 border border-ofc-line rounded-full px-1.5 py-0.5">
           {t}
         </span>
       ))}
-      {rest > 0 && <span className="text-[10px] font-semibold text-steel-400">+{rest}</span>}
+      {rest > 0 && <span className="text-[10px] font-semibold text-ofc-text-3">+{rest}</span>}
     </div>
   );
 }

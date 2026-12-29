@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowDown, ArrowUp, Banknote, Check, ChevronRight, CircleCheck, Flame, HandCoins, UserPlus, Zap, type LucideIcon } from 'lucide-react';
+import { PageHeader, Card, Skeleton, buttonClass } from '@/components/oficina-ui';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAdminBadges } from '@/hooks/useAdminBadges';
@@ -147,180 +149,135 @@ export default function AdminDashboard() {
   const diffHojeOntem = kpis ? pct(kpis.volumeHoje, kpis.volumeOntem) : null;
   const diffMes       = kpis ? pct(kpis.volumeMes, kpis.volumeMesAnt) : null;
 
+  // O que espera uma ação sua (mesmas contagens do menu)
+  const queue = [
+    { to: '/admin/aprovacoes', icon: CircleCheck, count: badges.aprovacoesPendentes, label: 'Cadastros para aprovar', attention: true },
+    { to: '/admin/repasses',   icon: HandCoins,   count: badges.repassesPendentes,   label: 'Repasses para pagar',    attention: true },
+    { to: '/admin/jobs',       icon: Zap,         count: badges.jobsAtivos,          label: 'Jobs em andamento',      attention: false },
+  ];
+
   return (
     <AdminLayout>
-      {/* ── Header + Hero stat ── */}
-      <div className="flex items-start justify-between gap-6 mb-4 flex-wrap">
-        <div>
-          <div className="admin-label mb-1">{formatDate(new Date())}</div>
-          <h1 className="admin-h1">Hoje</h1>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          <QuickAction href="/admin/leads"      label="Pipeline"     tone="brand" />
-          <QuickAction href="/admin/aprovacoes" label="Aprovações"   count={badges.aprovacoesPendentes} />
-          <QuickAction href="/admin/repasses"   label="Repasses"     count={badges.repassesPendentes} />
-        </div>
-      </div>
+      <div className="space-y-5">
+        <PageHeader
+          title="Hoje"
+          subtitle={<span className="first-letter:uppercase inline-block">{formatDate(new Date())}</span>}
+          actions={<>
+            <Link to="/admin/repasses" className={buttonClass('secondary')}>Repasses</Link>
+            <Link to="/admin/leads" className={buttonClass('secondary')}>Pipeline</Link>
+            <Link to="/admin/aprovacoes" className={buttonClass('primary')}>Aprovações</Link>
+          </>}
+        />
 
-      {/* ── Hero: volume do dia com delta ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-        <div className="admin-card p-5 lg:col-span-1">
-          <div className="admin-label mb-1">Volume hoje</div>
-          <div className="admin-num text-4xl font-bold text-steel-900">
-            {kpis ? `R$ ${fmt(kpis.volumeHoje)}` : <Skel />}
-          </div>
-          {diffHojeOntem !== null && (
-            <div className="mt-1.5 flex items-center gap-2 text-xs">
-              <Delta value={diffHojeOntem} />
-              <span className="text-steel-400">vs ontem (R$ {fmt(kpis!.volumeOntem)})</span>
-            </div>
-          )}
-        </div>
+        <section aria-label="O que pede sua ação" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {queue.map(q => {
+            const hot = q.attention && q.count > 0;
+            return (
+              <Link key={q.to} to={q.to} className="flex items-center gap-3 p-4 bg-ofc-surface border border-ofc-line rounded-ofc-card shadow-ofc hover:border-ofc-line-strong">
+                <span className={`grid place-items-center w-10 h-10 rounded-full shrink-0 ${hot ? 'bg-ofc-warning-soft text-ofc-warning' : 'bg-ofc-muted text-ofc-text-2'}`}>
+                  <q.icon className="w-5 h-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-ofc-number font-bold tabular-nums text-ofc-text">{q.count}</span>
+                  <span className="block text-ofc-body text-ofc-text-3 leading-snug">{q.label}</span>
+                </span>
+                <ChevronRight className="w-4 h-4 shrink-0 text-ofc-text-3" aria-hidden />
+              </Link>
+            );
+          })}
+        </section>
 
-        <div className="admin-card p-5">
-          <div className="admin-label mb-1">Volume do mês</div>
-          <div className="admin-num text-4xl font-bold text-steel-900">
-            {kpis ? `R$ ${fmt(kpis.volumeMes)}` : <Skel />}
-          </div>
-          {diffMes !== null && (
-            <div className="mt-1.5 flex items-center gap-2 text-xs">
-              <Delta value={diffMes} />
-              <span className="text-steel-400">vs mês anterior (R$ {fmt(kpis!.volumeMesAnt)})</span>
-            </div>
-          )}
-        </div>
+        <section className="bg-ofc-surface border border-ofc-line rounded-ofc-card shadow-ofc grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-ofc-line">
+          <Money label="Volume hoje" value={kpis?.volumeHoje}>
+            {diffHojeOntem !== null && <><Delta value={diffHojeOntem} /> <span>contra ontem (R$ {fmt(kpis!.volumeOntem)})</span></>}
+          </Money>
+          <Money label="Volume do mês" value={kpis?.volumeMes}>
+            {diffMes !== null && <><Delta value={diffMes} /> <span>contra o mês anterior (R$ {fmt(kpis!.volumeMesAnt)})</span></>}
+          </Money>
+          <Money label="Receita da plataforma no mês" value={kpis?.receitaMes}>
+            {kpis && <span>{(kpis.feePercent * 100).toFixed(0)}% do volume · {kpis.jobsMes} jobs no mês</span>}
+          </Money>
+        </section>
 
-        <div className="admin-card p-5">
-          <div className="admin-label mb-1">Receita da plataforma (mês)</div>
-          <div className="admin-num text-4xl font-bold text-brand-600">
-            {kpis ? `R$ ${fmt(kpis.receitaMes)}` : <Skel />}
-          </div>
-          <div className="mt-1.5 text-xs text-steel-400">
-            {kpis ? `${(kpis.feePercent * 100).toFixed(0)}% do volume · ${kpis.jobsMes} jobs no mês` : <Skel />}
-          </div>
-        </div>
-      </div>
+        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Total label="Mecânicos" value={kpis?.totalMechanics ?? '—'} to="/admin/mecanicos" />
+          <Total label="Oficinas" value={kpis?.totalWorkshops ?? '—'} to="/admin/oficinas" />
+          <Total label="Leads em pipeline" value={badges.leadsEmPipeline} to="/admin/leads" />
+          <Total label="GMV acumulado" value={kpis ? `R$ ${fmt(kpis.gmv)}` : '—'} />
+        </dl>
 
-      {/* ── Pills de contexto ── */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        <ContextPill label="Jobs rodando"       value={badges.jobsAtivos}             tone="warn" href="/admin/jobs" />
-        <ContextPill label="Leads em pipeline"  value={badges.leadsEmPipeline}        tone="neutral" href="/admin/leads" />
-        <ContextPill label="Mecânicos"          value={kpis?.totalMechanics ?? '—'}   tone="neutral" href="/admin/mecanicos" />
-        <ContextPill label="Oficinas"           value={kpis?.totalWorkshops ?? '—'}   tone="neutral" href="/admin/oficinas" />
-        <ContextPill label="GMV acumulado"      value={kpis ? `R$ ${fmt(kpis.gmv)}` : '—'} tone="neutral" />
-      </div>
-
-      {/* Widget de metas (aparece só se tiver metas ativas) */}
-      <div className="mb-4">
+        {/* Widget de metas (aparece só se tiver metas ativas) */}
         <MetasAtivasWidget />
-      </div>
 
-      {/* ── 30d sparkline + atividade live ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="admin-card p-4 lg:col-span-2">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="admin-h2">Volume — últimos 30 dias</h2>
-            <span className="admin-label">R$ por dia</span>
-          </div>
-          <BigSpark data={spark} />
-        </div>
-
-        <div className="admin-card p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="admin-h2">Últimas 24h</h2>
-            <span className="admin-dot bg-signal-500 animate-pulse" />
-          </div>
-          {activity.length === 0 ? (
-            <p className="text-sm text-steel-400 italic py-4">Nada nas últimas 24h.</p>
-          ) : (
-            <ul className="space-y-2.5">
-              {activity.map((a, i) => (
-                <li key={i}>
-                  <ActivityRow a={a} />
-                </li>
-              ))}
-            </ul>
-          )}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <Card title="Volume nos últimos 30 dias" action={<span className="text-ofc-caption text-ofc-text-3">R$ por dia</span>} className="lg:col-span-2">
+            <Bars data={spark} />
+          </Card>
+          <Card title="Últimas 24 horas">
+            {activity.length === 0 ? (
+              <p className="text-ofc-body text-ofc-text-3 py-4">Nada nas últimas 24 horas.</p>
+            ) : (
+              <ul className="divide-y divide-ofc-line -my-2">
+                {activity.map((a, i) => <li key={i}><ActivityRow a={a} /></li>)}
+              </ul>
+            )}
+          </Card>
         </div>
       </div>
     </AdminLayout>
   );
 }
 
-/* ─────────────── Partials ─────────────── */
+/* ─────────────── Partes ─────────────── */
 
-function QuickAction({ href, label, count, tone }: { href: string; label: string; count?: number; tone?: 'brand' }) {
-  const base = tone === 'brand'
-    ? 'bg-brand-500 text-white hover:bg-brand-600'
-    : 'bg-white border border-steel-200 text-steel-700 hover:bg-steel-50';
+function Money({ label, value, children }: { label: string; value?: number; children?: React.ReactNode }) {
   return (
-    <Link to={href} className={`${base} inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition`}>
-      {label}
-      {count !== undefined && count > 0 && (
-        <span className={`text-[10px] font-bold rounded-full px-1.5 min-w-[18px] text-center ${
-          tone === 'brand' ? 'bg-white/20' : 'bg-alert-500 text-white'
-        }`}>
-          {count}
-        </span>
-      )}
-    </Link>
+    <div className="p-4 min-w-0">
+      <p className="text-ofc-body font-medium text-ofc-text-2">{label}</p>
+      <div className="mt-1 text-ofc-number font-bold tabular-nums text-ofc-text">
+        {value === undefined ? <Skeleton className="h-8 w-32" /> : `R$ ${fmt(value)}`}
+      </div>
+      <div className="mt-1 text-ofc-caption text-ofc-text-3">{children}</div>
+    </div>
   );
 }
 
-function ContextPill({ label, value, tone, href }: {
-  label: string; value: string | number; tone: 'warn' | 'neutral'; href?: string;
-}) {
-  const cls = tone === 'warn' ? 'admin-pill-warn' : 'admin-pill-neutral';
+function Total({ label, value, to }: { label: string; value: string | number; to?: string }) {
   const inner = (
-    <span className={cls}>
-      <span className="text-steel-500 font-medium">{label}:</span>
-      <span className="admin-num font-bold">{value}</span>
-    </span>
+    <>
+      <dt className="text-ofc-caption text-ofc-text-3">{label}</dt>
+      <dd className="text-ofc-section font-bold tabular-nums text-ofc-text">{value}</dd>
+    </>
   );
-  return href ? <Link to={href}>{inner}</Link> : inner;
+  const cls = 'block px-4 py-2.5 bg-ofc-surface border border-ofc-line rounded-ofc-card';
+  return to ? <Link to={to} className={`${cls} hover:border-ofc-line-strong`}>{inner}</Link> : <div className={cls}>{inner}</div>;
 }
 
 function Delta({ value }: { value: number }) {
   const up = value >= 0;
-  const cls = up ? 'text-signal-600' : 'text-alert-600';
-  const arrow = up ? '↑' : '↓';
+  const Icon = up ? ArrowUp : ArrowDown;
   return (
-    <span className={`admin-num font-bold ${cls}`}>
-      {arrow} {Math.abs(value).toFixed(0)}%
+    <span className={`inline-flex items-center gap-0.5 font-bold tabular-nums ${up ? 'text-ofc-success' : 'text-ofc-danger'}`}>
+      <Icon className="w-3 h-3" aria-label={up ? 'subiu' : 'caiu'} />{Math.abs(value).toFixed(0)}%
     </span>
   );
 }
 
-function Skel() { return <span className="inline-block h-6 w-20 bg-steel-100 rounded animate-pulse" />; }
-
-function BigSpark({ data }: { data: SparkPoint[] }) {
-  if (!data.length) return <div className="h-28 bg-steel-50 rounded animate-pulse" />;
-  const max = Math.max(1, ...data.map(d => d.v));
-  const W = 600, H = 110, PAD = 8;
-  const stepX = (W - PAD * 2) / Math.max(1, data.length - 1);
-  const pts = data.map((d, i) => {
-    const x = PAD + i * stepX;
-    const y = H - PAD - (d.v / max) * (H - PAD * 2);
-    return [x, y] as const;
-  });
-  const path  = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  const area  = path + ` L${pts[pts.length - 1][0].toFixed(1)},${H - PAD} L${pts[0][0].toFixed(1)},${H - PAD} Z`;
+function Bars({ data }: { data: SparkPoint[] }) {
+  if (!data.length) return <Skeleton className="h-44 w-full" />;
+  const max = Math.max(0, ...data.map(d => d.v));
+  if (!max) return <p className="h-44 grid place-items-center text-ofc-body text-ofc-text-3">Nenhum job concluído nos últimos 30 dias.</p>;
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-28" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%"  stopColor="#FF5C0A" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#FF5C0A" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={area} fill="url(#sparkFill)" />
-        <path d={path} fill="none" stroke="#FF5C0A" strokeWidth={2} />
-        {pts.map(([x, y], i) => (
-          <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={1.5} fill="#FF5C0A" />
+      <p className="text-ofc-caption text-ofc-text-3 tabular-nums mb-1">Maior dia: R$ {fmt(max)}</p>
+      <div className="h-36 flex items-end gap-[3px] border-b border-ofc-line">
+        {data.map(d => (
+          <div key={d.label} title={`${d.label}: R$ ${fmt(d.v)}`} className="flex-1 min-w-0 h-full flex items-end">
+            <div className={`w-full rounded-t-sm ${d.v ? 'bg-ofc-navy' : 'bg-ofc-line'}`} style={{ height: d.v ? `${Math.max(3, (d.v / max) * 100)}%` : '2px' }} />
+          </div>
         ))}
-      </svg>
-      <div className="flex justify-between mt-1 text-[10px] text-steel-400">
+      </div>
+      <div className="flex justify-between mt-1 text-ofc-label text-ofc-text-3 tabular-nums">
         <span>{data[0]?.label}</span>
         <span>{data[Math.floor(data.length / 2)]?.label}</span>
         <span>{data[data.length - 1]?.label}</span>
@@ -329,26 +286,22 @@ function BigSpark({ data }: { data: SparkPoint[] }) {
   );
 }
 
-const KIND_META: Record<Activity['kind'], { emoji: string; cls: string }> = {
-  cadastro:      { emoji: '👤', cls: 'text-steel-700' },
-  lead_quente:   { emoji: '🔥', cls: 'text-alert-700' },
-  job_aceito:    { emoji: '✓',  cls: 'text-pending-700' },
-  job_concluido: { emoji: '●',  cls: 'text-signal-700' },
-  repasse:       { emoji: '$',  cls: 'text-brand-700' },
+const KIND_ICON: Record<Activity['kind'], LucideIcon> = {
+  cadastro: UserPlus, lead_quente: Flame, job_aceito: Check, job_concluido: CircleCheck, repasse: Banknote,
 };
 
 function ActivityRow({ a }: { a: Activity }) {
-  const meta = KIND_META[a.kind];
+  const Icon = KIND_ICON[a.kind];
   const inner = (
-    <div className="flex items-start gap-2.5 text-sm hover:bg-steel-50 -mx-1 px-1 py-1 rounded">
-      <span className={`shrink-0 w-5 text-center ${meta.cls}`}>{meta.emoji}</span>
+    <div className="flex items-start gap-2.5 py-2 text-ofc-body">
+      <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${a.kind === 'job_concluido' ? 'text-ofc-success' : 'text-ofc-text-3'}`} aria-hidden />
       <div className="flex-1 min-w-0">
-        <div className="text-steel-700 truncate">{a.text}</div>
-        <div className="text-[11px] text-steel-400 admin-num">{timeAgo(a.ts)}</div>
+        <div className="text-ofc-text leading-snug line-clamp-2">{a.text}</div>
+        <div className="text-ofc-caption text-ofc-text-3 tabular-nums">{timeAgo(a.ts)}</div>
       </div>
     </div>
   );
-  return a.href ? <Link to={a.href}>{inner}</Link> : inner;
+  return a.href ? <Link to={a.href} className="block rounded-ofc hover:bg-ofc-muted/60">{inner}</Link> : inner;
 }
 
 /* ─────────────── Utils ─────────────── */

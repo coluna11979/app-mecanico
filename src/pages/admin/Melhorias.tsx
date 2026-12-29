@@ -1,3 +1,4 @@
+import { Pencil as LcPencil } from 'lucide-react';
 import { DragEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -28,16 +29,16 @@ interface Quadro {
 }
 
 const COLUNAS: { key: Status; label: string; dot: string; bar: string; hint: string }[] = [
-  { key: 'ideia',     label: 'Ideias',    dot: 'bg-steel-400',   bar: 'bg-steel-300',   hint: 'Anotou pra não esquecer' },
-  { key: 'planejado', label: 'Planejado', dot: 'bg-blue-500',    bar: 'bg-blue-400',    hint: 'Vai fazer, com data' },
-  { key: 'fazendo',   label: 'Fazendo',   dot: 'bg-pending-500', bar: 'bg-pending-400', hint: 'Em andamento agora' },
-  { key: 'feito',     label: 'Feito',     dot: 'bg-signal-500',  bar: 'bg-signal-500',  hint: 'Entregue' },
+  { key: 'ideia',     label: 'Ideias',    dot: 'bg-ofc-line-strong',   bar: 'bg-ofc-line-strong',   hint: 'Anotou pra não esquecer' },
+  { key: 'planejado', label: 'Planejado', dot: 'bg-ofc-navy',    bar: 'bg-ofc-navy',    hint: 'Vai fazer, com data' },
+  { key: 'fazendo',   label: 'Fazendo',   dot: 'bg-ofc-warning', bar: 'bg-ofc-warning', hint: 'Em andamento agora' },
+  { key: 'feito',     label: 'Feito',     dot: 'bg-ofc-success',  bar: 'bg-ofc-success',  hint: 'Entregue' },
 ];
 
 const PRIORIDADE: Record<Prioridade, { label: string; cls: string }> = {
-  alta:  { label: 'Alta',  cls: 'bg-alert-50 text-alert-700 border-alert-200' },
-  media: { label: 'Média', cls: 'bg-pending-50 text-pending-700 border-pending-200' },
-  baixa: { label: 'Baixa', cls: 'bg-steel-50 text-steel-600 border-steel-200' },
+  alta:  { label: 'Alta',  cls: 'bg-ofc-danger-soft text-ofc-danger border-ofc-danger/30' },
+  media: { label: 'Média', cls: 'bg-ofc-warning-soft text-ofc-warning border-ofc-warning/30' },
+  baixa: { label: 'Baixa', cls: 'bg-ofc-muted/60 text-ofc-text-2 border-ofc-line' },
 };
 
 // Classes escritas por extenso para o Tailwind gerar
@@ -149,16 +150,16 @@ export default function AdminMelhorias() {
   }
 
   const Resumo = (
-    <div className="flex items-center gap-3 text-xs text-steel-500 flex-wrap">
-      <span><b className="admin-num text-steel-800">{abertas}</b> em aberto</span>
-      <span className="text-steel-300">·</span>
-      <span><b className="admin-num text-alert-700">{altas}</b> prioridade alta</span>
+    <div className="flex items-center gap-3 text-xs text-ofc-text-3 flex-wrap">
+      <span><b className="admin-num text-ofc-text">{abertas}</b> em aberto</span>
+      <span className="text-ofc-text-3">·</span>
+      <span><b className="admin-num text-ofc-danger">{altas}</b> prioridade alta</span>
       {atrasadas > 0 && (<>
-        <span className="text-steel-300">·</span>
-        <span className="text-alert-700 font-semibold">⚠ <b className="admin-num">{atrasadas}</b> atrasada{atrasadas > 1 ? 's' : ''}</span>
+        <span className="text-ofc-text-3">·</span>
+        <span className="text-ofc-danger font-semibold"><b className="admin-num">{atrasadas}</b> atrasada{atrasadas > 1 ? 's' : ''}</span>
       </>)}
-      <span className="text-steel-300">·</span>
-      <span><b className="admin-num text-signal-700">{feitasMes}</b> feitas este mês</span>
+      <span className="text-ofc-text-3">·</span>
+      <span><b className="admin-num text-ofc-success">{feitasMes}</b> feitas este mês</span>
     </div>
   );
 
@@ -169,32 +170,32 @@ export default function AdminMelhorias() {
         <div className="min-w-0">
           {quadro ? (
             <>
-              <button onClick={() => abrirQuadro(null)} className="text-xs font-semibold text-steel-500 hover:text-brand-600 mb-1">
+              <button onClick={() => abrirQuadro(null)} className="text-xs font-semibold text-ofc-text-3 hover:text-ofc-info mb-1">
                 ← Todos os quadros
               </button>
               <div className="flex items-center gap-2">
                 <span className="text-2xl leading-none">{quadro.emoji}</span>
                 <h1 className="admin-h1 truncate">{quadro.nome}</h1>
                 <button onClick={() => setEditQuadro(quadro)} title="Editar quadro"
-                  className="text-steel-400 hover:text-steel-700 text-sm px-1.5 py-0.5 rounded hover:bg-steel-100">✎</button>
+                  className="text-ofc-text-3 hover:text-ofc-text-2 text-sm px-1.5 py-0.5 rounded hover:bg-ofc-muted"><LcPencil className="w-4 h-4" aria-hidden /></button>
               </div>
             </>
           ) : (
             <>
               <h1 className="admin-h1">Quadros de melhorias</h1>
-              <p className="text-steel-500 text-sm mt-0.5">Um quadro para cada área. Anote a ideia na hora e arraste o cartão conforme avança.</p>
+              <p className="text-ofc-text-3 text-sm mt-0.5">Um quadro para cada área. Anote a ideia na hora e arraste o cartão conforme avança.</p>
             </>
           )}
         </div>
         <div className="flex gap-2">
           {!quadro && (
             <button onClick={() => setEditQuadro('novo')}
-              className="border border-steel-200 bg-white hover:bg-steel-50 text-steel-700 font-semibold text-sm px-3 py-2 rounded-lg">
+              className="border border-ofc-line bg-ofc-surface hover:bg-ofc-muted/60 text-ofc-text-2 font-semibold text-sm px-3 py-2 rounded-lg">
               + Novo quadro
             </button>
           )}
           <button onClick={() => setEditing({ status: 'ideia', quadro_id: quadro?.id ?? null })}
-            className="bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-3 py-2 rounded-lg">
+            className="bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary font-semibold text-sm px-3 py-2 rounded-lg">
             + Nova melhoria
           </button>
         </div>
@@ -202,7 +203,7 @@ export default function AdminMelhorias() {
 
       {/* Abas dos quadros */}
       {!loading && quadros.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3 -mx-1 px-1">
+        <div className="ofc-scroll flex items-center gap-1.5 overflow-x-auto pb-2 mb-3 -mx-1 px-1">
           <Aba ativo={!quadro} onClick={() => abrirQuadro(null)}>▦ Visão geral</Aba>
           {quadros.map(q => {
             const s = stats[q.id];
@@ -210,12 +211,12 @@ export default function AdminMelhorias() {
             return (
               <Aba key={q.id} ativo={quadro?.id === q.id} onClick={() => abrirQuadro(q.id)}>
                 <span>{q.emoji}</span> {q.nome}
-                {n > 0 && <span className="admin-num text-[10px] font-bold bg-steel-200/70 text-steel-600 rounded px-1">{n}</span>}
+                {n > 0 && <span className="admin-num text-[10px] font-bold bg-ofc-line/70 text-ofc-text-2 rounded px-1">{n}</span>}
               </Aba>
             );
           })}
           <button onClick={() => setEditQuadro('novo')} title="Criar quadro"
-            className="shrink-0 h-8 w-8 rounded-lg border border-dashed border-steel-300 text-steel-400 hover:text-brand-600 hover:border-brand-400">+</button>
+            className="shrink-0 h-8 w-8 rounded-lg border border-dashed border-ofc-line-strong text-ofc-text-3 hover:text-ofc-info hover:border-ofc-primary/40">+</button>
         </div>
       )}
 
@@ -223,33 +224,33 @@ export default function AdminMelhorias() {
         {Resumo}
       </div>
 
-      <div className="flex items-center gap-2 bg-white border border-steel-200 rounded-lg px-2 py-1.5 mb-4">
-        <span className="text-steel-400 text-sm pl-1">⌕</span>
+      <div className="flex items-center gap-2 bg-ofc-surface border border-ofc-line rounded-lg px-2 py-1.5 mb-4">
+        <span className="text-ofc-text-3 text-sm pl-1">⌕</span>
         <input value={busca} onChange={e => setBusca(e.target.value)}
           placeholder={quadro ? `Buscar em ${quadro.nome}…` : 'Buscar em todos os quadros…'}
           className="flex-1 min-w-0 px-1 py-1 text-sm bg-transparent outline-none" />
-        {busca && <button onClick={() => setBusca('')} className="text-steel-400 hover:text-steel-700 text-lg leading-none px-1">×</button>}
+        {busca && <button onClick={() => setBusca('')} className="text-ofc-text-3 hover:text-ofc-text-2 text-lg leading-none px-1">×</button>}
       </div>
 
-      {err && <div className="bg-alert-50 border border-alert-200 rounded-xl p-3 text-sm text-alert-700 mb-4">{err}</div>}
+      {err && <div className="bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc p-3 text-sm text-ofc-danger mb-4">{err}</div>}
 
       {loading ? (
-        <div className="admin-card p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="admin-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : !quadro ? (
         busca.trim() ? (
           /* Resultado da busca geral */
-          <div className="admin-card divide-y divide-steel-100">
-            {resultadosBusca.length === 0 && <div className="p-6 text-center text-sm text-steel-400">Nada encontrado.</div>}
+          <div className="admin-card divide-y divide-ofc-line">
+            {resultadosBusca.length === 0 && <div className="p-6 text-center text-sm text-ofc-text-3">Nada encontrado.</div>}
             {resultadosBusca.map(i => {
               const q = quadros.find(x => x.id === i.quadro_id);
               const col = COLUNAS.find(c => c.key === i.status)!;
               return (
                 <button key={i.id} onClick={() => setEditing(i)}
-                  className="w-full text-left px-3 py-2.5 hover:bg-steel-50 flex items-center gap-3">
+                  className="w-full text-left px-3 py-2.5 hover:bg-ofc-muted/60 flex items-center gap-3">
                   <span className={`admin-dot ${col.dot}`} />
-                  <span className={`text-sm font-semibold flex-1 min-w-0 truncate ${i.status === 'feito' ? 'line-through text-steel-400' : 'text-steel-800'}`}>{i.titulo}</span>
-                  {q && <span className="text-[11px] text-steel-500 shrink-0">{q.emoji} {q.nome}</span>}
-                  <span className="text-[11px] text-steel-400 shrink-0 w-16 text-right">{col.label}</span>
+                  <span className={`text-sm font-semibold flex-1 min-w-0 truncate ${i.status === 'feito' ? 'line-through text-ofc-text-3' : 'text-ofc-text'}`}>{i.titulo}</span>
+                  {q && <span className="text-[11px] text-ofc-text-3 shrink-0">{q.emoji} {q.nome}</span>}
+                  <span className="text-[11px] text-ofc-text-3 shrink-0 w-16 text-right">{col.label}</span>
                 </button>
               );
             })}
@@ -266,7 +267,7 @@ export default function AdminMelhorias() {
                 onOpen={() => abrirQuadro(q.id)} />
             ))}
             <button onClick={() => setEditQuadro('novo')}
-              className="rounded-xl border-2 border-dashed border-steel-200 hover:border-brand-400 hover:bg-brand-50/40 text-steel-400 hover:text-brand-600 min-h-[170px] grid place-items-center text-sm font-semibold transition">
+              className="rounded-ofc border-2 border-dashed border-ofc-line hover:border-ofc-primary/40 hover:bg-ofc-primary-soft text-ofc-text-3 hover:text-ofc-info min-h-[170px] grid place-items-center text-sm font-semibold transition">
               <span><span className="text-2xl block text-center leading-none mb-1">+</span>Criar quadro</span>
             </button>
           </div>
@@ -282,16 +283,16 @@ export default function AdminMelhorias() {
                 onDragOver={(e: DragEvent) => { e.preventDefault(); setDragOver(col.key); }}
                 onDragLeave={() => setDragOver(d => d === col.key ? null : d)}
                 onDrop={() => onDrop(col.key)}
-                className={`bg-steel-100/60 rounded-xl p-2 flex flex-col md:min-h-[calc(100vh-320px)] min-h-[160px] transition ${dragOver === col.key ? 'ring-2 ring-brand-400 bg-brand-50' : ''}`}>
+                className={`bg-ofc-muted/60 rounded-ofc p-2 flex flex-col md:min-h-[calc(100vh-320px)] min-h-[160px] transition ${dragOver === col.key ? 'ring-2 ring-brand-400 bg-ofc-primary-soft' : ''}`}>
                 <div className="flex items-center justify-between px-1 mb-2">
                   <div className="flex items-center gap-1.5">
                     <span className={`admin-dot ${col.dot}`} />
-                    <span className="text-xs font-semibold text-steel-700">{col.label}</span>
-                    <span className="admin-num text-xs font-bold text-steel-500">{cards.length}</span>
+                    <span className="text-xs font-semibold text-ofc-text-2">{col.label}</span>
+                    <span className="admin-num text-xs font-bold text-ofc-text-3">{cards.length}</span>
                   </div>
                   {col.key !== 'feito' && (
                     <button onClick={() => setEditing({ status: col.key, quadro_id: quadro.id })}
-                      className="text-steel-400 hover:text-brand-600 text-lg leading-none px-1" title={`Adicionar em ${col.label}`}>+</button>
+                      className="text-ofc-text-3 hover:text-ofc-info text-lg leading-none px-1" title={`Adicionar em ${col.label}`}>+</button>
                   )}
                 </div>
                 <div className="space-y-1.5 flex-1">
@@ -304,18 +305,18 @@ export default function AdminMelhorias() {
                       onConcluir={() => mover(i.id, 'feito')} />
                   ))}
                   {cards.length === 0 && (
-                    <div className="text-[11px] text-steel-400 text-center py-6 italic">{col.hint}</div>
+                    <div className="text-[11px] text-ofc-text-3 text-center py-6 italic">{col.hint}</div>
                   )}
                   {col.key === 'feito' && cards.length > 12 && (
                     <button onClick={() => setFeitosTodos(v => !v)}
-                      className="w-full text-xs text-steel-500 hover:text-steel-800 py-1">
+                      className="w-full text-xs text-ofc-text-3 hover:text-ofc-text py-1">
                       {feitosTodos ? 'mostrar menos' : `ver todas (${cards.length})`}
                     </button>
                   )}
                 </div>
                 {col.key !== 'feito' && (
                   <button onClick={() => setEditing({ status: col.key, quadro_id: quadro.id })}
-                    className="mt-1.5 w-full text-left text-xs text-steel-400 hover:text-brand-600 hover:bg-white rounded-lg px-2 py-1.5">
+                    className="mt-1.5 w-full text-left text-xs text-ofc-text-3 hover:text-ofc-info hover:bg-ofc-surface rounded-lg px-2 py-1.5">
                     + Adicionar
                   </button>
                 )}
@@ -351,7 +352,7 @@ function Aba({ ativo, onClick, children }: { ativo: boolean; onClick: () => void
   return (
     <button onClick={onClick}
       className={`shrink-0 h-8 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
-        ativo ? 'bg-steel-900 text-white' : 'bg-white border border-steel-200 text-steel-600 hover:border-steel-300 hover:text-steel-800'}`}>
+        ativo ? 'bg-ofc-navy text-white' : 'bg-ofc-surface border border-ofc-line text-ofc-text-2 hover:border-ofc-line-strong hover:text-ofc-text'}`}>
       {children}
     </button>
   );
@@ -368,37 +369,37 @@ function CartaoQuadro({ q, s, proximos, onOpen }: {
   const abertas = s ? s.ideia + s.planejado + s.fazendo : 0;
   return (
     <button onClick={onOpen}
-      className="text-left bg-white rounded-xl border border-steel-200 hover:border-steel-300 hover:shadow-sm transition overflow-hidden flex flex-col min-h-[170px]">
+      className="text-left bg-ofc-surface rounded-ofc border border-ofc-line hover:border-ofc-line-strong hover:shadow-sm transition overflow-hidden flex flex-col min-h-[170px]">
       <div className={`h-1 ${c.faixa}`} />
       <div className="p-3 flex-1 flex flex-col">
         <div className="flex items-center gap-2">
           <span className={`h-8 w-8 rounded-lg grid place-items-center text-base ${c.fundo}`}>{q.emoji}</span>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-bold text-steel-800 truncate">{q.nome}</div>
-            <div className="text-[11px] text-steel-500">
-              <b className="admin-num text-steel-700">{abertas}</b> em aberto
-              {s && s.alta > 0 && <> · <span className="text-alert-700 font-semibold">{s.alta} alta</span></>}
-              {s && s.atrasadas > 0 && <> · <span className="text-alert-700 font-semibold">⚠ {s.atrasadas}</span></>}
+            <div className="text-sm font-bold text-ofc-text truncate">{q.nome}</div>
+            <div className="text-[11px] text-ofc-text-3">
+              <b className="admin-num text-ofc-text-2">{abertas}</b> em aberto
+              {s && s.alta > 0 && <> · <span className="text-ofc-danger font-semibold">{s.alta} alta</span></>}
+              {s && s.atrasadas > 0 && <> · <span className="text-ofc-danger font-semibold">{s.atrasadas} atrasadas</span></>}
             </div>
           </div>
         </div>
 
         {/* Barra de progresso por coluna */}
-        <div className="flex h-1.5 rounded-full overflow-hidden bg-steel-100 mt-3">
+        <div className="flex h-1.5 rounded-full overflow-hidden bg-ofc-muted mt-3">
           {total > 0 && COLUNAS.map(col => {
             const n = s ? s[col.key] : 0;
             return n > 0 ? <div key={col.key} className={col.bar} style={{ width: `${(n / total) * 100}%` }} /> : null;
           })}
         </div>
-        <div className="flex justify-between text-[10px] text-steel-400 mt-1 admin-num">
+        <div className="flex justify-between text-[10px] text-ofc-text-3 mt-1 admin-num">
           {COLUNAS.map(col => <span key={col.key}>{col.label.slice(0, 5)} {s ? s[col.key] : 0}</span>)}
         </div>
 
         <div className="mt-2.5 space-y-1 flex-1">
           {proximos.length === 0 ? (
-            <div className="text-[11px] text-steel-400 italic">Nada em aberto.</div>
+            <div className="text-[11px] text-ofc-text-3 italic">Nada em aberto.</div>
           ) : proximos.map(p => (
-            <div key={p.id} className="flex items-center gap-1.5 text-[11px] text-steel-600 min-w-0">
+            <div key={p.id} className="flex items-center gap-1.5 text-[11px] text-ofc-text-2 min-w-0">
               <span className={`admin-dot shrink-0 ${COLUNAS.find(x => x.key === p.status)!.dot}`} />
               <span className="truncate">{p.titulo}</span>
             </div>
@@ -416,20 +417,20 @@ function Cartao({ m, dragging, onDragStart, onDragEnd, onOpen, onConcluir }: {
   const atrasado = m.data_alvo && m.status !== 'feito' && m.data_alvo < hoje();
   return (
     <div draggable onDragStart={onDragStart} onDragEnd={onDragEnd} onClick={onOpen}
-      className={`group bg-white rounded-lg px-2.5 py-2 border border-steel-200 cursor-grab active:cursor-grabbing hover:border-brand-300 hover:shadow-sm transition ${dragging ? 'opacity-40' : ''}`}>
+      className={`group bg-ofc-surface rounded-lg px-2.5 py-2 border border-ofc-line cursor-grab active:cursor-grabbing hover:border-ofc-primary/40 hover:shadow-sm transition ${dragging ? 'opacity-40' : ''}`}>
       <div className="flex items-start gap-2">
         {m.status !== 'feito' ? (
           <button onClick={e => { e.stopPropagation(); onConcluir(); }} title="Marcar como feito"
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border border-steel-300 hover:border-signal-500 hover:bg-signal-50" />
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border border-ofc-line-strong hover:border-ofc-success/30 hover:bg-ofc-success-soft" />
         ) : (
-          <span className="mt-0.5 h-4 w-4 shrink-0 rounded bg-signal-500 text-white text-[10px] grid place-items-center">✓</span>
+          <span className="mt-0.5 h-4 w-4 shrink-0 rounded bg-ofc-success text-white text-[10px] grid place-items-center">✓</span>
         )}
         <div className="flex-1 min-w-0">
-          <div className={`text-sm font-semibold leading-snug ${m.status === 'feito' ? 'text-steel-400 line-through' : 'text-steel-800'}`}>
+          <div className={`text-sm font-semibold leading-snug ${m.status === 'feito' ? 'text-ofc-text-3 line-through' : 'text-ofc-text'}`}>
             {m.titulo}
           </div>
           {m.descricao && m.status !== 'feito' && (
-            <div className="text-[11px] text-steel-500 mt-0.5 line-clamp-2">{m.descricao}</div>
+            <div className="text-[11px] text-ofc-text-3 mt-0.5 line-clamp-2">{m.descricao}</div>
           )}
           <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
             {m.status !== 'feito' && (
@@ -438,12 +439,12 @@ function Cartao({ m, dragging, onDragStart, onDragEnd, onOpen, onConcluir }: {
               </span>
             )}
             {m.data_alvo && m.status !== 'feito' && (
-              <span className={`text-[10px] admin-num font-semibold ${atrasado ? 'text-alert-600' : 'text-steel-500'}`}>
-                {atrasado ? '⚠ ' : '📅 '}{fmtData(m.data_alvo)}
+              <span className={`text-[10px] admin-num font-semibold ${atrasado ? 'text-ofc-danger' : 'text-ofc-text-3'}`}>
+                {atrasado ? 'Atrasado · ' : ''}{fmtData(m.data_alvo)}
               </span>
             )}
             {m.status === 'feito' && m.feito_em && (
-              <span className="text-[10px] admin-num text-steel-400">feito {fmtData(m.feito_em)}</span>
+              <span className="text-[10px] admin-num text-ofc-text-3">feito {fmtData(m.feito_em)}</span>
             )}
           </div>
         </div>
@@ -499,37 +500,37 @@ function MelhoriaModal({ item, statusInicial, quadroInicial, quadros, onClose, o
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 grid place-items-center p-4" onClick={() => !saving && onClose()}>
-      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-auto" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 grid place-items-center p-4" onClick={() => !saving && onClose()}>
+      <div className="bg-ofc-surface rounded-ofc-card max-w-lg w-full max-h-[90vh] overflow-auto" onClick={e => e.stopPropagation()}>
         <form onSubmit={salvar} className="p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="admin-h2">{isNew ? 'Nova melhoria' : 'Editar melhoria'}</h2>
-            <button type="button" onClick={onClose} className="text-steel-500 hover:text-steel-800 text-2xl leading-none">×</button>
+            <button type="button" onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-2xl leading-none">×</button>
           </div>
 
           <input value={f.titulo} onChange={e => setF({ ...f, titulo: e.target.value })} autoFocus
             placeholder="O que precisa melhorar?"
-            className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm font-semibold" />
+            className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm font-semibold" />
           <textarea value={f.descricao} onChange={e => setF({ ...f, descricao: e.target.value })} rows={5}
             placeholder="Detalhes, onde apareceu, ideia de solução… (opcional)"
-            className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm resize-y" />
+            className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm resize-y" />
 
           <div className="grid grid-cols-2 gap-3">
             <Campo label="Quadro">
               <select value={f.quadro_id} onChange={e => setF({ ...f, quadro_id: e.target.value })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm bg-white">
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm bg-ofc-surface">
                 {quadros.map(q => <option key={q.id} value={q.id}>{q.emoji} {q.nome}</option>)}
               </select>
             </Campo>
             <Campo label="Coluna">
               <select value={f.status} onChange={e => setF({ ...f, status: e.target.value as Status })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm bg-white">
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm bg-ofc-surface">
                 {COLUNAS.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
               </select>
             </Campo>
             <Campo label="Prioridade">
               <select value={f.prioridade} onChange={e => setF({ ...f, prioridade: e.target.value as Prioridade })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm bg-white">
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm bg-ofc-surface">
                 <option value="alta">Alta</option>
                 <option value="media">Média</option>
                 <option value="baixa">Baixa</option>
@@ -537,23 +538,23 @@ function MelhoriaModal({ item, statusInicial, quadroInicial, quadros, onClose, o
             </Campo>
             <Campo label="Para quando">
               <input type="date" value={f.data_alvo} onChange={e => setF({ ...f, data_alvo: e.target.value })}
-                className="w-full px-3 py-2 border border-steel-200 rounded-lg text-sm" />
+                className="w-full px-3 py-2 border border-ofc-line rounded-lg text-sm" />
             </Campo>
           </div>
 
-          {err && <p className="text-sm text-alert-700 bg-alert-50 border border-alert-200 rounded-lg px-3 py-2">{err}</p>}
+          {err && <p className="text-sm text-ofc-danger bg-ofc-danger-soft border border-ofc-danger/30 rounded-lg px-3 py-2">{err}</p>}
 
           <div className="flex items-center justify-between gap-3 pt-2">
             {!isNew && (
               <button type="button" onClick={excluir} disabled={saving}
-                className="text-sm font-semibold text-alert-600 hover:text-alert-700 disabled:opacity-50">
+                className="text-sm font-semibold text-ofc-danger hover:text-ofc-danger disabled:opacity-50">
                 {confirmDel ? 'Confirmar exclusão' : 'Excluir'}
               </button>
             )}
             <div className="ml-auto flex gap-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-semibold text-steel-700 hover:bg-steel-100">Cancelar</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-ofc text-sm font-semibold text-ofc-text-2 hover:bg-ofc-muted">Cancelar</button>
               <button type="submit" disabled={saving}
-                className="px-5 py-2 rounded-xl text-sm font-bold bg-brand-500 hover:bg-brand-600 text-white disabled:opacity-50">
+                className="px-5 py-2 rounded-ofc text-sm font-bold bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary disabled:opacity-50">
                 {saving ? 'Salvando…' : isNew ? 'Adicionar' : 'Salvar'}
               </button>
             </div>
@@ -603,26 +604,26 @@ function QuadroModal({ quadro, cartoes, onClose, onSaved, onDeleted }: {
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 grid place-items-center p-4" onClick={() => !saving && onClose()}>
-      <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-auto" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 grid place-items-center p-4" onClick={() => !saving && onClose()}>
+      <div className="bg-ofc-surface rounded-ofc-card max-w-md w-full max-h-[90vh] overflow-auto" onClick={e => e.stopPropagation()}>
         <form onSubmit={salvar} className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="admin-h2">{isNew ? 'Novo quadro' : 'Editar quadro'}</h2>
-            <button type="button" onClick={onClose} className="text-steel-500 hover:text-steel-800 text-2xl leading-none">×</button>
+            <button type="button" onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-2xl leading-none">×</button>
           </div>
 
           <div className="flex items-center gap-2">
             <span className={`h-10 w-10 rounded-lg grid place-items-center text-xl shrink-0 ${cor(corSel).fundo}`}>{emoji}</span>
             <input value={nome} onChange={e => setNome(e.target.value)} autoFocus
               placeholder="Ex.: App do cliente, Financeiro, Lançamento dezembro…"
-              className="flex-1 min-w-0 px-3 py-2 border border-steel-200 rounded-lg text-sm font-semibold" />
+              className="flex-1 min-w-0 px-3 py-2 border border-ofc-line rounded-lg text-sm font-semibold" />
           </div>
 
           <Grupo label="Ícone">
             <div className="flex flex-wrap gap-1">
               {EMOJIS.map(e => (
                 <button type="button" key={e} onClick={() => setEmoji(e)}
-                  className={`h-9 w-9 rounded-lg text-lg grid place-items-center ${emoji === e ? 'bg-steel-900/10 ring-2 ring-steel-400' : 'hover:bg-steel-100'}`}>{e}</button>
+                  className={`h-9 w-9 rounded-lg text-lg grid place-items-center ${emoji === e ? 'bg-ofc-navy/10 ring-2 ring-ofc-navy' : 'hover:bg-ofc-muted'}`}>{e}</button>
               ))}
             </div>
           </Grupo>
@@ -636,9 +637,9 @@ function QuadroModal({ quadro, cartoes, onClose, onSaved, onDeleted }: {
             </div>
           </Grupo>
 
-          {err && <p className="text-sm text-alert-700 bg-alert-50 border border-alert-200 rounded-lg px-3 py-2">{err}</p>}
+          {err && <p className="text-sm text-ofc-danger bg-ofc-danger-soft border border-ofc-danger/30 rounded-lg px-3 py-2">{err}</p>}
           {confirmDel && (
-            <p className="text-sm text-alert-700 bg-alert-50 border border-alert-200 rounded-lg px-3 py-2">
+            <p className="text-sm text-ofc-danger bg-ofc-danger-soft border border-ofc-danger/30 rounded-lg px-3 py-2">
               {cartoes > 0
                 ? <>Isso apaga o quadro <b>e os {cartoes} cartões</b> dele, sem como desfazer. Para guardar algum, mova antes para outro quadro.</>
                 : <>Apagar o quadro vazio? Não tem como desfazer.</>}
@@ -648,14 +649,14 @@ function QuadroModal({ quadro, cartoes, onClose, onSaved, onDeleted }: {
           <div className="flex items-center justify-between gap-3 pt-1">
             {!isNew && (
               <button type="button" onClick={excluir} disabled={saving}
-                className="text-sm font-semibold text-alert-600 hover:text-alert-700 disabled:opacity-50">
+                className="text-sm font-semibold text-ofc-danger hover:text-ofc-danger disabled:opacity-50">
                 {confirmDel ? 'Confirmar exclusão' : 'Excluir quadro'}
               </button>
             )}
             <div className="ml-auto flex gap-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-semibold text-steel-700 hover:bg-steel-100">Cancelar</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-ofc text-sm font-semibold text-ofc-text-2 hover:bg-ofc-muted">Cancelar</button>
               <button type="submit" disabled={saving}
-                className="px-5 py-2 rounded-xl text-sm font-bold bg-brand-500 hover:bg-brand-600 text-white disabled:opacity-50">
+                className="px-5 py-2 rounded-ofc text-sm font-bold bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary disabled:opacity-50">
                 {saving ? 'Salvando…' : isNew ? 'Criar quadro' : 'Salvar'}
               </button>
             </div>

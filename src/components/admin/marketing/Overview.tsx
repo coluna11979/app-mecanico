@@ -1,3 +1,4 @@
+import { Megaphone as LcMegaphone } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Card, Empty, Kpi, brl, pct } from './ui';
@@ -21,11 +22,11 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 const STAGES = [
-  { key: 'clicks',    label: 'Cliques nos links', emoji: '👆', color: 'bg-steel-400' },
-  { key: 'leads',     label: 'Leads',             emoji: '🎯', color: 'bg-pending-500' },
-  { key: 'signups',   label: 'Cadastros',         emoji: '📝', color: 'bg-blue-500' },
-  { key: 'approved',  label: 'Aprovados',         emoji: '✅', color: 'bg-brand-500' },
-  { key: 'activated', label: '1º serviço feito',  emoji: '🔧', color: 'bg-signal-500' },
+  { key: 'clicks',    label: 'Cliques nos links', color: 'bg-ofc-navy' },
+  { key: 'leads',     label: 'Leads',             color: 'bg-ofc-navy' },
+  { key: 'signups',   label: 'Cadastros',         color: 'bg-ofc-navy' },
+  { key: 'approved',  label: 'Aprovados',         color: 'bg-ofc-navy' },
+  { key: 'activated', label: '1º serviço feito',  color: 'bg-ofc-success' },
 ] as const;
 
 export default function Overview({ days }: { days: number }) {
@@ -69,8 +70,8 @@ export default function Overview({ days }: { days: number }) {
     .filter(r => r.clicks + r.leads + r.signups > 0 || r.campaign_id)
     .sort((a, b) => b.signups - a.signups || b.leads - a.leads || b.clicks - a.clicks), [rows]);
 
-  if (loading) return <div className="bg-white border border-steel-200 rounded-2xl p-10 text-center text-steel-500 text-sm">Carregando…</div>;
-  if (error) return <div className="bg-alert-500/10 text-alert-700 rounded-2xl p-4 text-sm">Erro ao carregar: {error}</div>;
+  if (loading) return <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>;
+  if (error) return <div className="bg-ofc-danger/10 text-ofc-danger rounded-ofc-card p-4 text-sm">Erro ao carregar: {error}</div>;
 
   const paidSignups = rows.filter(r => r.cost > 0).reduce((s, r) => s + r.signups, 0);
   const cac = totals.cost > 0 && paidSignups > 0 ? totals.cost / paidSignups : null;
@@ -96,19 +97,19 @@ export default function Overview({ days }: { days: number }) {
               return (
                 <div key={s.key}>
                   <div className="flex items-center justify-between text-xs mb-1 gap-2">
-                    <span className="font-semibold text-steel-700">{s.emoji} {s.label}</span>
-                    <span className="text-steel-500 whitespace-nowrap">
-                      <b className="text-steel-800">{n}</b>
-                      {prev !== null && prev > 0 && <span className="ml-1.5 text-steel-400">({pct(n, prev)})</span>}
+                    <span className="font-semibold text-ofc-text-2">{s.label}</span>
+                    <span className="text-ofc-text-3 whitespace-nowrap">
+                      <b className="text-ofc-text">{n}</b>
+                      {prev !== null && prev > 0 && <span className="ml-1.5 text-ofc-text-3">({pct(n, prev)})</span>}
                     </span>
                   </div>
-                  <div className="h-6 bg-steel-100 rounded-lg overflow-hidden">
+                  <div className="h-6 bg-ofc-muted rounded-lg overflow-hidden">
                     <div className={`h-full ${s.color} rounded-lg`} style={{ width: `${Math.max((n / funnelMax) * 100, n ? 3 : 0)}%` }} />
                   </div>
                 </div>
               );
             })}
-            <p className="text-[11px] text-steel-400 pt-1">
+            <p className="text-[11px] text-ofc-text-3 pt-1">
               Cadastros contam todo mundo que se cadastrou no período, com ou sem campanha. {coupons > 0 && `${coupons} usaram cupom.`}
             </p>
           </div>
@@ -121,11 +122,11 @@ export default function Overview({ days }: { days: number }) {
 
       <Card title="Desempenho por origem" subtitle="Campanhas suas + origens automáticas (UTM, indicação, direto)">
         {table.length === 0 ? (
-          <Empty emoji="📭" title="Nada no período" text="Crie uma campanha e divulgue o link para começar a medir." />
+          <Empty title="Nada no período" text="Crie uma campanha e divulgue o link para começar a medir." />
         ) : (
           <div className="overflow-x-auto -mx-4 sm:mx-0">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="text-xs uppercase tracking-wider text-steel-500 border-b border-steel-200">
+              <thead className="text-xs uppercase tracking-wider text-ofc-text-3 border-b border-ofc-line">
                 <tr>
                   <th className="text-left py-2 px-3">Origem</th>
                   <th className="text-right py-2 px-2">Cliques</th>
@@ -138,17 +139,17 @@ export default function Overview({ days }: { days: number }) {
               </thead>
               <tbody>
                 {table.map(r => (
-                  <tr key={r.campaign_id ?? `src:${r.source}`} className="border-b border-steel-100">
-                    <td className="py-2.5 px-3 font-semibold text-steel-800">
-                      {r.campaign_id ? <span className="text-brand-600 mr-1">📣</span> : null}
+                  <tr key={r.campaign_id ?? `src:${r.source}`} className="border-b border-ofc-line">
+                    <td className="py-2.5 px-3 font-semibold text-ofc-text">
+                      {r.campaign_id ? <LcMegaphone className="inline w-3.5 h-3.5 mr-1 text-ofc-text-3" aria-hidden /> : null}
                       {r.campaign_id ? r.source : (SOURCE_LABEL[r.source] ?? r.source)}
                     </td>
-                    <td className="py-2.5 px-2 text-right text-steel-600">{r.campaign_id ? r.clicks : '—'}</td>
-                    <td className="py-2.5 px-2 text-right text-steel-600">{r.leads}</td>
-                    <td className="py-2.5 px-2 text-right font-semibold text-steel-900">{r.signups}</td>
-                    <td className="py-2.5 px-2 text-right text-steel-600">{r.approved}</td>
-                    <td className="py-2.5 px-2 text-right text-signal-700 font-semibold">{r.activated}</td>
-                    <td className="py-2.5 px-3 text-right text-steel-600">
+                    <td className="py-2.5 px-2 text-right text-ofc-text-2">{r.campaign_id ? r.clicks : '—'}</td>
+                    <td className="py-2.5 px-2 text-right text-ofc-text-2">{r.leads}</td>
+                    <td className="py-2.5 px-2 text-right font-semibold text-ofc-text">{r.signups}</td>
+                    <td className="py-2.5 px-2 text-right text-ofc-text-2">{r.approved}</td>
+                    <td className="py-2.5 px-2 text-right text-ofc-success font-semibold">{r.activated}</td>
+                    <td className="py-2.5 px-3 text-right text-ofc-text-2">
                       {r.cost > 0 ? (r.signups > 0 ? brl(r.cost / r.signups) : `${brl(r.cost)} s/ cadastro`) : '—'}
                     </td>
                   </tr>
@@ -163,7 +164,7 @@ export default function Overview({ days }: { days: number }) {
 }
 
 function DailyChart({ data }: { data: DayRow[] }) {
-  if (!data.length) return <p className="text-sm text-steel-500">Sem dados.</p>;
+  if (!data.length) return <p className="text-sm text-ofc-text-3">Sem dados.</p>;
   const max = Math.max(1, ...data.map(d => Math.max(d.clicks, d.leads, d.signups)));
   const series = [
     { key: 'clicks' as const,  label: 'Cliques',   color: '#9AA6B6' },
@@ -186,14 +187,14 @@ function DailyChart({ data }: { data: DayRow[] }) {
             strokeLinejoin="round" points={data.map((d, i) => `${x(i)},${y(d[s.key])}`).join(' ')} />
         ))}
       </svg>
-      <div className="flex justify-between text-[10px] text-steel-400 mt-1">
+      <div className="flex justify-between text-[10px] text-ofc-text-3 mt-1">
         <span>{fmt(data[0].day)}</span><span>máx. {max}/dia</span><span>{fmt(data[data.length - 1].day)}</span>
       </div>
-      <div className="flex gap-4 mt-2 text-xs text-steel-600 flex-wrap">
+      <div className="flex gap-4 mt-2 text-xs text-ofc-text-2 flex-wrap">
         {series.map(s => (
           <span key={s.key} className="inline-flex items-center gap-1.5">
             <span className="h-2 w-4 rounded-full" style={{ background: s.color }} />{s.label}
-            <b className="text-steel-800">{data.reduce((t, d) => t + d[s.key], 0)}</b>
+            <b className="text-ofc-text">{data.reduce((t, d) => t + d[s.key], 0)}</b>
           </span>
         ))}
       </div>

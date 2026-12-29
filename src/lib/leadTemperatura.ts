@@ -22,10 +22,10 @@ export function calcTemperatura(l: Lead): Temperatura {
   return 'frio';
 }
 
-export const TEMPERATURA_META: Record<Temperatura, { emoji: string; label: string; badgeCls: string; dotCls: string }> = {
-  quente:     { emoji: '🔥', label: 'Quente',     badgeCls: 'bg-alert-50 text-alert-700 border-alert-200',       dotCls: 'bg-alert-500' },
-  morno:      { emoji: '🌤️', label: 'Morno',      badgeCls: 'bg-pending-500/10 text-pending-700 border-pending-300', dotCls: 'bg-pending-500' },
-  frio:       { emoji: '❄️', label: 'Frio',       badgeCls: 'bg-blue-50 text-blue-700 border-blue-200',         dotCls: 'bg-blue-400' },
-  convertido: { emoji: '✅', label: 'Convertido', badgeCls: 'bg-signal-500/10 text-signal-700 border-signal-300', dotCls: 'bg-signal-500' },
-  perdido:    { emoji: '🚫', label: 'Perdido',    badgeCls: 'bg-steel-100 text-steel-600 border-steel-200',     dotCls: 'bg-steel-400' },
+export const TEMPERATURA_META: Record<Temperatura, { label: string; badgeCls: string; dotCls: string }> = {
+  quente:     { label: 'Quente',     badgeCls: 'bg-ofc-danger-soft text-ofc-danger border-ofc-danger/30',       dotCls: 'bg-ofc-danger' },
+  morno:      { label: 'Morno',      badgeCls: 'bg-ofc-warning/10 text-ofc-warning border-ofc-warning/30', dotCls: 'bg-ofc-warning' },
+  frio:       { label: 'Frio',       badgeCls: 'bg-ofc-muted text-ofc-text-2 border-ofc-line',         dotCls: 'bg-ofc-navy' },
+  convertido: { label: 'Convertido', badgeCls: 'bg-ofc-success/10 text-ofc-success border-ofc-success/30', dotCls: 'bg-ofc-success' },
+  perdido:    { label: 'Perdido',    badgeCls: 'bg-ofc-muted text-ofc-text-2 border-ofc-line',     dotCls: 'bg-ofc-line-strong' },
 };

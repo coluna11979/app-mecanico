@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui';
 import { useEffect, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -41,27 +42,28 @@ export default function CrescimentoFunis() {
   return (
     <AdminLayout>
       <div className="mb-4">
-        <h1 className="admin-h1">Crescimento</h1>
-        <p className="text-steel-500 text-sm mt-0.5">Radar, metas e funis — a central de comando pra captar e conectar.</p>
+        <PageHeader title="Crescimento"
+          subtitle="Radar, metas e funis para captar e conectar." />
       </div>
+
       <CrescimentoTabs />
 
       {loading ? (
-        <div className="admin-card p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="admin-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : err ? (
-        <div className="bg-alert-50 border border-alert-200 rounded-xl p-4 text-sm text-alert-700">{err}</div>
+        <div className="bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc p-4 text-sm text-ofc-danger">{err}</div>
       ) : (
         <>
           <div className="mb-3">
             <h2 className="admin-h2">Funil completo até ativação</h2>
-            <p className="text-xs text-steel-500 mt-0.5">
+            <p className="text-xs text-ofc-text-3 mt-0.5">
               Lead → Cadastro → Aprovado → <b>Ativado</b> (primeira atividade real). "Perdeu" na última etapa é o pior tipo — gastou aquisição e aprovação, mas nunca gerou retorno.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <FunilCard title="🔧 Mecânicos" data={mec} />
-            <FunilCard title="🏭 Oficinas"  data={ofi} />
+            <FunilCard title="Mecânicos" data={mec} />
+            <FunilCard title="Oficinas"  data={ofi} />
           </div>
 
           <div className="admin-card p-4 mt-4">
@@ -77,7 +79,7 @@ export default function CrescimentoFunis() {
 interface Etapa { key: string; label: string; value: number; }
 
 function FunilCard({ title, data }: { title: string; data: Funil | null }) {
-  if (!data) return <div className="admin-card p-10 text-center text-steel-400 italic">Sem dados</div>;
+  if (!data) return <div className="admin-card p-10 text-center text-ofc-text-3 italic">Sem dados</div>;
 
   // Monta a cadeia completa (lead → cadastro → aprovado → ativado)
   const etapas: Etapa[] = [
@@ -90,7 +92,7 @@ function FunilCard({ title, data }: { title: string; data: Funil | null }) {
   if (data.leads_total === 0) etapas[0].value = data.profiles_total;
 
   const max = Math.max(1, ...etapas.map(e => e.value));
-  const colors = ['bg-steel-400', 'bg-brand-500', 'bg-pending-500', 'bg-signal-500'];
+  const colors = ['bg-ofc-line-strong', 'bg-ofc-primary', 'bg-ofc-warning', 'bg-ofc-success'];
 
   return (
     <div className="admin-card p-4">
@@ -102,17 +104,17 @@ function FunilCard({ title, data }: { title: string; data: Funil | null }) {
           return (
             <div key={e.key}>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-semibold text-steel-700">{e.label}</span>
-                <span className="text-steel-500">
-                  <b className="admin-num text-steel-900">{e.value}</b>
+                <span className="font-semibold text-ofc-text-2">{e.label}</span>
+                <span className="text-ofc-text-3">
+                  <b className="admin-num text-ofc-text">{e.value}</b>
                   {taxaPrev !== null && (
-                    <span className={`ml-2 admin-num font-bold ${taxaPrev >= 50 ? 'text-signal-700' : taxaPrev >= 25 ? 'text-pending-700' : 'text-alert-700'}`}>
+                    <span className={`ml-2 admin-num font-bold ${taxaPrev >= 50 ? 'text-ofc-success' : taxaPrev >= 25 ? 'text-ofc-warning' : 'text-ofc-danger'}`}>
                       {taxaPrev.toFixed(0)}%
                     </span>
                   )}
                 </span>
               </div>
-              <div className="h-6 bg-steel-100 rounded-md overflow-hidden">
+              <div className="h-6 bg-ofc-muted rounded-md overflow-hidden">
                 <div className={`h-full ${colors[i]} rounded-md flex items-center justify-end px-2 text-white text-[10px] font-bold transition-all`}
                      style={{ width: `${Math.max(pct, 2)}%` }}>
                   {pct > 15 ? `${pct.toFixed(0)}%` : ''}
@@ -124,7 +126,7 @@ function FunilCard({ title, data }: { title: string; data: Funil | null }) {
       </div>
 
       {/* Taxas-chave */}
-      <div className="mt-3 pt-3 border-t border-steel-100 grid grid-cols-2 gap-2 text-xs">
+      <div className="mt-3 pt-3 border-t border-ofc-line grid grid-cols-2 gap-2 text-xs">
         <TaxaKey label="Lead → Cadastro"  pct={pct(data.profiles_total, Math.max(data.leads_total, 1))} />
         <TaxaKey label="Cadastro → Aprovado" pct={pct(data.aprovados, data.profiles_total)} />
         <TaxaKey label="Aprovado → Ativado"  pct={pct(data.com_atividade, data.aprovados)} />
@@ -133,8 +135,8 @@ function FunilCard({ title, data }: { title: string; data: Funil | null }) {
 
       {/* Alerta de ativação baixa */}
       {data.aprovados > 0 && pct(data.com_atividade, data.aprovados) < 50 && (
-        <div className="mt-3 bg-alert-50 border border-alert-200 rounded-lg p-2.5 text-xs text-alert-700">
-          <b>⚠️ Ativação baixa:</b> dos {data.aprovados} aprovados, só {data.com_atividade} ({pct(data.com_atividade, data.aprovados).toFixed(0)}%) teve atividade. Investigar: onboarding? primeiro job?
+        <div className="mt-3 bg-ofc-danger-soft border border-ofc-danger/30 rounded-lg p-2.5 text-xs text-ofc-danger">
+          <b>Ativação baixa:</b> dos {data.aprovados} aprovados, só {data.com_atividade} ({pct(data.com_atividade, data.aprovados).toFixed(0)}%) teve atividade. Investigar: onboarding? primeiro job?
         </div>
       )}
     </div>
@@ -142,10 +144,10 @@ function FunilCard({ title, data }: { title: string; data: Funil | null }) {
 }
 
 function TaxaKey({ label, pct, highlight }: { label: string; pct: number; highlight?: boolean }) {
-  const cls = pct >= 50 ? 'text-signal-700' : pct >= 25 ? 'text-pending-700' : 'text-alert-700';
+  const cls = pct >= 50 ? 'text-ofc-success' : pct >= 25 ? 'text-ofc-warning' : 'text-ofc-danger';
   return (
-    <div className={highlight ? 'col-span-2 bg-steel-50 border border-steel-200 rounded p-2' : ''}>
-      <div className="text-[10px] uppercase tracking-wider text-steel-500 font-semibold">{label}</div>
+    <div className={highlight ? 'col-span-2 bg-ofc-muted/60 border border-ofc-line rounded p-2' : ''}>
+      <div className="text-[10px] uppercase tracking-wider text-ofc-text-3 font-semibold">{label}</div>
       <div className={`admin-num text-lg font-bold ${cls}`}>{pct.toFixed(0)}%</div>
     </div>
   );
@@ -163,11 +165,11 @@ function ComparativoTable({ mec, ofi }: { mec: Funil | null; ofi: Funil | null }
   ];
   return (
     <table className="w-full text-sm">
-      <thead className="text-xs uppercase tracking-wider text-steel-500 border-b border-steel-200">
+      <thead className="text-xs uppercase tracking-wider text-ofc-text-3 border-b border-ofc-line">
         <tr>
           <th className="text-left py-2">Métrica</th>
-          <th className="text-right py-2 px-3">🔧 Mecânicos</th>
-          <th className="text-right py-2 px-3">🏭 Oficinas</th>
+          <th className="text-right py-2 px-3">Mecânicos</th>
+          <th className="text-right py-2 px-3">Oficinas</th>
           <th className="text-right py-2 px-3">Vencedor</th>
         </tr>
       </thead>
@@ -175,16 +177,16 @@ function ComparativoTable({ mec, ofi }: { mec: Funil | null; ofi: Funil | null }
         {rows.map(r => {
           const winner = r.m > r.o ? 'mec' : r.o > r.m ? 'ofi' : 'tie';
           return (
-            <tr key={r.k} className="border-b border-steel-100">
-              <td className="py-2 font-medium text-steel-700">{r.k}</td>
-              <td className={`py-2 px-3 text-right admin-num ${winner === 'mec' ? 'font-bold text-signal-700' : 'text-steel-600'}`}>
+            <tr key={r.k} className="border-b border-ofc-line">
+              <td className="py-2 font-medium text-ofc-text-2">{r.k}</td>
+              <td className={`py-2 px-3 text-right admin-num ${winner === 'mec' ? 'font-bold text-ofc-success' : 'text-ofc-text-2'}`}>
                 {r.isPct ? `${r.m.toFixed(0)}%` : r.m.toLocaleString('pt-BR')}
               </td>
-              <td className={`py-2 px-3 text-right admin-num ${winner === 'ofi' ? 'font-bold text-signal-700' : 'text-steel-600'}`}>
+              <td className={`py-2 px-3 text-right admin-num ${winner === 'ofi' ? 'font-bold text-ofc-success' : 'text-ofc-text-2'}`}>
                 {r.isPct ? `${r.o.toFixed(0)}%` : r.o.toLocaleString('pt-BR')}
               </td>
               <td className="py-2 px-3 text-right text-xs">
-                {winner === 'mec' ? '🔧' : winner === 'ofi' ? '🏭' : '—'}
+                {winner === 'mec' ? 'Mecânicos' : winner === 'ofi' ? 'Oficinas' : '—'}
               </td>
             </tr>
           );

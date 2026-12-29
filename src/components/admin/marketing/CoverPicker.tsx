@@ -45,7 +45,7 @@ export default function CoverPicker({ articleId, initialQuery, onPicked }: {
   async function pickIllustration(i: { id: string; url: string; uses: number }) {
     await supabase.from('brand_illustrations').update({ uses: (i.uses ?? 0) + 1 }).eq('id', i.id);
     onPicked({ url: i.url, credit: '', query: '' });
-    toast.success('Capa trocada ✓');
+    toast.success('Capa trocada');
   }
 
   async function search() {
@@ -61,30 +61,30 @@ export default function CoverPicker({ articleId, initialQuery, onPicked }: {
     try {
       const out = await call<{ url: string; credit: string }>({ action: 'pick', pixabay_id: r.id, article_id: articleId, query: q.trim() });
       onPicked({ ...out, query: q.trim() });
-      toast.success('Capa trocada ✓');
+      toast.success('Capa trocada');
     } catch (err) { toast.error((err as Error).message); }
     setPicking(null);
   }
 
   return (
-    <div className="border border-steel-200 rounded-xl p-3 space-y-3">
-      <div className="flex gap-1 bg-steel-100 rounded-lg p-1">
-        {([['ilustracoes', `🎨 Ilustrações da marca${library ? ` (${library.length})` : ''}`], ['fotos', '📷 Fotos (Pixabay)']] as const).map(([v, l]) => (
+    <div className="border border-ofc-line rounded-ofc p-3 space-y-3">
+      <div className="flex gap-1 bg-ofc-muted rounded-lg p-1">
+        {([['ilustracoes', `Ilustrações da marca${library ? ` (${library.length})` : ''}`], ['fotos', 'Fotos (Pixabay)']] as const).map(([v, l]) => (
           <button key={v} type="button" onClick={() => setSource(v)}
-            className={`flex-1 min-h-[36px] rounded-md text-sm font-semibold ${source === v ? 'bg-white shadow text-steel-900' : 'text-steel-500'}`}>{l}</button>
+            className={`flex-1 min-h-[36px] rounded-md text-sm font-semibold ${source === v ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3'}`}>{l}</button>
         ))}
       </div>
 
       {source === 'ilustracoes' && (
         !library?.length ? (
-          <p className="text-sm text-steel-500">Ainda não há ilustrações. Crie no ChatGPT e suba em Marketing → Ilustrações.</p>
+          <p className="text-sm text-ofc-text-3">Ainda não há ilustrações. Crie no ChatGPT e suba em Marketing → Ilustrações.</p>
         ) : (
           <>
             <input className="input text-sm" value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filtrar por tema (ex: agenda, orçamento, renda)" />
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-80 overflow-auto">
               {library.filter(i => !filter.trim() || `${i.title} ${i.tags.join(' ')}`.toLowerCase().includes(filter.trim().toLowerCase())).map(i => (
                 <button key={i.id} type="button" onClick={() => void pickIllustration(i)} title={i.title}
-                  className="relative aspect-[3/2] rounded-lg overflow-hidden bg-steel-100 ring-2 ring-transparent hover:ring-brand-500">
+                  className="relative aspect-[3/2] rounded-lg overflow-hidden bg-ofc-muted ring-2 ring-transparent hover:ring-ofc-primary">
                   <img src={i.url} alt={i.title} className="w-full h-full object-cover" loading="lazy" />
                   <span className="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[10px] px-1.5 py-0.5 truncate">{i.title}</span>
                 </button>
@@ -102,13 +102,13 @@ export default function CoverPicker({ articleId, initialQuery, onPicked }: {
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void search(); } }} />
         <button type="button" onClick={() => void search()} className="btn-secondary shrink-0 min-h-[44px]" disabled={loading}>{loading ? '…' : 'Buscar fotos'}</button>
       </div>
-      <p className="text-xs text-steel-500">Dica: em inglês aparecem mais fotos (mechanic, car repair, garage, workshop…). Fotos do Pixabay, gratuitas para uso comercial.</p>
-      {results && results.length === 0 && <p className="text-sm text-steel-500">Nenhuma foto para essa busca. Tente outras palavras.</p>}
+      <p className="text-xs text-ofc-text-3">Dica: em inglês aparecem mais fotos (mechanic, car repair, garage, workshop…). Fotos do Pixabay, gratuitas para uso comercial.</p>
+      {results && results.length === 0 && <p className="text-sm text-ofc-text-3">Nenhuma foto para essa busca. Tente outras palavras.</p>}
       {results && results.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {results.map(r => (
             <button key={r.id} type="button" onClick={() => pick(r)} disabled={picking !== null}
-              className="relative aspect-[16/10] rounded-lg overflow-hidden bg-steel-100 ring-2 ring-transparent hover:ring-brand-500 disabled:opacity-60" title={r.tags}>
+              className="relative aspect-[16/10] rounded-lg overflow-hidden bg-ofc-muted ring-2 ring-transparent hover:ring-ofc-primary disabled:opacity-60" title={r.tags}>
               <img src={r.thumb} alt={r.tags} className="w-full h-full object-cover" loading="lazy" />
               {picking === r.id && <span className="absolute inset-0 grid place-items-center bg-black/50 text-white text-sm font-semibold">Salvando…</span>}
             </button>

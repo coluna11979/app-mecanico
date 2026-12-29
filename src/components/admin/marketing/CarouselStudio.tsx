@@ -39,13 +39,13 @@ export default function CarouselStudio() {
     setZipping(true);
     try {
       download(`carrossel-${carousel.id}-${theme}.zip`, await buildCarouselZip(carousel, theme));
-      toast.success('Carrossel baixado ✓');
+      toast.success('Carrossel baixado');
     } catch (e) { toast.error((e as Error).message); }
     setZipping(false);
   }
 
   async function copyCaption() {
-    try { await navigator.clipboard.writeText(carousel.caption); toast.success('Legenda copiada ✓'); }
+    try { await navigator.clipboard.writeText(carousel.caption); toast.success('Legenda copiada'); }
     catch { toast.error('Não deu pra copiar. Selecione o texto e copie.'); }
   }
 
@@ -54,10 +54,10 @@ export default function CarouselStudio() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div>
           <div className="label">Para quem</div>
-          <div className="inline-flex bg-steel-100 rounded-xl p-1 w-full">
-            {([['oficina', '🏭 Oficinas'], ['mecanico', '🔧 Mecânicos']] as const).map(([a, l]) => (
+          <div className="inline-flex bg-ofc-muted rounded-ofc p-1 w-full">
+            {([['oficina', 'Oficinas'], ['mecanico', 'Mecânicos']] as const).map(([a, l]) => (
               <button key={a} onClick={() => pickAudience(a)}
-                className={`flex-1 px-3 py-2 min-h-[40px] rounded-lg text-sm font-semibold transition ${audience === a ? 'bg-white shadow text-steel-900' : 'text-steel-500'}`}>
+                className={`flex-1 px-3 py-2 min-h-[40px] rounded-lg text-sm font-semibold transition ${audience === a ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3'}`}>
                 {l}
               </button>
             ))}
@@ -81,12 +81,12 @@ export default function CarouselStudio() {
       <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x">
         {carousel.slides.map((_, i) => (
           <figure key={i} className="shrink-0 w-44 sm:w-52 snap-start">
-            <div className="aspect-[4/5] rounded-xl overflow-hidden bg-steel-100">
+            <div className="aspect-[4/5] rounded-ofc overflow-hidden bg-ofc-muted">
               {srcs[i] && <img src={srcs[i]} alt={`Slide ${i + 1}`} className="w-full h-full object-cover" />}
             </div>
             <figcaption className="flex items-center justify-between mt-1.5 px-0.5">
-              <span className="text-xs text-steel-500">Slide {i + 1}</span>
-              <button className="text-xs font-semibold text-brand-600 hover:underline min-h-[32px]"
+              <span className="text-xs text-ofc-text-3">Slide {i + 1}</span>
+              <button className="text-xs font-semibold text-ofc-info hover:underline min-h-[32px]"
                 onClick={async () => download(`${String(i + 1).padStart(2, '0')}-${carousel.id}.png`, await renderSlidePng(carousel, i, theme))}>
                 Baixar
               </button>
@@ -97,15 +97,15 @@ export default function CarouselStudio() {
 
       <div className="flex gap-2 flex-wrap">
         <button className="btn-primary min-h-[44px]" onClick={zip} disabled={zipping}>
-          {zipping ? 'Gerando…' : `⬇ Baixar carrossel (${carousel.slides.length} slides + legenda)`}
+          {zipping ? 'Gerando…' : `Baixar carrossel (${carousel.slides.length} slides + legenda)`}
         </button>
         <button className="btn-secondary min-h-[44px]" onClick={copyCaption}>Copiar legenda</button>
       </div>
 
-      <div className="border border-steel-200 rounded-2xl p-4">
-        <div className="font-semibold text-steel-900 text-sm mb-2">Legenda</div>
-        <p className="text-sm text-steel-700 whitespace-pre-line">{carousel.caption}</p>
-        <p className="text-xs text-steel-500 mt-2">
+      <div className="border border-ofc-line rounded-ofc-card p-4">
+        <div className="font-semibold text-ofc-text text-sm mb-2">Legenda</div>
+        <p className="text-sm text-ofc-text-2 whitespace-pre-line">{carousel.caption}</p>
+        <p className="text-xs text-ofc-text-3 mt-2">
           Os arquivos saem numerados (01, 02…) na ordem certa: é só subir todos juntos no mLabs ou no Instagram.
         </p>
       </div>

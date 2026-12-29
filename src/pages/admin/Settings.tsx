@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui';
+import { CircleAlert as LcCircleAlert, CreditCard as LcCreditCard, Eye as LcEye, EyeOff as LcEyeOff, FlaskConical as LcFlaskConical, Lock as LcLock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { getAllSettings, setSetting, clearSettingsCache } from '@/lib/settings';
@@ -64,22 +66,22 @@ const FIELDS: FieldDef[] = [
   { key: 'google_places_api_key', label: 'API Key do Google Places',  description: 'Usada na busca ativa de oficinas (admin → Importar do Google). Restrinja a key por domínio no GCP.', type: 'password', section: 'Captação (Google Places)' },
 ];
 
-type Section = { label: string; icon: string; color: string; bg: string };
+type Section = { label: string };
 const SECTIONS: Record<string, Section> = {
-  Geral:                  { label: 'Geral',                icon: '⚙️',  color: 'text-steel-600',  bg: 'bg-steel-100'  },
-  Financeiro:             { label: 'Financeiro',           icon: '💰',  color: 'text-signal-700', bg: 'bg-signal-50'  },
-  'Stripe — Produção':    { label: 'Stripe — Produção',    icon: '💳',  color: 'text-brand-700',  bg: 'bg-brand-50'   },
-  'Stripe — Teste':       { label: 'Stripe — Teste',       icon: '🧪',  color: 'text-pending-700', bg: 'bg-pending-500/10' },
-  Mapas:                  { label: 'Mapas',                icon: '🗺️',  color: 'text-steel-600',  bg: 'bg-steel-100'  },
-  'Email (Resend)':       { label: 'Email (Resend)',       icon: '📧',  color: 'text-pending-700', bg: 'bg-pending-500/10' },
-  'Inteligência Artificial': { label: 'Inteligência Artificial', icon: '🤖', color: 'text-brand-700', bg: 'bg-brand-50' },
-  'WhatsApp (UAZAPI)':    { label: 'WhatsApp (UAZAPI)',    icon: '💬',  color: 'text-signal-700', bg: 'bg-signal-50'  },
-  'Consulta técnica (placas)': { label: 'Consulta técnica (placas)', icon: '🛢️', color: 'text-steel-600', bg: 'bg-steel-100' },
-  'Verificação de cadastro (Infosimples)': { label: 'Verificação de cadastro (Infosimples)', icon: '🛡️', color: 'text-steel-600', bg: 'bg-steel-100' },
-  'Captação (Google Places)': { label: 'Captação (Google Places)', icon: '🎯', color: 'text-brand-700', bg: 'bg-brand-50' },
-  NextPay:                { label: 'NextPay',              icon: '🟠',  color: 'text-brand-700',  bg: 'bg-brand-50'   },
-  Pagamentos:             { label: 'Pagamentos',           icon: '💳',  color: 'text-brand-700',  bg: 'bg-brand-50'   },
-  Carteira:               { label: 'Carteira da oficina',  icon: '👛',  color: 'text-signal-700', bg: 'bg-signal-50'  },
+  Geral:                  { label: 'Geral' },
+  Financeiro:             { label: 'Financeiro' },
+  'Stripe — Produção':    { label: 'Stripe — Produção' },
+  'Stripe — Teste':       { label: 'Stripe — Teste' },
+  Mapas:                  { label: 'Mapas' },
+  'Email (Resend)':       { label: 'Email (Resend)' },
+  'Inteligência Artificial': { label: 'Inteligência Artificial' },
+  'WhatsApp (UAZAPI)':    { label: 'WhatsApp (UAZAPI)' },
+  'Consulta técnica (placas)': { label: 'Consulta técnica (placas)' },
+  'Verificação de cadastro (Infosimples)': { label: 'Verificação de cadastro (Infosimples)' },
+  'Captação (Google Places)': { label: 'Captação (Google Places)' },
+  NextPay:                { label: 'NextPay' },
+  Pagamentos:             { label: 'Pagamentos' },
+  Carteira:               { label: 'Carteira da oficina' },
 };
 
 export default function AdminSettings() {
@@ -129,29 +131,29 @@ export default function AdminSettings() {
 
   return (
     <AdminLayout>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight">Configurações</h1>
-        <p className="text-steel-500 text-sm mt-1">Gerencie chaves e parâmetros do sistema. Nada está hardcoded no código.</p>
+      <div className="mb-4">
+        <PageHeader title="Configurações"
+          subtitle={<>Gerencie chaves e parâmetros do sistema. Nada está hardcoded no código.</>} />
       </div>
 
       <div className="max-w-2xl space-y-5">
 
         {/* ── Toggle de modo Stripe (destaque) ── */}
-        <div className={`rounded-2xl border-2 overflow-hidden ${
-          stripeMode === 'test' ? 'border-pending-400 bg-pending-500/10' : 'border-signal-500 bg-signal-500/10'
+        <div className={`rounded-ofc-card border-2 overflow-hidden ${
+          stripeMode === 'test' ? 'border-ofc-warning/30 bg-ofc-warning/10' : 'border-ofc-success/30 bg-ofc-success/10'
         }`}>
           <div className="px-5 py-4">
             <div className="flex items-start gap-3 mb-3">
-              <span className="text-2xl shrink-0">{stripeMode === 'test' ? '🧪' : '💳'}</span>
+              {stripeMode === 'test' ? <LcFlaskConical className="w-5 h-5 shrink-0" aria-hidden /> : <LcCreditCard className="w-5 h-5 shrink-0" aria-hidden />}
               <div className="flex-1">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">Modo Stripe</div>
-                <div className={`text-xl font-bold ${stripeMode === 'test' ? 'text-pending-700' : 'text-signal-700'}`}>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">Modo Stripe</div>
+                <div className={`text-xl font-bold ${stripeMode === 'test' ? 'text-ofc-warning' : 'text-ofc-success'}`}>
                   {stripeMode === 'test' ? 'MODO TESTE ATIVO' : 'PRODUÇÃO ATIVA'}
                 </div>
-                <p className="text-xs text-steel-600 mt-0.5">
+                <p className="text-xs text-ofc-text-2 mt-0.5">
                   {stripeMode === 'test'
-                    ? '🧪 Cartões de teste e nenhum dinheiro real é movido. Use pra desenvolver/validar.'
-                    : '💰 Cobrança real ativa. Toda transação processa dinheiro de verdade.'}
+                    ? 'Cartões de teste e nenhum dinheiro real é movido. Use pra desenvolver/validar.'
+                    : 'Cobrança real ativa. Toda transação processa dinheiro de verdade.'}
                 </p>
               </div>
             </div>
@@ -159,28 +161,28 @@ export default function AdminSettings() {
               <button
                 onClick={() => setStripeMode('live')}
                 disabled={saving === 'stripe_mode' || stripeMode === 'live'}
-                className={`flex-1 rounded-xl py-2.5 text-sm font-bold transition ${
+                className={`flex-1 rounded-ofc py-2.5 text-sm font-bold transition ${
                   stripeMode === 'live'
-                    ? 'bg-signal-500 text-white shadow'
-                    : 'bg-white border border-steel-200 text-steel-700 hover:bg-steel-50'
+                    ? 'bg-ofc-success text-white shadow'
+                    : 'bg-ofc-surface border border-ofc-line text-ofc-text-2 hover:bg-ofc-muted/60'
                 }`}
               >
-                {stripeMode === 'live' ? '✓ Produção' : 'Mudar pra Produção'}
+                {stripeMode === 'live' ? 'Produção' : 'Mudar pra Produção'}
               </button>
               <button
                 onClick={() => setStripeMode('test')}
                 disabled={saving === 'stripe_mode' || stripeMode === 'test'}
-                className={`flex-1 rounded-xl py-2.5 text-sm font-bold transition ${
+                className={`flex-1 rounded-ofc py-2.5 text-sm font-bold transition ${
                   stripeMode === 'test'
-                    ? 'bg-pending-500 text-white shadow'
-                    : 'bg-white border border-steel-200 text-steel-700 hover:bg-steel-50'
+                    ? 'bg-ofc-warning text-white shadow'
+                    : 'bg-ofc-surface border border-ofc-line text-ofc-text-2 hover:bg-ofc-muted/60'
                 }`}
               >
-                {stripeMode === 'test' ? '✓ Teste' : 'Mudar pra Teste'}
+                {stripeMode === 'test' ? 'Teste' : 'Mudar pra Teste'}
               </button>
             </div>
             {saving === 'stripe_mode' && (
-              <p className="text-xs text-steel-500 text-center mt-2">Atualizando…</p>
+              <p className="text-xs text-ofc-text-3 text-center mt-2">Atualizando…</p>
             )}
           </div>
         </div>
@@ -189,18 +191,17 @@ export default function AdminSettings() {
           const meta = SECTIONS[sec];
           const fields = FIELDS.filter(f => f.section === sec);
           return (
-            <div key={sec} className="bg-white rounded-2xl border border-steel-200 shadow-sm overflow-hidden">
+            <div key={sec} className="bg-ofc-surface rounded-ofc-card border border-ofc-line shadow-sm overflow-hidden">
 
               {/* Cabeçalho */}
-              <div className={`flex items-center gap-2.5 px-5 py-3.5 border-b border-steel-100 ${meta.bg}`}>
-                <span className="text-base leading-none">{meta.icon}</span>
-                <span className={`text-xs font-bold uppercase tracking-widest ${meta.color}`}>{meta.label}</span>
+              <div className={`flex items-center gap-2.5 px-5 py-3.5 border-b border-ofc-line bg-ofc-muted/60`}>
+                <span className={`text-xs font-bold uppercase tracking-widest text-ofc-text-2`}>{meta.label}</span>
               </div>
 
               {/* Alerta Stripe */}
               {sec === 'Stripe' && (
-                <div className="mx-5 mt-4 bg-brand-50 border border-brand-200 rounded-xl px-4 py-2.5 flex gap-3 text-xs text-brand-700">
-                  <span className="shrink-0 text-sm">🔒</span>
+                <div className="mx-5 mt-4 bg-ofc-primary-soft border border-ofc-primary/40 rounded-ofc px-4 py-2.5 flex gap-3 text-xs text-ofc-info">
+                  <LcLock className="w-4 h-4 shrink-0" aria-hidden />
                   <span>
                     Chaves salvas aqui ficam criptografadas no banco.
                     Em produção, prefira{' '}
@@ -214,44 +215,44 @@ export default function AdminSettings() {
 
               {/* Tutorial Resend */}
               {sec === 'Email (Resend)' && (
-                <div className="mx-5 mt-4 bg-pending-500/10 border border-pending-300 rounded-xl px-4 py-3 text-xs text-steel-700 space-y-1.5">
-                  <p className="font-bold text-pending-700 flex items-center gap-1.5">📋 Passo a passo</p>
+                <div className="mx-5 mt-4 bg-ofc-warning/10 border border-ofc-warning/30 rounded-ofc px-4 py-3 text-xs text-ofc-text-2 space-y-1.5">
+                  <p className="font-bold text-ofc-warning flex items-center gap-1.5">Passo a passo</p>
                   <ol className="list-decimal pl-5 space-y-0.5">
-                    <li>Crie conta gratuita em <a href="https://resend.com" target="_blank" rel="noreferrer" className="text-brand-600 font-semibold underline">resend.com</a></li>
-                    <li>Em <a href="https://resend.com/domains" target="_blank" rel="noreferrer" className="text-brand-600 font-semibold underline">Domains</a>, adicione <code className="bg-white px-1.5 py-0.5 rounded">mecanicoapp.com.br</code> e configure os DNS (SPF + DKIM)</li>
-                    <li>Em <a href="https://resend.com/api-keys" target="_blank" rel="noreferrer" className="text-brand-600 font-semibold underline">API Keys</a>, crie uma key (escolha "Sending access" + seu domínio)</li>
-                    <li>Cole a key abaixo (formato <code className="bg-white px-1.5 py-0.5 rounded">re_xxx</code>)</li>
-                    <li>Defina o email remetente — ex: <code className="bg-white px-1.5 py-0.5 rounded">noreply@mecanicoapp.com.br</code></li>
+                    <li>Crie conta gratuita em <a href="https://resend.com" target="_blank" rel="noreferrer" className="text-ofc-info font-semibold underline">resend.com</a></li>
+                    <li>Em <a href="https://resend.com/domains" target="_blank" rel="noreferrer" className="text-ofc-info font-semibold underline">Domains</a>, adicione <code className="bg-ofc-surface px-1.5 py-0.5 rounded">mecanicoapp.com.br</code> e configure os DNS (SPF + DKIM)</li>
+                    <li>Em <a href="https://resend.com/api-keys" target="_blank" rel="noreferrer" className="text-ofc-info font-semibold underline">API Keys</a>, crie uma key (escolha "Sending access" + seu domínio)</li>
+                    <li>Cole a key abaixo (formato <code className="bg-ofc-surface px-1.5 py-0.5 rounded">re_xxx</code>)</li>
+                    <li>Defina o email remetente — ex: <code className="bg-ofc-surface px-1.5 py-0.5 rounded">noreply@mecanicoapp.com.br</code></li>
                   </ol>
-                  <p className="text-[11px] text-steel-500 pt-1">
+                  <p className="text-[11px] text-ofc-text-3 pt-1">
                     Free tier: 3000 emails/mês · 100/dia. Suficiente pra começar.
                   </p>
                 </div>
               )}
 
               {/* Campos */}
-              <div className="divide-y divide-steel-100">
+              <div className="divide-y divide-ofc-line">
                 {fields.map(f => (
                   <div key={f.key} className="px-5 py-4">
                     <div className="flex items-center justify-between gap-4">
 
                       {/* Label + desc */}
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-semibold text-steel-800">{f.label}</div>
-                        <div className="text-xs text-steel-400 mt-0.5">{f.description}</div>
+                        <div className="text-sm font-semibold text-ofc-text">{f.label}</div>
+                        <div className="text-xs text-ofc-text-3 mt-0.5">{f.description}</div>
                       </div>
 
                       {/* Botão salvar */}
                       <button
                         onClick={() => save(f.key)}
                         disabled={saving === f.key}
-                        className={`shrink-0 text-xs font-semibold px-4 py-2 rounded-xl transition disabled:opacity-50 ${
+                        className={`shrink-0 text-xs font-semibold px-4 py-2 rounded-ofc transition disabled:opacity-50 ${
                           isSaved(f.key)
-                            ? 'bg-signal-500 text-white'
-                            : 'bg-brand-500 hover:bg-brand-600 text-white'
+                            ? 'bg-ofc-success text-white'
+                            : 'bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary'
                         }`}
                       >
-                        {saving === f.key ? '…' : isSaved(f.key) ? '✓ Salvo' : 'Salvar'}
+                        {saving === f.key ? '…' : isSaved(f.key) ? 'Salvo' : 'Salvar'}
                       </button>
                     </div>
 
@@ -260,18 +261,18 @@ export default function AdminSettings() {
                       {f.type === 'toggle' ? (
                         <button
                           onClick={() => setVals(v => ({ ...v, [f.key]: v[f.key] === 'true' ? 'false' : 'true' }))}
-                          className={`relative w-11 h-6 rounded-full transition-colors ${vals[f.key] === 'true' ? 'bg-alert-500' : 'bg-steel-300'}`}
+                          className={`relative w-11 h-6 rounded-full transition-colors ${vals[f.key] === 'true' ? 'bg-ofc-danger' : 'bg-ofc-line-strong'}`}
                         >
-                          <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${vals[f.key] === 'true' ? 'translate-x-5' : ''}`} />
+                          <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-ofc-surface shadow transition-transform ${vals[f.key] === 'true' ? 'translate-x-5' : ''}`} />
                         </button>
 
                       ) : f.type === 'choice' ? (
-                        <div className="inline-flex gap-1 bg-steel-100 rounded-xl p-1">
+                        <div className="inline-flex gap-1 bg-ofc-muted rounded-ofc p-1">
                           {(f.options ?? []).map(o => (
                             <button key={o.value} type="button"
                               onClick={() => setVals(v => ({ ...v, [f.key]: o.value }))}
                               className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
-                                (vals[f.key] ?? '') === o.value ? 'bg-white shadow text-steel-900' : 'text-steel-500 hover:text-steel-700'}`}>
+                                (vals[f.key] ?? '') === o.value ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'}`}>
                               {o.label}
                             </button>
                           ))}
@@ -281,7 +282,7 @@ export default function AdminSettings() {
                         <div className="relative">
                           <input
                             type={show[f.key] ? 'text' : 'password'}
-                            className="w-full rounded-xl border border-steel-200 bg-steel-50 px-3 py-2.5 pr-10 text-xs font-mono text-steel-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
+                            className="w-full rounded-ofc border border-ofc-line bg-ofc-muted/60 px-3 py-2.5 pr-10 text-xs font-mono text-ofc-text-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                             value={vals[f.key] ?? ''}
                             onChange={e => setVals(v => ({ ...v, [f.key]: e.target.value }))}
                             placeholder={f.type === 'key' ? 'pk_… ou token' : 'sk_… ou whsec_…'}
@@ -289,10 +290,10 @@ export default function AdminSettings() {
                           <button
                             type="button"
                             onClick={() => setShow(s => ({ ...s, [f.key]: !s[f.key] }))}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 hover:text-steel-700 transition text-sm"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-ofc-text-3 hover:text-ofc-text-2 transition text-sm"
                             title={show[f.key] ? 'Ocultar' : 'Mostrar'}
                           >
-                            {show[f.key] ? '🙈' : '👁️'}
+                            {show[f.key] ? <LcEyeOff className="w-4 h-4" aria-hidden /> : <LcEye className="w-4 h-4" aria-hidden />}
                           </button>
                         </div>
 
@@ -301,25 +302,25 @@ export default function AdminSettings() {
                           <input
                             type="number"
                             min={0} max={f.unit ? undefined : 100} step={0.01}
-                            className="w-full rounded-xl border border-steel-200 bg-steel-50 px-3 py-2.5 pr-8 text-sm font-semibold text-steel-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                            className="w-full rounded-ofc border border-ofc-line bg-ofc-muted/60 px-3 py-2.5 pr-8 text-sm font-semibold text-ofc-text focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                             value={vals[f.key] ?? ''}
                             onChange={e => setVals(v => ({ ...v, [f.key]: e.target.value }))}
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 text-xs font-bold">{f.unit ?? '%'}</span>
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ofc-text-3 text-xs font-bold">{f.unit ?? '%'}</span>
                         </div>
 
                       ) : (
                         <input
                           type="text"
-                          className="w-full rounded-xl border border-steel-200 bg-steel-50 px-3 py-2.5 text-sm text-steel-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+                          className="w-full rounded-ofc border border-ofc-line bg-ofc-muted/60 px-3 py-2.5 text-sm text-ofc-text focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
                           value={vals[f.key] ?? ''}
                           onChange={e => setVals(v => ({ ...v, [f.key]: e.target.value }))}
                         />
                       )}
 
                       {errors[f.key] && (
-                        <p className="text-xs text-alert-600 mt-1.5 flex items-center gap-1">
-                          <span>⚠️</span> {errors[f.key]}
+                        <p className="text-xs text-ofc-danger mt-1.5 flex items-center gap-1">
+                          <LcCircleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden /> {errors[f.key]}
                         </p>
                       )}
                     </div>
