@@ -6,7 +6,11 @@ import type { ApprovalMessage, DocType } from '@/types/database';
 export type { DocType };
 export type SignupRole = 'mechanic' | 'workshop';
 
-export type DocSlot = { type: DocType; label: string; hint: string; icon: string };
+export type DocSlot = {
+  type: DocType; label: string; hint: string; icon: string;
+  /** Não trava o cadastro. Só passa a contar se o admin pedir esse item. */
+  optional?: boolean;
+};
 
 const SAME_PDF = 'CNH digital em PDF? Envie o mesmo arquivo da frente.';
 const ADDRESS_HINT = 'Conta de luz, água, internet ou gás dos últimos 90 dias';
@@ -22,6 +26,7 @@ const WORKSHOP_SLOTS: DocSlot[] = [
   { type: 'id_front',      label: 'Documento do responsável, frente',   hint: 'CNH ou RG de quem responde pela oficina', icon: '🪪' },
   { type: 'id_back',       label: 'Documento do responsável, verso',    hint: SAME_PDF, icon: '🪪' },
   { type: 'address_proof', label: 'Comprovante de endereço da oficina', hint: ADDRESS_HINT, icon: '🏠' },
+  { type: 'facade',        label: 'Foto da fachada da oficina',         hint: 'Ajuda a aprovar seu cadastro mais rápido. Mostre a entrada e a placa, se tiver', icon: '📸', optional: true },
 ];
 
 export function docSlotsFor(role: SignupRole): DocSlot[] {
@@ -79,10 +84,12 @@ export type DocsSummary = {
 };
 
 export function docsSummary(slots: DocSlot[], states: Record<DocType, Pick<DocState, 'status'>>): DocsSummary {
-  const pending = slots.filter(s => states[s.type]?.status !== 'sent');
-  const rejected = slots.filter(s => states[s.type]?.status === 'rejected').length;
-  const done = slots.length - pending.length;
-  return { done, total: slots.length, rejected, complete: pending.length === 0, pending };
+  // Opcional só entra na conta quando o admin pediu e ainda não chegou
+  const counted = slots.filter(s => !s.optional || states[s.type]?.status === 'rejected');
+  const pending = counted.filter(s => states[s.type]?.status !== 'sent');
+  const rejected = counted.filter(s => states[s.type]?.status === 'rejected').length;
+  const done = counted.length - pending.length;
+  return { done, total: counted.length, rejected, complete: pending.length === 0, pending };
 }
 
 /** Atalho: resumo direto das mensagens de um cadastro */

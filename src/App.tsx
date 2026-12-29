@@ -100,6 +100,7 @@ const WorkshopPlataformaClientes = lazy(() => import('./pages/oficina/Plataforma
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminApprovals from './pages/admin/Approvals';
 import AdminMechanics from './pages/admin/Mechanics';
+import AdminRegioes from './pages/admin/Regioes';
 import AdminWorkshops from './pages/admin/Workshops';
 import AdminJobs from './pages/admin/Jobs';
 import AdminSettings from './pages/admin/Settings';
@@ -302,6 +303,7 @@ export default function App() {
       <Route path="/admin/crescimento/funis"  element={<ProtectedRoute allow={['admin']}><CrescimentoFunis /></ProtectedRoute>} />
       <Route path="/admin/aprovacoes" element={<ProtectedRoute allow={['admin']}><AdminApprovals /></ProtectedRoute>} />
       <Route path="/admin/mecanicos" element={<ProtectedRoute allow={['admin']}><AdminMechanics /></ProtectedRoute>} />
+      <Route path="/admin/regioes" element={<ProtectedRoute allow={['admin']}><AdminRegioes /></ProtectedRoute>} />
       <Route path="/admin/oficinas" element={<ProtectedRoute allow={['admin']}><AdminWorkshops /></ProtectedRoute>} />
       <Route path="/admin/modulos" element={<ProtectedRoute allow={['admin']}><AdminModulos /></ProtectedRoute>} />
       <Route path="/admin/catalogo-tecnico" element={<ProtectedRoute allow={['admin']}><AdminCatalogoTecnico /></ProtectedRoute>} />

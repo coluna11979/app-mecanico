@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
+import { googleMapsLink } from '@/lib/googleLink';
+import { dateTimeBR } from '@/lib/relativeTime';
+import { ANY_DATE, dateRangeOf, type DateFilterValue } from '@/lib/dateRange';
+import { DateFilter } from '@/components/admin/DateFilter';
 import { VehicleTypePicker } from '@/components/VehicleTypePicker';
 import { VEHICLE_TYPES, vehicleTypeInfo, type VehicleType } from '@/lib/vehicleTypes';
 import { NewUserModal } from '@/components/admin/NewUserModal';
@@ -20,6 +24,13 @@ type Row = Profile & { mechanic?: Mechanic; workshop?: Workshop; docs?: DocsSumm
 const redoTemplate = (label: string) => `Olá! 👋
 
 O documento "${label}" não ficou legível (ou não é o documento certo). Pode enviar de novo pela tela do seu cadastro? Pelo celular dá para tirar a foto na hora.
+
+— Equipe Mecânico App`;
+
+/** Texto padrão quando o admin pede um item opcional que ainda não foi enviado */
+const firstRequestTemplate = (label: string) => `Olá! 👋
+
+Para concluir a análise do seu cadastro, pode enviar "${label}" pela tela do seu cadastro? Pelo celular dá para tirar a foto na hora.
 
 — Equipe Mecânico App`;
 type TabKey = 'pending' | 'under_review' | 'complete' | 'approved' | 'rejected' | 'awaiting_region';
@@ -82,14 +93,20 @@ export default function AdminApprovals() {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
   const [search, setSearch] = useState('');
   const [nicheFilter, setNicheFilter] = useState<NicheFilter>('all');
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ANY_DATE);
   const [tab, setTab] = useState<TabKey>('pending');
   const [loading, setLoading] = useState(true);
   const [opened, setOpened] = useState<Row | null>(null);
   const [newUserOpen, setNewUserOpen] = useState(false);
 
-  useEffect(() => { load(); }, [tab, roleFilter]);
+  const range = dateRangeOf(dateFilter);
+  useEffect(() => { load(); }, [tab, roleFilter, range.start, range.end]);
+
+  // Só a busca mais recente vale (trocar o filtro rápido não deixa resultado antigo na tela)
+  const loadId = useRef(0);
 
   async function load() {
+    const myId = ++loadId.current;
     setLoading(true);
 
     // Lista de profile_ids que realmente são DONOS de oficina.
@@ -110,6 +127,8 @@ export default function AdminApprovals() {
         .in('status', statuses)
         .neq('role', 'admin')
         .order('created_at', { ascending: false });
+      if (range.start) q = q.gte('created_at', range.start);
+      if (range.end) q = q.lt('created_at', range.end);
       if (roleFilter === 'mechanic') {
         q = q.eq('role', 'mechanic');
       } else if (roleFilter === 'workshop') {
@@ -148,18 +167,23 @@ export default function AdminApprovals() {
     const reviewTabOf = (p: Profile): TabKey =>
       reviewDocs[p.id]?.complete ? 'complete' : (p.status as TabKey);
 
-    // Contagens das outras abas (respeitando filtro de tipo, pra bater com a lista)
+    // Contagens das outras abas (respeitando os filtros de tipo e data, pra bater com a lista)
+    const countByRole = (status: TabKey, role: 'mechanic' | 'workshop') => {
+      let q = supabase.from('profiles').select('id', { count: 'exact', head: true })
+        .eq('status', status).eq('role', role);
+      if (range.start) q = q.gte('created_at', range.start);
+      if (range.end) q = q.lt('created_at', range.end);
+      return q;
+    };
     const countsPromises = TABS.filter(t => !REVIEW_TABS.includes(t.key)).map(async (t) => {
       let total = 0;
 
       if (roleFilter === 'all' || roleFilter === 'mechanic') {
-        const { count } = await supabase.from('profiles').select('id', { count: 'exact', head: true })
-          .eq('status', t.key).eq('role', 'mechanic');
+        const { count } = await countByRole(t.key, 'mechanic');
         total += count ?? 0;
       }
       if ((roleFilter === 'all' || roleFilter === 'workshop') && hasOwners) {
-        const { count } = await supabase.from('profiles').select('id', { count: 'exact', head: true })
-          .eq('status', t.key).eq('role', 'workshop').in('id', workshopOwnerIds);
+        const { count } = await countByRole(t.key, 'workshop').in('id', workshopOwnerIds);
         total += count ?? 0;
       }
 
@@ -167,6 +191,7 @@ export default function AdminApprovals() {
     });
     const allCounts = Object.fromEntries(await Promise.all(countsPromises)) as Record<TabKey, number>;
     for (const k of REVIEW_TABS) allCounts[k] = reviewProfiles.filter(p => reviewTabOf(p) === k).length;
+    if (myId !== loadId.current) return;
     setCounts(allCounts);
 
     // Linhas da aba selecionada
@@ -193,6 +218,7 @@ export default function AdminApprovals() {
       result.push(row);
     }
 
+    if (myId !== loadId.current) return;
     setRows(result);
     setLoading(false);
   }
@@ -276,6 +302,8 @@ export default function AdminApprovals() {
         })}
       </div>
 
+      <DateFilter value={dateFilter} onChange={setDateFilter} className="mb-6 -mt-3" />
+
       {(() => {
         const q = search.trim().toLowerCase();
         const byNiche = nicheFilter === 'all' ? rows : rows.filter(r => vehicleTypesOf(r).includes(nicheFilter));
@@ -299,7 +327,7 @@ export default function AdminApprovals() {
         if (filtered.length === 0) {
           const emptyLabel = q
             ? `Nenhum resultado pra "${search}"`
-            : `Nenhum cadastro ${TABS.find(t => t.key === tab)?.label.toLowerCase()}`;
+            : `Nenhum cadastro ${TABS.find(t => t.key === tab)?.label.toLowerCase()}${range.start || range.end ? ' na data escolhida' : ''}`;
           return (
             <div className="card text-center py-16 text-steel-500">
               <div className="text-4xl mb-3">{TABS.find(t => t.key === tab)?.emoji}</div>
@@ -389,7 +417,7 @@ function RowCard({ row, onOpen }: { row: Row; onOpen: () => void }) {
             {row.phone}
           </div>
           <div className="text-xs text-steel-400 mt-0.5">
-            Cadastrado em {new Date(row.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}
+            Cadastrado em {dateTimeBR(row.created_at)}
           </div>
         </div>
         <span className="text-steel-400 text-xl shrink-0">→</span>
@@ -545,11 +573,18 @@ function ApprovalDrawer({
   const otherFiles = messages.filter(m => m.sender_role === 'user' && m.attachment_path && !m.doc_type).length;
   const generalTemplate = row.role === 'workshop' ? REQUEST_DOCS_TEMPLATE_WORKSHOP : REQUEST_DOCS_TEMPLATE;
   const isUntouchedTemplate = (t: string) =>
-    t === generalTemplate || docSlots.some(s => t === redoTemplate(s.label));
+    t === generalTemplate || docSlots.some(s => t === redoTemplate(s.label) || t === firstRequestTemplate(s.label));
 
   function openRequest(slot?: DocSlot) {
     setReqDocType(slot?.type ?? '');
     setReqText(slot ? redoTemplate(slot.label) : generalTemplate);
+    setReqOpen(true);
+  }
+
+  /** Item opcional que nunca foi enviado: o texto é um pedido, não um "envie de novo" */
+  function openOptional(slot: DocSlot) {
+    setReqDocType(slot.type);
+    setReqText(firstRequestTemplate(slot.label));
     setReqOpen(true);
   }
 
@@ -558,7 +593,9 @@ function ApprovalDrawer({
     // Troca o texto só se o admin ainda não editou a mensagem padrão
     if (isUntouchedTemplate(reqText)) {
       const slot = docSlots.find(s => s.type === value);
-      setReqText(slot ? redoTemplate(slot.label) : generalTemplate);
+      setReqText(!slot ? generalTemplate
+        : slot.optional && docState[slot.type].status === 'missing' ? firstRequestTemplate(slot.label)
+        : redoTemplate(slot.label));
     }
   }
 
@@ -703,6 +740,10 @@ function ApprovalDrawer({
               <Field label="Razão social">{row.workshop.business_name}</Field>
               <Field label="CNPJ">{row.workshop.cnpj}</Field>
               <Field label="Sobre">{row.workshop.description || '—'}</Field>
+              <Field label="Google">
+                <a href={googleMapsLink(row.workshop)} target="_blank" rel="noopener noreferrer"
+                  className="font-bold text-brand-700 underline">Ver no Google Maps</a>
+              </Field>
             </Section>
           )}
 
@@ -730,14 +771,15 @@ function ApprovalDrawer({
                       : 'border-steel-200'
                   }`}>
                     <span className="shrink-0 text-lg" aria-hidden>
-                      {st.status === 'sent' ? '✅' : st.status === 'rejected' ? '🔁' : '⏳'}
+                      {st.status === 'sent' ? '✅' : st.status === 'rejected' ? '🔁' : s.optional ? s.icon : '⏳'}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold text-steel-800">{s.label}</div>
                       <div className="truncate text-xs text-steel-500">
                         {st.status === 'sent'
                           ? `${st.upload.attachment_name ?? 'arquivo'} · ${new Date(st.upload.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`
-                          : st.status === 'rejected' ? 'Pedido de novo, aguardando o reenvio' : 'Ainda não enviado'}
+                          : st.status === 'rejected' ? (upload ? 'Pedido de novo, aguardando o reenvio' : 'Pedido, aguardando o envio')
+                          : s.optional ? 'Opcional, ainda não enviada' : 'Ainda não enviado'}
                       </div>
                     </div>
                     {upload?.attachment_path && (
@@ -750,6 +792,12 @@ function ApprovalDrawer({
                       <button type="button" onClick={() => openRequest(s)} disabled={busy !== null}
                         className="shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold text-alert-600 hover:bg-alert-500/10 disabled:opacity-50">
                         Pedir de novo
+                      </button>
+                    )}
+                    {s.optional && st.status === 'missing' && (
+                      <button type="button" onClick={() => openOptional(s)} disabled={busy !== null}
+                        className="shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-50 disabled:opacity-50">
+                        Pedir
                       </button>
                     )}
                   </div>
@@ -872,11 +920,11 @@ function ApprovalDrawer({
                 onChange={e => pickRequestDoc(e.target.value as DocType | '')}
               >
                 <option value="">Pedido geral (mensagem livre)</option>
-                {docSlots.map(s => <option key={s.type} value={s.type}>Pedir de novo: {s.label}</option>)}
+                {docSlots.map(s => <option key={s.type} value={s.type}>{s.optional && docState[s.type].status === 'missing' ? 'Pedir' : 'Pedir de novo'}: {s.label}</option>)}
               </select>
               {reqDocType && (
                 <p className="mt-1 text-xs text-steel-500">
-                  Esse documento volta como "precisa enviar de novo" na tela do cadastrado.
+                  Esse item aparece como pendente na tela do cadastrado até ele enviar.
                 </p>
               )}
             </div>

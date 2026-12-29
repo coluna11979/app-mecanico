@@ -124,6 +124,9 @@ function DocSlotCard({
         <div className="min-w-0 flex-1">
           <div className={`font-semibold leading-snug ${sent ? 'text-signal-700' : 'text-steel-900'}`}>
             {slot.label}
+            {slot.optional && !sent && !rejected && (
+              <span className="ml-1.5 text-xs font-normal text-steel-500">(opcional)</span>
+            )}
           </div>
           {sent && (
             <div className="truncate text-xs text-signal-700/80">
@@ -132,7 +135,7 @@ function DocSlotCard({
           )}
           {rejected && (
             <div className="mt-0.5 text-xs text-alert-700">
-              <span className="font-bold">Precisa enviar de novo:</span>{' '}
+              <span className="font-bold">{slot.optional ? 'Precisamos desta foto:' : 'Precisa enviar de novo:'}</span>{' '}
               <span className="whitespace-pre-wrap">{state.reason}</span>
             </div>
           )}

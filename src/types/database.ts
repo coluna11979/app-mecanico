@@ -72,7 +72,7 @@ export interface Profile {
 }
 
 /** Documento da lista "Finalize seu cadastro" (migration 0204) */
-export type DocType = 'id_front' | 'id_back' | 'address_proof' | 'cnpj_card';
+export type DocType = 'id_front' | 'id_back' | 'address_proof' | 'cnpj_card' | 'facade';
 
 export interface ApprovalMessage {
   id: string;
