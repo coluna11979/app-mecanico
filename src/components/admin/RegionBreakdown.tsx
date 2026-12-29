@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { groupByRegion, type Address, type AreaGroup } from '@/lib/regions';
 
-export type RegionRow = Address & { id: string; name: string; status: string };
+/** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
+export type RegionRow = Address & { id: string; profileId: string; name: string; status: string };
+export type RegionKind = 'mechanic' | 'workshop';
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   approved:        { label: 'Aprovado',          cls: 'bg-signal-500/10 text-signal-700' },
@@ -12,8 +14,9 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   rejected:        { label: 'Rejeitado',         cls: 'bg-alert-500/10 text-alert-700' },
 };
 
-/** Região → área/cidade → bairro → mecânicos. Tudo abre no toque. */
-export function RegionBreakdown({ rows }: { rows: RegionRow[] }) {
+/** Região → área/cidade → bairro → cadastros. Tudo abre no toque. */
+export function RegionBreakdown({ rows, kind }: { rows: RegionRow[]; kind: RegionKind }) {
+  const fem = kind === 'workshop';
   const [open, setOpen] = useState<Set<string>>(new Set());
   const regions = groupByRegion(rows);
   const max = Math.max(1, ...regions.map(r => r.rows.length));
@@ -27,7 +30,7 @@ export function RegionBreakdown({ rows }: { rows: RegionRow[] }) {
   }
 
   if (regions.length === 0) {
-    return <div className="card p-8 text-center text-steel-500">Nenhum mecânico com esse status.</div>;
+    return <div className="card p-8 text-center text-steel-500">{fem ? 'Nenhuma oficina' : 'Nenhum mecânico'} com esse status.</div>;
   }
 
   return (
@@ -51,7 +54,9 @@ export function RegionBreakdown({ rows }: { rows: RegionRow[] }) {
                 <div className="h-full rounded-full bg-brand-500" style={{ width: `${(r.rows.length / max) * 100}%` }} />
               </div>
               <p className="mt-1.5 text-xs text-steel-500">
-                {approved === 0 ? 'Nenhum aprovado' : `${approved} aprovado${approved > 1 ? 's' : ''}`}
+                {approved === 0
+                  ? (fem ? 'Nenhuma aprovada' : 'Nenhum aprovado')
+                  : `${approved} aprovad${fem ? 'a' : 'o'}${approved > 1 ? 's' : ''}`}
               </p>
             </button>
             {isOpen && (
@@ -94,7 +99,7 @@ function Area({ area, prefix, open, toggle }: {
                 <ul className="pb-2 space-y-1">
                   {n.rows.map(m => (
                     <li key={m.id}>
-                      <Link to={`/admin/usuario/${m.id}`}
+                      <Link to={`/admin/usuario/${m.profileId}`}
                         className="min-h-[44px] flex items-center gap-2 rounded-lg bg-steel-50 px-3 text-sm hover:bg-steel-100 transition">
                         <span className="flex-1 min-w-0 truncate font-semibold text-steel-900">{m.name || 'Sem nome'}</span>
                         <span className={`shrink-0 text-xs font-bold rounded-full px-2.5 py-0.5 ${STATUS[m.status]?.cls ?? 'bg-steel-100 text-steel-700'}`}>

@@ -52,7 +52,8 @@ function southArea(n: number): string {
 export function regionOf(a: Address): { region: RegionKey; area: string } {
   const cep = (a.cep ?? '').replace(/\D/g, '');
   const city = (a.city ?? '').trim();
-  const c = normPlace(city);
+  // Texto livre: "Sao Paulo, SP" e "Sp" também são a capital
+  const c = normPlace(city).replace(/\s*[,/-]\s*sp$/, '').replace(/^sp$/, 'sao paulo');
   const uf = (a.state ?? '').trim().toUpperCase();
 
   if (cep.length === 8) {
