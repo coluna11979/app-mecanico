@@ -30,13 +30,13 @@ export default function ArticlePost({ article, onClose }: { article: Article; on
   }
 
   return (
-    <Modal title="📱 Post para redes" onClose={onClose}>
+    <Modal title="Post para redes" onClose={onClose}>
       <div className="space-y-4">
-        <div className="inline-flex bg-steel-100 rounded-xl p-1 w-full">
+        <div className="inline-flex bg-ofc-muted rounded-ofc p-1 w-full">
           {(Object.keys(ARTICLE_POST_FORMATS) as ArticlePostFormat[]).map(id => (
             <button key={id} type="button" onClick={() => setFormat(id)}
-              className={`flex-1 min-h-[44px] rounded-lg text-sm font-semibold ${format === id ? 'bg-white shadow text-steel-900' : 'text-steel-500'}`}>
-              {ARTICLE_POST_FORMATS[id].label} <span className="font-normal text-steel-400">· {ARTICLE_POST_FORMATS[id].hint}</span>
+              className={`flex-1 min-h-[44px] rounded-lg text-sm font-semibold ${format === id ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3'}`}>
+              {ARTICLE_POST_FORMATS[id].label} <span className="font-normal text-ofc-text-3">· {ARTICLE_POST_FORMATS[id].hint}</span>
             </button>
           ))}
         </div>
@@ -50,15 +50,15 @@ export default function ArticlePost({ article, onClose }: { article: Article; on
 
         <div className="flex gap-2 flex-wrap">
           <button className="btn-primary min-h-[44px]" disabled={busy} onClick={() => save(format)}>
-            ⬇ Baixar {ARTICLE_POST_FORMATS[format].label.toLowerCase()} ({THEMES[theme].label.toLowerCase()})
+            Baixar {ARTICLE_POST_FORMATS[format].label.toLowerCase()} ({THEMES[theme].label.toLowerCase()})
           </button>
           <button className="btn-secondary min-h-[44px]" disabled={busy} onClick={() => save(format === 'feed' ? 'story' : 'feed')}>
-            ⬇ Baixar {format === 'feed' ? 'story' : 'feed'} também
+            Baixar {format === 'feed' ? 'story' : 'feed'} também
           </button>
         </div>
 
         {!article.public && (
-          <div className="rounded-xl bg-pending-500/10 border border-pending-500/30 text-pending-800 text-sm p-3">
+          <div className="rounded-ofc bg-ofc-warning/10 border border-ofc-warning/30 text-ofc-warning text-sm p-3">
             Este artigo não está marcado para o <b>blog público</b>: quem vier pela rede social não vai conseguir ler.
             Abra em <b>Editar</b> e marque “Mostrar também no blog público”.
           </div>
@@ -67,7 +67,7 @@ export default function ArticlePost({ article, onClose }: { article: Article; on
         <div>
           <div className="flex items-center justify-between">
             <span className="label">Legenda</span>
-            <button type="button" className="text-sm font-semibold text-brand-600 min-h-[36px]" onClick={() => copy(caption, 'Legenda copiada ✓')}>Copiar legenda</button>
+            <button type="button" className="text-sm font-semibold text-ofc-info min-h-[36px]" onClick={() => copy(caption, 'Legenda copiada')}>Copiar legenda</button>
           </div>
           <textarea className="input text-sm" rows={6} value={caption} onChange={e => setCaption(e.target.value)} />
         </div>
@@ -76,10 +76,10 @@ export default function ArticlePost({ article, onClose }: { article: Article; on
           <div className="label">Link do artigo (bio ou adesivo de link no story)</div>
           <div className="flex gap-2">
             <input className="input text-sm" readOnly value={link} onFocus={e => e.target.select()} />
-            <button type="button" className="btn-secondary min-h-[44px] shrink-0" onClick={() => copy(link, 'Link copiado ✓')}>Copiar</button>
+            <button type="button" className="btn-secondary min-h-[44px] shrink-0" onClick={() => copy(link, 'Link copiado')}>Copiar</button>
           </div>
           {format === 'story' && (
-            <p className="text-xs text-steel-500 mt-1">No story, cole este link no adesivo “Link” do Instagram e posicione em cima do botão laranja.</p>
+            <p className="text-xs text-ofc-text-3 mt-1">No story, cole este link no adesivo “Link” do Instagram e posicione em cima do botão laranja.</p>
           )}
         </div>
       </div>
@@ -104,16 +104,16 @@ function Preview({ article, theme, format, selected, big, onSelect }: {
   }, [article, theme, format, big, f.w]);
 
   const img = (
-    <div className={`rounded-xl overflow-hidden bg-steel-100 ${big ? 'mx-auto max-w-[320px]' : ''}`} style={{ aspectRatio: `${f.w} / ${f.h}` }}>
+    <div className={`rounded-ofc overflow-hidden bg-ofc-muted ${big ? 'mx-auto max-w-[320px]' : ''}`} style={{ aspectRatio: `${f.w} / ${f.h}` }}>
       {src && <img src={src} alt={`Post no tema ${THEMES[theme].label}`} className="w-full h-full object-contain" />}
     </div>
   );
   if (big) return img;
   return (
     <button type="button" onClick={onSelect} aria-label={`Tema ${THEMES[theme].label}`}
-      className={`rounded-xl border-2 p-1 text-center ${selected ? 'border-brand-500 bg-brand-50' : 'border-transparent'}`}>
+      className={`rounded-ofc border-2 p-1 text-center ${selected ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-transparent'}`}>
       {img}
-      <span className={`block text-xs font-semibold mt-1 ${selected ? 'text-brand-700' : 'text-steel-600'}`}>{THEMES[theme].label}</span>
+      <span className={`block text-xs font-semibold mt-1 ${selected ? 'text-ofc-info' : 'text-ofc-text-2'}`}>{THEMES[theme].label}</span>
     </button>
   );
 }

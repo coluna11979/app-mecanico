@@ -23,9 +23,9 @@ export default function SimulatorToggle() {
   }
 
   return (
-    <section className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 space-y-2">
+    <section className="rounded-ofc border border-ofc-line p-4 space-y-2">
       <h2 className="font-semibold">Simulador no formulário público</h2>
-      <p className="text-xs text-steel-500">
+      <p className="text-xs text-ofc-text-3">
         No formulário <b>/investir</b>, a pessoa aumenta ou diminui o valor e vê a participação estimada (valor ÷ valuation).
         Para isso o <b>valuation aparece na página pública</b>, para qualquer pessoa com o link. Desligado, o formulário não mostra o valuation
         nem o cálculo.

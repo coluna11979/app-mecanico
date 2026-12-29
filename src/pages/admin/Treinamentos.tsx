@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -26,14 +27,14 @@ interface Session {
 }
 
 const AUDIENCE_LABEL: Record<Audience, string> = {
-  geral: '👥 Geral', lojas: '🏪 Lojas', embaixadores: '🤝 Embaixadores', mecanicos: '🔧 Mecânicos',
+  geral: 'Geral', lojas: 'Lojas', embaixadores: 'Embaixadores', mecanicos: 'Mecânicos',
 };
 
 const STATUS_META: Record<Session['status'], { label: string; cls: string }> = {
-  scheduled: { label: 'Agendado',  cls: 'bg-steel-100 text-steel-700' },
-  live:      { label: 'Ao vivo',   cls: 'bg-red-100 text-red-700' },
-  completed: { label: 'Encerrado', cls: 'bg-brand-50 text-brand-700' },
-  cancelled: { label: 'Cancelado', cls: 'bg-steel-100 text-steel-500' },
+  scheduled: { label: 'Agendado',  cls: 'bg-ofc-muted text-ofc-text-2' },
+  live:      { label: 'Ao vivo',   cls: 'bg-ofc-danger-soft text-ofc-danger' },
+  completed: { label: 'Encerrado', cls: 'bg-ofc-info-soft text-ofc-info' },
+  cancelled: { label: 'Cancelado', cls: 'bg-ofc-muted text-ofc-text-3' },
 };
 
 const REC_LABEL: Record<Session['recording_status'], string> = {
@@ -134,67 +135,66 @@ export default function AdminTreinamentos() {
   return (
     <AdminLayout>
       <div className="max-w-3xl space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-steel-900">Treinamentos</h1>
-          <p className="text-sm text-steel-500 mt-1">
-            Sala de vídeo própria para treinar lojas e embaixadores. Quem recebe o link entra só com o nome.
-          </p>
-        </div>
+        <div className="mb-4">
+        <PageHeader title="Treinamentos"
+          subtitle={<>
+            Sala de vídeo própria para treinar lojas e embaixadores. Quem recebe o link entra só com o nome.</>} />
+      </div>
 
-        <form onSubmit={create} className="bg-white border border-steel-200 rounded-2xl p-5 space-y-4">
-          <h2 className="font-bold text-steel-900">Novo treinamento</h2>
+        <form onSubmit={create} className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-5 space-y-4">
+          <h2 className="font-bold text-ofc-text">Novo treinamento</h2>
           <input
             value={title} onChange={e => setTitle(e.target.value)} placeholder="Título (ex.: Como usar a Agenda)"
-            className="w-full rounded-xl border border-steel-300 px-4 py-2.5"
+            className="w-full rounded-ofc border border-ofc-line-strong px-4 py-2.5"
           />
           <textarea
             value={description} onChange={e => setDescription(e.target.value)} rows={2}
             placeholder="O que vai ser mostrado (opcional, aparece na tela de entrada)"
-            className="w-full rounded-xl border border-steel-300 px-4 py-2.5"
+            className="w-full rounded-ofc border border-ofc-line-strong px-4 py-2.5"
           />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {(Object.keys(AUDIENCE_LABEL) as Audience[]).map(a => (
               <button key={a} type="button" onClick={() => setAudience(a)}
-                className={`rounded-xl border-2 p-2 text-xs font-bold transition ${
-                  audience === a ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'
+                className={`rounded-ofc border-2 p-2 text-xs font-bold transition ${
+                  audience === a ? 'border-ofc-primary/40 bg-ofc-info-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'
                 }`}>
                 {AUDIENCE_LABEL[a]}
               </button>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <label className="text-sm text-steel-700 flex items-center gap-2">
+            <label className="text-sm text-ofc-text-2 flex items-center gap-2">
               Data e hora
               <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}
-                className="rounded-xl border border-steel-300 px-3 py-2" />
+                className="rounded-ofc border border-ofc-line-strong px-3 py-2" />
             </label>
-            <p className="text-xs text-steel-500">Na sala, você aperta <b>⏺ Gravar</b> quando quiser começar.</p>
+            <p className="text-xs text-ofc-text-3">Na sala, você aperta <b>⏺ Gravar</b> quando quiser começar.</p>
           </div>
-          {error && <p className="text-sm text-alert-600">{error}</p>}
+          {error && <p className="text-sm text-ofc-danger">{error}</p>}
           <button type="submit" disabled={saving}
-            className="rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-bold px-5 py-2.5">
+            className="rounded-ofc bg-ofc-primary hover:bg-ofc-primary disabled:opacity-60 text-ofc-on-primary font-bold px-5 py-2.5">
             {saving ? 'Criando…' : 'Criar treinamento'}
           </button>
         </form>
 
         <div className="space-y-3">
-          {loading && <p className="text-sm text-steel-500">Carregando…</p>}
+          {loading && <p className="text-sm text-ofc-text-3">Carregando…</p>}
           {!loading && sessions.length === 0 && (
-            <p className="text-sm text-steel-500">Nenhum treinamento ainda. Crie o primeiro acima.</p>
+            <p className="text-sm text-ofc-text-3">Nenhum treinamento ainda. Crie o primeiro acima.</p>
           )}
           {sessions.map(s => {
             const st = STATUS_META[s.status];
             const people = s.training_participants?.[0]?.count ?? 0;
             const active = s.status === 'scheduled' || s.status === 'live';
             return (
-              <div key={s.id} className="bg-white border border-steel-200 rounded-2xl p-4 space-y-3">
+              <div key={s.id} className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-4 space-y-3">
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-bold text-steel-900">{s.title}</h3>
+                      <h3 className="font-bold text-ofc-text">{s.title}</h3>
                       <span className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${st.cls}`}>{st.label}</span>
                     </div>
-                    <p className="text-xs text-steel-500 mt-1">
+                    <p className="text-xs text-ofc-text-3 mt-1">
                       {AUDIENCE_LABEL[s.audience]}
                       {s.scheduled_at && <> · 📅 {fmtDate(s.scheduled_at)}</>}
                       {' · '}{people} {people === 1 ? 'entrada' : 'entradas'}
@@ -206,41 +206,41 @@ export default function AdminTreinamentos() {
                 <div className="flex flex-wrap gap-2">
                   {active && (
                     <Link to={`/admin/treinamentos/${s.id}/sala`}
-                      className="rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-3 py-2">
+                      className="rounded-lg bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary text-sm font-bold px-3 py-2">
                       {s.status === 'live' ? 'Voltar pra sala' : 'Entrar e apresentar'}
                     </Link>
                   )}
                   {active && (
                     <button onClick={() => copyInvite(s)}
-                      className="rounded-lg border border-steel-300 text-steel-700 text-sm font-bold px-3 py-2">
-                      {copied === s.id ? '✓ Convite copiado' : 'Copiar convite'}
+                      className="rounded-lg border border-ofc-line-strong text-ofc-text-2 text-sm font-bold px-3 py-2">
+                      {copied === s.id ? 'Convite copiado' : 'Copiar convite'}
                     </button>
                   )}
                   {s.recording_segments.length > 0 && (
                     <button onClick={() => setOpenRec(o => (o === s.id ? null : s.id))}
-                      className="rounded-lg border border-steel-300 text-steel-700 text-sm font-bold px-3 py-2">
+                      className="rounded-lg border border-ofc-line-strong text-ofc-text-2 text-sm font-bold px-3 py-2">
                       {openRec === s.id ? 'Fechar gravação' : '▶ Ver gravação'}
                     </button>
                   )}
                   {s.recording_segments.length > 0 && s.status !== 'live' && (
                     <button onClick={() => setOpenWeb(o => (o === s.id ? null : s.id))}
                       className={`rounded-lg text-sm font-bold px-3 py-2 ${
-                        s.webinar_published ? 'bg-signal-500/10 text-signal-700 border border-signal-300' : 'border border-steel-300 text-steel-700'
+                        s.webinar_published ? 'bg-ofc-success/10 text-ofc-success border border-ofc-success/30' : 'border border-ofc-line-strong text-ofc-text-2'
                       }`}>
-                      {s.webinar_published ? '📢 Webinar no ar' : '📢 Publicar como webinar'}
+                      {s.webinar_published ? 'Webinar no ar' : 'Publicar como webinar'}
                       {pending[s.id] > 0 && (
-                        <span className="ml-1.5 rounded-full bg-alert-600 text-white text-[11px] px-1.5 py-0.5">💬 {pending[s.id]}</span>
+                        <span className="ml-1.5 rounded-full bg-ofc-danger text-white text-[11px] px-1.5 py-0.5">{pending[s.id]}</span>
                       )}
                     </button>
                   )}
                   {s.status === 'scheduled' && (
-                    <button onClick={() => cancel(s)} className="text-sm text-steel-500 hover:text-alert-600 px-2">
+                    <button onClick={() => cancel(s)} className="text-sm text-ofc-text-3 hover:text-ofc-danger px-2">
                       Cancelar
                     </button>
                   )}
                   {s.status !== 'live' && (
                     <button onClick={() => remove(s)} disabled={deleting === s.id}
-                      className="text-sm text-steel-500 hover:text-alert-600 px-2 disabled:opacity-60">
+                      className="text-sm text-ofc-text-3 hover:text-ofc-danger px-2 disabled:opacity-60">
                       {deleting === s.id ? 'Excluindo…' : 'Excluir treinamento'}
                     </button>
                   )}
@@ -251,17 +251,17 @@ export default function AdminTreinamentos() {
                 {openRec === s.id && (
                   <div className="space-y-2">
                     {s.recording_status === 'recording' && (
-                      <p className="text-xs text-steel-500">A gravação ainda está em andamento; o vídeo fica completo quando o treinamento terminar.</p>
+                      <p className="text-xs text-ofc-text-3">A gravação ainda está em andamento; o vídeo fica completo quando o treinamento terminar.</p>
                     )}
                     {s.recording_segments.map((url, i) => (
                       <div key={url}>
-                        {s.recording_segments.length > 1 && <p className="text-xs font-bold text-steel-600 mb-1">Parte {i + 1}</p>}
-                        <video src={url} controls preload="metadata" className="w-full rounded-xl bg-black" />
+                        {s.recording_segments.length > 1 && <p className="text-xs font-bold text-ofc-text-2 mb-1">Parte {i + 1}</p>}
+                        <video src={url} controls preload="metadata" className="w-full rounded-ofc bg-black" />
                         <div className="flex items-center gap-4 mt-1">
-                          <a href={url} target="_blank" rel="noreferrer" className="text-xs text-brand-600 font-bold">Abrir / baixar</a>
+                          <a href={url} target="_blank" rel="noreferrer" className="text-xs text-ofc-info font-bold">Abrir / baixar</a>
                           {s.recording_status !== 'recording' && (
                             <button onClick={() => remove(s, url)} disabled={deleting === url}
-                              className="text-xs text-alert-600 font-bold disabled:opacity-60">
+                              className="text-xs text-ofc-danger font-bold disabled:opacity-60">
                               {deleting === url ? 'Excluindo…' : 'Excluir gravação'}
                             </button>
                           )}
@@ -316,49 +316,49 @@ function WebinarPanel({ s, onSaved }: { s: Session; onSaved: () => void }) {
   }
 
   return (
-    <div className="rounded-xl border border-steel-200 bg-steel-50 p-4 space-y-3">
-      <p className="text-sm text-steel-600">
+    <div className="rounded-ofc border border-ofc-line bg-ofc-muted/60 p-4 space-y-3">
+      <p className="text-sm text-ofc-text-2">
         Página pública pro anúncio: a pessoa deixa nome e WhatsApp, assiste à gravação e o botão embaixo leva pro cadastro.
       </p>
       <div>
-        <p className="text-xs font-bold text-steel-700 mb-1">Pra quem é</p>
+        <p className="text-xs font-bold text-ofc-text-2 mb-1">Pra quem é</p>
         <div className="grid grid-cols-2 gap-2">
-          {([['workshop', '🏪 Oficinas'], ['mechanic', '🔧 Mecânicos']] as const).map(([v, label]) => (
+          {([['workshop', 'Oficinas'], ['mechanic', 'Mecânicos']] as const).map(([v, label]) => (
             <button key={v} type="button" onClick={() => setIntent(v)}
-              className={`rounded-xl border-2 p-2 text-sm font-bold ${
-                intent === v ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600 bg-white'
+              className={`rounded-ofc border-2 p-2 text-sm font-bold ${
+                intent === v ? 'border-ofc-primary/40 bg-ofc-info-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2 bg-ofc-surface'
               }`}>
               {label}
             </button>
           ))}
         </div>
-        <p className="text-xs text-steel-500 mt-1">
+        <p className="text-xs text-ofc-text-3 mt-1">
           O botão leva pro cadastro de {intent === 'workshop' ? 'oficina' : 'mecânico'}.
         </p>
       </div>
       <label className="block">
-        <span className="text-xs font-bold text-steel-700">Endereço da página</span>
-        <div className="mt-1 flex items-center rounded-xl border border-steel-300 bg-white overflow-hidden">
-          <span className="pl-3 text-sm text-steel-400 whitespace-nowrap">/webinar/</span>
+        <span className="text-xs font-bold text-ofc-text-2">Endereço da página</span>
+        <div className="mt-1 flex items-center rounded-ofc border border-ofc-line-strong bg-ofc-surface overflow-hidden">
+          <span className="pl-3 text-sm text-ofc-text-3 whitespace-nowrap">/webinar/</span>
           <input value={slug} onChange={e => setSlug(e.target.value)} className="flex-1 min-w-0 px-1 py-2 text-sm outline-none" />
         </div>
       </label>
-      {error && <p className="text-sm text-alert-600">{error}</p>}
+      {error && <p className="text-sm text-ofc-danger">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button onClick={() => save(true)} disabled={saving}
-          className="rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-bold px-3 py-2">
+          className="rounded-lg bg-ofc-primary hover:bg-ofc-primary disabled:opacity-60 text-ofc-on-primary text-sm font-bold px-3 py-2">
           {saving ? 'Salvando…' : s.webinar_published ? 'Salvar alterações' : 'Publicar'}
         </button>
         {s.webinar_published && (
           <>
-            <button onClick={copy} className="rounded-lg border border-steel-300 bg-white text-steel-700 text-sm font-bold px-3 py-2">
-              {copied ? '✓ Link copiado' : 'Copiar link do anúncio'}
+            <button onClick={copy} className="rounded-lg border border-ofc-line-strong bg-ofc-surface text-ofc-text-2 text-sm font-bold px-3 py-2">
+              {copied ? 'Link copiado' : 'Copiar link do anúncio'}
             </button>
             <a href={`/webinar/${s.webinar_slug ?? slug}`} target="_blank" rel="noreferrer"
-              className="rounded-lg border border-steel-300 bg-white text-steel-700 text-sm font-bold px-3 py-2">
+              className="rounded-lg border border-ofc-line-strong bg-ofc-surface text-ofc-text-2 text-sm font-bold px-3 py-2">
               Abrir página
             </a>
-            <button onClick={() => save(false)} disabled={saving} className="text-sm text-steel-500 hover:text-alert-600 px-2">
+            <button onClick={() => save(false)} disabled={saving} className="text-sm text-ofc-text-3 hover:text-ofc-danger px-2">
               Tirar do ar
             </button>
           </>
@@ -366,7 +366,7 @@ function WebinarPanel({ s, onSaved }: { s: Session; onSaved: () => void }) {
       </div>
       {s.webinar_slug && <CommentsAdmin sessionId={s.id} onChange={onSaved} />}
       {s.webinar_published && (
-        <p className="text-xs text-steel-500 break-all">
+        <p className="text-xs text-ofc-text-3 break-all">
           {webinarUrl(s.webinar_slug ?? slug)}
           {leads !== null && <> · <b>{leads}</b> {leads === 1 ? 'pessoa deixou' : 'pessoas deixaram'} o WhatsApp</>}
         </p>
@@ -410,39 +410,39 @@ function CommentsAdmin({ sessionId, onChange }: { sessionId: string; onChange: (
     update(c.id, { reply: reply || null, replied_at: reply ? new Date().toISOString() : undefined, status: 'approved' });
   }
 
-  if (list.length === 0) return <p className="text-xs text-steel-500">💬 Nenhum comentário ainda.</p>;
+  if (list.length === 0) return <p className="text-xs text-ofc-text-3">Nenhum comentário ainda.</p>;
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-bold text-steel-700">💬 Comentários</p>
+      <p className="text-xs font-bold text-ofc-text-2">Comentários</p>
       {list.map(c => (
-        <div key={c.id} className={`rounded-xl border p-3 bg-white ${c.status === 'pending' ? 'border-alert-300' : 'border-steel-200'}`}>
+        <div key={c.id} className={`rounded-ofc border p-3 bg-ofc-surface ${c.status === 'pending' ? 'border-ofc-danger/30' : 'border-ofc-line'}`}>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-bold text-steel-900">{c.name}</p>
-            <a href={`https://wa.me/55${c.phone}`} target="_blank" rel="noreferrer" className="text-xs text-brand-600 font-bold">WhatsApp</a>
+            <p className="text-sm font-bold text-ofc-text">{c.name}</p>
+            <a href={`https://wa.me/55${c.phone}`} target="_blank" rel="noreferrer" className="text-xs text-ofc-info font-bold">WhatsApp</a>
             <span className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${
-              c.status === 'pending' ? 'bg-alert-50 text-alert-700' : 'bg-signal-500/10 text-signal-700'
+              c.status === 'pending' ? 'bg-ofc-danger-soft text-ofc-danger' : 'bg-ofc-success/10 text-ofc-success'
             }`}>
               {c.status === 'pending' ? 'Aguardando aprovação' : 'Aparecendo na página'}
             </span>
           </div>
-          <p className="mt-1 text-sm text-steel-700 whitespace-pre-line">{c.body}</p>
+          <p className="mt-1 text-sm text-ofc-text-2 whitespace-pre-line">{c.body}</p>
           <textarea
             value={drafts[c.id] ?? c.reply ?? ''} onChange={e => setDrafts(d => ({ ...d, [c.id]: e.target.value }))}
             rows={2} placeholder="Sua resposta (aparece embaixo do comentário)"
-            className="mt-2 w-full rounded-lg border border-steel-300 px-3 py-2 text-sm"
+            className="mt-2 w-full rounded-lg border border-ofc-line-strong px-3 py-2 text-sm"
           />
           <div className="mt-2 flex flex-wrap gap-2">
             {c.status === 'pending' && (
               <button onClick={() => update(c.id, { status: 'approved' })} disabled={busy === c.id}
-                className="rounded-lg bg-signal-600 text-white text-xs font-bold px-3 py-2 disabled:opacity-60">Aprovar</button>
+                className="rounded-lg bg-ofc-success text-white text-xs font-bold px-3 py-2 disabled:opacity-60">Aprovar</button>
             )}
             <button onClick={() => saveReply(c)} disabled={busy === c.id}
-              className="rounded-lg bg-brand-600 text-white text-xs font-bold px-3 py-2 disabled:opacity-60">
+              className="rounded-lg bg-ofc-primary text-ofc-on-primary text-xs font-bold px-3 py-2 disabled:opacity-60">
               {c.reply ? 'Salvar resposta' : 'Responder e aprovar'}
             </button>
             <button onClick={() => update(c.id, { status: 'hidden' })} disabled={busy === c.id}
-              className="text-xs text-steel-500 hover:text-alert-600 px-2">
+              className="text-xs text-ofc-text-3 hover:text-ofc-danger px-2">
               {c.status === 'pending' ? 'Recusar' : 'Esconder'}
             </button>
           </div>

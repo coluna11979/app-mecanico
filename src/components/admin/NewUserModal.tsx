@@ -91,27 +91,27 @@ export function NewUserModal({ onClose, onCreated }: Props) {
   if (result) {
     return (
       <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
-        <div onClick={e => e.stopPropagation()} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+        <div onClick={e => e.stopPropagation()} className="bg-ofc-surface rounded-ofc-card max-w-md w-full p-6 space-y-4">
           <div>
-            <h3 className="text-lg font-bold text-signal-700">✅ Cadastro criado!</h3>
-            <p className="text-sm text-steel-500 mt-1">
+            <h3 className="text-lg font-bold text-ofc-success">Cadastro criado!</h3>
+            <p className="text-sm text-ofc-text-3 mt-1">
               Anote ou fotografe essa senha e passe pra pessoa oralmente.
               Ela pode trocar depois via "Esqueci minha senha".
             </p>
           </div>
 
-          <div className="bg-brand-50 border-2 border-brand-200 rounded-xl p-4 space-y-3">
+          <div className="bg-ofc-primary-soft border-2 border-ofc-primary/40 rounded-ofc p-4 space-y-3">
             <div>
-              <div className="text-[10px] text-steel-500 uppercase tracking-widest font-bold">Email de login</div>
-              <div className="font-mono text-sm text-steel-900 mt-0.5 break-all">{result.email}</div>
+              <div className="text-[10px] text-ofc-text-3 uppercase tracking-widest font-bold">Email de login</div>
+              <div className="font-mono text-sm text-ofc-text mt-0.5 break-all">{result.email}</div>
             </div>
             <div>
-              <div className="text-[10px] text-steel-500 uppercase tracking-widest font-bold">Senha temporária</div>
-              <div className="font-mono text-2xl text-brand-700 font-bold mt-0.5 tracking-wider">{result.password}</div>
+              <div className="text-[10px] text-ofc-text-3 uppercase tracking-widest font-bold">Senha temporária</div>
+              <div className="font-mono text-2xl text-ofc-info font-bold mt-0.5 tracking-wider">{result.password}</div>
             </div>
           </div>
 
-          <p className="text-xs text-steel-500">
+          <p className="text-xs text-ofc-text-3">
             O email de boas-vindas foi enviado. Se o Resend estiver configurado,
             a pessoa vai receber com link pra criar nova senha.
           </p>
@@ -126,28 +126,28 @@ export function NewUserModal({ onClose, onCreated }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center p-4 overflow-y-auto" onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 my-8">
+      <div onClick={e => e.stopPropagation()} className="bg-ofc-surface rounded-ofc-card max-w-2xl w-full p-6 space-y-4 my-8">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold">➕ Novo cadastro</h3>
-            <p className="text-sm text-steel-500 mt-1">
+            <h3 className="text-lg font-bold">Novo cadastro</h3>
+            <p className="text-sm text-ofc-text-3 mt-1">
               Cria o cadastro na hora (trabalho de campo). Sistema gera senha temporária pra você passar oralmente.
             </p>
           </div>
-          <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-2xl leading-none">×</button>
+          <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text-2 text-2xl leading-none">×</button>
         </div>
 
         <form onSubmit={submit} className="space-y-4">
           {/* Tipo */}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setRole('mechanic')}
-              className={`px-4 py-3 rounded-xl text-sm font-bold transition ${
-                role === 'mechanic' ? 'bg-brand-500 text-white' : 'bg-steel-100 text-steel-700'
-              }`}>🔧 Mecânico</button>
+              className={`px-4 py-3 rounded-ofc text-sm font-bold transition ${
+                role === 'mechanic' ? 'bg-ofc-navy text-white' : 'bg-ofc-muted text-ofc-text-2'
+              }`}>Mecânico</button>
             <button type="button" onClick={() => setRole('workshop')}
-              className={`px-4 py-3 rounded-xl text-sm font-bold transition ${
-                role === 'workshop' ? 'bg-brand-500 text-white' : 'bg-steel-100 text-steel-700'
-              }`}>🏪 Oficina</button>
+              className={`px-4 py-3 rounded-ofc text-sm font-bold transition ${
+                role === 'workshop' ? 'bg-ofc-navy text-white' : 'bg-ofc-muted text-ofc-text-2'
+              }`}>Oficina</button>
           </div>
 
           {/* Comuns */}
@@ -179,8 +179,8 @@ export function NewUserModal({ onClose, onCreated }: Props) {
                 <div className="flex flex-wrap gap-2 mt-1">
                   {SKILLS.map(s => (
                     <button type="button" key={s} onClick={() => toggleSkill(s)}
-                      className={`px-3 py-1.5 rounded-xl text-sm font-medium transition ${
-                        f.skills.includes(s) ? 'bg-brand-500 text-white' : 'bg-steel-100 text-steel-700 hover:bg-steel-200'
+                      className={`px-3 py-1.5 rounded-ofc text-sm font-medium transition ${
+                        f.skills.includes(s) ? 'bg-ofc-primary text-ofc-on-primary' : 'bg-ofc-muted text-ofc-text-2 hover:bg-ofc-line'
                       }`}>{s}</button>
                   ))}
                 </div>
@@ -207,8 +207,8 @@ export function NewUserModal({ onClose, onCreated }: Props) {
           )}
 
           {/* Localização (comum) */}
-          <div className="pt-2 border-t border-steel-200">
-            <div className="text-xs font-bold text-steel-500 uppercase tracking-widest mb-2">📍 Localização</div>
+          <div className="pt-2 border-t border-ofc-line">
+            <div className="text-xs font-bold text-ofc-text-3 uppercase tracking-widest mb-2">Localização</div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div><label className="label">CEP *</label>
                 <input className="input" required value={f.cep} onChange={e => up('cep', e.target.value)} placeholder="00000-000" /></div>
@@ -225,7 +225,7 @@ export function NewUserModal({ onClose, onCreated }: Props) {
             </div>
           </div>
 
-          {err && <div className="text-sm text-alert-600 bg-alert-500/10 px-3 py-2 rounded-lg">{err}</div>}
+          {err && <div className="text-sm text-ofc-danger bg-ofc-danger/10 px-3 py-2 rounded-lg">{err}</div>}
 
           <div className="flex gap-2 pt-2">
             <button type="button" onClick={onClose} className="btn-ghost flex-1">Cancelar</button>

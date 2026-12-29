@@ -1,16 +1,17 @@
+import { X as LcX } from 'lucide-react';
 import { ReactNode } from 'react';
 
-export const CHANNELS: { v: string; label: string; emoji: string }[] = [
-  { v: 'instagram', label: 'Instagram', emoji: '📸' },
-  { v: 'facebook',  label: 'Facebook',  emoji: '👍' },
-  { v: 'google',    label: 'Google',    emoji: '🔎' },
-  { v: 'whatsapp',  label: 'WhatsApp',  emoji: '💬' },
-  { v: 'panfleto',  label: 'Panfleto / QR code', emoji: '🧾' },
-  { v: 'evento',    label: 'Evento',    emoji: '🎪' },
-  { v: 'email',     label: 'E-mail',    emoji: '✉️' },
-  { v: 'outro',     label: 'Outro',     emoji: '🔗' },
+export const CHANNELS: { v: string; label: string }[] = [
+  { v: 'instagram', label: 'Instagram' },
+  { v: 'facebook',  label: 'Facebook',  },
+  { v: 'google',    label: 'Google',    },
+  { v: 'whatsapp',  label: 'WhatsApp',  },
+  { v: 'panfleto',  label: 'Panfleto / QR code' },
+  { v: 'evento',    label: 'Evento',    },
+  { v: 'email',     label: 'E-mail',    },
+  { v: 'outro',     label: 'Outro',     },
 ];
-export const channelLabel = (v: string) => CHANNELS.find(c => c.v === v) ?? { v, label: v, emoji: '🔗' };
+export const channelLabel = (v: string) => CHANNELS.find(c => c.v === v) ?? { v, label: v };
 
 export const AUDIENCES = [
   { v: 'all',      label: 'Todos' },
@@ -34,11 +35,11 @@ export function slugify(s: string) {
 
 export function Card({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="bg-white border border-steel-200 rounded-2xl p-4 sm:p-5">
+    <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
-          <h3 className="font-bold text-steel-900">{title}</h3>
-          {subtitle && <p className="text-xs text-steel-500 mt-0.5">{subtitle}</p>}
+          <h3 className="font-bold text-ofc-text">{title}</h3>
+          {subtitle && <p className="text-xs text-ofc-text-3 mt-0.5">{subtitle}</p>}
         </div>
         {action}
       </div>
@@ -48,22 +49,21 @@ export function Card({ title, subtitle, action, children }: { title: string; sub
 }
 
 export function Kpi({ label, value, hint, tone = 'steel' }: { label: string; value: ReactNode; hint?: string; tone?: 'steel' | 'brand' | 'signal' | 'pending' }) {
-  const color = { steel: 'text-steel-900', brand: 'text-brand-600', signal: 'text-signal-700', pending: 'text-pending-700' }[tone];
+  const color = { steel: 'text-ofc-text', brand: 'text-ofc-info', signal: 'text-ofc-success', pending: 'text-ofc-warning' }[tone];
   return (
-    <div className="bg-white border border-steel-200 rounded-2xl p-4">
-      <div className="text-xs font-semibold text-steel-500 uppercase tracking-wide">{label}</div>
+    <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-4">
+      <div className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wide">{label}</div>
       <div className={`text-2xl font-bold mt-1 ${color}`}>{value}</div>
-      {hint && <div className="text-xs text-steel-400 mt-0.5">{hint}</div>}
+      {hint && <div className="text-xs text-ofc-text-3 mt-0.5">{hint}</div>}
     </div>
   );
 }
 
-export function Empty({ emoji, title, text, action }: { emoji: string; title: string; text: string; action?: ReactNode }) {
+export function Empty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
   return (
-    <div className="bg-white border border-dashed border-steel-300 rounded-2xl p-8 text-center">
-      <div className="text-4xl mb-2">{emoji}</div>
-      <p className="font-semibold text-steel-800">{title}</p>
-      <p className="text-sm text-steel-500 mt-1 max-w-md mx-auto">{text}</p>
+    <div className="bg-ofc-surface border border-dashed border-ofc-line-strong rounded-ofc-card p-8 text-center">
+      <p className="font-semibold text-ofc-text">{title}</p>
+      <p className="text-sm text-ofc-text-3 mt-1 max-w-md mx-auto">{text}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -72,10 +72,10 @@ export function Empty({ emoji, title, text, action }: { emoji: string; title: st
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
-      <div className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white border-b border-steel-100 px-5 py-4 flex items-center justify-between">
-          <h3 className="font-bold text-steel-900">{title}</h3>
-          <button onClick={onClose} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-steel-100 text-steel-500" aria-label="Fechar">✕</button>
+      <div className="bg-ofc-surface w-full sm:max-w-lg rounded-t-2xl sm:rounded-ofc-card max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="sticky top-0 bg-ofc-surface border-b border-ofc-line px-5 py-4 flex items-center justify-between">
+          <h3 className="font-bold text-ofc-text">{title}</h3>
+          <button onClick={onClose} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-ofc-muted text-ofc-text-3" aria-label="Fechar"><LcX className="w-4 h-4" aria-hidden /></button>
         </div>
         <div className="p-5">{children}</div>
       </div>

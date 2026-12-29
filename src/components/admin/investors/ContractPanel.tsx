@@ -64,16 +64,16 @@ export default function ContractPanel({ investor, valuation, onClose, onSaved }:
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-pending-500/40 bg-pending-500/5 p-3 space-y-2">
+    <div className="mt-3 rounded-lg border border-ofc-warning/30 bg-ofc-warning/5 p-3 space-y-2">
       <div className="flex justify-between items-center gap-2">
         <b className="text-sm">Contrato de {investor.name}</b>
-        <button className="text-sm text-steel-500" onClick={onClose}>Fechar</button>
+        <button className="text-sm text-ofc-text-3" onClick={onClose}>Fechar</button>
       </div>
-      <p className="text-xs text-steel-600 dark:text-steel-300">
-        ⚠️ Minuta gerada a partir do cadastro. Corrija o texto abaixo. O que ficou como <b>[preencher: …]</b> falta informar.
+      <p className="text-xs text-ofc-text-2">
+        Minuta gerada a partir do cadastro. Corrija o texto abaixo. O que ficou como <b>[preencher: …]</b> falta informar.
         Não use sem revisão de advogado. Salvar nos documentos o torna visível ao investidor.
       </p>
-      {text === null ? <p className="text-sm text-steel-500">Gerando…</p> : (
+      {text === null ? <p className="text-sm text-ofc-text-3">Gerando…</p> : (
         <textarea className="input font-mono text-xs w-full" rows={22} value={text} onChange={e => setText(e.target.value)} />
       )}
       <div className="flex gap-3 flex-wrap">
@@ -104,10 +104,10 @@ export function ContractTemplates() {
   }
 
   return (
-    <details className="rounded-xl border border-steel-200 dark:border-steel-700 p-4">
+    <details className="rounded-ofc border border-ofc-line p-4">
       <summary className="cursor-pointer font-semibold">Modelos de contrato</summary>
       <div className="mt-3 space-y-2">
-        <p className="text-xs text-steel-500">
+        <p className="text-xs text-ofc-text-3">
           Campos preenchidos sozinhos: {'{{nome}} {{cpf}} {{rg}} {{nacionalidade}} {{estado_civil}} {{profissao}} {{endereco}} {{telefone}} {{pix}} {{valor}} {{valor_extenso}} {{data_aporte}} {{valuation}} {{participacao}} {{percentual_resultado}} {{condicoes}} {{data_hoje}}'}.
           Este texto inicial é só um esqueleto: troque pela minuta do seu advogado.
         </p>

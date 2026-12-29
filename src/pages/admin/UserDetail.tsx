@@ -4,22 +4,10 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
 import { sendApprovalEmail } from '@/lib/approvalEmail';
+import { ArrowLeft, Building2, Check, CircleAlert, MapPin, Trash2, UserX, Wrench } from 'lucide-react';
+import { Button, EmptyState, ListSkeleton, buttonClass } from '@/components/oficina-ui';
+import { StatusTag } from '@/components/admin/ui';
 import type { Profile, Mechanic, Workshop, ApprovalMessage, ProfileStatus } from '@/types/database';
-
-const STATUS_LABEL: Record<ProfileStatus, string> = {
-  pending:         '🆕 Novo',
-  under_review:    '🔍 Em análise',
-  approved:        '✅ Aprovado',
-  rejected:        '❌ Rejeitado',
-  awaiting_region: '📍 Aguardando região',
-};
-const STATUS_COLOR: Record<ProfileStatus, string> = {
-  pending:         'bg-brand-50 text-brand-700 border-brand-200',
-  under_review:    'bg-pending-500/10 text-pending-700 border-pending-300',
-  approved:        'bg-signal-500/10 text-signal-700 border-signal-300',
-  rejected:        'bg-alert-500/10 text-alert-700 border-alert-300',
-  awaiting_region: 'bg-steel-100 text-steel-700 border-steel-300',
-};
 
 export default function AdminUserDetail() {
   const { id } = useParams();
@@ -327,10 +315,7 @@ export default function AdminUserDetail() {
   if (loading) {
     return (
       <AdminLayout>
-        <div className="flex items-center gap-3 py-10 text-steel-500">
-          <div className="h-5 w-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
-          Carregando…
-        </div>
+        <ListSkeleton />
       </AdminLayout>
     );
   }
@@ -338,11 +323,8 @@ export default function AdminUserDetail() {
   if (!profile) {
     return (
       <AdminLayout>
-        <div className="card text-center py-16">
-          <div className="text-5xl mb-3">🤔</div>
-          <h2 className="text-xl font-bold">Cadastro não encontrado</h2>
-          <Link to="/admin/aprovacoes" className="btn-primary mt-4 inline-block">Voltar</Link>
-        </div>
+        <EmptyState icon={UserX} title="Cadastro não encontrado"
+          action={<Link to="/admin/aprovacoes" className={buttonClass('primary')}>Voltar</Link>} />
       </AdminLayout>
     );
   }
@@ -351,42 +333,29 @@ export default function AdminUserDetail() {
 
   return (
     <AdminLayout>
-      <button onClick={() => nav(-1)} className="text-sm text-steel-500 hover:text-brand-500 mb-2">← Voltar</button>
+      <Button variant="ghost" size="sm" icon={ArrowLeft} onClick={() => nav(-1)} className="-ml-3 mb-2">Voltar</Button>
 
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3 mb-6 flex-wrap">
+      {/* Cabeçalho */}
+      <div className="flex items-start justify-between gap-3 mb-5 flex-wrap">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className={`badge text-xs ${isMechanic ? 'badge-brand' : 'bg-steel-200 text-steel-700'}`}>
-              {isMechanic ? '🔧 Mecânico' : '🏪 Oficina'}
+            <span className="inline-flex items-center gap-1.5 text-ofc-caption text-ofc-text-2">
+              {isMechanic ? <Wrench className="w-3.5 h-3.5" aria-hidden /> : <Building2 className="w-3.5 h-3.5" aria-hidden />}
+              {isMechanic ? 'Mecânico' : 'Oficina'}
             </span>
-            <span className={`text-xs font-bold rounded-full px-2.5 py-0.5 border ${STATUS_COLOR[profile.status]}`}>
-              {STATUS_LABEL[profile.status]}
-            </span>
+            <StatusTag status={profile.status} />
           </div>
-          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight truncate">
+          <h1 className="text-ofc-title font-bold break-words">
             {workshop?.business_name ?? profile.full_name}
           </h1>
-          <div className="text-sm text-steel-500">Cadastrado em {new Date(profile.created_at).toLocaleDateString('pt-BR')}</div>
+          <div className="text-ofc-body text-ofc-text-3">Cadastrado em {new Date(profile.created_at).toLocaleDateString('pt-BR')}</div>
         </div>
 
-        {/* Status quick-change */}
+        {/* Mudança rápida de situação */}
         <div className="flex gap-2 flex-wrap">
-          <button
-            disabled={busy || profile.status === 'under_review'}
-            onClick={() => changeStatus('under_review')}
-            className="btn-ghost text-xs py-1.5 px-3 border border-pending-300 text-pending-700 disabled:opacity-50"
-          >🔍 Em análise</button>
-          <button
-            disabled={busy || profile.status === 'rejected'}
-            onClick={() => changeStatus('rejected')}
-            className="btn-ghost text-xs py-1.5 px-3 border border-alert-300 text-alert-700 disabled:opacity-50"
-          >❌ Rejeitar</button>
-          <button
-            disabled={busy || profile.status === 'approved'}
-            onClick={() => changeStatus('approved')}
-            className="btn-primary text-xs py-1.5 px-3 disabled:opacity-50"
-          >✅ Aprovar</button>
+          <Button variant="danger" disabled={busy || profile.status === 'rejected'} onClick={() => changeStatus('rejected')}>Rejeitar</Button>
+          <Button disabled={busy || profile.status === 'under_review'} onClick={() => changeStatus('under_review')}>Em análise</Button>
+          <Button variant="primary" icon={Check} disabled={busy || profile.status === 'approved'} onClick={() => changeStatus('approved')}>Aprovar</Button>
         </div>
       </div>
 
@@ -394,7 +363,7 @@ export default function AdminUserDetail() {
         {/* ── Coluna 1: dados editáveis ── */}
         <div className="space-y-5">
           <div className="card space-y-4">
-            <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider">Dados pessoais</h3>
+            <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">Dados pessoais</h3>
             <Field label="Nome completo">
               <input className="input" value={edit.full_name} onChange={e => setEdit(s => ({ ...s, full_name: e.target.value }))} />
             </Field>
@@ -405,20 +374,20 @@ export default function AdminUserDetail() {
             {/* Email — usa edge function pra atualizar */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-steel-500 uppercase tracking-wider">
-                  📧 Email (login + notificações)
+                <label className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider">
+                  E-mail (login e notificações)
                 </label>
                 {!emailEditing && userEmail && (
                   <button
                     onClick={() => { setEmailEditing(true); setEmailMsg(null); }}
-                    className="text-xs text-brand-500 hover:underline font-semibold"
+                    className="text-xs text-ofc-info hover:underline font-semibold"
                   >
                     Alterar
                   </button>
                 )}
               </div>
               {!emailEditing ? (
-                <div className="bg-steel-50 border border-steel-200 rounded-xl px-3 py-2.5 text-sm font-mono text-steel-700 break-all">
+                <div className="bg-ofc-muted/60 border border-ofc-line rounded-ofc px-3 py-2.5 text-sm font-mono text-ofc-text-2 break-all">
                   {userEmail || '— (carregando)'}
                 </div>
               ) : (
@@ -441,14 +410,14 @@ export default function AdminUserDetail() {
                       className="btn-primary flex-1 text-sm py-2 disabled:opacity-50"
                     >{busy ? 'Salvando…' : 'Salvar email'}</button>
                   </div>
-                  <p className="text-[11px] text-steel-500">
-                    ⚠️ Mudar o email vai trocar o login do usuário também. Próximos emails de notificação serão enviados pra esse novo endereço.
+                  <p className="text-[11px] text-ofc-text-3">
+                    Mudar o email vai trocar o login do usuário também. Próximos emails de notificação serão enviados pra esse novo endereço.
                   </p>
                 </div>
               )}
               {emailMsg && (
-                <p className={`text-xs mt-1.5 font-semibold ${emailMsg.ok ? 'text-signal-600' : 'text-alert-600'}`}>
-                  {emailMsg.ok ? '✓ ' : '✕ '}{emailMsg.text}
+                <p className={`text-xs mt-1.5 font-semibold ${emailMsg.ok ? 'text-ofc-success' : 'text-ofc-danger'}`}>
+                  {emailMsg.text}
                 </p>
               )}
             </div>
@@ -456,7 +425,7 @@ export default function AdminUserDetail() {
 
           {isMechanic && (
             <div className="card space-y-4">
-              <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider">Dados profissionais</h3>
+              <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">Dados profissionais</h3>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="CPF">
                   <input className="input" value={edit.cpf} onChange={e => setEdit(s => ({ ...s, cpf: e.target.value }))} />
@@ -494,13 +463,13 @@ export default function AdminUserDetail() {
                 <Field label="Habilidades">
                   <div className="flex flex-wrap gap-1.5 mt-1">
                     {mechanic.skills.map(s => (
-                      <span key={s} className="badge bg-steel-100 text-steel-700">{s}</span>
+                      <span key={s} className="badge bg-ofc-muted text-ofc-text-2">{s}</span>
                     ))}
                   </div>
                 </Field>
               )}
-              <div className="text-xs text-steel-500 pt-2 border-t border-steel-100">
-                ★ {mechanic?.rating.toFixed(1) ?? '—'} · {mechanic?.total_jobs ?? 0} jobs concluídos
+              <div className="text-xs text-ofc-text-3 pt-2 border-t border-ofc-line">
+                Nota {mechanic?.rating.toFixed(1) ?? '—'} · {mechanic?.total_jobs ?? 0} jobs concluídos
                 {mechanic?.id && <LateCancelCount mechanicId={mechanic.id} />}
               </div>
             </div>
@@ -508,7 +477,7 @@ export default function AdminUserDetail() {
 
           {isMechanic && (
             <div className="card space-y-4">
-              <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider">📍 Localização e referência</h3>
+              <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">Localização e referência</h3>
               <Field label="CEP">
                 <input className="input" value={edit.mech_cep}
                   placeholder="00000-000"
@@ -564,11 +533,11 @@ export default function AdminUserDetail() {
           )}
 
           {!isMechanic && workshops.length > 1 && (
-            <div className="card space-y-2 border-2 border-brand-300 bg-brand-50">
-              <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider">
+            <div className="card space-y-2">
+              <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">
                 Este cadastro tem {workshops.length} oficinas
               </h3>
-              <p className="text-xs text-steel-600">
+              <p className="text-xs text-ofc-text-2">
                 Escolha qual oficina quer editar. As alterações só valem pra selecionada.
               </p>
               <select
@@ -587,7 +556,7 @@ export default function AdminUserDetail() {
 
           {!isMechanic && (
             <div className="card space-y-4">
-              <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider">Dados da oficina</h3>
+              <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">Dados da oficina</h3>
               <Field label="Razão social">
                 <input className="input" value={edit.business_name} onChange={e => setEdit(s => ({ ...s, business_name: e.target.value }))} />
               </Field>
@@ -625,8 +594,8 @@ export default function AdminUserDetail() {
               <Field label="Sobre">
                 <textarea className="input" rows={3} value={edit.description} onChange={e => setEdit(s => ({ ...s, description: e.target.value }))} />
               </Field>
-              <div className="text-xs text-steel-500 pt-2 border-t border-steel-100">
-                ★ {workshop?.rating.toFixed(1) ?? '—'} · {workshop?.total_jobs ?? 0} jobs concluídos
+              <div className="text-xs text-ofc-text-3 pt-2 border-t border-ofc-line">
+                Nota {workshop?.rating.toFixed(1) ?? '—'} · {workshop?.total_jobs ?? 0} jobs concluídos
               </div>
             </div>
           )}
@@ -635,7 +604,7 @@ export default function AdminUserDetail() {
           {!isMechanic && (
             <div className="card space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider">📍 Localização no mapa</h3>
+                <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">Localização no mapa</h3>
                 <button
                   type="button"
                   onClick={geocodeAddress}
@@ -644,12 +613,12 @@ export default function AdminUserDetail() {
                 >
                   {geoLoading
                     ? <><div className="h-3 w-3 rounded-full border border-white border-t-transparent animate-spin" /> Localizando…</>
-                    : <>📍 Localizar endereço</>
+                    : <><MapPin className="w-3.5 h-3.5" aria-hidden /> Localizar endereço</>
                   }
                 </button>
               </div>
 
-              <p className="text-xs text-steel-500 leading-relaxed">
+              <p className="text-xs text-ofc-text-3 leading-relaxed">
                 Coordenadas usadas pra os mecânicos verem a oficina no mapa e calcularem ETA.
                 Clique em <strong>"Localizar endereço"</strong> pra converter o endereço acima em coordenadas.
               </p>
@@ -670,19 +639,19 @@ export default function AdminUserDetail() {
               </div>
 
               {geoMsg && (
-                <p className={`text-xs font-semibold ${geoMsg.ok ? 'text-signal-600' : 'text-alert-600'}`}>
-                  {geoMsg.ok ? '✓ ' : '⚠️ '}{geoMsg.text}
+                <p className={`text-xs font-semibold ${geoMsg.ok ? 'text-ofc-success' : 'text-ofc-danger'}`}>
+                  {geoMsg.text}
                 </p>
               )}
 
               {edit.lat && edit.lng ? (
-                <div className="flex items-center gap-1.5 text-xs text-signal-600 font-semibold">
-                  <span>✓</span>
+                <div className="flex items-center gap-1.5 text-xs text-ofc-success font-semibold">
+                  <Check className="w-3.5 h-3.5 shrink-0" aria-hidden />
                   <span>Localização configurada — visível no mapa dos mecânicos</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 text-xs text-pending-600 font-semibold">
-                  <span>⚠️</span>
+                <div className="flex items-center gap-1.5 text-xs text-ofc-warning font-semibold">
+                  <CircleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden />
                   <span>Sem coordenadas — oficina não aparece no mapa dos mecânicos</span>
                 </div>
               )}
@@ -690,7 +659,7 @@ export default function AdminUserDetail() {
           )}
 
           <div className="card space-y-2">
-            <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider">Notas internas</h3>
+            <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">Notas internas</h3>
             <textarea
               className="input text-sm resize-none"
               rows={3}
@@ -698,21 +667,21 @@ export default function AdminUserDetail() {
               value={edit.admin_notes}
               onChange={e => setEdit(s => ({ ...s, admin_notes: e.target.value }))}
             />
-            <p className="text-[11px] text-steel-400">Somente o admin vê estas notas.</p>
+            <p className="text-[11px] text-ofc-text-3">Somente o admin vê estas notas.</p>
           </div>
 
           <button onClick={save} disabled={busy} className="btn-primary w-full btn-lg">
-            {busy ? 'Salvando…' : '💾 Salvar alterações'}
+            {busy ? 'Salvando…' : 'Salvar alterações'}
           </button>
           {saved && (
-            <p className="text-center text-signal-600 text-sm font-semibold">✓ Alterações salvas com sucesso</p>
+            <p className="text-center text-ofc-success text-sm font-semibold">Alterações salvas com sucesso</p>
           )}
 
           {/* Zona de perigo */}
-          <div className="card border-2 border-alert-200 space-y-3 mt-6">
+          <div className="card space-y-3 mt-6">
             <div>
-              <h3 className="text-sm font-bold text-alert-700 uppercase tracking-wider">⚠️ Zona de perigo</h3>
-              <p className="text-xs text-steel-500 mt-1">
+              <h3 className="text-sm font-bold text-ofc-danger uppercase tracking-wider">Zona de perigo</h3>
+              <p className="text-xs text-ofc-text-3 mt-1">
                 Excluir apaga o cadastro para sempre — sem opção de restaurar.
                 Só use se for realmente pra sumir com essa conta.
               </p>
@@ -721,9 +690,9 @@ export default function AdminUserDetail() {
               type="button"
               onClick={() => { setDeleteOpen(true); setDeleteConfirm(''); setDeleteErr(null); }}
               disabled={busy}
-              className="btn-ghost w-full border border-alert-300 text-alert-700 hover:bg-alert-500/10 disabled:opacity-50"
+              className="btn-ghost w-full border border-ofc-danger/30 text-ofc-danger hover:bg-ofc-danger/10 disabled:opacity-50"
             >
-              🗑️ Excluir cadastro definitivamente
+              <Trash2 className="w-4 h-4" aria-hidden /> Excluir cadastro definitivamente
             </button>
           </div>
         </div>
@@ -731,11 +700,11 @@ export default function AdminUserDetail() {
         {/* ── Coluna 2: histórico ── */}
         <div className="space-y-5">
           <div className="card">
-            <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider mb-3">
-              💬 Histórico ({messages.length})
+            <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider mb-3">
+              Histórico ({messages.length})
             </h3>
             {messages.length === 0 ? (
-              <p className="text-sm text-steel-400 text-center py-6">Nenhuma mensagem ainda.</p>
+              <p className="text-sm text-ofc-text-3 text-center py-6">Nenhuma mensagem ainda.</p>
             ) : (
               <div className="space-y-2 max-h-[600px] overflow-y-auto">
                 {messages.map(m => {
@@ -757,9 +726,9 @@ export default function AdminUserDetail() {
                 })}
               </div>
             )}
-            <div className="mt-4 pt-3 border-t border-steel-100">
+            <div className="mt-4 pt-3 border-t border-ofc-line">
               <Link to="/admin/aprovacoes" className="btn-secondary w-full text-sm text-center block">
-                📋 Gerenciar aprovações (mensagens, docs, etc)
+                Gerenciar aprovações (mensagens, docs, etc)
               </Link>
             </div>
           </div>
@@ -769,17 +738,17 @@ export default function AdminUserDetail() {
       {/* Modal de confirmação de exclusão */}
       {deleteOpen && profile && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setDeleteOpen(false)}>
-          <div onClick={e => e.stopPropagation()} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+          <div onClick={e => e.stopPropagation()} className="bg-ofc-surface rounded-ofc-card max-w-md w-full p-6 space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-alert-700">🗑️ Excluir cadastro definitivamente</h3>
-              <p className="text-sm text-steel-600 mt-2 leading-relaxed">
+              <h3 className="text-lg font-bold text-ofc-danger">Excluir cadastro definitivamente</h3>
+              <p className="text-sm text-ofc-text-2 mt-2 leading-relaxed">
                 Você vai apagar o cadastro de <strong>{profile.full_name}</strong> pra sempre.
                 Isso remove login, dados, histórico de mensagens e tudo o mais.
-                <strong className="text-alert-700"> Não tem como restaurar depois.</strong>
+                <strong className="text-ofc-danger"> Não tem como restaurar depois.</strong>
               </p>
             </div>
             <div>
-              <label className="label">Pra confirmar, digite <span className="font-mono bg-alert-500/10 text-alert-700 px-1.5 py-0.5 rounded">EXCLUIR</span> abaixo:</label>
+              <label className="label">Pra confirmar, digite <span className="font-mono bg-ofc-danger/10 text-ofc-danger px-1.5 py-0.5 rounded">EXCLUIR</span> abaixo:</label>
               <input
                 className="input"
                 value={deleteConfirm}
@@ -788,7 +757,7 @@ export default function AdminUserDetail() {
                 autoFocus
               />
             </div>
-            {deleteErr && <div className="text-sm text-alert-600 bg-alert-500/10 px-3 py-2 rounded-lg">{deleteErr}</div>}
+            {deleteErr && <div className="text-sm text-ofc-danger bg-ofc-danger/10 px-3 py-2 rounded-lg">{deleteErr}</div>}
             <div className="flex gap-2">
               <button onClick={() => setDeleteOpen(false)} disabled={busy} className="btn-ghost flex-1">
                 Cancelar
@@ -796,7 +765,7 @@ export default function AdminUserDetail() {
               <button
                 onClick={deleteUser}
                 disabled={busy || deleteConfirm !== 'EXCLUIR'}
-                className="btn-ghost flex-1 border border-alert-500 text-alert-700 hover:bg-alert-500/10 disabled:opacity-40"
+                className="btn-ghost flex-1 border border-ofc-danger/30 text-ofc-danger hover:bg-ofc-danger/10 disabled:opacity-40"
               >
                 {busy ? 'Excluindo…' : 'Excluir pra sempre'}
               </button>
@@ -816,13 +785,13 @@ function LateCancelCount({ mechanicId }: { mechanicId: string }) {
       .eq('mechanic_id', mechanicId).eq('mechanic_late_cancel', true)
       .then(({ count: c }) => setCount(c ?? 0));
   }, [mechanicId]);
-  return <> · <span className={count > 0 ? 'font-bold text-alert-600' : ''}>{count} cancelamento{count === 1 ? '' : 's'} por atraso</span></>;
+  return <> · <span className={count > 0 ? 'font-bold text-ofc-danger' : ''}>{count} cancelamento{count === 1 ? '' : 's'} por atraso</span></>;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1 block">{label}</label>
+      <label className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1 block">{label}</label>
       {children}
     </div>
   );
@@ -848,15 +817,15 @@ function EmbaixadorCard({
   if (!isEmb) {
     return (
       <div className="card space-y-3">
-        <h3 className="text-sm font-bold text-steel-700 uppercase tracking-wider">🌟 Programa de Embaixador</h3>
-        <p className="text-sm text-steel-600 leading-relaxed">
+        <h3 className="text-sm font-bold text-ofc-text-2 uppercase tracking-wider">Programa de Embaixador</h3>
+        <p className="text-sm text-ofc-text-2 leading-relaxed">
           Ele ganha <strong>20% da NOSSA comissão</strong> (não do valor do serviço) sobre cada job dos mecânicos que indicar.
         </p>
-        <div className="bg-steel-50 border border-steel-200 rounded-xl p-3 text-xs text-steel-700 font-mono leading-relaxed">
-          <div className="text-[10px] uppercase tracking-widest text-steel-500 font-sans font-bold mb-1">Exemplo</div>
-          Serviço <strong>R$ 500</strong> → nossa comissão (20%) <strong>R$ 100</strong> → embaixador (20% dos 100) = <strong className="text-brand-700">R$ 20</strong>
+        <div className="bg-ofc-muted/60 border border-ofc-line rounded-ofc p-3 text-xs text-ofc-text-2 font-mono leading-relaxed">
+          <div className="text-[10px] uppercase tracking-widest text-ofc-text-3 font-sans font-bold mb-1">Exemplo</div>
+          Serviço <strong>R$ 500</strong> → nossa comissão (20%) <strong>R$ 100</strong> → embaixador (20% dos 100) = <strong className="text-ofc-info">R$ 20</strong>
         </div>
-        <p className="text-xs text-steel-500 leading-relaxed">
+        <p className="text-xs text-ofc-text-3 leading-relaxed">
           Programa dura 12 meses. Ele precisa fazer ≥1 serviço a cada 30 dias pra continuar recebendo. O indicado <strong>nunca</strong> sabe que existe comissão.
         </p>
         <button
@@ -864,26 +833,26 @@ function EmbaixadorCard({
           disabled={busy}
           className="btn-primary w-full disabled:opacity-50"
         >
-          {busy ? 'Gerando…' : '🌟 Tornar embaixador'}
+          {busy ? 'Gerando…' : 'Tornar embaixador'}
         </button>
       </div>
     );
   }
 
   return (
-    <div className="card space-y-4 border-2 border-brand-500/40 bg-brand-50/40">
+    <div className="card space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-brand-700 uppercase tracking-wider">🌟 Embaixador ativo</h3>
+        <h3 className="text-sm font-bold text-ofc-info uppercase tracking-wider">Embaixador ativo</h3>
         <span className="badge badge-brand text-[10px]">Programa de indicação</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div>
-          <div className="text-[11px] text-steel-500 uppercase tracking-wider mb-0.5">Código</div>
-          <div className="font-mono font-bold text-brand-700">{mechanic.codigo_indicacao}</div>
+          <div className="text-[11px] text-ofc-text-3 uppercase tracking-wider mb-0.5">Código</div>
+          <div className="font-mono font-bold text-ofc-info">{mechanic.codigo_indicacao}</div>
         </div>
         <div>
-          <div className="text-[11px] text-steel-500 uppercase tracking-wider mb-0.5">Programa até</div>
+          <div className="text-[11px] text-ofc-text-3 uppercase tracking-wider mb-0.5">Programa até</div>
           <div className="font-semibold">
             {mechanic.embaixador_ate
               ? new Date(mechanic.embaixador_ate).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -893,7 +862,7 @@ function EmbaixadorCard({
       </div>
 
       <div>
-        <div className="text-[11px] text-steel-500 uppercase tracking-wider mb-1">Link de indicação</div>
+        <div className="text-[11px] text-ofc-text-3 uppercase tracking-wider mb-1">Link de indicação</div>
         <div className="flex gap-2">
           <input
             className="input text-xs font-mono flex-1"
@@ -905,22 +874,22 @@ function EmbaixadorCard({
             onClick={onCopiar}
             className="btn-primary text-xs !py-2 !px-3 shrink-0"
           >
-            {copied ? '✓ Copiado' : 'Copiar'}
+            {copied ? 'Copiado' : 'Copiar'}
           </button>
         </div>
-        <p className="text-[11px] text-steel-500 mt-1.5">
+        <p className="text-[11px] text-ofc-text-3 mt-1.5">
           Mande esse link no WhatsApp dele. Todo mecânico que se cadastrar por aqui fica amarrado a ele.
         </p>
       </div>
 
-      <div className="flex gap-2 pt-2 border-t border-brand-500/20">
-        <Link to="/admin/embaixadores" className="btn-ghost text-xs flex-1 border border-brand-300 text-brand-700">
-          📊 Ver painel completo
+      <div className="flex gap-2 pt-2 border-t border-ofc-primary/40">
+        <Link to="/admin/embaixadores" className="btn-ghost text-xs flex-1 border border-ofc-primary/40 text-ofc-info">
+          Ver painel completo
         </Link>
         <button
           onClick={onRevogar}
           disabled={busy}
-          className="btn-ghost text-xs border border-alert-300 text-alert-700 disabled:opacity-50"
+          className="btn-ghost text-xs border border-ofc-danger/30 text-ofc-danger disabled:opacity-50"
         >
           Revogar
         </button>

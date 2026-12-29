@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -9,9 +10,9 @@ type Shop = { id: string; business_name: string };
 type Action = 'credit' | 'withdrawal' | 'adjustment';
 
 const ACTIONS: Record<Action, { label: string; hint: string }> = {
-  credit:     { label: '🎁 Liberar crédito',  hint: 'Crédito da plataforma (incentivo, investidor). Só vale para demandas e não pode ser sacado.' },
-  withdrawal: { label: '⬇️ Registrar saque',  hint: 'Você já fez o PIX para a oficina: tira do dinheiro dela na carteira.' },
-  adjustment: { label: '✏️ Ajuste',           hint: 'Correção manual. Use valor negativo para tirar.' },
+  credit:     { label: 'Liberar crédito',  hint: 'Crédito da plataforma (incentivo, investidor). Só vale para demandas e não pode ser sacado.' },
+  withdrawal: { label: 'Registrar saque',  hint: 'Você já fez o PIX para a oficina: tira do dinheiro dela na carteira.' },
+  adjustment: { label: 'Ajuste',           hint: 'Correção manual. Use valor negativo para tirar.' },
 };
 
 /**
@@ -88,13 +89,13 @@ export default function AdminCarteiras() {
   return (
     <AdminLayout>
       <div className="max-w-5xl space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-steel-900">Carteiras</h1>
-          <p className="text-sm text-steel-500 mt-1">Saldo pré-pago das oficinas. Depósitos entram pela NextPay; crédito, ajustes e saques são lançados aqui.</p>
-        </div>
+        <div className="mb-4">
+        <PageHeader title="Carteiras"
+          subtitle="Saldo pré-pago das oficinas. Depósitos entram pela NextPay; crédito, ajustes e saques são lançados aqui." />
+      </div>
 
         {enabled === false && (
-          <div className="rounded-xl border border-pending-300 bg-pending-500/10 px-4 py-3 text-sm text-steel-800">
+          <div className="rounded-ofc border border-ofc-warning/30 bg-ofc-warning/10 px-4 py-3 text-sm text-ofc-text">
             A carteira está <b>desligada</b> para as oficinas. Ligue em Configurações → Carteira quando quiser liberar.
             Você já pode lançar crédito aqui: ele aparece para a oficina quando a carteira for ligada.
           </div>
@@ -102,17 +103,17 @@ export default function AdminCarteiras() {
 
         <div className="grid sm:grid-cols-3 gap-3">
           <div className="card">
-            <div className="text-xs uppercase tracking-widest font-bold text-steel-500">Dinheiro das oficinas</div>
+            <div className="text-xs uppercase tracking-widest font-bold text-ofc-text-3">Dinheiro das oficinas</div>
             <div className="text-2xl font-bold mt-1">R$ {formatBRL(totals.cash)}</div>
-            <div className="text-xs text-steel-500 mt-1">Depositado e não usado: precisa estar na conta para devolver se pedirem.</div>
+            <div className="text-xs text-ofc-text-3 mt-1">Depositado e não usado: precisa estar na conta para devolver se pedirem.</div>
           </div>
           <div className="card">
-            <div className="text-xs uppercase tracking-widest font-bold text-steel-500">Crédito liberado em aberto</div>
+            <div className="text-xs uppercase tracking-widest font-bold text-ofc-text-3">Crédito liberado em aberto</div>
             <div className="text-2xl font-bold mt-1">R$ {formatBRL(totals.credit)}</div>
-            <div className="text-xs text-steel-500 mt-1">Incentivo da plataforma ainda não usado.</div>
+            <div className="text-xs text-ofc-text-3 mt-1">Incentivo da plataforma ainda não usado.</div>
           </div>
           <div className="card">
-            <div className="text-xs uppercase tracking-widest font-bold text-steel-500">Oficinas com carteira</div>
+            <div className="text-xs uppercase tracking-widest font-bold text-ofc-text-3">Oficinas com carteira</div>
             <div className="text-2xl font-bold mt-1">{rows?.length ?? '–'}</div>
           </div>
         </div>
@@ -123,29 +124,29 @@ export default function AdminCarteiras() {
           <div className="flex flex-wrap gap-2">
             {(Object.keys(ACTIONS) as Action[]).map(a => (
               <button key={a} onClick={() => pick(a)}
-                className={`px-3 py-2 rounded-xl border-2 text-sm font-semibold ${action === a ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-steel-200 text-steel-600'}`}>
+                className={`px-3 py-2 rounded-ofc border-2 text-sm font-semibold ${action === a ? 'border-ofc-primary/40 bg-ofc-info-soft text-ofc-info' : 'border-ofc-line text-ofc-text-2'}`}>
                 {ACTIONS[a].label}
               </button>
             ))}
           </div>
-          <p className="text-xs text-steel-500 -mt-2">{ACTIONS[action].hint}</p>
+          <p className="text-xs text-ofc-text-3 -mt-2">{ACTIONS[action].hint}</p>
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="relative">
-              <label className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1 block">Oficina</label>
+              <label className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1 block">Oficina</label>
               {shopId ? (
                 <div className="input flex items-center justify-between">
                   <span className="truncate">{shopName}</span>
-                  <button onClick={() => { setShopId(''); setSearch(''); }} className="text-xs font-semibold text-steel-500">trocar</button>
+                  <button onClick={() => { setShopId(''); setSearch(''); }} className="text-xs font-semibold text-ofc-text-3">trocar</button>
                 </div>
               ) : (
                 <>
                   <input className="input" placeholder="Buscar pelo nome…" value={search} onChange={e => setSearch(e.target.value)} />
                   {found.length > 0 && (
-                    <div className="absolute z-10 mt-1 w-full bg-white rounded-xl shadow-lg ring-1 ring-steel-200 overflow-hidden">
+                    <div className="absolute z-10 mt-1 w-full bg-ofc-surface rounded-ofc shadow-ofc-pop ring-1 ring-ofc-line overflow-hidden">
                       {found.map(s => (
                         <button key={s.id} onClick={() => { setShopId(s.id); setSearch(''); }}
-                          className="w-full text-left px-3 py-2 text-sm hover:bg-steel-50">{s.business_name}</button>
+                          className="w-full text-left px-3 py-2 text-sm hover:bg-ofc-muted/60">{s.business_name}</button>
                       ))}
                     </div>
                   )}
@@ -153,13 +154,13 @@ export default function AdminCarteiras() {
               )}
             </div>
             <div>
-              <label className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1 block">Valor (R$)</label>
+              <label className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1 block">Valor (R$)</label>
               <input className="input" inputMode="decimal" placeholder={action === 'adjustment' ? 'ex.: 50 ou -50' : 'ex.: 500'}
                 value={value} onChange={e => setValue(e.target.value.replace(action === 'adjustment' ? /[^\d,.-]/g : /[^\d,.]/g, ''))} />
             </div>
             {action === 'adjustment' && (
               <div>
-                <label className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1 block">Em qual saldo</label>
+                <label className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1 block">Em qual saldo</label>
                 <select className="input" value={bucket} onChange={e => setBucket(e.target.value as 'cash' | 'credit')}>
                   <option value="cash">Dinheiro da oficina</option>
                   <option value="credit">Crédito da plataforma</option>
@@ -167,12 +168,12 @@ export default function AdminCarteiras() {
               </div>
             )}
             <div className={action === 'adjustment' ? '' : 'sm:col-span-2'}>
-              <label className="text-xs font-semibold text-steel-500 uppercase tracking-wider mb-1 block">Motivo (aparece no extrato da oficina)</label>
+              <label className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wider mb-1 block">Motivo (aparece no extrato da oficina)</label>
               <input className="input" placeholder={action === 'credit' ? 'ex.: Crédito de boas-vindas' : action === 'withdrawal' ? 'ex.: PIX de devolução em 30/10' : 'ex.: Correção de depósito'}
                 value={note} onChange={e => setNote(e.target.value)} />
             </div>
           </div>
-          {msg && <p className={`text-sm rounded-lg px-3 py-2 ${msg.ok ? 'bg-signal-500/10 text-signal-700' : 'bg-alert-50 text-alert-700'}`}>{msg.ok ? '✅' : '⚠️'} {msg.text}</p>}
+          {msg && <p className={`text-sm rounded-lg px-3 py-2 ${msg.ok ? 'bg-ofc-success/10 text-ofc-success' : 'bg-ofc-danger-soft text-ofc-danger'}`}>{msg.ok ? '✅' : '️'} {msg.text}</p>}
           <button onClick={submit} disabled={saving || !shopId || !value || !note.trim()} className="btn-primary disabled:opacity-50">
             {saving ? 'Lançando…' : 'Lançar'}
           </button>
@@ -181,7 +182,7 @@ export default function AdminCarteiras() {
         {/* Saldos */}
         <div className="card p-0 overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-steel-50 text-xs uppercase tracking-wider text-steel-500">
+            <thead className="bg-ofc-muted/60 text-xs uppercase tracking-wider text-ofc-text-3">
               <tr>
                 <th className="text-left px-4 py-3">Oficina</th>
                 <th className="text-right px-4 py-3">Dinheiro</th>
@@ -189,33 +190,33 @@ export default function AdminCarteiras() {
                 <th className="text-right px-4 py-3">Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-steel-100">
+            <tbody className="divide-y divide-ofc-line">
               {rows === null ? (
-                <tr><td colSpan={4} className="px-4 py-6 text-center text-steel-400">Carregando…</td></tr>
+                <tr><td colSpan={4} className="px-4 py-6 text-center text-ofc-text-3">Carregando…</td></tr>
               ) : rows.length === 0 ? (
-                <tr><td colSpan={4} className="px-4 py-6 text-center text-steel-400">Nenhuma oficina movimentou a carteira ainda.</td></tr>
+                <tr><td colSpan={4} className="px-4 py-6 text-center text-ofc-text-3">Nenhuma oficina movimentou a carteira ainda.</td></tr>
               ) : rows.map(r => (
                 <Fragment key={r.workshop_id}>
-                  <tr onClick={() => setOpen(o => (o === r.workshop_id ? null : r.workshop_id))} className="cursor-pointer hover:bg-steel-50">
-                    <td className="px-4 py-3 font-semibold">{open === r.workshop_id ? '▾' : '▸'} {r.business_name}</td>
+                  <tr onClick={() => setOpen(o => (o === r.workshop_id ? null : r.workshop_id))} className="cursor-pointer hover:bg-ofc-muted/60">
+                    <td className="px-4 py-3 font-semibold"><span className="text-ofc-text-3">{open === r.workshop_id ? '−' : '+'}</span> {r.business_name}</td>
                     <td className="px-4 py-3 text-right tabular-nums">R$ {formatBRL(r.cash)}</td>
                     <td className="px-4 py-3 text-right tabular-nums">R$ {formatBRL(r.credit)}</td>
                     <td className="px-4 py-3 text-right tabular-nums font-bold">R$ {formatBRL(r.total)}</td>
                   </tr>
                   {open === r.workshop_id && (
                     <tr>
-                      <td colSpan={4} className="bg-steel-50/60 px-4 py-3">
-                        {entries === null ? <p className="text-steel-400">Carregando extrato…</p> : (
-                          <ul className="divide-y divide-steel-200/70">
+                      <td colSpan={4} className="bg-ofc-muted/60 px-4 py-3">
+                        {entries === null ? <p className="text-ofc-text-3">Carregando extrato…</p> : (
+                          <ul className="divide-y divide-ofc-line/70">
                             {entries.map(e => (
                               <li key={e.id} className="flex items-center gap-3 py-2">
                                 <span>{KIND_LABEL[e.kind].icon}</span>
                                 <span className="flex-1 min-w-0 truncate">
                                   <b>{KIND_LABEL[e.kind].label}</b>
-                                  {e.bucket === 'credit' && <span className="ml-1 text-[10px] font-bold uppercase bg-brand-50 text-brand-700 rounded-full px-1.5 py-0.5">crédito</span>}
-                                  <span className="text-steel-500"> · {e.note} · {new Date(e.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                                  {e.bucket === 'credit' && <span className="ml-1 text-[10px] font-bold uppercase bg-ofc-info-soft text-ofc-info rounded-full px-1.5 py-0.5">crédito</span>}
+                                  <span className="text-ofc-text-3"> · {e.note} · {new Date(e.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                                 </span>
-                                <span className={`tabular-nums font-bold ${Number(e.amount) > 0 ? 'text-signal-700' : ''}`}>
+                                <span className={`tabular-nums font-bold ${Number(e.amount) > 0 ? 'text-ofc-success' : ''}`}>
                                   {Number(e.amount) > 0 ? '+' : '−'} R$ {formatBRL(Math.abs(Number(e.amount)))}
                                 </span>
                               </li>

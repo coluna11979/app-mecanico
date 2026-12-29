@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui';
 import { useEffect, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -186,108 +187,108 @@ export default function AdminRepasses() {
 
   return (
     <AdminLayout>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Repasses</h1>
-        <p className="text-steel-500 mt-1">Controle de pagamentos aos mecânicos após confirmação da oficina.</p>
+      <div className="mb-4">
+        <PageHeader title="Repasses"
+          subtitle="Controle de pagamentos aos mecânicos após confirmação da oficina." />
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         <div className="card text-center">
-          <div className="text-2xl font-bold text-alert-600">{pendentes.length}</div>
-          <div className="text-xs text-steel-500 mt-0.5">A pagar</div>
+          <div className="text-2xl font-bold text-ofc-warning">{pendentes.length}</div>
+          <div className="text-xs text-ofc-text-3 mt-0.5">A pagar</div>
         </div>
         <div className="card text-center">
-          <div className="text-2xl font-bold text-alert-600">{fmt(totalPendente)}</div>
-          <div className="text-xs text-steel-500 mt-0.5">Total pendente</div>
+          <div className="text-2xl font-bold text-ofc-warning">{fmt(totalPendente)}</div>
+          <div className="text-xs text-ofc-text-3 mt-0.5">Total pendente</div>
         </div>
         <div className="card text-center">
-          <div className="text-2xl font-bold text-signal-600">{pagos.length}</div>
-          <div className="text-xs text-steel-500 mt-0.5">Pagos</div>
+          <div className="text-2xl font-bold text-ofc-success">{pagos.length}</div>
+          <div className="text-xs text-ofc-text-3 mt-0.5">Pagos</div>
         </div>
         <div className="card text-center">
-          <div className="text-2xl font-bold text-signal-600">{fmt(totalPago)}</div>
-          <div className="text-xs text-steel-500 mt-0.5">Total repassado</div>
+          <div className="text-2xl font-bold text-ofc-success">{fmt(totalPago)}</div>
+          <div className="text-xs text-ofc-text-3 mt-0.5">Total repassado</div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-steel-100 rounded-2xl p-1 mb-6 w-fit">
+      <div className="flex gap-1 bg-ofc-muted rounded-ofc-card p-1 mb-6 w-fit">
         {(['pendente', 'pago', 'multa'] as const).map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-5 py-2 rounded-xl text-sm font-semibold transition ${
-              tab === t ? 'bg-white shadow text-steel-900' : 'text-steel-500 hover:text-steel-700'
+            className={`px-5 py-2 rounded-ofc text-sm font-semibold transition ${
+              tab === t ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'
             }`}
           >
             {t === 'pendente'
-              ? `⏳ A fazer (${pendentes.length})`
+              ? `A fazer (${pendentes.length})`
               : t === 'pago'
-                ? `✅ Feitos (${pagos.length})`
-                : `⚠️ Multas (${feesAFazer.length})`}
+                ? `Feitos (${pagos.length})`
+                : `Multas (${feesAFazer.length})`}
           </button>
         ))}
       </div>
 
       {!loading && tab === 'multa' ? (
         feesShown.length === 0 ? (
-          <div className="card text-center py-16 text-steel-400">Nenhuma multa para repassar</div>
+          <div className="card text-center py-16 text-ofc-text-3">Nenhuma multa para repassar</div>
         ) : (
           <div className="space-y-4">
             {feesShown.map(r => (
-              <div key={r.job_id} className={`card border-l-4 ${r.repasse_pago_at ? 'border-signal-500' : 'border-alert-500'}`}>
+              <div key={r.job_id} className={`card border-l-4 ${r.repasse_pago_at ? 'border-ofc-success/30' : 'border-ofc-danger/30'}`}>
                 <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                   <div className="flex-1 min-w-0 space-y-2">
-                    <div className="font-bold text-steel-900 truncate">{r.job_title}</div>
+                    <div className="font-bold text-ofc-text truncate">{r.job_title}</div>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
                       <div>
-                        <span className="text-steel-400">Mecânico</span>
+                        <span className="text-ofc-text-3">Mecânico</span>
                         <div className="font-semibold">{r.mechanic_name}</div>
                       </div>
                       <div>
-                        <span className="text-steel-400">Oficina</span>
+                        <span className="text-ofc-text-3">Oficina</span>
                         <div className="font-semibold">{r.workshop_name}</div>
                       </div>
                       <div>
-                        <span className="text-steel-400">{r.fee_waived_at ? 'Multa perdoada em' : 'Oficina pagou a multa em'}</span>
+                        <span className="text-ofc-text-3">{r.fee_waived_at ? 'Multa perdoada em' : 'Oficina pagou a multa em'}</span>
                         <div className="font-semibold">{fmtDate(r.fee_waived_at ?? r.fee_paid_at)}</div>
                       </div>
                       {r.repasse_pago_at && (
                         <div>
-                          <span className="text-steel-400">Pago ao mecânico em</span>
+                          <span className="text-ofc-text-3">Pago ao mecânico em</span>
                           <div className="font-semibold">{fmtDate(r.repasse_pago_at)}</div>
                         </div>
                       )}
                     </div>
-                    <div className="bg-steel-50 rounded-xl px-3 py-2 flex items-center justify-between gap-3">
+                    <div className="bg-ofc-muted/60 rounded-ofc px-3 py-2 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="text-xs text-steel-400 uppercase tracking-wider font-bold">Chave PIX do mecânico</div>
-                        <div className="font-mono text-sm text-steel-700 mt-0.5 break-all">
-                          {r.mechanic_pix_key ?? <span className="text-alert-500 italic">Não cadastrada</span>}
+                        <div className="text-xs text-ofc-text-3 uppercase tracking-wider font-bold">Chave PIX do mecânico</div>
+                        <div className="font-mono text-sm text-ofc-text-2 mt-0.5 break-all">
+                          {r.mechanic_pix_key ?? <span className="text-ofc-danger italic">Não cadastrada</span>}
                         </div>
                       </div>
                       {r.mechanic_pix_key && (
                         <button onClick={() => copyPix(r.mechanic_pix_key!, r.job_id)}
-                          className="shrink-0 text-xs bg-steel-200 hover:bg-brand-100 text-steel-700 hover:text-brand-700 font-semibold px-3 py-1.5 rounded-lg transition">
-                          {copied === r.job_id ? '✅ Copiado' : '📋 Copiar'}
+                          className="shrink-0 text-xs bg-ofc-line hover:bg-ofc-primary-soft text-ofc-text-2 hover:text-ofc-info font-semibold px-3 py-1.5 rounded-lg transition">
+                          {copied === r.job_id ? 'Copiado' : 'Copiar'}
                         </button>
                       )}
                     </div>
                   </div>
                   <div className="flex flex-row sm:flex-col items-center sm:items-end gap-3 sm:gap-2 shrink-0">
                     <div className="text-right space-y-1">
-                      <div className="text-xs text-steel-400">{r.fee_waived_at ? 'Multa perdoada' : 'Multa paga'} <span className="font-mono">{fmt(r.fee)}</span></div>
+                      <div className="text-xs text-ofc-text-3">{r.fee_waived_at ? 'Multa perdoada' : 'Multa paga'} <span className="font-mono">{fmt(r.fee)}</span></div>
                       {r.fee_waived_at
-                        ? <div className="text-xs text-alert-600">A plataforma absorve este valor</div>
-                        : <div className="text-xs text-steel-400">Plataforma ({FEE * 100}%) <span className="font-mono text-brand-600">−{fmt(r.fee - r.mechanic_amount)}</span></div>}
-                      <div className="text-xl font-bold text-steel-900">{fmt(r.repasse_valor ?? r.mechanic_amount)}</div>
-                      <div className="text-xs text-steel-500">{r.repasse_pago_at ? 'repassado' : 'a repassar'}</div>
+                        ? <div className="text-xs text-ofc-warning">A plataforma absorve este valor</div>
+                        : <div className="text-xs text-ofc-text-3">Plataforma ({FEE * 100}%) <span className="font-mono text-ofc-info">−{fmt(r.fee - r.mechanic_amount)}</span></div>}
+                      <div className="text-xl font-bold text-ofc-text">{fmt(r.repasse_valor ?? r.mechanic_amount)}</div>
+                      <div className="text-xs text-ofc-text-3">{r.repasse_pago_at ? 'repassado' : 'a repassar'}</div>
                     </div>
                     {!r.repasse_pago_at && (
                       <button onClick={() => markFeeAsPaid(r.job_id, r.mechanic_amount)} disabled={marking === r.job_id}
                         className="btn-primary text-sm whitespace-nowrap disabled:opacity-60">
-                        {marking === r.job_id ? '…' : '✅ Marcar como pago'}
+                        {marking === r.job_id ? '…' : 'Marcar como pago'}
                       </button>
                     )}
                   </div>
@@ -298,16 +299,16 @@ export default function AdminRepasses() {
         )
       ) : loading ? (
         <div className="flex justify-center py-16">
-          <div className="h-10 w-10 rounded-full border-4 border-brand-500 border-t-transparent animate-spin" />
+          <div className="h-10 w-10 rounded-full border-4 border-ofc-primary/40 border-t-transparent animate-spin" />
         </div>
       ) : shown.length === 0 ? (
-        <div className="card text-center py-16 text-steel-400">
-          {tab === 'pendente' ? '🎉 Nenhum repasse pendente' : 'Nenhum repasse registrado ainda'}
+        <div className="card text-center py-16 text-ofc-text-3">
+          {tab === 'pendente' ? 'Nenhum repasse pendente' : 'Nenhum repasse registrado ainda'}
         </div>
       ) : (
         <div className="space-y-4">
           {shown.map(r => (
-            <div key={r.job_id} className={`card border-l-4 ${r.repasse_pago_at ? 'border-signal-500' : 'border-alert-500'}`}>
+            <div key={r.job_id} className={`card border-l-4 ${r.repasse_pago_at ? 'border-ofc-success/30' : 'border-ofc-danger/30'}`}>
               <div className="flex flex-col sm:flex-row sm:items-start gap-4">
 
                 {/* Info principal */}
@@ -315,38 +316,38 @@ export default function AdminRepasses() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                       r.repasse_pago_at
-                        ? 'bg-signal-100 text-signal-700'
-                        : 'bg-alert-100 text-alert-700'
+                        ? 'bg-ofc-success-soft text-ofc-success'
+                        : 'bg-ofc-danger-soft text-ofc-danger'
                     }`}>
-                      {r.repasse_pago_at ? '✅ Pago' : '⏳ Pendente'}
+                      {r.repasse_pago_at ? 'Pago' : 'Pendente'}
                     </span>
-                    <span className="font-bold text-steel-900 truncate">{r.job_title}</span>
+                    <span className="font-bold text-ofc-text truncate">{r.job_title}</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
                     <div>
-                      <span className="text-steel-400">Mecânico</span>
+                      <span className="text-ofc-text-3">Mecânico</span>
                       <div className="font-semibold">{r.mechanic_name}</div>
                     </div>
                     <div>
-                      <span className="text-steel-400">Oficina</span>
+                      <span className="text-ofc-text-3">Oficina</span>
                       <div className="font-semibold">{r.workshop_name}</div>
                     </div>
                     <div>
-                      <span className="text-steel-400">Concluído</span>
+                      <span className="text-ofc-text-3">Concluído</span>
                       <div className="font-semibold">{fmtDate(r.workshop_confirmed_at)}</div>
                     </div>
                     {r.max_hours != null && (
                       <div>
-                        <span className="text-steel-400">Tempo</span>
+                        <span className="text-ofc-text-3">Tempo</span>
                         <div className="font-semibold">
                           {r.max_hours}h previstas
                           {r.actual_hours != null && (() => {
                             const diff = r.actual_hours - r.max_hours;
-                            const tag = diff < -0.1 ? '🟢' : diff > 0.1 ? '🔴' : '🟡';
+                            const tag = diff < -0.1 ? 'bg-ofc-success' : diff > 0.1 ? 'bg-ofc-danger' : 'bg-ofc-warning';
                             return (
-                              <span className="ml-1.5 text-xs font-normal text-steel-500">
-                                · {r.actual_hours}h reais {tag}
+                              <span className="ml-1.5 text-xs font-normal text-ofc-text-3">
+                                · {r.actual_hours}h reais <span className={`inline-block h-1.5 w-1.5 rounded-full align-middle ${tag}`} />
                               </span>
                             );
                           })()}
@@ -356,27 +357,27 @@ export default function AdminRepasses() {
                   </div>
 
                   {/* Chave PIX */}
-                  <div className="bg-steel-50 rounded-xl px-3 py-2 flex items-center justify-between gap-3">
+                  <div className="bg-ofc-muted/60 rounded-ofc px-3 py-2 flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs text-steel-400 uppercase tracking-wider font-bold">Chave PIX do mecânico</div>
-                      <div className="font-mono text-sm text-steel-700 mt-0.5">
+                      <div className="text-xs text-ofc-text-3 uppercase tracking-wider font-bold">Chave PIX do mecânico</div>
+                      <div className="font-mono text-sm text-ofc-text-2 mt-0.5">
                         {r.mechanic_pix_key ?? (
-                          <span className="text-alert-500 italic">Não cadastrada</span>
+                          <span className="text-ofc-danger italic">Não cadastrada</span>
                         )}
                       </div>
                     </div>
                     {r.mechanic_pix_key && (
                       <button
                         onClick={() => copyPix(r.mechanic_pix_key!, r.job_id)}
-                        className="shrink-0 text-xs bg-steel-200 hover:bg-brand-100 text-steel-700 hover:text-brand-700 font-semibold px-3 py-1.5 rounded-lg transition"
+                        className="shrink-0 text-xs bg-ofc-line hover:bg-ofc-primary-soft text-ofc-text-2 hover:text-ofc-info font-semibold px-3 py-1.5 rounded-lg transition"
                       >
-                        {copied === r.job_id ? '✅ Copiado' : '📋 Copiar'}
+                        {copied === r.job_id ? 'Copiado' : 'Copiar'}
                       </button>
                     )}
                   </div>
 
                   {r.repasse_pago_at && (
-                    <div className="text-xs text-steel-400">
+                    <div className="text-xs text-ofc-text-3">
                       Pago em {fmtDate(r.repasse_pago_at)}
                       {r.repasse_valor && ` · ${fmt(r.repasse_valor)}`}
                     </div>
@@ -387,16 +388,16 @@ export default function AdminRepasses() {
                 <div className="flex flex-row sm:flex-col items-center sm:items-end gap-3 sm:gap-2 shrink-0">
                   {/* Breakdown */}
                   <div className="text-right space-y-1">
-                    <div className="text-xs text-steel-400">
+                    <div className="text-xs text-ofc-text-3">
                       Total pago <span className="font-mono">{fmt(r.price)}</span>
                     </div>
-                    <div className="text-xs text-steel-400">
-                      Taxa ({r.platform_fee_pct}%) <span className="font-mono text-brand-600">−{fmt(r.price * FEE)}</span>
+                    <div className="text-xs text-ofc-text-3">
+                      Taxa ({r.platform_fee_pct}%) <span className="font-mono text-ofc-info">−{fmt(r.price * FEE)}</span>
                     </div>
-                    <div className="text-xl font-bold text-steel-900">
+                    <div className="text-xl font-bold text-ofc-text">
                       {fmt(r.mechanic_amount)}
                     </div>
-                    <div className="text-xs text-steel-500">a repassar</div>
+                    <div className="text-xs text-ofc-text-3">a repassar</div>
                   </div>
 
                   {!r.repasse_pago_at && (
@@ -405,7 +406,7 @@ export default function AdminRepasses() {
                       disabled={marking === r.job_id}
                       className="btn-primary text-sm whitespace-nowrap disabled:opacity-60"
                     >
-                      {marking === r.job_id ? '…' : '✅ Marcar como pago'}
+                      {marking === r.job_id ? '…' : 'Marcar como pago'}
                     </button>
                   )}
                 </div>

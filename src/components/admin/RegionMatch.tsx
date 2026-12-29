@@ -16,7 +16,7 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
   const [open, setOpen] = useState<string | null>(null);
 
   if (!located) {
-    return <div className="card p-8 text-center text-steel-500">Localizando os CEPs… na primeira vez leva alguns segundos.</div>;
+    return <div className="card p-8 text-center text-ofc-text-3">Localizando os CEPs… na primeira vez leva alguns segundos.</div>;
   }
 
   const pool = onlyApproved ? located.mechanics.filter(m => m.status === 'approved') : located.mechanics;
@@ -31,26 +31,26 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <div className="flex gap-1 bg-steel-100 rounded-xl p-1" role="group" aria-label="Distância máxima">
+        <div className="flex gap-1 bg-ofc-muted rounded-ofc p-1" role="group" aria-label="Distância máxima">
           {RADII.map(r => (
             <button key={r} type="button" aria-pressed={radius === r} onClick={() => setRadius(r)}
               className={`px-3 min-h-[40px] rounded-lg text-xs font-bold transition whitespace-nowrap ${
-                radius === r ? 'bg-white shadow text-steel-900' : 'text-steel-500 hover:text-steel-700'
+                radius === r ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text-2'
               }`}>{r} km</button>
           ))}
         </div>
-        <label className="flex items-center gap-2 min-h-[44px] px-1 text-sm font-semibold text-steel-700 cursor-pointer">
-          <input type="checkbox" className="h-5 w-5 accent-brand-500" checked={onlyApproved}
+        <label className="flex items-center gap-2 min-h-[44px] px-1 text-sm font-semibold text-ofc-text-2 cursor-pointer">
+          <input type="checkbox" className="h-5 w-5 accent-ofc-navy" checked={onlyApproved}
             onChange={e => setOnlyApproved(e.target.checked)} />
           Só mecânicos aprovados
         </label>
       </div>
 
-      <p className="text-sm text-steel-700 mb-3">
+      <p className="text-sm text-ofc-text-2 mb-3">
         <b>{covered} de {list.length}</b> oficinas têm mecânico a até {radius} km. Distância em linha reta; rejeitados ficam de fora.
       </p>
       {failed > 0 && (
-        <p className="text-sm text-alert-700 mb-3">{failed} CEPs não foram localizados agora. Atualize a página para tentar de novo.</p>
+        <p className="text-sm text-ofc-danger mb-3">{failed} CEPs não foram localizados agora. Atualize a página para tentar de novo.</p>
       )}
 
       <div className="space-y-2">
@@ -60,19 +60,19 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
           return (
             <section key={w.id} className="card p-0 overflow-hidden">
               <button type="button" onClick={() => setOpen(isOpen ? null : w.id)} aria-expanded={isOpen}
-                className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-steel-50 transition">
+                className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-ofc-muted/60 transition">
                 <span className="flex-1 min-w-0">
-                  <span className="block font-bold text-steel-900 truncate">{w.name}</span>
-                  <span className="block text-xs text-steel-500 truncate">
+                  <span className="block font-bold text-ofc-text truncate">{w.name}</span>
+                  <span className="block text-xs text-ofc-text-3 truncate">
                     {[w.neighborhood, STATUS[w.status]?.label, ...vehicleLabels(w.vehicleTypes)].filter(Boolean).join(' · ')}
                     {w.approx && ' · local aproximado'}
                   </span>
-                  <span className={`block mt-1 text-sm font-bold ${matches.length === 0 ? 'text-alert-700' : 'text-steel-900'}`}>
+                  <span className={`block mt-1 text-sm font-bold ${matches.length === 0 ? 'text-ofc-danger' : 'text-ofc-text'}`}>
                     {matches.length === 0
                       ? `Nenhum mecânico até ${radius} km`
                       : `${matches.length} ${matches.length === 1 ? 'mecânico pode' : 'mecânicos podem'} atender`}
                     {matches.length > 0 && !onlyApproved && (
-                      <span className="font-normal text-steel-500">
+                      <span className="font-normal text-ofc-text-3">
                         {' · '}{approved === 0 ? 'nenhum aprovado' : `${approved} aprovado${approved > 1 ? 's' : ''}`}
                       </span>
                     )}
@@ -81,26 +81,26 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
                 <Chevron open={isOpen} />
               </button>
               {isOpen && (
-                <div className="border-t border-steel-100 px-4 py-3">
-                  <p className="text-xs text-steel-500 mb-2">Oficina cadastrada em {dateTimeBR(w.createdAt)}</p>
+                <div className="border-t border-ofc-line px-4 py-3">
+                  <p className="text-xs text-ofc-text-3 mb-2">Oficina cadastrada em {dateTimeBR(w.createdAt)}</p>
                   {matches.length === 0 && (
-                    <p className="text-sm text-steel-500">Nenhum mecânico compatível nessa distância. Aumente os km.</p>
+                    <p className="text-sm text-ofc-text-3">Nenhum mecânico compatível nessa distância. Aumente os km.</p>
                   )}
                   <ul className="space-y-1">
                     {matches.map(({ mechanic: m, km }) => (
                       <li key={m.id}>
                         <Link to={`/admin/usuario/${m.profileId}`}
-                          className="min-h-[52px] flex items-center gap-2 rounded-lg bg-steel-50 px-3 py-1.5 text-sm hover:bg-steel-100 transition">
+                          className="min-h-[52px] flex items-center gap-2 rounded-lg bg-ofc-muted/60 px-3 py-1.5 text-sm hover:bg-ofc-muted transition">
                           <span className="flex-1 min-w-0">
-                            <span className="block truncate font-semibold text-steel-900">{m.name || 'Sem nome'}</span>
-                            <span className="block truncate text-xs text-steel-500">
+                            <span className="block truncate font-semibold text-ofc-text">{m.name || 'Sem nome'}</span>
+                            <span className="block truncate text-xs text-ofc-text-3">
                               {[m.neighborhood, ...vehicleLabels(m.vehicleTypes)].filter(Boolean).join(' · ')}
                             </span>
-                            <span className="block text-xs text-steel-500">Cadastro em {dateTimeBR(m.createdAt)}</span>
+                            <span className="block text-xs text-ofc-text-3">Cadastro em {dateTimeBR(m.createdAt)}</span>
                           </span>
                           <span className="shrink-0 text-right">
                             <span className="block font-bold tabular-nums">{m.approx || w.approx ? '~' : ''}{formatDistance(km)}</span>
-                            <span className="block text-xs text-steel-500">{STATUS[m.status]?.label ?? m.status}</span>
+                            <span className="block text-xs text-ofc-text-3">{STATUS[m.status]?.label ?? m.status}</span>
                           </span>
                         </Link>
                       </li>
@@ -108,7 +108,7 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
                   </ul>
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <Link to={`/admin/usuario/${w.profileId}`}
-                      className="min-h-[44px] flex items-center text-sm font-bold text-brand-700">Abrir cadastro da oficina</Link>
+                      className="min-h-[44px] flex items-center text-sm font-bold text-ofc-info">Abrir cadastro da oficina</Link>
                     {w.googleUrl && <GoogleLink url={w.googleUrl} name={w.name} />}
                   </div>
                 </div>
@@ -119,11 +119,11 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
       </div>
 
       {(noPlace.length > 0 || mechNoPlace > 0) && (
-        <div className="card p-4 mt-4 text-sm text-steel-700">
-          <h2 className="font-bold text-steel-900 mb-1">Fora do cruzamento por falta de CEP</h2>
+        <div className="card p-4 mt-4 text-sm text-ofc-text-2">
+          <h2 className="font-bold text-ofc-text mb-1">Fora do cruzamento por falta de CEP</h2>
           {noPlace.map(w => (
             <Link key={w.id} to={`/admin/usuario/${w.profileId}`}
-              className="min-h-[44px] flex items-center font-semibold text-brand-700">{w.name}</Link>
+              className="min-h-[44px] flex items-center font-semibold text-ofc-info">{w.name}</Link>
           ))}
           {mechNoPlace > 0 && <p>{mechNoPlace} mecânico{mechNoPlace > 1 ? 's' : ''} sem CEP válido.</p>}
         </div>

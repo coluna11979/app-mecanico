@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/oficina-ui';
 import { useCallback, useEffect, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import AgentChat from '@/components/agents/AgentChat';
@@ -76,7 +77,7 @@ export default function AdminAgentes() {
     setSavingId(null);
     if (error) return toast.error(error.message);
     setRows(rs => rs.map(x => x.id === r.id ? { ...x, ...(out as Partial<Row>) } : x));
-    toast.success('Agente atualizado ✓');
+    toast.success('Agente atualizado');
   }
 
   return (
@@ -84,15 +85,14 @@ export default function AdminAgentes() {
       <div className="max-w-3xl space-y-5">
         <AgentChat key="admin_cadastros" workshopId={null} template="admin_cadastros" />
 
-        <div>
-          <h1 className="text-2xl font-bold">🤖 Agentes de IA</h1>
-          <p className="text-sm text-steel-500 mt-1">
-            Modelo e limites de cada agente. Campo vazio = padrão da plataforma. O dono da oficina não vê nem altera isto.
-          </p>
-        </div>
+        <div className="mb-4">
+        <PageHeader title="Agentes de IA"
+          subtitle={<>
+            Modelo e limites de cada agente. Campo vazio = padrão da plataforma. O dono da oficina não vê nem altera isto.</>} />
+      </div>
 
-        {loading ? <div className="card text-sm text-steel-500">Carregando…</div>
-          : rows.length === 0 ? <div className="card text-sm text-steel-500">Nenhuma oficina criou um agente ainda.</div>
+        {loading ? <div className="card text-sm text-ofc-text-3">Carregando…</div>
+          : rows.length === 0 ? <div className="card text-sm text-ofc-text-3">Nenhuma oficina criou um agente ainda.</div>
           : rows.map(r => {
             const d = drafts[r.id];
             const u = r.workshop_id ? usage[r.workshop_id] : undefined;
@@ -101,14 +101,14 @@ export default function AdminAgentes() {
               <div key={r.id} className="card space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="font-semibold">{r.workshop?.business_name ?? (r.workshop_id ? 'Oficina' : 'Plataforma (admin)')}</div>
-                  <span className="text-sm text-steel-500">· {r.name}</span>
-                  {!r.enabled && <span className="text-xs rounded-full bg-steel-100 dark:bg-steel-700 px-2 py-0.5">desligado</span>}
+                  <span className="text-sm text-ofc-text-3">· {r.name}</span>
+                  {!r.enabled && <span className="text-xs rounded-full bg-ofc-muted px-2 py-0.5">desligado</span>}
                 </div>
 
-                <div className="text-sm rounded-xl bg-steel-50 dark:bg-steel-900 px-4 py-3">
+                <div className="text-sm rounded-ofc bg-ofc-muted/60 dark:bg-ofc-navy px-4 py-3">
                   <span className="font-medium">Últimos 30 dias:</span>{' '}
                   {u ? <>{fmt(u.asks)} {u.asks === 1 ? 'pergunta' : 'perguntas'} · {fmt(u.input)} tokens de entrada · {fmt(u.output)} de saída
-                    {u.errors > 0 && <span className="text-alert-600"> · {u.errors} com erro</span>}</>
+                    {u.errors > 0 && <span className="text-ofc-danger"> · {u.errors} com erro</span>}</>
                     : 'sem uso'}
                 </div>
 
@@ -124,7 +124,7 @@ export default function AdminAgentes() {
                       <label className="label">{LIMITS[k].label}</label>
                       <input className="input" inputMode="numeric" placeholder={`padrão ${fmt(LIMITS[k].def)}`}
                         value={d[k]} onChange={e => set(r.id, { [k]: e.target.value.replace(/\D/g, '') })} />
-                      <p className="text-xs text-steel-500 mt-1">{LIMITS[k].hint} Até {fmt(LIMITS[k].max)}.</p>
+                      <p className="text-xs text-ofc-text-3 mt-1">{LIMITS[k].hint} Até {fmt(LIMITS[k].max)}.</p>
                     </div>
                   ))}
                 </div>

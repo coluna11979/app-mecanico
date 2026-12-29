@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui';
+import { X as LcX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import InvestorsTab from '@/components/admin/investors/InvestorsTab';
@@ -67,23 +69,23 @@ export default function AdminInvestidores() {
   return (
     <AdminLayout>
       <div className="max-w-5xl mx-auto p-4 sm:p-6">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-bold text-steel-900 dark:text-white">Investidores</h1>
-            <p className="text-sm text-steel-500 mt-1">Aportes pequenos, mesmas condições para todos. Não são sócios e não veem dado de cliente.</p>
-          </div>
-          <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+        <div className="mb-4">
+        <PageHeader title="Investidores"
+          subtitle="Aportes pequenos, mesmas condições para todos. Não são sócios e não veem dado de cliente."
+          actions={<>
+            <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
             <input type="checkbox" checked={!!enabled} onChange={toggleEnabled} className="h-5 w-5" />
             Módulo ligado
           </label>
-        </div>
-        <p className="mt-3 text-xs rounded-lg bg-pending-500/10 text-steel-600 dark:text-steel-300 px-3 py-2">⚠️ {NOTICE}</p>
+          </>} />
+      </div>
+        <p className="mt-3 text-xs rounded-lg bg-ofc-warning/10 text-ofc-text-2 px-3 py-2">{NOTICE}</p>
 
-        <div className="mt-4 flex gap-1 overflow-x-auto border-b border-steel-200 dark:border-steel-700">
+        <div className="ofc-scroll mt-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ofc-line">
           {TABS.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
               className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 -mb-px ${tab === t.key
-                ? 'border-brand-500 text-brand-600 font-semibold' : 'border-transparent text-steel-500'}`}>
+                ? 'border-ofc-navy text-ofc-text font-semibold' : 'border-transparent text-ofc-text-3'}`}>
               {t.label}
             </button>
           ))}
@@ -142,27 +144,27 @@ function CostsTab({ closings }: { closings: Closing[] }) {
   return (
     <div className="space-y-4">
       <MonthPicker value={month} onChange={setMonth} />
-      {closed ? <p className="text-sm text-steel-500">Mês fechado: custos congelados.</p> : (
-        <div className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 grid sm:grid-cols-2 gap-3">
+      {closed ? <p className="text-sm text-ofc-text-3">Mês fechado: custos congelados.</p> : (
+        <div className="rounded-ofc border border-ofc-line p-4 grid sm:grid-cols-2 gap-3">
           <select className="input" value={cat} onChange={e => setCat(e.target.value)}>
             {Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <label className="block"><span className="text-xs text-steel-500">Valor (R$)</span><input className="input mt-1" placeholder="Valor (R$)" inputMode="decimal" value={val} onChange={e => setVal(maskMoney(e.target.value))} /></label>
-          <label className="block sm:col-span-2"><span className="text-xs text-steel-500">Descrição (só o admin vê)</span><input className="input mt-1" placeholder="Descrição (só o admin vê)" value={desc} onChange={e => setDesc(e.target.value)} /></label>
+          <label className="block"><span className="text-xs text-ofc-text-3">Valor (R$)</span><input className="input mt-1" placeholder="Valor (R$)" inputMode="decimal" value={val} onChange={e => setVal(maskMoney(e.target.value))} /></label>
+          <label className="block sm:col-span-2"><span className="text-xs text-ofc-text-3">Descrição (só o admin vê)</span><input className="input mt-1" placeholder="Descrição (só o admin vê)" value={desc} onChange={e => setDesc(e.target.value)} /></label>
           <input type="file" className="text-sm sm:col-span-2" onChange={e => setFile(e.target.files?.[0])} />
           <button className="btn-primary sm:col-span-2" onClick={add}>Lançar custo</button>
         </div>
       )}
-      <p className="text-sm text-steel-500">Total do mês: <b>{brl(total)}</b></p>
+      <p className="text-sm text-ofc-text-3">Total do mês: <b>{brl(total)}</b></p>
       {rows.map(r => (
-        <div key={r.id} className="flex justify-between gap-3 rounded-lg border border-steel-200 dark:border-steel-700 px-3 py-2 text-sm">
+        <div key={r.id} className="flex justify-between gap-3 rounded-lg border border-ofc-line px-3 py-2 text-sm">
           <div>
-            <b>{CATEGORIES[r.category]}</b> {r.description && <span className="text-steel-500">· {r.description}</span>}
-            {r.receipt_path && <button className="ml-2 text-brand-600 underline" onClick={() => openFile(r.receipt_path!)}>comprovante</button>}
+            <b>{CATEGORIES[r.category]}</b> {r.description && <span className="text-ofc-text-3">· {r.description}</span>}
+            {r.receipt_path && <button className="ml-2 text-ofc-info underline" onClick={() => openFile(r.receipt_path!)}>comprovante</button>}
           </div>
           <div className="flex gap-3 items-center whitespace-nowrap">
             {brl(r.amount)}
-            {!closed && <button className="text-alert-500" onClick={() => del(r.id)}>✕</button>}
+            {!closed && <button className="text-ofc-danger" onClick={() => del(r.id)}><LcX className="w-4 h-4" aria-hidden /></button>}
           </div>
         </div>
       ))}
@@ -196,14 +198,14 @@ function ClosingTab({ closings, investors, reload }: { closings: Closing[]; inve
     <div className="space-y-4">
       <MonthPicker value={month} onChange={setMonth} onlyPast />
       {closed ? (
-        <div className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 space-y-1 text-sm">
-          <div className="font-semibold mb-2">🔒 {monthLabel(month)} fechado em {new Date(closed.closed_at).toLocaleDateString('pt-BR')}</div>
+        <div className="rounded-ofc border border-ofc-line p-4 space-y-1 text-sm">
+          <div className="font-semibold mb-2">{monthLabel(month)} fechado em {new Date(closed.closed_at).toLocaleDateString('pt-BR')}</div>
           <Line l="Receita do app" v={closed.revenue_apps} />
           <Line l="Mensalidades (manual)" v={closed.revenue_manual} />
           <Line l="Custos" v={-closed.costs} />
           <Line l="Impostos" v={-closed.taxes} />
           <Line l="Reserva" v={-closed.reserve} />
-          <div className="border-t border-steel-200 dark:border-steel-700 pt-2 mt-2 flex justify-between font-bold">
+          <div className="border-t border-ofc-line pt-2 mt-2 flex justify-between font-bold">
             <span>Resultado distribuível</span><span>{brl(closed.distributable)}</span>
           </div>
           <div className="pt-3 space-y-1">
@@ -215,19 +217,19 @@ function ClosingTab({ closings, investors, reload }: { closings: Closing[]; inve
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 space-y-3">
-          <p className="text-sm text-steel-500">
+        <div className="rounded-ofc border border-ofc-line p-4 space-y-3">
+          <p className="text-sm text-ofc-text-3">
             Resultado = receita do app + mensalidades − custos − impostos − reserva. Ao fechar, o mês congela e não muda mais.
             Só fecha meses já encerrados.
           </p>
-          <label className="block"><span className="text-xs text-steel-500">Reserva do mês (R$)</span><input className="input mt-1" placeholder="Reserva do mês (R$)" inputMode="decimal" value={reserve} onChange={e => setReserve(maskMoney(e.target.value))} /></label>
+          <label className="block"><span className="text-xs text-ofc-text-3">Reserva do mês (R$)</span><input className="input mt-1" placeholder="Reserva do mês (R$)" inputMode="decimal" value={reserve} onChange={e => setReserve(maskMoney(e.target.value))} /></label>
           <button className="btn-primary" disabled={busy} onClick={close}>{busy ? 'Fechando…' : `Fechar ${monthLabel(month)}`}</button>
         </div>
       )}
     </div>
   );
 }
-const Line = ({ l, v }: { l: string; v: number }) => <div className="flex justify-between"><span className="text-steel-500">{l}</span><span>{brl(v)}</span></div>;
+const Line = ({ l, v }: { l: string; v: number }) => <div className="flex justify-between"><span className="text-ofc-text-3">{l}</span><span>{brl(v)}</span></div>;
 
 /* ── Pagamentos ───────────────────────────────────────────────────────── */
 function PaymentsTab({ investors }: { investors: Investor[] }) {
@@ -258,25 +260,25 @@ function PaymentsTab({ investors }: { investors: Investor[] }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-steel-500">Aqui você só registra o que já pagou. O sistema não movimenta dinheiro.</p>
-      <div className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 grid sm:grid-cols-2 gap-3">
+      <p className="text-xs text-ofc-text-3">Aqui você só registra o que já pagou. O sistema não movimenta dinheiro.</p>
+      <div className="rounded-ofc border border-ofc-line p-4 grid sm:grid-cols-2 gap-3">
         <select className="input" value={inv} onChange={e => setInv(e.target.value)}>
           <option value="">Investidor…</option>
           {investors.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
         </select>
         <input className="input" type="date" value={date} onChange={e => setDate(e.target.value)} />
-        <label className="block"><span className="text-xs text-steel-500">Valor pago (R$)</span><input className="input mt-1" placeholder="Valor pago (R$)" inputMode="decimal" value={val} onChange={e => setVal(maskMoney(e.target.value))} /></label>
-        <label className="block"><span className="text-xs text-steel-500">Observação</span><input className="input mt-1" placeholder="Observação" value={note} onChange={e => setNote(e.target.value)} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">Valor pago (R$)</span><input className="input mt-1" placeholder="Valor pago (R$)" inputMode="decimal" value={val} onChange={e => setVal(maskMoney(e.target.value))} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">Observação</span><input className="input mt-1" placeholder="Observação" value={note} onChange={e => setNote(e.target.value)} /></label>
         <input type="file" className="text-sm sm:col-span-2" onChange={e => setFile(e.target.files?.[0])} />
         <button className="btn-primary sm:col-span-2" onClick={add}>Registrar pagamento</button>
       </div>
       {rows.map(r => (
-        <div key={r.id} className="flex justify-between gap-3 rounded-lg border border-steel-200 dark:border-steel-700 px-3 py-2 text-sm">
+        <div key={r.id} className="flex justify-between gap-3 rounded-lg border border-ofc-line px-3 py-2 text-sm">
           <div>
             <b>{investors.find(i => i.id === r.investor_id)?.name ?? '—'}</b>
-            <span className="text-steel-500"> · {new Date(r.paid_at + 'T12:00').toLocaleDateString('pt-BR')}</span>
-            {r.note && <span className="text-steel-500"> · {r.note}</span>}
-            {r.receipt_path && <button className="ml-2 text-brand-600 underline" onClick={() => openFile(r.receipt_path!)}>comprovante</button>}
+            <span className="text-ofc-text-3"> · {new Date(r.paid_at + 'T12:00').toLocaleDateString('pt-BR')}</span>
+            {r.note && <span className="text-ofc-text-3"> · {r.note}</span>}
+            {r.receipt_path && <button className="ml-2 text-ofc-info underline" onClick={() => openFile(r.receipt_path!)}>comprovante</button>}
           </div>
           <b>{brl(r.amount)}</b>
         </div>
@@ -360,33 +362,33 @@ function ValuationTab({ closings }: { closings: Closing[] }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 space-y-3">
+      <section className="rounded-ofc border border-ofc-line p-4 space-y-3">
         <h2 className="font-semibold">Valuation inicial</h2>
-        <p className="text-xs text-steel-500">Um único valor, com data e base. O investidor vê este cartão no painel dele.</p>
+        <p className="text-xs text-ofc-text-3">Um único valor, com data e base. O investidor vê este cartão no painel dele.</p>
         <div className="grid sm:grid-cols-2 gap-3">
-          <label className="block"><span className="text-xs text-steel-500">Valuation (R$)</span><input className="input mt-1" placeholder="Valuation (R$)" inputMode="decimal" value={v.amount} onChange={e => setV({ ...v, amount: maskMoney(e.target.value) })} /></label>
+          <label className="block"><span className="text-xs text-ofc-text-3">Valuation (R$)</span><input className="input mt-1" placeholder="Valuation (R$)" inputMode="decimal" value={v.amount} onChange={e => setV({ ...v, amount: maskMoney(e.target.value) })} /></label>
           <input className="input" type="date" value={v.ref_date} onChange={e => setV({ ...v, ref_date: e.target.value })} />
-          <label className="block sm:col-span-2"><span className="text-xs text-steel-500">Base usada (ex.: valor negociado, múltiplo da receita)</span><input className="input mt-1" placeholder="Base usada (ex.: valor negociado, múltiplo da receita)" value={v.basis} onChange={e => setV({ ...v, basis: e.target.value })} /></label>
-          <label className="block sm:col-span-2"><span className="text-xs text-steel-500">Observação (aparece para o investidor)</span><textarea className="input mt-1" rows={2} placeholder="Observação (aparece para o investidor)" value={v.note} onChange={e => setV({ ...v, note: e.target.value })} /></label>
+          <label className="block sm:col-span-2"><span className="text-xs text-ofc-text-3">Base usada (ex.: valor negociado, múltiplo da receita)</span><input className="input mt-1" placeholder="Base usada (ex.: valor negociado, múltiplo da receita)" value={v.basis} onChange={e => setV({ ...v, basis: e.target.value })} /></label>
+          <label className="block sm:col-span-2"><span className="text-xs text-ofc-text-3">Observação (aparece para o investidor)</span><textarea className="input mt-1" rows={2} placeholder="Observação (aparece para o investidor)" value={v.note} onChange={e => setV({ ...v, note: e.target.value })} /></label>
         </div>
         <button className="btn-primary" onClick={saveValuation}>{saved ? 'Atualizar valuation' : 'Salvar valuation'}</button>
       </section>
 
-      <section className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 space-y-3">
+      <section className="rounded-ofc border border-ofc-line p-4 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-semibold">Projeções (12 meses)</h2>
           <select className="input max-w-[11rem]" value={scenario} onChange={e => setScenario(e.target.value)}>
             {Object.entries(SCENARIOS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </div>
-        <p className="text-xs text-steel-500">
+        <p className="text-xs text-ofc-text-3">
           Só o cenário Base aparece para o investidor. A coluna Realizado (meses fechados) aparece nos três cenários, para você comparar. Conservador e otimista são só seus.
           Custos = custos + impostos previstos (antes da reserva).
         </p>
-        <p className="text-xs rounded-lg bg-pending-500/10 px-3 py-2">⚠️ {PROJECTION_NOTICE}</p>
+        <p className="text-xs rounded-lg bg-ofc-warning/10 px-3 py-2">{PROJECTION_NOTICE}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[560px]">
-            <thead><tr className="text-left text-xs text-steel-500">
+            <thead><tr className="text-left text-xs text-ofc-text-3">
               <th className="py-1">Mês</th><th>Receita</th><th>Custos</th><th className="text-right">Resultado</th>
               <th className="text-right">Realizado</th>
             </tr></thead>
@@ -395,7 +397,7 @@ function ValuationTab({ closings }: { closings: Closing[] }) {
                 const c = cell(m);
                 const r = realized(m);
                 return (
-                  <tr key={m} className="border-t border-steel-200 dark:border-steel-700">
+                  <tr key={m} className="border-t border-ofc-line">
                     <td className="py-1 pr-2 whitespace-nowrap">{monthLabel(m)}</td>
                     <td className="pr-2"><input className="input !py-1" inputMode="decimal" value={c.revenue} onChange={e => setCell(m, 'revenue', maskMoney(e.target.value))} /></td>
                     <td className="pr-2"><input className="input !py-1" inputMode="decimal" value={c.costs} onChange={e => setCell(m, 'costs', maskMoney(e.target.value))} /></td>
@@ -404,7 +406,7 @@ function ValuationTab({ closings }: { closings: Closing[] }) {
                   </tr>
                 );
               })}
-              <tr className="border-t-2 border-steel-300 dark:border-steel-600 font-semibold">
+              <tr className="border-t-2 border-ofc-line-strong font-semibold">
                 <td className="py-1">Total</td><td>{brl(totRev)}</td><td>{brl(totCost)}</td><td className="text-right">{brl(totRev - totCost)}</td>
                 <td />
               </tr>
@@ -451,20 +453,20 @@ function KpiForecast() {
   }
 
   return (
-    <section className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 space-y-3">
+    <section className="rounded-ofc border border-ofc-line p-4 space-y-3">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="font-semibold">KPIs previstos do mês</h2>
         <select className="input max-w-[11rem]" value={month} onChange={e => setMonth(e.target.value)}>
           {opts.map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
         </select>
       </div>
-      <p className="text-xs text-steel-500">O investidor vê o previsto do próximo mês no painel dele, só quantidades e totais. O faturamento bruto previsto é o que as oficinas pagariam pelos serviços, não a receita da plataforma.</p>
+      <p className="text-xs text-ofc-text-3">O investidor vê o previsto do próximo mês no painel dele, só quantidades e totais. O faturamento bruto previsto é o que as oficinas pagariam pelos serviços, não a receita da plataforma.</p>
       <div className="grid sm:grid-cols-2 gap-3">
-        <label className="block"><span className="text-xs text-steel-500">Mecânicos novos no mês</span><input className="input mt-1" placeholder="Mecânicos novos no mês" inputMode="numeric" value={f.mechanics_new} onChange={e => setF({ ...f, mechanics_new: e.target.value.replace(/\D/g, '') })} /></label>
-        <label className="block"><span className="text-xs text-steel-500">Oficinas novas no mês</span><input className="input mt-1" placeholder="Oficinas novas no mês" inputMode="numeric" value={f.workshops_new} onChange={e => setF({ ...f, workshops_new: e.target.value.replace(/\D/g, '') })} /></label>
-        <label className="block"><span className="text-xs text-steel-500">Demandas públicas publicadas</span><input className="input mt-1" placeholder="Demandas públicas publicadas" inputMode="numeric" value={f.jobs} onChange={e => setF({ ...f, jobs: e.target.value.replace(/\D/g, '') })} /></label>
-        <label className="block"><span className="text-xs text-steel-500">Faturamento bruto previsto (R$)</span><input className="input mt-1" placeholder="Faturamento bruto previsto (R$)" inputMode="decimal" value={f.gross} onChange={e => setF({ ...f, gross: maskMoney(e.target.value) })} /></label>
-        <label className="block sm:col-span-2"><span className="text-xs text-steel-500">Observação (aparece para o investidor)</span><input className="input mt-1" placeholder="Observação (aparece para o investidor)" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">Mecânicos novos no mês</span><input className="input mt-1" placeholder="Mecânicos novos no mês" inputMode="numeric" value={f.mechanics_new} onChange={e => setF({ ...f, mechanics_new: e.target.value.replace(/\D/g, '') })} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">Oficinas novas no mês</span><input className="input mt-1" placeholder="Oficinas novas no mês" inputMode="numeric" value={f.workshops_new} onChange={e => setF({ ...f, workshops_new: e.target.value.replace(/\D/g, '') })} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">Demandas públicas publicadas</span><input className="input mt-1" placeholder="Demandas públicas publicadas" inputMode="numeric" value={f.jobs} onChange={e => setF({ ...f, jobs: e.target.value.replace(/\D/g, '') })} /></label>
+        <label className="block"><span className="text-xs text-ofc-text-3">Faturamento bruto previsto (R$)</span><input className="input mt-1" placeholder="Faturamento bruto previsto (R$)" inputMode="decimal" value={f.gross} onChange={e => setF({ ...f, gross: maskMoney(e.target.value) })} /></label>
+        <label className="block sm:col-span-2"><span className="text-xs text-ofc-text-3">Observação (aparece para o investidor)</span><input className="input mt-1" placeholder="Observação (aparece para o investidor)" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label>
       </div>
       <button className="btn-primary" onClick={save}>Salvar KPIs de {monthLabel(month)}</button>
     </section>
@@ -502,34 +504,34 @@ function ExpansionSection() {
   }
 
   return (
-    <section className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 space-y-3">
+    <section className="rounded-ofc border border-ofc-line p-4 space-y-3">
       <h2 className="font-semibold">Expansão: próximas regiões</h2>
-      <p className="text-xs text-steel-500">O investidor vê esta lista no painel dele (região, situação, previsão e observação). Não coloque dado de oficina, mecânico ou cliente.</p>
+      <p className="text-xs text-ofc-text-3">O investidor vê esta lista no painel dele (região, situação, previsão e observação). Não coloque dado de oficina, mecânico ou cliente.</p>
       <div className="grid sm:grid-cols-2 gap-3">
-        <label className="block"><span className="text-xs text-steel-500">Região</span>
+        <label className="block"><span className="text-xs text-ofc-text-3">Região</span>
           <input className="input mt-1" placeholder="Ex.: Zona Leste de São Paulo" value={f.region} onChange={e => setF({ ...f, region: e.target.value })} /></label>
-        <label className="block"><span className="text-xs text-steel-500">Situação</span>
+        <label className="block"><span className="text-xs text-ofc-text-3">Situação</span>
           <select className="input mt-1" value={f.status} onChange={e => setF({ ...f, status: e.target.value })}>
             {Object.entries(EXPANSION_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select></label>
-        <label className="block"><span className="text-xs text-steel-500">Previsão (opcional)</span>
+        <label className="block"><span className="text-xs text-ofc-text-3">Previsão (opcional)</span>
           <input className="input mt-1" type="date" value={f.expected_date} onChange={e => setF({ ...f, expected_date: e.target.value })} /></label>
-        <label className="block"><span className="text-xs text-steel-500">Observação (aparece para o investidor)</span>
+        <label className="block"><span className="text-xs text-ofc-text-3">Observação (aparece para o investidor)</span>
           <input className="input mt-1" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label>
       </div>
       <button className="btn-primary" onClick={add}>Adicionar região</button>
       {rows.map(r => (
-        <div key={r.id} className="flex justify-between gap-3 rounded-lg border border-steel-200 dark:border-steel-700 px-3 py-2 text-sm">
+        <div key={r.id} className="flex justify-between gap-3 rounded-lg border border-ofc-line px-3 py-2 text-sm">
           <div>
             <b>{r.region}</b>
-            {r.expected_date && <span className="text-steel-500"> · previsto {monthLabel(r.expected_date.slice(0, 7) + '-01')}</span>}
-            {r.note && <div className="text-xs text-steel-500">{r.note}</div>}
+            {r.expected_date && <span className="text-ofc-text-3"> · previsto {monthLabel(r.expected_date.slice(0, 7) + '-01')}</span>}
+            {r.note && <div className="text-xs text-ofc-text-3">{r.note}</div>}
           </div>
           <div className="flex gap-2 items-center whitespace-nowrap">
             <select className="input !py-1 !w-auto" value={r.status} onChange={e => setStatus(r.id, e.target.value)}>
               {Object.entries(EXPANSION_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
-            <button className="text-alert-500" onClick={() => del(r.id)}>✕</button>
+            <button className="text-ofc-danger" onClick={() => del(r.id)}><LcX className="w-4 h-4" aria-hidden /></button>
           </div>
         </div>
       ))}

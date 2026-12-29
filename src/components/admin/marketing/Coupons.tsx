@@ -92,22 +92,22 @@ export default function Coupons() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-sm text-steel-500 max-w-xl">
+        <p className="text-sm text-ofc-text-3 max-w-xl">
           A pessoa digita o cupom no cadastro (ou já chega com ele pelo link). Você acompanha quem usou e marca quando o benefício foi dado.
         </p>
         <button className="btn-primary" onClick={() => setCreating(true)}>+ Novo cupom</button>
       </div>
 
       {pendingBenefits > 0 && (
-        <div className="bg-pending-500/10 border border-pending-500/30 text-pending-800 rounded-2xl px-4 py-3 text-sm">
-          🎟️ <b>{pendingBenefits}</b> cadastro(s) aprovado(s) com cupom aguardando o benefício. Abra o cupom para ver quem é.
+        <div className="bg-ofc-warning/10 border border-ofc-warning/30 text-ofc-warning rounded-ofc-card px-4 py-3 text-sm">
+          <b>{pendingBenefits}</b> cadastro(s) aprovado(s) com cupom aguardando o benefício. Abra o cupom para ver quem é.
         </div>
       )}
 
       {loading ? (
-        <div className="bg-white border border-steel-200 rounded-2xl p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : list.length === 0 ? (
-        <Empty emoji="🎟️" title="Nenhum cupom ainda" text="Crie um cupom de boas-vindas, por exemplo BEMVINDO, com desconto na taxa das primeiras demandas." />
+        <Empty title="Nenhum cupom ainda" text="Crie um cupom de boas-vindas, por exemplo BEMVINDO, com desconto na taxa das primeiras demandas." />
       ) : (
         <div className="space-y-3">
           {list.map(c => {
@@ -115,52 +115,52 @@ export default function Coupons() {
             const expired = c.expires_on && c.expires_on < new Date().toISOString().slice(0, 10);
             const full = c.max_uses != null && uses.length >= c.max_uses;
             return (
-              <div key={c.id} className="bg-white border border-steel-200 rounded-2xl p-4">
+              <div key={c.id} className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-4">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <code className="text-base font-bold text-brand-600 bg-brand-500/10 px-2 py-0.5 rounded-lg">{c.code}</code>
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${!c.active || expired || full ? 'bg-steel-100 text-steel-500' : 'bg-signal-500/10 text-signal-700'}`}>
+                      <code className="text-base font-bold text-ofc-info bg-ofc-primary/10 px-2 py-0.5 rounded-lg">{c.code}</code>
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${!c.active || expired || full ? 'bg-ofc-muted text-ofc-text-3' : 'bg-ofc-success/10 text-ofc-success'}`}>
                         {!c.active ? 'desativado' : expired ? 'vencido' : full ? 'esgotado' : 'ativo'}
                       </span>
                     </div>
-                    <p className="text-sm text-steel-800 mt-1.5">{c.description}</p>
-                    <p className="text-xs text-steel-500 mt-0.5">
+                    <p className="text-sm text-ofc-text mt-1.5">{c.description}</p>
+                    <p className="text-xs text-ofc-text-3 mt-0.5">
                       {benefitText(c)} · {audienceLabel(c.audience)}
                       {c.expires_on && ` · até ${new Date(c.expires_on + 'T12:00').toLocaleDateString('pt-BR')}`}
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-steel-900">{uses.length}{c.max_uses != null && <span className="text-sm text-steel-400">/{c.max_uses}</span>}</div>
-                    <div className="text-[10px] uppercase tracking-wide text-steel-500">usos</div>
+                    <div className="text-2xl font-bold text-ofc-text">{uses.length}{c.max_uses != null && <span className="text-sm text-ofc-text-3">/{c.max_uses}</span>}</div>
+                    <div className="text-[10px] uppercase tracking-wide text-ofc-text-3">usos</div>
                   </div>
                 </div>
                 <div className="flex gap-2 mt-3 flex-wrap">
                   <button className="btn-ghost text-sm" onClick={async () => {
-                    if (await copy(couponUrl(c))) toast.success('Link com cupom copiado ✓');
+                    if (await copy(couponUrl(c))) toast.success('Link com cupom copiado');
                   }}>Copiar link com cupom</button>
                   <button className="btn-ghost text-sm" onClick={() => setOpen(open === c.id ? null : c.id)}>
                     {open === c.id ? 'Esconder usos' : `Ver usos (${uses.length})`}
                   </button>
-                  <button className="btn-ghost text-sm text-steel-500" onClick={() => toggle(c)}>{c.active ? 'Desativar' : 'Ativar'}</button>
+                  <button className="btn-ghost text-sm text-ofc-text-3" onClick={() => toggle(c)}>{c.active ? 'Desativar' : 'Ativar'}</button>
                 </div>
 
                 {open === c.id && (
-                  <div className="mt-3 border-t border-steel-100 pt-3">
-                    {uses.length === 0 ? <p className="text-sm text-steel-500">Ninguém usou ainda.</p> : (
-                      <ul className="divide-y divide-steel-100">
+                  <div className="mt-3 border-t border-ofc-line pt-3">
+                    {uses.length === 0 ? <p className="text-sm text-ofc-text-3">Ninguém usou ainda.</p> : (
+                      <ul className="divide-y divide-ofc-line">
                         {uses.map(r => (
                           <li key={r.profile_id} className="py-2 flex items-center justify-between gap-3 flex-wrap">
                             <div className="min-w-0">
-                              <Link to={`/admin/usuario/${r.profile_id}`} className="font-semibold text-steel-800 hover:text-brand-600">
+                              <Link to={`/admin/usuario/${r.profile_id}`} className="font-semibold text-ofc-text hover:text-ofc-info">
                                 {r.profile?.full_name || 'Sem nome'}
                               </Link>
-                              <div className="text-xs text-steel-500">
+                              <div className="text-xs text-ofc-text-3">
                                 {r.profile?.role === 'workshop' ? 'Oficina' : 'Mecânico'} · {r.profile?.status === 'approved' ? 'aprovado' : 'em análise'} · {new Date(r.created_at).toLocaleDateString('pt-BR')}
                               </div>
                             </div>
-                            <label className="flex items-center gap-2 text-sm text-steel-700 min-h-[44px] cursor-pointer">
-                              <input type="checkbox" className="h-5 w-5 rounded border-steel-300 text-brand-500"
+                            <label className="flex items-center gap-2 text-sm text-ofc-text-2 min-h-[44px] cursor-pointer">
+                              <input type="checkbox" className="h-5 w-5 rounded border-ofc-line-strong text-ofc-info"
                                 checked={!!r.benefit_applied_at} onChange={e => markApplied(r, e.target.checked)} />
                               Benefício dado
                             </label>
@@ -208,7 +208,7 @@ function CouponForm({ campaigns, onClose, onSaved }: { campaigns: Pick<Campaign,
     });
     setSaving(false);
     if (error) return toast.error(/duplicate|unique/i.test(error.message) ? 'Esse código já existe.' : error.message);
-    toast.success('Cupom criado ✓');
+    toast.success('Cupom criado');
     onSaved();
   }
 
@@ -264,7 +264,7 @@ function CouponForm({ campaigns, onClose, onSaved }: { campaigns: Pick<Campaign,
             </select>
           </div>
         )}
-        <p className="text-xs text-steel-500 bg-steel-50 rounded-lg p-2.5">
+        <p className="text-xs text-ofc-text-3 bg-ofc-muted/60 rounded-lg p-2.5">
           O benefício ainda não é descontado automaticamente no pagamento: você aplica e marca "Benefício dado" na lista de usos.
         </p>
         <button className="btn-primary w-full" disabled={saving}>{saving ? 'Salvando…' : 'Criar cupom'}</button>

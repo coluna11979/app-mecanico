@@ -35,39 +35,39 @@ export default function QuotaRequestsTab({ investors }: { investors: Investor[] 
 
   return (
     <div className="space-y-4">
-      <p className="text-xs rounded-xl bg-pending-500/10 px-4 py-3 text-steel-600 dark:text-steel-300">
-        ⚠️ Aqui chegam só <b>pedidos</b>. O sistema não compra, vende, cobra nem transfere cota. Venda e compra dependem do contrato de cada
+      <p className="text-xs rounded-ofc bg-ofc-warning/10 px-4 py-3 text-ofc-text-2">
+        Aqui chegam só <b>pedidos</b>. O sistema não compra, vende, cobra nem transfere cota. Venda e compra dependem do contrato de cada
         investidor (consentimento, direito de preferência, novo contrato) e devem ser tratadas com seu advogado. A resposta que você escreve
         aparece para o investidor.
       </p>
       <div className="flex gap-2 flex-wrap">
         {['abertos', 'novo', 'em_analise', 'concluido', 'recusado', 'cancelado', 'todos'].map(k => (
           <button key={k} onClick={() => setFilter(k)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${filter === k ? 'bg-steel-900 text-white border-steel-900' : 'border-steel-300 text-steel-600'}`}>
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${filter === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'border-ofc-line-strong text-ofc-text-2'}`}>
             {k === 'abertos' ? 'Em aberto' : k === 'todos' ? 'Todos' : STATUS[k]}
           </button>
         ))}
       </div>
-      {shown.length === 0 && <p className="text-sm text-steel-500 py-6 text-center">Nenhum pedido por aqui.</p>}
+      {shown.length === 0 && <p className="text-sm text-ofc-text-3 py-6 text-center">Nenhum pedido por aqui.</p>}
       {shown.map(r => (
-        <article key={r.id} className="rounded-xl border border-steel-200 dark:border-steel-700 p-4">
+        <article key={r.id} className="rounded-ofc border border-ofc-line p-4">
           <div className="flex justify-between gap-3 flex-wrap">
             <div>
               <div className="font-semibold">{nameOf(r.investor_id)}</div>
-              <div className="text-xs text-steel-500">{new Date(r.created_at).toLocaleString('pt-BR')}</div>
+              <div className="text-xs text-ofc-text-3">{new Date(r.created_at).toLocaleString('pt-BR')}</div>
             </div>
             <div className="text-right">
-              <div className={`text-xs font-semibold ${r.kind === 'vender' ? 'text-alert-500' : 'text-green-600'}`}>{r.kind === 'vender' ? 'QUER VENDER' : 'QUER COMPRAR'}</div>
+              <div className={`text-xs font-semibold ${r.kind === 'vender' ? 'text-ofc-danger' : 'text-ofc-success'}`}>{r.kind === 'vender' ? 'QUER VENDER' : 'QUER COMPRAR'}</div>
               <div className="font-semibold">{brl(r.amount)}</div>
             </div>
           </div>
-          {r.note && <p className="mt-2 text-sm text-steel-600 dark:text-steel-300">“{r.note}”</p>}
+          {r.note && <p className="mt-2 text-sm text-ofc-text-2">“{r.note}”</p>}
           <div className="mt-3 flex gap-3 items-center flex-wrap">
             <select className="input !py-1 !w-auto" value={r.status} onChange={e => update(r.id, { status: e.target.value })}>
               {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
-          <label className="block mt-3"><span className="text-xs text-steel-500">Resposta para o investidor</span>
+          <label className="block mt-3"><span className="text-xs text-ofc-text-3">Resposta para o investidor</span>
             <textarea className="input mt-1" rows={2} value={notes[r.id] ?? ''} onChange={e => setNotes({ ...notes, [r.id]: e.target.value })} /></label>
           <button className="btn-ghost mt-2" onClick={() => update(r.id, { admin_note: notes[r.id]?.trim() || null })}>Salvar resposta</button>
         </article>

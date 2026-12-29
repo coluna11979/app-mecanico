@@ -47,14 +47,14 @@ export default function TreinamentoSala() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-steel-700">{error}</p>
-        <button onClick={() => navigate('/admin/treinamentos')} className="text-brand-600 font-bold">Voltar</button>
+      <div className="ofc adm min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <p className="text-ofc-text">{error}</p>
+        <button onClick={() => navigate('/admin/treinamentos')} className="text-ofc-navy underline font-bold min-h-[44px] px-4">Voltar</button>
       </div>
     );
   }
   if (!joined) {
-    return <div className="min-h-screen flex items-center justify-center text-steel-500">Abrindo a sala…</div>;
+    return <div className="ofc adm min-h-screen flex items-center justify-center text-ofc-text-3">Abrindo a sala…</div>;
   }
 
   return (

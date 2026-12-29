@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { CancellationFeesPanel } from '@/components/admin/CancellationFeesPanel';
+import { PageHeader, DataTable, EmptyState, type Column } from '@/components/oficina-ui';
+import { CHIP, FIELD } from '@/components/admin/ui';
 
 const STATUS_OPTIONS = [
   { value: '',            label: 'Todos os status' },
@@ -48,99 +50,46 @@ export default function AdminJobs() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Jobs ({rows.length})</h1>
-        <select
-          className="input max-w-xs"
-          value={filter}
-          onChange={e => setFilter(e.target.value)}
-        >
-          {STATUS_OPTIONS.map(o => (
-            <option key={o.value} value={o.value}>{o.label}</option>
-          ))}
-        </select>
-      </div>
+      <div className="space-y-4">
+        <PageHeader
+          title="Jobs"
+          subtitle={`${rows.length} ${rows.length === 1 ? 'serviço listado' : 'serviços listados'} (os 200 mais recentes)`}
+          actions={
+            <select aria-label="Status do job" className={`${FIELD} pl-3 pr-8`} value={filter} onChange={e => setFilter(e.target.value)}>
+              {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          }
+        />
 
-      <CancellationFeesPanel />
+        <CancellationFeesPanel />
 
-      {/* Desktop table */}
-      <div className="card overflow-x-auto hidden md:block">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase tracking-wider text-steel-500 border-b border-steel-200">
-            <tr>
-              <th className="py-2 pr-4">Título</th>
-              <th className="pr-4">Oficina</th>
-              <th className="pr-4">Mecânico</th>
-              <th className="pr-4">Status</th>
-              <th className="pr-4">Preço</th>
-              <th className="pr-4">Criado em</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-steel-100">
-            {rows.map(j => (
-              <tr key={j.id} className="hover:bg-steel-50 transition">
-                <td className="py-3 pr-4 font-semibold">{j.title}</td>
-                <td className="pr-4 text-steel-600">{j.workshop?.business_name ?? '—'}</td>
-                <td className="pr-4 text-steel-600">{j.mechanic?.profile?.full_name ?? '—'}</td>
-                <td className="pr-4">
-                  <StatusBadge s={j.status} />
-                </td>
-                <td className="pr-4 font-display">R$ {j.price.toFixed(2)}</td>
-                <td className="pr-4 text-steel-500">
-                  {new Date(j.created_at).toLocaleString('pt-BR', {
-                    day: '2-digit', month: '2-digit', year: '2-digit',
-                    hour: '2-digit', minute: '2-digit',
-                  })}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {rows.length === 0 && (
-          <div className="text-center py-10 text-steel-500">Nenhum job encontrado.</div>
-        )}
-      </div>
-
-      {/* Mobile cards */}
-      <div className="space-y-3 md:hidden">
-        {rows.map(j => (
-          <div key={j.id} className="card">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1 min-w-0">
-                <div className="font-bold truncate">{j.title}</div>
-                <div className="text-xs text-steel-500 mt-0.5">{j.workshop?.business_name ?? '—'}</div>
-                {j.mechanic?.profile?.full_name && (
-                  <div className="text-xs text-steel-400">{j.mechanic.profile.full_name}</div>
-                )}
-                <div className="text-xs text-steel-400 mt-1">
-                  {new Date(j.created_at).toLocaleString('pt-BR', {
-                    day: '2-digit', month: 'short', year: 'numeric',
-                    hour: '2-digit', minute: '2-digit',
-                  })}
-                </div>
-              </div>
-              <div className="text-right shrink-0">
-                <StatusBadge s={j.status} />
-                <div className="font-bold font-display mt-1">R$ {j.price.toFixed(0)}</div>
-              </div>
-            </div>
-          </div>
-        ))}
-        {rows.length === 0 && (
-          <div className="card text-center py-10 text-steel-500">Nenhum job encontrado.</div>
-        )}
+        {rows.length === 0
+          ? <EmptyState title="Nenhum job encontrado" />
+          : <div className="adm-table"><DataTable columns={COLUMNS} rows={rows} rowKey={j => j.id} /></div>}
       </div>
     </AdminLayout>
   );
 }
 
+const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+const COLUMNS: Column<JobRow>[] = [
+  { key: 'title',    header: 'Título',    render: j => <span className="font-semibold">{j.title}</span> },
+  { key: 'workshop', header: 'Oficina',   render: j => <span className="text-ofc-text-2">{j.workshop?.business_name ?? '—'}</span> },
+  { key: 'mechanic', header: 'Mecânico',  render: j => <span className="text-ofc-text-2">{j.mechanic?.profile?.full_name ?? '—'}</span> },
+  { key: 'status',   header: 'Status',    render: j => <StatusBadge s={j.status} /> },
+  { key: 'price',    header: 'Preço',     align: 'right', render: j => <span className="whitespace-nowrap">{money(j.price)}</span> },
+  { key: 'date',     header: 'Criado em', align: 'right', render: j => <span className="whitespace-nowrap font-normal text-ofc-text-2">{when(j.created_at)}</span> },
+];
+
 function StatusBadge({ s }: { s: string }) {
   const color =
-    s === 'completed'   ? 'bg-signal-100 text-signal-700' :
-    s === 'in_progress' ? 'bg-brand-100 text-brand-700'   :
-    s === 'assigned'    ? 'bg-blue-100 text-blue-700'     :
-    s === 'disputed'    ? 'bg-alert-500/10 text-alert-600':
-    s === 'cancelled'   ? 'bg-steel-100 text-steel-500'   :
-    'bg-pending-100 text-pending-700';
-  return <span className={`badge ${color}`}>{STATUS_LABEL[s] ?? s}</span>;
+    s === 'completed'   ? 'bg-ofc-success-soft text-ofc-success' :
+    s === 'in_progress' ? 'bg-ofc-navy text-white'               :
+    s === 'assigned'    ? 'bg-ofc-info-soft text-ofc-info'       :
+    s === 'disputed'    ? 'bg-ofc-danger-soft text-ofc-danger'   :
+    s === 'cancelled'   ? 'bg-ofc-muted text-ofc-text-2'         :
+    'bg-ofc-warning-soft text-ofc-warning';
+  return <span className={`${CHIP} ${color}`}>{STATUS_LABEL[s] ?? s}</span>;
 }

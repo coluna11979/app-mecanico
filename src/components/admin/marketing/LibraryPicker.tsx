@@ -32,9 +32,9 @@ export default function LibraryPicker({ selected, onPick, allowNone = true, audi
   const items = useLibrary();
   const [filter, setFilter] = useState('');
 
-  if (items === null) return <p className="text-sm text-steel-400">Carregando ilustrações…</p>;
+  if (items === null) return <p className="text-sm text-ofc-text-3">Carregando ilustrações…</p>;
   if (!items.length) {
-    return <p className="text-sm text-steel-500">Ainda não há ilustrações. Crie no ChatGPT e suba em Marketing → Ilustrações.</p>;
+    return <p className="text-sm text-ofc-text-3">Ainda não há ilustrações. Crie no ChatGPT e suba em Marketing → Ilustrações.</p>;
   }
 
   const f = filter.trim().toLowerCase();
@@ -49,13 +49,13 @@ export default function LibraryPicker({ selected, onPick, allowNone = true, audi
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-72 overflow-auto">
         {allowNone && (
           <button type="button" onClick={() => onPick(null)}
-            className={`aspect-[3/2] rounded-lg border-2 text-xs font-semibold text-steel-500 grid place-items-center ${!selected ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-dashed border-steel-300'}`}>
+            className={`aspect-[3/2] rounded-lg border-2 text-xs font-semibold text-ofc-text-3 grid place-items-center ${!selected ? 'border-ofc-primary/40 bg-ofc-info-soft text-ofc-info' : 'border-dashed border-ofc-line-strong'}`}>
             Sem ilustração
           </button>
         )}
         {shown.map(i => (
           <button key={i.id} type="button" onClick={() => onPick(i)} title={i.title}
-            className={`relative aspect-[3/2] rounded-lg overflow-hidden bg-steel-100 ring-2 ${selected === i.url ? 'ring-brand-500' : 'ring-transparent hover:ring-brand-300'}`}>
+            className={`relative aspect-[3/2] rounded-lg overflow-hidden bg-ofc-muted ring-2 ${selected === i.url ? 'ring-ofc-primary' : 'ring-transparent hover:ring-ofc-primary'}`}>
             <img src={i.url} alt={i.title} className="w-full h-full object-cover" loading="lazy" />
             <span className="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[10px] px-1.5 py-0.5 truncate">{i.title}</span>
           </button>

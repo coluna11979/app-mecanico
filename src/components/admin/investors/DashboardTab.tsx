@@ -55,7 +55,7 @@ export default function DashboardTab({ investors, closings }: { investors: Inves
       </div>
 
       {newInterests > 0 && (
-        <div className="rounded-xl bg-brand-500/10 border border-brand-500/30 px-4 py-3 text-sm">
+        <div className="rounded-ofc bg-ofc-primary/10 border border-ofc-primary/40 px-4 py-3 text-sm">
           <b>{newInterests}</b> interessado(s) novo(s) no formulário. Veja na aba <b>Interessados</b>.
         </div>
       )}
@@ -70,12 +70,12 @@ export default function DashboardTab({ investors, closings }: { investors: Inves
             <Mini label="Demandas públicas hoje" value={String(live.jobs_today)} sub={`${live.jobs_month} no mês`} />
             <Mini label="Demandas pagas hoje" value={String(live.jobs_paid_today)} />
           </div>
-        ) : <p className="text-sm text-steel-500">Carregando…</p>}
+        ) : <p className="text-sm text-ofc-text-3">Carregando…</p>}
       </Panel>
 
       {/* Evolução */}
       <Panel title="Receita, custos e resultado por mês">
-        {months.length === 0 ? <p className="text-sm text-steel-500">Feche o primeiro mês para ver a evolução.</p> : (
+        {months.length === 0 ? <p className="text-sm text-ofc-text-3">Feche o primeiro mês para ver a evolução.</p> : (
           <GroupBars items={months.map(c => ({
             label: monthLabel(c.month),
             a: c.revenue_apps + c.revenue_manual,
@@ -88,22 +88,22 @@ export default function DashboardTab({ investors, closings }: { investors: Inves
       <div className="grid lg:grid-cols-2 gap-5">
         <Panel title={`Receitas por tipo${last ? ` · ${monthLabel(last.month)}` : ''}`}>
           {receitas.length === 0
-            ? <p className="text-sm text-steel-500">Aparece depois de fechar um mês com receitas por tipo.</p>
-            : <HBars items={receitas.map(([k, v]) => ({ label: k, value: Number(v) }))} color="bg-green-500" />}
+            ? <p className="text-sm text-ofc-text-3">Aparece depois de fechar um mês com receitas por tipo.</p>
+            : <HBars items={receitas.map(([k, v]) => ({ label: k, value: Number(v) }))} color="bg-ofc-success" />}
         </Panel>
         <Panel title={`Custos por categoria${last ? ` · ${monthLabel(last.month)}` : ''}`}>
           {custos.length === 0
-            ? <p className="text-sm text-steel-500">Aparece depois de fechar um mês com custos.</p>
-            : <HBars items={custos.map(([k, v]) => ({ label: CATEGORIES[k] ?? k, value: Number(v) }))} color="bg-alert-500" />}
+            ? <p className="text-sm text-ofc-text-3">Aparece depois de fechar um mês com custos.</p>
+            : <HBars items={custos.map(([k, v]) => ({ label: CATEGORIES[k] ?? k, value: Number(v) }))} color="bg-ofc-danger" />}
         </Panel>
       </div>
 
       {/* Investidores */}
       <Panel title="Investidores">
-        {active.length === 0 ? <p className="text-sm text-steel-500">Nenhum investidor ativo.</p> : (
+        {active.length === 0 ? <p className="text-sm text-ofc-text-3">Nenhum investidor ativo.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[520px]">
-              <thead><tr className="text-left text-xs text-steel-500">
+              <thead><tr className="text-left text-xs text-ofc-text-3">
                 <th className="py-1">Investidor</th><th className="text-right">Aporte</th><th className="text-right">Participação</th><th className="text-right">Recebido</th><th className="text-right">A receber</th>
               </tr></thead>
               <tbody className="tabular-nums">
@@ -112,10 +112,10 @@ export default function DashboardTab({ investors, closings }: { investors: Inves
                   const due = shares.filter(s => s.investor_id === i.id).reduce((s, x) => s + x.amount, 0) - got;
                   const part = participation(i.amount, valuation);
                   return (
-                    <tr key={i.id} className="border-t border-steel-200 dark:border-steel-700">
+                    <tr key={i.id} className="border-t border-ofc-line">
                       <td className="py-2">{i.name}</td><td className="text-right">{brl(i.amount)}</td>
                       <td className="text-right">{part === null ? '—' : pctLabel(part)}</td><td className="text-right">{brl(got)}</td>
-                      <td className={`text-right font-semibold ${due > 0 ? 'text-brand-600' : ''}`}>{brl(Math.max(due, 0))}</td>
+                      <td className={`text-right font-semibold ${due > 0 ? 'text-ofc-info' : ''}`}>{brl(Math.max(due, 0))}</td>
                     </tr>
                   );
                 })}
@@ -125,29 +125,29 @@ export default function DashboardTab({ investors, closings }: { investors: Inves
         )}
       </Panel>
 
-      <p className="text-xs text-steel-500">⚠️ Painel informativo. O número oficial é o do contador. Faturamento bruto não é receita da plataforma.</p>
+      <p className="text-xs text-ofc-text-3">Painel informativo. O número oficial é o do contador. Faturamento bruto não é receita da plataforma.</p>
     </div>
   );
 }
 
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="rounded-2xl border border-steel-200 dark:border-steel-700 bg-white dark:bg-steel-800 p-4 sm:p-5">
-    <h2 className="text-xs uppercase tracking-[.14em] text-steel-500 font-semibold mb-3">{title}</h2>
+  <section className="rounded-ofc-card border border-ofc-line bg-ofc-surface p-4 sm:p-5">
+    <h2 className="text-xs uppercase tracking-[.14em] text-ofc-text-3 font-semibold mb-3">{title}</h2>
     {children}
   </section>
 );
 const Kpi = ({ label, value, sub, tone, accent }: { label: string; value: string; sub?: string; tone?: 'neg'; accent?: boolean }) => (
-  <div className={`rounded-2xl p-4 border ${accent ? 'bg-steel-900 text-white border-steel-900' : 'bg-white dark:bg-steel-800 border-steel-200 dark:border-steel-700'}`}>
-    <div className={`text-xs ${accent ? 'text-steel-300' : 'text-steel-500'}`}>{label}</div>
-    <div className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums break-words ${tone === 'neg' ? 'text-alert-500' : ''}`}>{value}</div>
-    {sub && <div className={`text-[11px] mt-0.5 ${accent ? 'text-steel-300' : 'text-steel-500'}`}>{sub}</div>}
+  <div className={`rounded-ofc-card p-4 border ${accent ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface border-ofc-line'}`}>
+    <div className={`text-xs ${accent ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>{label}</div>
+    <div className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums break-words ${tone === 'neg' ? 'text-ofc-danger' : ''}`}>{value}</div>
+    {sub && <div className={`text-[11px] mt-0.5 ${accent ? 'text-ofc-text-3' : 'text-ofc-text-3'}`}>{sub}</div>}
   </div>
 );
 const Mini = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
-  <div className="rounded-xl bg-steel-50 dark:bg-steel-900 p-3">
-    <div className="text-[11px] text-steel-500 leading-tight">{label}</div>
+  <div className="rounded-ofc bg-ofc-muted/60 p-3">
+    <div className="text-[11px] text-ofc-text-3 leading-tight">{label}</div>
     <div className="mt-1 text-lg font-bold tabular-nums">{value}</div>
-    {sub && <div className="text-[11px] text-steel-500">{sub}</div>}
+    {sub && <div className="text-[11px] text-ofc-text-3">{sub}</div>}
   </div>
 );
 
@@ -161,9 +161,9 @@ function HBars({ items, color }: { items: { label: string; value: number }[]; co
         <li key={i.label}>
           <div className="flex justify-between gap-3 text-sm">
             <span>{i.label}</span>
-            <span className="tabular-nums whitespace-nowrap">{brl(i.value)} <span className="text-xs text-steel-500">({total ? Math.round((i.value / total) * 100) : 0}%)</span></span>
+            <span className="tabular-nums whitespace-nowrap">{brl(i.value)} <span className="text-xs text-ofc-text-3">({total ? Math.round((i.value / total) * 100) : 0}%)</span></span>
           </div>
-          <div className="mt-1 h-2.5 rounded-full bg-steel-100 dark:bg-steel-700 overflow-hidden">
+          <div className="mt-1 h-2.5 rounded-full bg-ofc-muted overflow-hidden">
             <div className={`h-full rounded-full ${color}`} style={{ width: `${(i.value / max) * 100}%` }} />
           </div>
         </li>
@@ -185,24 +185,24 @@ function GroupBars({ items }: { items: { label: string; a: number; b: number; c:
   };
   return (
     <div>
-      <div className="flex gap-4 text-xs text-steel-500 mb-3 flex-wrap">
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-green-500" />Receita</span>
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-alert-500" />Custos, impostos e reserva</span>
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-brand-500" />Resultado distribuível</span>
+      <div className="flex gap-4 text-xs text-ofc-text-3 mb-3 flex-wrap">
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-ofc-success" />Receita</span>
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-ofc-danger" />Custos, impostos e reserva</span>
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-ofc-primary" />Resultado distribuível</span>
       </div>
       <div className="relative" style={{ height: H }}>
-        <div className="absolute left-0 right-0 border-t border-dashed border-steel-300 dark:border-steel-600" style={{ top: zero }} />
+        <div className="absolute left-0 right-0 border-t border-dashed border-ofc-line-strong" style={{ top: zero }} />
         <div className="absolute inset-0 flex gap-3 justify-center">
           {items.map(i => (
             <div key={i.label} className="flex-1 flex gap-1 px-1" style={{ maxWidth: 150 }}>
-              <div className="relative flex-1">{bar(i.a, 'bg-green-500', 'a')}</div>
-              <div className="relative flex-1">{bar(i.b, 'bg-alert-500', 'b')}</div>
-              <div className="relative flex-1">{bar(i.c, i.c >= 0 ? 'bg-brand-500' : 'bg-alert-500/60', 'c')}</div>
+              <div className="relative flex-1">{bar(i.a, 'bg-ofc-success', 'a')}</div>
+              <div className="relative flex-1">{bar(i.b, 'bg-ofc-danger', 'b')}</div>
+              <div className="relative flex-1">{bar(i.c, i.c >= 0 ? 'bg-ofc-primary' : 'bg-ofc-danger/60', 'c')}</div>
             </div>
           ))}
         </div>
       </div>
-      <div className="flex gap-3 mt-1.5 justify-center">{items.map(i => <div key={i.label} className="flex-1 text-center text-[11px] text-steel-500" style={{ maxWidth: 150 }}>{i.label}</div>)}</div>
+      <div className="flex gap-3 mt-1.5 justify-center">{items.map(i => <div key={i.label} className="flex-1 text-center text-[11px] text-ofc-text-3" style={{ maxWidth: 150 }}>{i.label}</div>)}</div>
     </div>
   );
 }

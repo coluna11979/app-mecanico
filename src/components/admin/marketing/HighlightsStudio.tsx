@@ -34,7 +34,7 @@ export default function HighlightsStudio() {
     setZipping(true);
     try {
       download(`destaques-instagram-${theme}.zip`, await buildHighlightsZip(theme, withLabel));
-      toast.success('Capas baixadas ✓');
+      toast.success('Capas baixadas');
     } catch (e) { toast.error((e as Error).message); }
     setZipping(false);
   }
@@ -48,26 +48,26 @@ export default function HighlightsStudio() {
             {THEME_IDS.map(t => <option key={t} value={t}>{THEMES[t].label}</option>)}
           </select>
         </div>
-        <label className="flex items-center gap-2 text-sm text-steel-700 min-h-[44px] cursor-pointer">
-          <input type="checkbox" className="h-5 w-5 rounded border-steel-300 text-brand-500"
+        <label className="flex items-center gap-2 text-sm text-ofc-text-2 min-h-[44px] cursor-pointer">
+          <input type="checkbox" className="h-5 w-5 rounded border-ofc-line-strong text-ofc-info"
             checked={withLabel} onChange={e => setWithLabel(e.target.checked)} />
           Escrever o nome dentro da capa
         </label>
         <button className="btn-primary min-h-[44px] ml-auto" onClick={zip} disabled={zipping}>
-          {zipping ? 'Gerando…' : `⬇ Baixar as ${HIGHLIGHTS.length} capas (.zip)`}
+          {zipping ? 'Gerando…' : `Baixar as ${HIGHLIGHTS.length} capas (.zip)`}
         </button>
       </div>
 
       {/* Como fica no perfil */}
-      <div className="bg-white border border-steel-200 rounded-2xl p-4">
-        <div className="text-xs font-semibold text-steel-500 uppercase tracking-wide mb-3">Como fica no perfil</div>
+      <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-4">
+        <div className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wide mb-3">Como fica no perfil</div>
         <div className="flex gap-4 overflow-x-auto pb-1">
           {HIGHLIGHTS.map(h => (
             <div key={h.id} className="shrink-0 w-[72px] text-center">
-              <div className="h-[72px] w-[72px] rounded-full p-[3px] border border-steel-300">
-                {srcs[h.id] ? <img src={srcs[h.id]} alt="" className="h-full w-full rounded-full object-cover" /> : <div className="h-full w-full rounded-full bg-steel-100" />}
+              <div className="h-[72px] w-[72px] rounded-full p-[3px] border border-ofc-line-strong">
+                {srcs[h.id] ? <img src={srcs[h.id]} alt="" className="h-full w-full rounded-full object-cover" /> : <div className="h-full w-full rounded-full bg-ofc-muted" />}
               </div>
-              <div className="text-[11px] text-steel-700 mt-1 truncate">{h.name}</div>
+              <div className="text-[11px] text-ofc-text-2 mt-1 truncate">{h.name}</div>
             </div>
           ))}
         </div>
@@ -75,15 +75,15 @@ export default function HighlightsStudio() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {HIGHLIGHTS.map(h => (
-          <div key={h.id} className="border border-steel-200 rounded-2xl p-3 flex items-center gap-3">
-            <div className="h-16 w-16 shrink-0 rounded-full overflow-hidden bg-steel-100">
+          <div key={h.id} className="border border-ofc-line rounded-ofc-card p-3 flex items-center gap-3">
+            <div className="h-16 w-16 shrink-0 rounded-full overflow-hidden bg-ofc-muted">
               {srcs[h.id] && <img src={srcs[h.id]} alt="" className="h-full w-full object-cover" />}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="font-semibold text-steel-900 text-sm">{h.name}</div>
-              <div className="text-xs text-steel-500 line-clamp-2">{h.hint}</div>
+              <div className="font-semibold text-ofc-text text-sm">{h.name}</div>
+              <div className="text-xs text-ofc-text-3 line-clamp-2">{h.hint}</div>
             </div>
-            <button className="text-xs font-semibold text-brand-600 hover:underline min-h-[36px] shrink-0"
+            <button className="text-xs font-semibold text-ofc-info hover:underline min-h-[36px] shrink-0"
               onClick={async () => download(`destaque-${h.id}-${theme}.png`, await renderHighlightPng(h, theme, withLabel))}>
               Baixar
             </button>
@@ -91,7 +91,7 @@ export default function HighlightsStudio() {
         ))}
       </div>
 
-      <p className="text-xs text-steel-500">
+      <p className="text-xs text-ofc-text-3">
         Para trocar a capa: no perfil, segure o destaque → Editar destaque → Editar capa → escolha a imagem. Use o mesmo tema em todas para o perfil ficar organizado.
       </p>
     </div>

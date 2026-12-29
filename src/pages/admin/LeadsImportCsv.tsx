@@ -1,3 +1,5 @@
+import { Upload as LcUpload } from 'lucide-react';
+import { PageHeader } from '@/components/oficina-ui';
 import { ChangeEvent, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -117,72 +119,73 @@ export default function AdminLeadsImportCsv() {
   return (
     <AdminLayout>
       <div className="mb-4">
-        <h1 className="admin-h1">Leads</h1>
-        <p className="text-steel-500 text-sm mt-0.5">Pipeline, importação e métricas de captação.</p>
+        <PageHeader title="Leads"
+          subtitle="Pipeline, importação e métricas de captação." />
       </div>
+
       <LeadsTabs />
       <div className="mb-4">
         <h2 className="admin-h2">Importar leads por CSV</h2>
-        <p className="text-xs text-steel-500 mt-0.5">Cole uma lista ou envie um arquivo. Nós fazemos o mapeamento das colunas automaticamente.</p>
+        <p className="text-xs text-ofc-text-3 mt-0.5">Cole uma lista ou envie um arquivo. Nós fazemos o mapeamento das colunas automaticamente.</p>
       </div>
 
       {importedCount !== null && (
-        <div className="bg-signal-500/10 border border-signal-300 rounded-xl px-4 py-3 text-sm text-signal-700 mb-4 flex items-center justify-between">
-          <span>✅ <b>{importedCount}</b> lead{importedCount === 1 ? '' : 's'} importado{importedCount === 1 ? '' : 's'} com sucesso.</span>
-          <button onClick={() => nav('/admin/leads')} className="font-bold text-signal-800 hover:text-signal-900 underline">
+        <div className="bg-ofc-success/10 border border-ofc-success/30 rounded-ofc px-4 py-3 text-sm text-ofc-success mb-4 flex items-center justify-between">
+          <span><b>{importedCount}</b> lead{importedCount === 1 ? '' : 's'} importado{importedCount === 1 ? '' : 's'} com sucesso.</span>
+          <button onClick={() => nav('/admin/leads')} className="font-bold text-ofc-success hover:text-ofc-success underline">
             Ver no pipeline →
           </button>
         </div>
       )}
 
-      <div className="bg-white border border-steel-200 rounded-2xl p-5 mb-4">
+      <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-5 mb-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div>
-            <h3 className="font-bold text-steel-800 mb-2">1. Envie seu CSV</h3>
+            <h3 className="font-bold text-ofc-text mb-2">1. Envie seu CSV</h3>
             <div className="flex items-center gap-3 mb-2">
-              <label className="cursor-pointer bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-4 py-2 rounded-xl inline-block">
-                📁 Escolher arquivo
+              <label className="cursor-pointer bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary font-bold text-sm px-4 py-2 rounded-ofc inline-block">
+                Escolher arquivo
                 <input type="file" accept=".csv,text/csv,text/plain" onChange={onFile} className="hidden" />
               </label>
-              <span className="text-xs text-steel-500">ou cole o conteúdo direto abaixo</span>
+              <span className="text-xs text-ofc-text-3">ou cole o conteúdo direto abaixo</span>
             </div>
             <textarea
               value={raw}
               onChange={e => { setRaw(e.target.value); setImportedCount(null); setErr(null); }}
               rows={8}
               placeholder={SAMPLE}
-              className="w-full px-3 py-2 border border-steel-200 rounded-lg text-xs font-mono resize-none focus:outline-none focus:border-brand-500"
+              className="w-full px-3 py-2 border border-ofc-line rounded-lg text-xs font-mono resize-none focus:outline-none focus:border-ofc-primary/40"
             />
           </div>
           <div>
-            <h3 className="font-bold text-steel-800 mb-2">2. Configuração</h3>
+            <h3 className="font-bold text-ofc-text mb-2">2. Configuração</h3>
             <label className="flex flex-col gap-1 mb-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-steel-500">Tipo padrão (se o CSV não tiver coluna "tipo")</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-ofc-text-3">Tipo padrão (se o CSV não tiver coluna "tipo")</span>
               <select value={defaultIntent} onChange={e => setDefaultIntent(e.target.value as DefaultIntent)}
-                className="px-3 py-2 border border-steel-200 rounded-lg text-sm bg-white">
-                <option value="workshop">🏭 Oficina</option>
-                <option value="mechanic">🔧 Mecânico</option>
+                className="px-3 py-2 border border-ofc-line rounded-lg text-sm bg-ofc-surface">
+                <option value="workshop">Oficina</option>
+                <option value="mechanic">Mecânico</option>
               </select>
             </label>
-            <div className="bg-steel-50 border border-steel-200 rounded-xl p-3 text-xs text-steel-600">
-              <div className="font-bold text-steel-800 mb-1.5">📋 Colunas reconhecidas:</div>
+            <div className="bg-ofc-muted/60 border border-ofc-line rounded-ofc p-3 text-xs text-ofc-text-2">
+              <div className="font-bold text-ofc-text mb-1.5">Colunas reconhecidas:</div>
               <div className="space-y-0.5">
-                <div><code className="bg-white px-1 rounded">nome</code> / name / razaosocial / empresa <span className="text-alert-600">*</span></div>
-                <div><code className="bg-white px-1 rounded">telefone</code> / phone / celular / whatsapp / fone</div>
-                <div><code className="bg-white px-1 rounded">email</code> / mail</div>
-                <div><code className="bg-white px-1 rounded">cidade</code> / city / municipio</div>
-                <div><code className="bg-white px-1 rounded">uf</code> / estado / state</div>
-                <div><code className="bg-white px-1 rounded">tipo</code> → "mecanico" ou "oficina"</div>
-                <div><code className="bg-white px-1 rounded">notas</code> / obs / observacao</div>
+                <div><code className="bg-ofc-surface px-1 rounded">nome</code> / name / razaosocial / empresa <span className="text-ofc-danger">*</span></div>
+                <div><code className="bg-ofc-surface px-1 rounded">telefone</code> / phone / celular / whatsapp / fone</div>
+                <div><code className="bg-ofc-surface px-1 rounded">email</code> / mail</div>
+                <div><code className="bg-ofc-surface px-1 rounded">cidade</code> / city / municipio</div>
+                <div><code className="bg-ofc-surface px-1 rounded">uf</code> / estado / state</div>
+                <div><code className="bg-ofc-surface px-1 rounded">tipo</code> → "mecanico" ou "oficina"</div>
+                <div><code className="bg-ofc-surface px-1 rounded">notas</code> / obs / observacao</div>
               </div>
-              <div className="mt-2 text-[11px] text-steel-500"><span className="text-alert-600 font-bold">*</span> nome é obrigatório · precisa de telefone <b>ou</b> e-mail</div>
+              <div className="mt-2 text-[11px] text-ofc-text-3"><span className="text-ofc-danger font-bold">*</span> nome é obrigatório · precisa de telefone <b>ou</b> e-mail</div>
             </div>
           </div>
         </div>
       </div>
 
       {parsed && parsed.errors.length > 0 && (
-        <div className="bg-pending-500/10 border border-pending-300 rounded-xl px-4 py-3 text-xs text-pending-800 mb-4">
+        <div className="bg-ofc-warning/10 border border-ofc-warning/30 rounded-ofc px-4 py-3 text-xs text-ofc-warning mb-4">
           <b>Avisos ao ler o arquivo:</b>
           <ul className="list-disc pl-5 mt-1 space-y-0.5">
             {parsed.errors.slice(0, 5).map((e, i) => <li key={i}>{e}</li>)}
@@ -192,39 +195,39 @@ export default function AdminLeadsImportCsv() {
       )}
 
       {err && (
-        <div className="bg-alert-50 border border-alert-200 rounded-xl px-4 py-3 text-sm text-alert-700 mb-4">{err}</div>
+        <div className="bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc px-4 py-3 text-sm text-ofc-danger mb-4">{err}</div>
       )}
 
       {parsed && mapping && (
         <>
-          <div className="bg-white border border-steel-200 rounded-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-steel-200 bg-steel-50 flex-wrap gap-2">
+          <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-ofc-line bg-ofc-muted/60 flex-wrap gap-2">
               <div className="text-sm">
-                <b>{preview.length}</b> linhas · <b className="text-signal-700">{importaveis.length}</b> prontas ·
-                {duplicados.length > 0 && <> <b className="text-pending-700">{duplicados.length}</b> duplicadas · </>}
-                {invalidos.length > 0 && <> <b className="text-alert-700">{invalidos.length}</b> inválidas</>}
+                <b>{preview.length}</b> linhas · <b className="text-ofc-success">{importaveis.length}</b> prontas ·
+                {duplicados.length > 0 && <> <b className="text-ofc-warning">{duplicados.length}</b> duplicadas · </>}
+                {invalidos.length > 0 && <> <b className="text-ofc-danger">{invalidos.length}</b> inválidas</>}
               </div>
               <div className="flex gap-2">
                 <button onClick={verificarDuplicados} disabled={checkingDupes || !preview.length}
-                  className="text-xs font-semibold text-steel-700 border border-steel-300 hover:bg-steel-100 px-3 py-1.5 rounded-lg disabled:opacity-50">
-                  {checkingDupes ? 'Verificando…' : '🔍 Verificar duplicados'}
+                  className="text-xs font-semibold text-ofc-text-2 border border-ofc-line-strong hover:bg-ofc-muted px-3 py-1.5 rounded-lg disabled:opacity-50">
+                  {checkingDupes ? 'Verificando…' : 'Verificar duplicados'}
                 </button>
                 <button onClick={importar} disabled={!importaveis.length || importing}
-                  className="bg-brand-500 hover:bg-brand-600 disabled:opacity-50 text-white font-bold text-sm rounded-lg px-4 py-1.5">
+                  className="bg-ofc-primary hover:bg-ofc-primary disabled:opacity-50 text-ofc-on-primary font-bold text-sm rounded-lg px-4 py-1.5">
                   {importing ? 'Importando…' : `Importar ${importaveis.length} lead${importaveis.length === 1 ? '' : 's'}`}
                 </button>
               </div>
             </div>
 
             {mapping.name === null && (
-              <div className="bg-alert-50 border-b border-alert-200 px-4 py-2 text-xs text-alert-700">
-                ⚠️ Nenhuma coluna de "nome" reconhecida. Ajuste o cabeçalho do CSV para incluir uma coluna chamada "nome" ou "name".
+              <div className="bg-ofc-danger-soft border-b border-ofc-danger/30 px-4 py-2 text-xs text-ofc-danger">
+                Nenhuma coluna de "nome" reconhecida. Ajuste o cabeçalho do CSV para incluir uma coluna chamada "nome" ou "name".
               </div>
             )}
 
             <div className="overflow-x-auto max-h-[500px]">
               <table className="w-full text-sm">
-                <thead className="bg-steel-50 text-steel-600 text-xs uppercase tracking-wider sticky top-0">
+                <thead className="bg-ofc-muted/60 text-ofc-text-2 text-xs uppercase tracking-wider sticky top-0">
                   <tr>
                     <th className="text-left px-3 py-2 w-10">#</th>
                     <th className="text-left px-3 py-2">Nome</th>
@@ -235,23 +238,23 @@ export default function AdminLeadsImportCsv() {
                     <th className="text-left px-3 py-2">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-steel-100">
+                <tbody className="divide-y divide-ofc-line">
                   {preview.map(p => {
-                    const bg = !p.valido ? 'bg-alert-50/50' : p.duplicado ? 'bg-pending-500/5' : '';
+                    const bg = !p.valido ? 'bg-ofc-danger-soft' : p.duplicado ? 'bg-ofc-warning/5' : '';
                     return (
                       <tr key={p.idx} className={bg}>
-                        <td className="px-3 py-2 text-steel-400 text-xs">{p.idx + 2}</td>
-                        <td className="px-3 py-2 font-semibold text-steel-800 truncate max-w-[180px]">{p.name || <span className="text-steel-400 italic">—</span>}</td>
-                        <td className="px-3 py-2 text-xs">{p.intent === 'mechanic' ? '🔧 Mec.' : '🏭 Oficina'}</td>
-                        <td className="px-3 py-2 text-xs text-steel-600">{p.phone || '—'}</td>
-                        <td className="px-3 py-2 text-xs text-steel-600 truncate max-w-[200px]">{p.email || '—'}</td>
-                        <td className="px-3 py-2 text-xs text-steel-600">{p.cidade ?? ''}{p.estado ? `/${p.estado}` : ''}</td>
+                        <td className="px-3 py-2 text-ofc-text-3 text-xs">{p.idx + 2}</td>
+                        <td className="px-3 py-2 font-semibold text-ofc-text truncate max-w-[180px]">{p.name || <span className="text-ofc-text-3 italic">—</span>}</td>
+                        <td className="px-3 py-2 text-xs">{p.intent === 'mechanic' ? 'Mec.' : 'Oficina'}</td>
+                        <td className="px-3 py-2 text-xs text-ofc-text-2">{p.phone || '—'}</td>
+                        <td className="px-3 py-2 text-xs text-ofc-text-2 truncate max-w-[200px]">{p.email || '—'}</td>
+                        <td className="px-3 py-2 text-xs text-ofc-text-2">{p.cidade ?? ''}{p.estado ? `/${p.estado}` : ''}</td>
                         <td className="px-3 py-2 text-xs">
                           {!p.valido
-                            ? <span className="text-alert-700 font-bold">❌ {p.erro}</span>
+                            ? <span className="text-ofc-danger font-bold">{p.erro}</span>
                             : p.duplicado
-                              ? <span className="text-pending-700 font-bold">⚠️ Já existe</span>
-                              : <span className="text-signal-700 font-bold">✓ Pronto</span>}
+                              ? <span className="text-ofc-warning font-bold">Já existe</span>
+                              : <span className="text-ofc-success font-bold">Pronto</span>}
                         </td>
                       </tr>
                     );
@@ -264,12 +267,12 @@ export default function AdminLeadsImportCsv() {
       )}
 
       {!parsed && !raw && (
-        <div className="bg-steel-50 border border-steel-200 rounded-2xl p-10 text-center">
-          <div className="text-5xl mb-2">📥</div>
-          <p className="text-steel-600 text-sm">Escolha um arquivo CSV ou cole o conteúdo acima.</p>
+        <div className="bg-ofc-muted/60 border border-ofc-line rounded-ofc-card p-10 text-center">
+          <LcUpload className="w-8 h-8 mx-auto mb-2 text-ofc-text-3" aria-hidden />
+          <p className="text-ofc-text-2 text-sm">Escolha um arquivo CSV ou cole o conteúdo acima.</p>
           <details className="mt-4 inline-block text-left">
-            <summary className="text-xs text-brand-600 cursor-pointer font-semibold">Ver exemplo de formato</summary>
-            <pre className="mt-2 text-[11px] bg-white p-3 rounded-lg border border-steel-200 text-steel-700 font-mono">{SAMPLE}</pre>
+            <summary className="text-xs text-ofc-info cursor-pointer font-semibold">Ver exemplo de formato</summary>
+            <pre className="mt-2 text-[11px] bg-ofc-surface p-3 rounded-lg border border-ofc-line text-ofc-text-2 font-mono">{SAMPLE}</pre>
           </details>
         </div>
       )}

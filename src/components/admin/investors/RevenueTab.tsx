@@ -102,8 +102,8 @@ export default function RevenueTab({ closings }: { closings: Closing[] }) {
   const delta = (a: number, b: number) => (b > 0 ? ((a - b) / b) * 100 : null);
   const Delta = ({ a, b }: { a: number; b: number }) => {
     const d = delta(a, b);
-    if (d === null) return <span className="text-steel-400">—</span>;
-    return <span className={d >= 0 ? 'text-green-600' : 'text-alert-500'}>{d >= 0 ? '▲' : '▼'} {Math.abs(d).toFixed(0)}%</span>;
+    if (d === null) return <span className="text-ofc-text-3">—</span>;
+    return <span className={d >= 0 ? 'text-ofc-success' : 'text-ofc-danger'}>{d >= 0 ? '▲' : '▼'} {Math.abs(d).toFixed(0)}%</span>;
   };
 
   return (
@@ -112,18 +112,18 @@ export default function RevenueTab({ closings }: { closings: Closing[] }) {
         <select className="input max-w-[12rem]" value={month} onChange={e => setMonth(e.target.value)}>
           {options.map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
         </select>
-        <span className="text-xs text-steel-500">comparando com {monthLabel(pm)}</span>
+        <span className="text-xs text-ofc-text-3">comparando com {monthLabel(pm)}</span>
       </div>
 
-      <section className="rounded-xl border border-steel-200 dark:border-steel-700 p-4">
+      <section className="rounded-ofc border border-ofc-line p-4">
         <div className="flex items-end justify-between gap-3 flex-wrap">
           <div>
-            <div className="text-xs text-steel-500">Receita total de {monthLabel(month)}</div>
+            <div className="text-xs text-ofc-text-3">Receita total de {monthLabel(month)}</div>
             <div className="text-3xl font-bold tabular-nums">{brl(total)}</div>
           </div>
           <div className="flex items-center gap-4 flex-wrap">
             <div className="text-sm text-right">
-              <div className="text-xs text-steel-500">{monthLabel(pm)}: {brl(totalPrev)}</div>
+              <div className="text-xs text-ofc-text-3">{monthLabel(pm)}: {brl(totalPrev)}</div>
               <Delta a={total} b={totalPrev} />
             </div>
             {!closed && (
@@ -134,32 +134,32 @@ export default function RevenueTab({ closings }: { closings: Closing[] }) {
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm min-w-[520px]">
-            <thead><tr className="text-left text-xs text-steel-500">
+            <thead><tr className="text-left text-xs text-ofc-text-3">
               <th className="py-1">Tipo de receita</th><th className="text-right">{monthLabel(pm)}</th><th className="pl-3">{monthLabel(month)}</th><th className="text-right">Variação</th>
             </tr></thead>
             <tbody>
               {types.filter(t => t.auto).map(t => (
-                <tr key={t.key} className="border-t border-steel-200 dark:border-steel-700">
-                  <td className="py-2">{t.label} <span className="ml-1 text-[10px] rounded-full bg-steel-100 dark:bg-steel-700 px-2 py-0.5">automático</span></td>
-                  <td className="text-right tabular-nums text-steel-500">{appsPrev === null ? '…' : brl(appsPrev)}</td>
+                <tr key={t.key} className="border-t border-ofc-line">
+                  <td className="py-2">{t.label} <span className="ml-1 text-[10px] rounded-full bg-ofc-muted px-2 py-0.5">automático</span></td>
+                  <td className="text-right tabular-nums text-ofc-text-3">{appsPrev === null ? '…' : brl(appsPrev)}</td>
                   <td className="pl-3 tabular-nums font-semibold">{appsCur === null ? '…' : brl(appsCur)}</td>
                   <td className="text-right"><Delta a={appsCur ?? 0} b={appsPrev ?? 0} /></td>
                 </tr>
               ))}
               {manualTypes.map(t => (
-                <tr key={t.key} className="border-t border-steel-200 dark:border-steel-700">
+                <tr key={t.key} className="border-t border-ofc-line">
                   <td className="py-2">{t.label}</td>
-                  <td className="text-right tabular-nums text-steel-500">{prev[t.key] === undefined ? '—' : brl(prev[t.key])}</td>
+                  <td className="text-right tabular-nums text-ofc-text-3">{prev[t.key] === undefined ? '—' : brl(prev[t.key])}</td>
                   <td className="pl-3 py-1">
-                    <input className={`input !py-1 ${suggested.has(t.key) ? 'text-steel-400' : ''}`} inputMode="decimal" disabled={closed}
+                    <input className={`input !py-1 ${suggested.has(t.key) ? 'text-ofc-text-3' : ''}`} inputMode="decimal" disabled={closed}
                       value={vals[t.key] ?? ''} placeholder="0" onChange={e => change(t.key, e.target.value)} />
-                    {suggested.has(t.key) && <span className="text-[10px] text-steel-400">sugerido pelo mês anterior</span>}
+                    {suggested.has(t.key) && <span className="text-[10px] text-ofc-text-3">sugerido pelo mês anterior</span>}
                   </td>
                   <td className="text-right"><Delta a={toNum(vals[t.key] ?? '')} b={prev[t.key] ?? 0} /></td>
                 </tr>
               ))}
               {adding && !closed && (
-                <tr className="border-t border-brand-500/40 bg-brand-500/5">
+                <tr className="border-t border-ofc-primary/40 bg-ofc-primary/5">
                   <td className="py-2 pr-2" colSpan={2}>
                     <input className="input !py-1" autoFocus placeholder="Nome da nova receita (ex.: Parcerias)" value={newType}
                       onChange={e => setNewType(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addType(); }} />
@@ -169,26 +169,26 @@ export default function RevenueTab({ closings }: { closings: Closing[] }) {
                       onChange={e => setNewVal(maskMoney(e.target.value))} onKeyDown={e => { if (e.key === 'Enter') addType(); }} />
                   </td>
                   <td className="text-right whitespace-nowrap">
-                    <button className="text-brand-600 font-semibold px-2 min-h-[44px]" onClick={addType}>Adicionar</button>
-                    <button className="text-steel-500 px-2 min-h-[44px]" onClick={() => { setAdding(false); setNewType(''); setNewVal(''); }}>Cancelar</button>
+                    <button className="text-ofc-info font-semibold px-2 min-h-[44px]" onClick={addType}>Adicionar</button>
+                    <button className="text-ofc-text-3 px-2 min-h-[44px]" onClick={() => { setAdding(false); setNewType(''); setNewVal(''); }}>Cancelar</button>
                   </td>
                 </tr>
               )}
-              <tr className="border-t-2 border-steel-300 dark:border-steel-600 font-semibold">
+              <tr className="border-t-2 border-ofc-line-strong font-semibold">
                 <td className="py-2">Total</td><td className="text-right tabular-nums">{brl(totalPrev)}</td><td className="pl-3 tabular-nums">{brl(total)}</td><td className="text-right"><Delta a={total} b={totalPrev} /></td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        {closed ? <p className="mt-3 text-xs text-steel-500">Mês fechado: valores congelados.</p> : (
+        {closed ? <p className="mt-3 text-xs text-ofc-text-3">Mês fechado: valores congelados.</p> : (
           <div className="mt-4 flex gap-3 flex-wrap">
             <button className="btn-primary" onClick={save}>Salvar receitas</button>
             <button className="btn-ghost" onClick={bringPrevious}>Trazer valores do mês anterior</button>
             <button className="btn-ghost" onClick={() => setAdding(true)}>+ Nova receita</button>
           </div>
         )}
-        <p className="mt-3 text-xs text-steel-500">
+        <p className="mt-3 text-xs text-ofc-text-3">
           A margem das demandas é calculada pelo sistema, só serviço pago pela oficina (sem taxa do cartão), e não inclui crédito de incentivo
           nem o dinheiro do mecânico. Os outros tipos você digita; o que não foi salvo no mês já vem sugerido pelo mês anterior.
         </p>

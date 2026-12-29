@@ -10,7 +10,7 @@ import LibraryPicker, { countUse } from './LibraryPicker';
 import PanelPlacement from './PanelPlacement';
 
 const AUDIENCE_LABEL: Record<PanelBanner['audience'], string> = {
-  workshop: '🏭 Oficinas', mechanic: '🔧 Mecânicos', all: '👥 Todos',
+  workshop: 'Oficinas', mechanic: 'Mecânicos', all: 'Todos',
 };
 
 /** Atalhos para destinos do app (o admin também pode colar um link https). */
@@ -28,22 +28,22 @@ type Draft = Omit<PanelBanner, 'id' | 'views' | 'clicks' | 'created_at'> & { id?
 
 /** Modelos prontos para começar rápido. */
 const TEMPLATES: { name: string; draft: Partial<Draft> }[] = [
-  { name: '🌟 Seja embaixador (mecânico)', draft: {
+  { name: 'Seja embaixador (mecânico)', draft: {
     audience: 'mechanic', theme: 'laranja', badge: 'novidade',
     title: 'Indique mecânicos e ganhe com isso',
     body: 'Vire embaixador: você recebe uma parte da nossa comissão pelos serviços de quem você indicar.',
     cta_label: 'Quero ser embaixador', cta_url: '/mecanico/embaixador' } },
-  { name: '👤 Complete seu perfil (mecânico)', draft: {
+  { name: 'Complete seu perfil (mecânico)', draft: {
     audience: 'mechanic', theme: 'grafite', badge: 'aviso',
     title: 'Perfil completo recebe mais chamados',
     body: 'Foto, especialidades e valor/hora em dia ajudam as oficinas a escolherem você.',
     cta_label: 'Completar perfil', cta_url: '/mecanico/perfil' } },
-  { name: '⚡ Chame reforço (oficina)', draft: {
+  { name: 'Chame reforço (oficina)', draft: {
     audience: 'workshop', theme: 'grafite', badge: 'novidade',
     title: 'Pátio cheio? Chame um mecânico em minutos',
     body: 'Publique a demanda e profissionais verificados da sua região aceitam.',
     cta_label: 'Chamar mecânico', cta_url: '/oficina/dashboard' } },
-  { name: '🚀 Lançamento (todos)', draft: {
+  { name: 'Lançamento (todos)', draft: {
     audience: 'all', theme: 'impacto', badge: 'lancamento',
     title: 'Novidade no MecânicoApp',
     body: 'Escreva aqui o que mudou e por que é bom para quem usa.' } },
@@ -56,10 +56,10 @@ const EMPTY: Draft = {
 
 function status(b: PanelBanner) {
   const now = Date.now();
-  if (!b.active) return { label: 'pausado', cls: 'bg-steel-100 text-steel-500' };
-  if (new Date(b.starts_at).getTime() > now) return { label: 'agendado', cls: 'bg-blue-50 text-blue-700' };
-  if (b.ends_at && new Date(b.ends_at).getTime() <= now) return { label: 'encerrado', cls: 'bg-steel-100 text-steel-500' };
-  return { label: 'no ar', cls: 'bg-signal-500/10 text-signal-700' };
+  if (!b.active) return { label: 'pausado', cls: 'bg-ofc-muted text-ofc-text-3' };
+  if (new Date(b.starts_at).getTime() > now) return { label: 'agendado', cls: 'bg-ofc-muted text-ofc-text-2' };
+  if (b.ends_at && new Date(b.ends_at).getTime() <= now) return { label: 'encerrado', cls: 'bg-ofc-muted text-ofc-text-3' };
+  return { label: 'no ar', cls: 'bg-ofc-success/10 text-ofc-success' };
 }
 
 /** datetime-local ⇄ ISO */
@@ -106,7 +106,7 @@ export default function Banners() {
       <PanelPlacement />
 
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-sm text-steel-500 max-w-xl">
+        <p className="text-sm text-ofc-text-3 max-w-xl">
           Banners aparecem no topo do painel da oficina ou do mecânico. Use para novidades, promoções e avisos.
           Com mais de um no ar, a pessoa desliza para ver os outros.
         </p>
@@ -114,49 +114,49 @@ export default function Banners() {
       </div>
 
       {error && import.meta.env.DEV && (
-        <div className="bg-pending-500/10 border border-pending-500/30 text-pending-800 rounded-2xl p-4 text-sm">
+        <div className="bg-ofc-warning/10 border border-ofc-warning/30 text-ofc-warning rounded-ofc-card p-4 text-sm">
           <b>Exemplos locais.</b> A tabela de banners ainda não foi criada no banco, então aqui aparecem banners de exemplo
           só para ver o visual. Criar, editar e pausar passam a funcionar depois da tabela criada.
         </div>
       )}
       {error && !import.meta.env.DEV && (
-        <div className="bg-alert-500/10 text-alert-700 rounded-2xl p-4 text-sm">
+        <div className="bg-ofc-danger/10 text-ofc-danger rounded-ofc-card p-4 text-sm">
           Não deu para carregar os banners: {error}
           {/relation .* does not exist|panel_banners/.test(error) && ' (a tabela ainda não foi criada no banco).'}
         </div>
       )}
 
       {loading ? (
-        <div className="bg-white border border-steel-200 rounded-2xl p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : list.length === 0 && !error ? (
-        <Empty emoji="🪧" title="Nenhum banner ainda"
+        <Empty title="Nenhum banner ainda"
           text="Comece por um modelo: convite para o programa de embaixadores, aviso para completar o perfil ou novidade para oficinas." />
       ) : (
         <div className="space-y-3">
           {list.map(b => {
             const st = status(b);
             return (
-              <div key={b.id} className="bg-white border border-steel-200 rounded-2xl p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-4 items-center">
+              <div key={b.id} className="bg-ofc-surface border border-ofc-line rounded-ofc-card p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-4 items-center">
                 <div className="pointer-events-none"><BannerCard b={b} /></div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`text-xs font-semibold px-2 py-1 rounded-lg ${st.cls}`}>{st.label}</span>
-                    <span className="text-xs text-steel-500">{AUDIENCE_LABEL[b.audience]}</span>
-                    {b.priority > 0 && <span className="text-xs text-steel-500">· prioridade {b.priority}</span>}
+                    <span className="text-xs text-ofc-text-3">{AUDIENCE_LABEL[b.audience]}</span>
+                    {b.priority > 0 && <span className="text-xs text-ofc-text-3">· prioridade {b.priority}</span>}
                   </div>
-                  <div className="text-xs text-steel-500 mt-1.5">
+                  <div className="text-xs text-ofc-text-3 mt-1.5">
                     {new Date(b.starts_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
                     {' → '}{b.ends_at ? new Date(b.ends_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'sem data para sair'}
                   </div>
                   <div className="grid grid-cols-3 gap-2 mt-3 max-w-sm text-center">
-                    <div className="bg-steel-50 rounded-xl py-2"><div className="font-bold text-steel-900">{b.views}</div><div className="text-[10px] uppercase text-steel-500">vistos</div></div>
-                    <div className="bg-steel-50 rounded-xl py-2"><div className="font-bold text-steel-900">{b.clicks}</div><div className="text-[10px] uppercase text-steel-500">cliques</div></div>
-                    <div className="bg-steel-50 rounded-xl py-2"><div className="font-bold text-steel-900">{pct(b.clicks, b.views)}</div><div className="text-[10px] uppercase text-steel-500">taxa</div></div>
+                    <div className="bg-ofc-muted/60 rounded-ofc py-2"><div className="font-bold text-ofc-text">{b.views}</div><div className="text-[10px] uppercase text-ofc-text-3">vistos</div></div>
+                    <div className="bg-ofc-muted/60 rounded-ofc py-2"><div className="font-bold text-ofc-text">{b.clicks}</div><div className="text-[10px] uppercase text-ofc-text-3">cliques</div></div>
+                    <div className="bg-ofc-muted/60 rounded-ofc py-2"><div className="font-bold text-ofc-text">{pct(b.clicks, b.views)}</div><div className="text-[10px] uppercase text-ofc-text-3">taxa</div></div>
                   </div>
                   <div className="flex gap-2 mt-3 flex-wrap">
                     <button className="btn-ghost text-sm" onClick={() => setEditing({ ...b })}>Editar</button>
                     <button className="btn-ghost text-sm" onClick={() => toggle(b)}>{b.active ? 'Pausar' : 'Reativar'}</button>
-                    <button className="btn-ghost text-sm text-steel-500 hover:text-alert-600" onClick={() => remove(b)}>Apagar</button>
+                    <button className="btn-ghost text-sm text-ofc-text-3 hover:text-ofc-danger" onClick={() => remove(b)}>Apagar</button>
                   </div>
                 </div>
               </div>
@@ -216,7 +216,7 @@ function BannerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: ()
     }
     setSaving(false);
     if (err) return toast.error(err.message);
-    toast.success(isNew ? 'Banner criado ✓' : 'Banner salvo ✓');
+    toast.success(isNew ? 'Banner criado' : 'Banner salvo');
     onSaved();
   }
 
@@ -229,7 +229,7 @@ function BannerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: ()
             <div className="flex gap-2 flex-wrap">
               {TEMPLATES.map(t => (
                 <button key={t.name} type="button" onClick={() => setF(p => ({ ...p, ...t.draft }))}
-                  className="text-xs font-semibold px-3 py-2 min-h-[36px] rounded-lg border border-steel-200 hover:border-brand-400 hover:text-brand-600">
+                  className="text-xs font-semibold px-3 py-2 min-h-[36px] rounded-lg border border-ofc-line hover:border-ofc-primary/40 hover:text-ofc-info">
                   {t.name}
                 </button>
               ))}
@@ -238,8 +238,8 @@ function BannerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: ()
         )}
 
         {/* Prévia no tamanho do celular */}
-        <div className="bg-steel-100 rounded-xl p-3">
-          <div className="text-[11px] font-semibold text-steel-500 uppercase tracking-wide mb-2">Prévia no celular</div>
+        <div className="bg-ofc-muted rounded-ofc p-3">
+          <div className="text-[11px] font-semibold text-ofc-text-3 uppercase tracking-wide mb-2">Prévia no celular</div>
           <div className="max-w-[343px] mx-auto pointer-events-none">
             <BannerCard b={{ ...f, title: f.title || 'Título do banner', cta_label: f.cta_label || null, cta_url: f.cta_url || null }} onDismiss={() => {}} />
           </div>
@@ -250,7 +250,7 @@ function BannerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: ()
           <div className="grid grid-cols-3 gap-2">
             {(['mechanic', 'workshop', 'all'] as const).map(a => (
               <button key={a} type="button" onClick={() => up('audience', a)}
-                className={`min-h-[44px] rounded-lg border-2 text-sm font-semibold ${f.audience === a ? 'border-brand-500 text-brand-700 bg-brand-50' : 'border-steel-200 text-steel-600'}`}>
+                className={`min-h-[44px] rounded-lg border-2 text-sm font-semibold ${f.audience === a ? 'border-ofc-primary/40 text-ofc-info bg-ofc-primary-soft' : 'border-ofc-line text-ofc-text-2'}`}>
                 {AUDIENCE_LABEL[a]}
               </button>
             ))}
@@ -287,7 +287,7 @@ function BannerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: ()
             <div className="grid grid-cols-4 gap-1.5">
               {BANNER_THEMES.map(t => (
                 <button key={t.v} type="button" onClick={() => up('theme', t.v as BannerTheme)}
-                  className={`min-h-[40px] rounded-lg border-2 text-xs font-semibold ${f.theme === t.v ? 'border-brand-500 text-brand-700 bg-brand-50' : 'border-steel-200 text-steel-600'}`}>
+                  className={`min-h-[40px] rounded-lg border-2 text-xs font-semibold ${f.theme === t.v ? 'border-ofc-primary/40 text-ofc-info bg-ofc-primary-soft' : 'border-ofc-line text-ofc-text-2'}`}>
                   {t.label}
                 </button>
               ))}
@@ -297,28 +297,28 @@ function BannerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: ()
             <label className="label">Selo</label>
             <select className="input" value={f.badge ?? ''} onChange={e => up('badge', (e.target.value || null) as BannerBadge | null)}>
               <option value="">Sem selo</option>
-              {BANNER_BADGES.map(b => <option key={b.v} value={b.v}>{b.emoji} {b.label}</option>)}
+              {BANNER_BADGES.map(b => <option key={b.v} value={b.v}>{b.label}</option>)}
             </select>
           </div>
         </div>
 
-        <div className="border border-steel-200 rounded-xl p-3">
-          <div className="label">🎨 Ilustração da biblioteca (opcional)</div>
-          <p className="text-xs text-steel-500 mb-2">Fica ao lado do texto (em cima, no celular), no estilo dos cartões de apps grandes.</p>
+        <div className="border border-ofc-line rounded-ofc p-3">
+          <div className="label">Ilustração da biblioteca (opcional)</div>
+          <p className="text-xs text-ofc-text-3 mb-2">Fica ao lado do texto (em cima, no celular), no estilo dos cartões de apps grandes.</p>
           <LibraryPicker selected={f.illustration_url ?? null} audience={f.audience}
             onPick={i => { up('illustration_url', i?.url ?? null); if (i) { up('image_url', null); countUse(i); } }} />
         </div>
 
-        <div className="border border-steel-200 rounded-xl p-3">
+        <div className="border border-ofc-line rounded-ofc p-3">
           <div className="label">Arte pronta (opcional)</div>
-          <p className="text-xs text-steel-500 mb-2">Se subir uma imagem (feita no Canva, por exemplo), ela substitui o desenho. Tamanho bom: 1200×400.</p>
+          <p className="text-xs text-ofc-text-3 mb-2">Se subir uma imagem (feita no Canva, por exemplo), ela substitui o desenho. Tamanho bom: 1200×400.</p>
           <div className="flex items-center gap-2 flex-wrap">
             <label className="btn-secondary text-sm cursor-pointer min-h-[40px] inline-flex items-center">
               {uploading ? 'Enviando…' : f.image_url ? 'Trocar imagem' : 'Escolher imagem'}
               <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" disabled={uploading}
                 onChange={e => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
-            {f.image_url && <button type="button" className="text-sm font-semibold text-steel-600 hover:text-alert-600" onClick={() => up('image_url', null)}>Tirar imagem</button>}
+            {f.image_url && <button type="button" className="text-sm font-semibold text-ofc-text-2 hover:text-ofc-danger" onClick={() => up('image_url', null)}>Tirar imagem</button>}
           </div>
         </div>
 
@@ -341,8 +341,8 @@ function BannerForm({ initial, onClose, onSaved }: { initial: Draft; onClose: ()
               <option value={10}>Primeiro da fila</option>
             </select>
           </div>
-          <label className="flex items-center gap-2 text-sm text-steel-700 min-h-[44px] cursor-pointer sm:mt-6">
-            <input type="checkbox" className="h-5 w-5 rounded border-steel-300 text-brand-500" checked={f.dismissible} onChange={e => up('dismissible', e.target.checked)} />
+          <label className="flex items-center gap-2 text-sm text-ofc-text-2 min-h-[44px] cursor-pointer sm:mt-6">
+            <input type="checkbox" className="h-5 w-5 rounded border-ofc-line-strong text-ofc-info" checked={f.dismissible} onChange={e => up('dismissible', e.target.checked)} />
             A pessoa pode fechar o banner
           </label>
         </div>

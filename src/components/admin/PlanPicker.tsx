@@ -98,10 +98,10 @@ export default function PlanPicker({ workshopId, off, on, mobileOff, onApply }: 
   }
 
   return (
-    <div className="mb-6 rounded-xl border border-steel-200 p-3">
+    <div className="mb-6 rounded-ofc border border-ofc-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-steel-500">Plano mensal</p>
-        <span className="text-xs font-semibold text-steel-600">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-ofc-text-3">Plano mensal</p>
+        <span className="text-xs font-semibold text-ofc-text-2">
           {sold
             ? `${planLabel(sold)}${sold !== 'gratuito' && plan?.price_month != null ? ` · ${brl(Number(plan.price_month))}/mês` : ''}${sold !== 'gratuito' && plan?.setup_fee != null ? ` · implantação ${brl(Number(plan.setup_fee))}` : ''}${sold !== 'gratuito' && plan?.vip_until ? ` · até ${new Date(plan.vip_until).toLocaleDateString('pt-BR')}` : ''}`
             : active ? 'VIP sem plano definido' : plan?.tier && plan.plan === 'vip' ? `${planLabel(plan.tier)} vencido` : 'Nenhum plano vendido'}
@@ -113,32 +113,32 @@ export default function PlanPicker({ workshopId, off, on, mobileOff, onApply }: 
           const isSold = sold === p.key;
           return (
             <button key={p.key} type="button" onClick={() => choose(p.key)} aria-pressed={pick === p.key}
-              className={`flex flex-col justify-start text-left rounded-lg border px-3 py-2.5 transition ${pick === p.key ? 'border-brand-400 bg-brand-50 ring-1 ring-brand-300'
-                : isSold ? 'border-emerald-400 bg-emerald-50' : 'border-steel-200 hover:bg-steel-50'}`}>
+              className={`flex flex-col justify-start text-left rounded-lg border px-3 py-2.5 transition ${pick === p.key ? 'border-ofc-primary/40 bg-ofc-primary-soft ring-1 ring-brand-300'
+                : isSold ? 'border-ofc-success/30 bg-ofc-success-soft' : 'border-ofc-line hover:bg-ofc-muted/60'}`}>
               <span className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{p.icon} {p.label}</span>
-                {isSold && <span className="text-[10px] font-bold uppercase text-emerald-700">atual</span>}
+                {isSold && <span className="text-[10px] font-bold uppercase text-ofc-success">atual</span>}
               </span>
-              <span className="block text-[11px] text-steel-600 leading-snug mt-1">{p.desc}</span>
-              <span className="block text-xs font-bold text-steel-900 mt-1.5">{p.priceLabel}</span>
-              <span className="block text-[11px] font-semibold text-steel-500">{p.keys.length === 1 ? '1 módulo' : `${p.keys.length} módulos`}</span>
+              <span className="block text-[11px] text-ofc-text-2 leading-snug mt-1">{p.desc}</span>
+              <span className="block text-xs font-bold text-ofc-text mt-1.5">{p.priceLabel}</span>
+              <span className="block text-[11px] font-semibold text-ofc-text-3">{p.keys.length === 1 ? '1 módulo' : `${p.keys.length} módulos`}</span>
             </button>
           );
         })}
       </div>
 
       {sold && matches !== sold && !pick && (
-        <p className="mt-2 text-[11px] font-semibold text-amber-700">
+        <p className="mt-2 text-[11px] font-semibold text-ofc-warning">
           Os módulos ligados foram ajustados à mão e não são exatamente os do plano {planLabel(sold)}.
         </p>
       )}
 
       {target && (
-        <div className="mt-3 rounded-lg bg-steel-50 p-3 space-y-3">
+        <div className="mt-3 rounded-lg bg-ofc-muted/60 p-3 space-y-3">
           <div className="text-xs space-y-1">
-            {enters.length > 0 && <p className="text-emerald-700"><strong>Entra:</strong> {names(enters)}</p>}
-            {leaves.length > 0 && <p className="text-alert-700"><strong>Sai do menu:</strong> {names(leaves)}. Os dados ficam guardados.</p>}
-            {!enters.length && !leaves.length && <p className="text-steel-600">Os módulos ligados já são os deste plano.</p>}
+            {enters.length > 0 && <p className="text-ofc-success"><strong>Entra:</strong> {names(enters)}</p>}
+            {leaves.length > 0 && <p className="text-ofc-danger"><strong>Sai do menu:</strong> {names(leaves)}. Os dados ficam guardados.</p>}
+            {!enters.length && !leaves.length && <p className="text-ofc-text-2">Os módulos ligados já são os deste plano.</p>}
           </div>
           {target.key !== 'gratuito' && <div className="grid sm:grid-cols-3 gap-3">
             <div>

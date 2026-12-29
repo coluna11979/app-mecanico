@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui';
+import { BarChart3 as LcBarChart3 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -158,18 +160,19 @@ export default function AdminFinancial() {
 
   return (
     <AdminLayout>
-      <h1 className="text-3xl font-bold tracking-tight mb-1">Financeiro</h1>
-      <p className="text-steel-500 mb-6">
+      <div className="mb-4">
+      <PageHeader title="Financeiro" subtitle={<>
         Visão macro de receitas e repasses
         {useJobsFallback && (
-          <span className="ml-2 text-xs bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">
+          <span className="ml-2 text-xs bg-ofc-warning-soft text-ofc-warning border border-ofc-warning/30 px-2 py-0.5 rounded-full">
             baseado em jobs (transações não registradas)
           </span>
         )}
-      </p>
+      </>} />
+      </div>
 
       {loading ? (
-        <div className="flex items-center justify-center h-64 text-steel-400">Carregando...</div>
+        <div className="flex items-center justify-center h-64 text-ofc-text-3">Carregando...</div>
       ) : (
         <>
           {/* Summary Bar */}
@@ -187,7 +190,7 @@ export default function AdminFinancial() {
 
           {/* Fee Simulator */}
           <div className="card mb-8">
-            <div className="text-sm font-semibold text-steel-700 mb-4">
+            <div className="text-sm font-semibold text-ofc-text-2 mb-4">
               Simulador de taxa — impacto sobre o volume do mês (R$ {fmt(summary?.grossMes)})
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -198,12 +201,12 @@ export default function AdminFinancial() {
                 return (
                   <div
                     key={delta}
-                    className={`text-center p-3 rounded-xl border ${isBase ? 'bg-brand-50 border-brand-300' : 'bg-steel-50 border-steel-200'}`}
+                    className={`text-center p-3 rounded-ofc border ${isBase ? 'bg-ofc-primary-soft border-ofc-primary/40' : 'bg-ofc-muted/60 border-ofc-line'}`}
                   >
-                    <div className={`text-lg font-bold ${isBase ? 'text-brand-600' : ''}`}>
+                    <div className={`text-lg font-bold ${isBase ? 'text-ofc-text' : ''}`}>
                       {(rate * 100).toFixed(0)}%
                     </div>
-                    <div className="text-[11px] text-steel-500 mt-0.5">
+                    <div className="text-[11px] text-ofc-text-3 mt-0.5">
                       {isBase ? 'atual' : delta > 0 ? `+${delta}%` : `${delta}%`}
                     </div>
                     <div className="text-sm font-semibold mt-1">R$ {fmt(receita)}</div>
@@ -216,10 +219,10 @@ export default function AdminFinancial() {
           {/* Monthly Table */}
           {months.length > 0 && (
             <div className="card mb-8 overflow-x-auto">
-              <div className="text-sm font-semibold text-steel-700 mb-4">Resumo mensal (últimos 12 meses)</div>
+              <div className="text-sm font-semibold text-ofc-text-2 mb-4">Resumo mensal (últimos 12 meses)</div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-xs uppercase tracking-wider text-steel-500 border-b border-steel-100">
+                  <tr className="text-xs uppercase tracking-wider text-ofc-text-3 border-b border-ofc-line">
                     <th className="text-left py-2 pr-4">Mês</th>
                     <th className="text-right py-2 pr-4">Jobs</th>
                     <th className="text-right py-2 pr-4">Volume bruto</th>
@@ -229,21 +232,21 @@ export default function AdminFinancial() {
                 </thead>
                 <tbody>
                   {months.map((row, i) => (
-                    <tr key={i} className="border-b border-steel-50 hover:bg-steel-50 transition">
+                    <tr key={i} className="border-b border-ofc-line hover:bg-ofc-muted/60 transition">
                       <td className="py-2.5 pr-4 font-medium">{row.month}</td>
-                      <td className="text-right pr-4 text-steel-600">{row.jobs}</td>
+                      <td className="text-right pr-4 text-ofc-text-2">{row.jobs}</td>
                       <td className="text-right pr-4 font-semibold">R$ {fmt(row.gross)}</td>
-                      <td className="text-right pr-4 text-signal-600 font-semibold">R$ {fmt(row.receita)}</td>
-                      <td className="text-right text-steel-600">R$ {fmt(row.repasse)}</td>
+                      <td className="text-right pr-4 text-ofc-success font-semibold">R$ {fmt(row.receita)}</td>
+                      <td className="text-right text-ofc-text-2">R$ {fmt(row.repasse)}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t-2 border-steel-200 font-bold">
-                    <td className="py-2.5 pr-4 text-xs uppercase tracking-wider text-steel-500">Total</td>
+                  <tr className="border-t-2 border-ofc-line font-bold">
+                    <td className="py-2.5 pr-4 text-xs uppercase tracking-wider text-ofc-text-3">Total</td>
                     <td className="text-right pr-4">{months.reduce((a, r) => a + r.jobs, 0)}</td>
                     <td className="text-right pr-4">R$ {fmt(months.reduce((a, r) => a + r.gross, 0))}</td>
-                    <td className="text-right pr-4 text-signal-600">R$ {fmt(months.reduce((a, r) => a + r.receita, 0))}</td>
+                    <td className="text-right pr-4 text-ofc-success">R$ {fmt(months.reduce((a, r) => a + r.receita, 0))}</td>
                     <td className="text-right">R$ {fmt(months.reduce((a, r) => a + r.repasse, 0))}</td>
                   </tr>
                 </tfoot>
@@ -255,7 +258,7 @@ export default function AdminFinancial() {
           {recent.length > 0 && (
             <div className="card">
               <div className="flex items-center justify-between mb-4">
-                <div className="text-sm font-semibold text-steel-700">Transações recentes</div>
+                <div className="text-sm font-semibold text-ofc-text-2">Transações recentes</div>
                 <input
                   type="text"
                   placeholder="Buscar por job ID..."
@@ -267,7 +270,7 @@ export default function AdminFinancial() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-xs uppercase tracking-wider text-steel-500 border-b border-steel-100">
+                    <tr className="text-xs uppercase tracking-wider text-ofc-text-3 border-b border-ofc-line">
                       <th className="text-left py-2 pr-4">Job ID</th>
                       <th className="text-right py-2 pr-4">Valor</th>
                       <th className="text-right py-2 pr-4">Plataforma</th>
@@ -278,15 +281,15 @@ export default function AdminFinancial() {
                   </thead>
                   <tbody>
                     {filteredRecent.map(t => (
-                      <tr key={t.id} className="border-b border-steel-50 hover:bg-steel-50 transition">
-                        <td className="py-2 pr-4 font-mono text-[11px] text-steel-500">{t.job_id?.slice(0, 8)}…</td>
+                      <tr key={t.id} className="border-b border-ofc-line hover:bg-ofc-muted/60 transition">
+                        <td className="py-2 pr-4 font-mono text-[11px] text-ofc-text-3">{t.job_id?.slice(0, 8)}…</td>
                         <td className="text-right pr-4 font-semibold">R$ {fmt(t.amount)}</td>
-                        <td className="text-right pr-4 text-signal-600">R$ {fmt(t.platform_fee)}</td>
-                        <td className="text-right pr-4 text-steel-600">R$ {fmt(t.mechanic_amount)}</td>
+                        <td className="text-right pr-4 text-ofc-success">R$ {fmt(t.platform_fee)}</td>
+                        <td className="text-right pr-4 text-ofc-text-2">R$ {fmt(t.mechanic_amount)}</td>
                         <td className="pr-4">
                           <StatusBadge status={t.status} />
                         </td>
-                        <td className="text-steel-500 text-xs">
+                        <td className="text-ofc-text-3 text-xs">
                           {t.paid_at ? new Date(t.paid_at).toLocaleDateString('pt-BR') : '—'}
                         </td>
                       </tr>
@@ -298,8 +301,8 @@ export default function AdminFinancial() {
           )}
 
           {months.length === 0 && recent.length === 0 && (
-            <div className="card text-center py-16 text-steel-400">
-              <div className="text-4xl mb-3">📊</div>
+            <div className="card text-center py-16 text-ofc-text-3">
+              <LcBarChart3 className="w-8 h-8 mx-auto mb-3 text-ofc-text-3" aria-hidden />
               <div className="font-semibold">Nenhum dado financeiro ainda</div>
               <div className="text-sm mt-1">Os dados aparecerão conforme os jobs forem concluídos</div>
             </div>
@@ -323,24 +326,24 @@ function formatMonth(key: string) {
 function SummaryCard({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
   return (
     <div className="card">
-      <div className="text-xs uppercase tracking-wider text-steel-500 mb-1">{label}</div>
-      <div className={`text-2xl font-bold font-display leading-none ${accent ? 'text-brand-500' : ''}`}>
+      <div className="text-xs uppercase tracking-wider text-ofc-text-3 mb-1">{label}</div>
+      <div className={`text-2xl font-bold font-display leading-none ${accent ? 'text-ofc-text' : ''}`}>
         R$ {value}
       </div>
-      {sub && <div className="text-[11px] text-steel-400 mt-1.5">{sub}</div>}
+      {sub && <div className="text-[11px] text-ofc-text-3 mt-1.5">{sub}</div>}
     </div>
   );
 }
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
-    held: 'bg-amber-50 text-amber-700 border-amber-200',
-    released: 'bg-green-50 text-green-700 border-green-200',
-    refunded: 'bg-red-50 text-red-700 border-red-200',
+    held: 'bg-ofc-warning-soft text-ofc-warning border-ofc-warning/30',
+    released: 'bg-ofc-success-soft text-ofc-success border-ofc-success/30',
+    refunded: 'bg-ofc-danger-soft text-ofc-danger border-ofc-danger/30',
   };
   const labels: Record<string, string> = { held: 'retido', released: 'liberado', refunded: 'estornado' };
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${map[status] ?? 'bg-steel-100 text-steel-600 border-steel-200'}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${map[status] ?? 'bg-ofc-muted text-ofc-text-2 border-ofc-line'}`}>
       {labels[status] ?? status}
     </span>
   );

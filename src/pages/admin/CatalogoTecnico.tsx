@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/oficina-ui';
+import { X as LcX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
@@ -135,18 +137,19 @@ export default function AdminCatalogoTecnico() {
   return (
     <AdminLayout>
       <div className="max-w-5xl space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Catálogo técnico</h1>
-            <p className="text-sm text-steel-500">Fichas de óleo e filtros por carro. A oficina só vê o que foi aprovado, e só dá para aprovar com a fonte preenchida.</p>
-          </div>
+        <div className="mb-4">
+        <PageHeader title="Catálogo técnico"
+          subtitle={<>Fichas de óleo e filtros por carro. A oficina só vê o que foi aprovado, e só dá para aprovar com a fonte preenchida.</>}
+          actions={<>
           <button onClick={() => { setEditing(emptyVehicle()); setTab('fichas'); }} className="btn-primary text-sm !py-2">+ Nova ficha</button>
-        </div>
+        
+          </>} />
+      </div>
 
         <div className="grid grid-cols-3 gap-3">
-          <Stat label="Fichas no ar" value={published} tone="text-signal-700" />
-          <Stat label="Com rascunho a conferir" value={pending} tone="text-pending-700" />
-          <Stat label="Avisos de erro" value={feedback.length} tone={feedback.length ? 'text-alert-600' : 'text-steel-700'} />
+          <Stat label="Fichas no ar" value={published} tone="text-ofc-success" />
+          <Stat label="Com rascunho a conferir" value={pending} tone="text-ofc-warning" />
+          <Stat label="Avisos de erro" value={feedback.length} tone={feedback.length ? 'text-ofc-danger' : 'text-ofc-text-2'} />
         </div>
 
         {editing && (
@@ -157,10 +160,10 @@ export default function AdminCatalogoTecnico() {
             onDeleted={() => { setEditing(null); load(); }} />
         )}
 
-        <div className="flex gap-1 bg-steel-100 rounded-xl p-1 w-fit">
+        <div className="flex gap-1 bg-ofc-muted rounded-ofc p-1 w-fit">
           {([['fichas', `Fichas (${vehicles.length})`], ['fila', `Falta cadastrar (${missing.length})`], ['avisos', `Avisos (${feedback.length})`]] as [Tab, string][]).map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`text-sm font-semibold px-3.5 py-1.5 rounded-lg transition ${tab === k ? 'bg-white shadow-sm text-steel-900' : 'text-steel-500 hover:text-steel-800'}`}>
+              className={`text-sm font-semibold px-3.5 py-1.5 rounded-lg transition ${tab === k ? 'bg-ofc-surface shadow-sm text-ofc-text' : 'text-ofc-text-3 hover:text-ofc-text'}`}>
               {l}
             </button>
           ))}
@@ -191,35 +194,35 @@ export default function AdminCatalogoTecnico() {
                   </select>
                   <input className="input !py-1.5 text-sm" inputMode="numeric" placeholder="Ano do carro" value={fYear} onChange={e => setFYear(e.target.value.replace(/\D/g, '').slice(0, 4))} aria-label="Ano" />
                 </div>
-                <div className="flex items-center justify-between text-xs text-steel-500">
+                <div className="flex items-center justify-between text-xs text-ofc-text-3">
                   <span>{showList ? `${shown.length} de ${vehicles.length} fichas` : `${vehicles.length} fichas no catálogo`}</span>
-                  {filtersOn && <button onClick={clearFilters} className="font-semibold text-brand-600 hover:underline">Limpar filtros</button>}
+                  {filtersOn && <button onClick={clearFilters} className="font-semibold text-ofc-info hover:underline">Limpar filtros</button>}
                 </div>
-                {!showList && <div className="card text-sm text-steel-500">Busque por um carro, código ou viscosidade, ou escolha uma marca (ou "Todas as marcas") para ver as fichas.</div>}
+                {!showList && <div className="card text-sm text-ofc-text-3">Busque por um carro, código ou viscosidade, ou escolha uma marca (ou "Todas as marcas") para ver as fichas.</div>}
                 <div className={`card !p-0 overflow-x-auto ${showList ? '' : 'hidden'}`}>
                   <table className="w-full text-sm">
-                    <thead className="bg-steel-50 border-b border-steel-100 text-[10px] uppercase tracking-wider text-steel-500">
+                    <thead className="bg-ofc-muted/60 border-b border-ofc-line text-[10px] uppercase tracking-wider text-ofc-text-3">
                       <tr><th className="text-left px-4 py-2">Carro</th><th className="text-left px-4 py-2">Versão</th><th className="text-left px-4 py-2">Situação</th><th /></tr>
                     </thead>
-                    <tbody className="divide-y divide-steel-100">
+                    <tbody className="divide-y divide-ofc-line">
                       {shown.map(v => {
                         const c = counts[v.id] ?? { ok: 0, draft: 0 };
                         return (
                           <tr key={v.id}>
                             <td className="px-4 py-2.5 font-semibold">{vehicleName(v)}</td>
-                            <td className="px-4 py-2.5 text-steel-600">{vehicleDetail(v) || '—'}</td>
+                            <td className="px-4 py-2.5 text-ofc-text-2">{vehicleDetail(v) || '—'}</td>
                             <td className="px-4 py-2.5 text-xs">
-                              {c.ok > 0 && <span className="badge bg-signal-100 text-signal-700 mr-1">{c.ok} no ar</span>}
-                              {c.draft > 0 && <span className="badge bg-pending-100 text-pending-700">{c.draft} rascunho</span>}
-                              {c.ok + c.draft === 0 && <span className="text-steel-400">vazia</span>}
+                              {c.ok > 0 && <span className="badge bg-ofc-success-soft text-ofc-success mr-1">{c.ok} no ar</span>}
+                              {c.draft > 0 && <span className="badge bg-ofc-warning-soft text-ofc-warning">{c.draft} rascunho</span>}
+                              {c.ok + c.draft === 0 && <span className="text-ofc-text-3">vazia</span>}
                             </td>
                             <td className="px-4 py-2.5 text-right">
-                              <button onClick={() => setEditing(v)} className="text-xs font-semibold text-brand-600 hover:underline">Abrir</button>
+                              <button onClick={() => setEditing(v)} className="text-xs font-semibold text-ofc-info hover:underline">Abrir</button>
                             </td>
                           </tr>
                         );
                       })}
-                      {shown.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-steel-500">Nenhuma ficha {filtersOn ? 'com esses filtros' : 'cadastrada ainda'}.</td></tr>}
+                      {shown.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-ofc-text-3">Nenhuma ficha {filtersOn ? 'com esses filtros' : 'cadastrada ainda'}.</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -229,10 +232,10 @@ export default function AdminCatalogoTecnico() {
             {tab === 'fila' && (
               <div className="card !p-0 overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-steel-50 border-b border-steel-100 text-[10px] uppercase tracking-wider text-steel-500">
+                  <thead className="bg-ofc-muted/60 border-b border-ofc-line text-[10px] uppercase tracking-wider text-ofc-text-3">
                     <tr><th className="text-left px-4 py-2">Modelo</th><th className="text-right px-4 py-2">Buscas sem ficha</th><th className="text-right px-4 py-2">Carros nas oficinas</th><th /></tr>
                   </thead>
-                  <tbody className="divide-y divide-steel-100">
+                  <tbody className="divide-y divide-ofc-line">
                     {missing.map(m => (
                       <tr key={`${m.make}-${m.model}`}>
                         <td className="px-4 py-2.5 font-semibold">{[m.make, m.model].filter(Boolean).join(' ')}</td>
@@ -240,25 +243,25 @@ export default function AdminCatalogoTecnico() {
                         <td className="px-4 py-2.5 text-right">{m.cars || '—'}</td>
                         <td className="px-4 py-2.5 text-right">
                           <button onClick={() => { setEditing(emptyVehicle(m.make ?? '', m.model)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                            className="text-xs font-semibold text-brand-600 hover:underline mr-3">Criar ficha</button>
-                          <button onClick={() => ignoreModel(m.model)} className="text-xs text-steel-500 hover:underline">Ignorar</button>
+                            className="text-xs font-semibold text-ofc-info hover:underline mr-3">Criar ficha</button>
+                          <button onClick={() => ignoreModel(m.model)} className="text-xs text-ofc-text-3 hover:underline">Ignorar</button>
                         </td>
                       </tr>
                     ))}
-                    {missing.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-steel-500">Nada na fila.</td></tr>}
+                    {missing.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-ofc-text-3">Nada na fila.</td></tr>}
                   </tbody>
                 </table>
                 {ignored.length > 0 && (
-                  <div className="border-t border-steel-100 px-4 py-3 text-xs">
-                    <button onClick={() => setShowIgnored(v => !v)} className="font-semibold text-steel-600 hover:underline">
+                  <div className="border-t border-ofc-line px-4 py-3 text-xs">
+                    <button onClick={() => setShowIgnored(v => !v)} className="font-semibold text-ofc-text-2 hover:underline">
                       {showIgnored ? 'Esconder' : 'Ver'} ignorados ({ignored.length})
                     </button>
                     {showIgnored && (
                       <ul className="mt-2 flex flex-wrap gap-2">
                         {ignored.map(i => (
-                          <li key={i.key} className="inline-flex items-center gap-1.5 bg-steel-100 rounded-lg px-2 py-1">
+                          <li key={i.key} className="inline-flex items-center gap-1.5 bg-ofc-muted rounded-lg px-2 py-1">
                             {i.label}
-                            <button onClick={() => restoreModel(i.key)} className="text-brand-600 hover:underline">voltar à fila</button>
+                            <button onClick={() => restoreModel(i.key)} className="text-ofc-info hover:underline">voltar à fila</button>
                           </li>
                         ))}
                       </ul>
@@ -270,17 +273,17 @@ export default function AdminCatalogoTecnico() {
 
             {tab === 'avisos' && (
               feedback.length === 0
-                ? <div className="card text-sm text-steel-500">Nenhum aviso em aberto.</div>
+                ? <div className="card text-sm text-ofc-text-3">Nenhum aviso em aberto.</div>
                 : <div className="space-y-3">{feedback.map(f => (
                     <div key={f.id} className="card flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <strong>{f.vehicle ? `${f.vehicle.make} ${f.vehicle.model} ${f.vehicle.version ?? ''}` : 'Ficha removida'}</strong>
-                        <div className="text-xs text-steel-500">{f.workshop?.business_name ?? 'Oficina'} · {new Date(f.created_at).toLocaleDateString('pt-BR')}</div>
-                        <p className="text-sm mt-1.5 bg-steel-50 rounded-lg px-3 py-2">“{f.message}”</p>
+                        <div className="text-xs text-ofc-text-3">{f.workshop?.business_name ?? 'Oficina'} · {new Date(f.created_at).toLocaleDateString('pt-BR')}</div>
+                        <p className="text-sm mt-1.5 bg-ofc-muted/60 rounded-lg px-3 py-2">“{f.message}”</p>
                       </div>
                       <div className="flex gap-2 shrink-0">
                         <button onClick={() => { const v = vehicles.find(x => x.id === f.vehicle_id); if (v) { setEditing(v); window.scrollTo({ top: 0, behavior: 'smooth' }); } }}
-                          className="btn-ghost text-sm !py-1.5 border border-steel-200">Abrir ficha</button>
+                          className="btn-ghost text-sm !py-1.5 border border-ofc-line">Abrir ficha</button>
                         <button onClick={() => resolve(f.id)} className="btn-primary text-sm !py-1.5">Resolvido</button>
                       </div>
                     </div>
@@ -296,7 +299,7 @@ export default function AdminCatalogoTecnico() {
 function Stat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
     <div className="card">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-steel-500">{label}</div>
+      <div className="text-[10px] font-bold uppercase tracking-widest text-ofc-text-3">{label}</div>
       <div className={`text-2xl font-bold mt-1 ${tone}`}>{value}</div>
     </div>
   );
@@ -371,10 +374,10 @@ function Editor({ draft, onClose, onSaved, onDeleted, onChanged }: {
   }
 
   return (
-    <div className="card border-2 border-brand-300 space-y-5">
+    <div className="card border-2 border-ofc-primary/40 space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div className="font-bold">{id ? 'Editar ficha' : 'Nova ficha'}</div>
-        <button onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl" aria-label="Fechar">✕</button>
+        <button onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text-2 text-xl" aria-label="Fechar"><LcX className="w-4 h-4" aria-hidden /></button>
       </div>
 
       <div className="grid sm:grid-cols-4 gap-3">
@@ -394,23 +397,23 @@ function Editor({ draft, onClose, onSaved, onDeleted, onChanged }: {
       </div>
       <div className="flex gap-2">
         <button onClick={saveVehicle} disabled={saving} className="btn-primary text-sm !py-2">{saving ? 'Salvando…' : id ? 'Salvar carro' : 'Criar ficha'}</button>
-        {id && <button onClick={removeVehicle} className="btn-ghost text-sm !py-2 text-alert-600">Apagar ficha</button>}
+        {id && <button onClick={removeVehicle} className="btn-ghost text-sm !py-2 text-ofc-danger">Apagar ficha</button>}
       </div>
 
       {id ? (
         <>
-          <div role="tablist" className="flex gap-5 border-b border-steel-200 overflow-x-auto">
+          <div role="tablist" className="flex gap-5 border-b border-ofc-line overflow-x-auto">
             {tabs.map(t => (
               <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-                className={`text-xs font-bold uppercase tracking-wide whitespace-nowrap py-2 border-b-2 -mb-px transition ${tab === t.key ? 'border-brand-500 text-brand-600' : 'border-transparent text-steel-700 hover:text-steel-900'}`}>
-                {t.label} <span className="font-normal text-steel-400">({t.rows.length})</span>
+                className={`text-xs font-bold uppercase tracking-wide whitespace-nowrap py-2 border-b-2 -mb-px transition ${tab === t.key ? 'border-ofc-primary/40 text-ofc-info' : 'border-transparent text-ofc-text-2 hover:text-ofc-text'}`}>
+                {t.label} <span className="font-normal text-ofc-text-3">({t.rows.length})</span>
               </button>
             ))}
           </div>
           <Lines key={cur.key} table={cur.table} vehicleId={id} rows={cur.rows} fields={cur.fields} blank={cur.blank} fixed={cur.fixed} onChanged={changed} />
         </>
       ) : (
-        <p className="text-sm text-steel-500">Crie a ficha para lançar os fluidos e os filtros.</p>
+        <p className="text-sm text-ofc-text-3">Crie a ficha para lançar os fluidos e os filtros.</p>
       )}
     </div>
   );
@@ -455,9 +458,9 @@ function Lines({ table, vehicleId, rows, fields, blank, fixed, onChanged }: {
   return (
     <div className="space-y-2">
       <div className="flex justify-end">
-        <button onClick={() => setAdding(true)} className="text-sm font-semibold text-brand-600 hover:underline">+ Adicionar</button>
+        <button onClick={() => setAdding(true)} className="text-sm font-semibold text-ofc-info hover:underline">+ Adicionar</button>
       </div>
-      {rows.length === 0 && !adding && <p className="text-sm text-steel-500">Nada lançado nesta aba.</p>}
+      {rows.length === 0 && !adding && <p className="text-sm text-ofc-text-3">Nada lançado nesta aba.</p>}
       {rows.map(r => (
         <Line key={r.id} table={table} vehicleId={vehicleId} row={r as unknown as LineRow} fields={fields} blank={blank} fixed={fixed} onChanged={onChanged} />
       ))}
@@ -521,7 +524,7 @@ function Line({ table, vehicleId, row, fields, blank, fixed, onChanged, onCancel
   }
 
   return (
-    <div className={`rounded-xl border p-3 space-y-2 ${verified ? 'border-signal-300 bg-signal-50/40' : 'border-steel-200'}`}>
+    <div className={`rounded-ofc border p-3 space-y-2 ${verified ? 'border-ofc-success/30 bg-ofc-success-soft' : 'border-ofc-line'}`}>
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
         {fields.map(fd => (
           <div key={fd.key} className={fd.wide ? 'col-span-2 sm:col-span-3' : ''}>
@@ -538,18 +541,18 @@ function Line({ table, vehicleId, row, fields, blank, fixed, onChanged, onCancel
         ))}
       </div>
       {row && fields[0].options && f[fields[0].key] !== initial[fields[0].key] && (
-        <p className="text-xs text-pending-700 bg-pending-100/60 rounded-lg px-2.5 py-1.5">
+        <p className="text-xs text-ofc-warning bg-ofc-warning-soft rounded-lg px-2.5 py-1.5">
           Você mudou o tipo, mas o código e a observação não mudam sozinhos. Confira se o código é mesmo desse tipo antes de salvar.
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        {row && <span className={`badge ${verified ? 'bg-signal-100 text-signal-700' : 'bg-pending-100 text-pending-700'}`}>{verified ? 'No ar' : 'Rascunho'}</span>}
+        {row && <span className={`badge ${verified ? 'bg-ofc-success-soft text-ofc-success' : 'bg-ofc-warning-soft text-ofc-warning'}`}>{verified ? 'No ar' : 'Rascunho'}</span>}
         {dirty && <button onClick={save} disabled={busy} className="btn-primary text-sm !py-1.5">{row ? 'Salvar alteração' : 'Adicionar'}</button>}
-        {row && dirty && <button onClick={() => setF(initial)} disabled={busy} className="text-steel-500 hover:underline">Descartar</button>}
-        {row && !dirty && !verified && <button onClick={() => setStatus('verificado')} disabled={busy} className="btn-primary text-sm !py-1.5 !bg-signal-600">Conferi, aprovar</button>}
-        {row && !dirty && verified && <button onClick={() => setStatus('rascunho')} disabled={busy} className="text-steel-500 hover:underline">Tirar do ar</button>}
-        {row && <button onClick={remove} disabled={busy} className="text-alert-600 hover:underline">Apagar</button>}
-        {!row && onCancel && <button onClick={onCancel} className="text-steel-500 hover:underline">Cancelar</button>}
+        {row && dirty && <button onClick={() => setF(initial)} disabled={busy} className="text-ofc-text-3 hover:underline">Descartar</button>}
+        {row && !dirty && !verified && <button onClick={() => setStatus('verificado')} disabled={busy} className="btn-primary text-sm !py-1.5 !bg-ofc-success">Conferi, aprovar</button>}
+        {row && !dirty && verified && <button onClick={() => setStatus('rascunho')} disabled={busy} className="text-ofc-text-3 hover:underline">Tirar do ar</button>}
+        {row && <button onClick={remove} disabled={busy} className="text-ofc-danger hover:underline">Apagar</button>}
+        {!row && onCancel && <button onClick={onCancel} className="text-ofc-text-3 hover:underline">Cancelar</button>}
       </div>
     </div>
   );

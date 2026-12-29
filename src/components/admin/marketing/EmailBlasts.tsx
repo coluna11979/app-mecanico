@@ -82,7 +82,7 @@ export default function EmailBlasts() {
     setBusy('test');
     try {
       const r = await call<{ to: string }>({ action: 'test', content: c });
-      toast.success(`Teste enviado para ${r.to} ✓`);
+      toast.success(`Teste enviado para ${r.to}`);
     } catch (e) { toast.error((e as Error).message); }
     setBusy(null);
   }
@@ -92,7 +92,7 @@ export default function EmailBlasts() {
     try {
       const r = await call<{ sent: number; failed: number }>({ action: 'send', segment: seg, content: c });
       if (r.failed) toast.error(`${r.sent} enviados, ${r.failed} falharam`);
-      else toast.success(`${r.sent} e-mails enviados ✓`);
+      else toast.success(`${r.sent} e-mails enviados`);
       setC({ subject: '', heading: '', body: '', cta_label: '', cta_url: '' });
       setConfirming(false);
       void loadHistory();
@@ -126,8 +126,8 @@ export default function EmailBlasts() {
                 </select>
               </div>
             </div>
-            <label className="flex items-center gap-2 mt-3 text-sm text-steel-700 min-h-[44px] cursor-pointer">
-              <input type="checkbox" className="h-5 w-5 rounded border-steel-300 text-brand-500"
+            <label className="flex items-center gap-2 mt-3 text-sm text-ofc-text-2 min-h-[44px] cursor-pointer">
+              <input type="checkbox" className="h-5 w-5 rounded border-ofc-line-strong text-ofc-info"
                 checked={seg.include_leads} onChange={e => setSeg(s => ({ ...s, include_leads: e.target.checked }))} />
               Incluir leads que ainda não se cadastraram
             </label>
@@ -165,13 +165,13 @@ export default function EmailBlasts() {
 
         <div className="lg:col-span-2 space-y-4">
           <Card title="3. Conferir e enviar">
-            <div className="bg-steel-50 rounded-xl p-4 text-center">
-              <div className="text-3xl font-bold text-steel-900">{previewing ? '…' : preview?.count ?? '—'}</div>
-              <div className="text-xs text-steel-500 uppercase tracking-wide">destinatários</div>
+            <div className="bg-ofc-muted/60 rounded-ofc p-4 text-center">
+              <div className="text-3xl font-bold text-ofc-text">{previewing ? '…' : preview?.count ?? '—'}</div>
+              <div className="text-xs text-ofc-text-3 uppercase tracking-wide">destinatários</div>
               {preview && !previewing && (
-                <div className="text-xs text-steel-500 mt-1">
+                <div className="text-xs text-ofc-text-3 mt-1">
                   {preview.profiles} cadastros{preview.leads ? ` + ${preview.leads} leads` : ''}
-                  {preview.sample.length > 0 && <div className="mt-1 text-steel-400 truncate">ex.: {preview.sample.join(', ')}</div>}
+                  {preview.sample.length > 0 && <div className="mt-1 text-ofc-text-3 truncate">ex.: {preview.sample.join(', ')}</div>}
                 </div>
               )}
             </div>
@@ -187,8 +187,8 @@ export default function EmailBlasts() {
                   Enviar para {preview?.count ?? 0} pessoas
                 </button>
               ) : (
-                <div className="border border-alert-500/40 bg-alert-500/5 rounded-xl p-3">
-                  <p className="text-sm text-steel-800">Confirma o envio para <b>{preview?.count}</b> pessoas? Não dá para desfazer.</p>
+                <div className="border border-ofc-danger/30 bg-ofc-danger/5 rounded-ofc p-3">
+                  <p className="text-sm text-ofc-text">Confirma o envio para <b>{preview?.count}</b> pessoas? Não dá para desfazer.</p>
                   <div className="flex gap-2 mt-2">
                     <button className="btn-ghost flex-1" onClick={() => setConfirming(false)} disabled={busy === 'send'}>Cancelar</button>
                     <button className="btn-primary flex-1" onClick={send} disabled={busy === 'send'}>
@@ -204,19 +204,19 @@ export default function EmailBlasts() {
 
       <Card title="Histórico de envios" subtitle={`${unsubs} pessoa(s) descadastrada(s) no total`}>
         {history.length === 0 ? (
-          <Empty emoji="✉️" title="Nenhum e-mail enviado ainda" text="Os disparos aparecem aqui com quantos foram entregues ao provedor." />
+          <Empty title="Nenhum e-mail enviado ainda" text="Os disparos aparecem aqui com quantos foram entregues ao provedor." />
         ) : (
-          <ul className="divide-y divide-steel-100">
+          <ul className="divide-y divide-ofc-line">
             {history.map(b => (
               <li key={b.id} className="py-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-semibold text-steel-800 truncate">{b.subject}</div>
-                  <div className="text-xs text-steel-500">{segmentText(b.segment)} · {new Date(b.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
-                  {b.error && <div className="text-xs text-alert-600 mt-0.5">{b.error}</div>}
+                  <div className="font-semibold text-ofc-text truncate">{b.subject}</div>
+                  <div className="text-xs text-ofc-text-3">{segmentText(b.segment)} · {new Date(b.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                  {b.error && <div className="text-xs text-ofc-danger mt-0.5">{b.error}</div>}
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="font-bold text-steel-900">{b.sent}<span className="text-steel-400 text-sm">/{b.recipients}</span></div>
-                  <div className={`text-[10px] uppercase tracking-wide ${b.status === 'erro' ? 'text-alert-600' : b.status === 'enviando' ? 'text-pending-700' : 'text-signal-700'}`}>{b.status}</div>
+                  <div className="font-bold text-ofc-text">{b.sent}<span className="text-ofc-text-3 text-sm">/{b.recipients}</span></div>
+                  <div className={`text-[10px] uppercase tracking-wide ${b.status === 'erro' ? 'text-ofc-danger' : b.status === 'enviando' ? 'text-ofc-warning' : 'text-ofc-success'}`}>{b.status}</div>
                 </div>
               </li>
             ))}
@@ -232,17 +232,17 @@ function EmailPreview({ c }: { c: { subject: string; heading: string; body: stri
   if (!c.heading && !c.body) return null;
   return (
     <div className="mt-4">
-      <div className="text-xs font-semibold text-steel-500 uppercase tracking-wide mb-1.5">Prévia</div>
-      <div className="border border-steel-200 rounded-xl overflow-hidden text-left">
-        <div className="px-3 py-2 bg-steel-50 text-xs text-steel-600 border-b border-steel-200 truncate"><b>Assunto:</b> {fill(c.subject) || '—'}</div>
+      <div className="text-xs font-semibold text-ofc-text-3 uppercase tracking-wide mb-1.5">Prévia</div>
+      <div className="border border-ofc-line rounded-ofc overflow-hidden text-left">
+        <div className="px-3 py-2 bg-ofc-muted/60 text-xs text-ofc-text-2 border-b border-ofc-line truncate"><b>Assunto:</b> {fill(c.subject) || '—'}</div>
         <div className="bg-gradient-to-br from-brand-500 to-brand-600 px-4 py-3 text-white">
           <div className="text-[10px] uppercase tracking-wider font-bold opacity-90">Mecânico App</div>
           <div className="font-bold">{fill(c.heading) || '…'}</div>
         </div>
-        <div className="p-4 text-sm text-steel-600 space-y-2">
+        <div className="p-4 text-sm text-ofc-text-2 space-y-2">
           {fill(c.body).split(/\n{2,}/).map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}
-          {c.cta_label && <span className="inline-block bg-brand-500 text-white font-bold rounded-lg px-4 py-2 text-sm">{c.cta_label} →</span>}
-          <p className="text-[10px] text-steel-400 pt-2">Não quero mais receber esses e-mails</p>
+          {c.cta_label && <span className="inline-block bg-ofc-primary text-ofc-on-primary font-bold rounded-lg px-4 py-2 text-sm">{c.cta_label} →</span>}
+          <p className="text-[10px] text-ofc-text-3 pt-2">Não quero mais receber esses e-mails</p>
         </div>
       </div>
     </div>

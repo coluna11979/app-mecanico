@@ -59,13 +59,13 @@ export default function PiecesStudio({ tracked }: { tracked: boolean }) {
     try {
       const blob = await buildPiecesZip({ audience, format, themes: THEME_IDS, tracked, illustration }, (d, t) => setZipping(`${d}/${t}`));
       download(`mecanicoapp-${format}-${audience === 'oficina' ? 'oficinas' : 'mecanicos'}.zip`, blob);
-      toast.success('Pacote baixado ✓');
+      toast.success('Pacote baixado');
     } catch (e) { toast.error((e as Error).message); }
     setZipping(null);
   }
 
   async function copyCaption() {
-    try { await navigator.clipboard.writeText(message.caption); toast.success('Legenda copiada ✓'); }
+    try { await navigator.clipboard.writeText(message.caption); toast.success('Legenda copiada'); }
     catch { toast.error('Não deu pra copiar. Selecione o texto e copie.'); }
   }
 
@@ -75,10 +75,10 @@ export default function PiecesStudio({ tracked }: { tracked: boolean }) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div>
           <div className="label">Para quem</div>
-          <div className="inline-flex bg-steel-100 rounded-xl p-1 w-full">
-            {([['oficina', '🏭 Oficinas'], ['mecanico', '🔧 Mecânicos']] as const).map(([a, l]) => (
+          <div className="inline-flex bg-ofc-muted rounded-ofc p-1 w-full">
+            {([['oficina', 'Oficinas'], ['mecanico', 'Mecânicos']] as const).map(([a, l]) => (
               <button key={a} onClick={() => pickAudience(a)}
-                className={`flex-1 px-3 py-2 min-h-[40px] rounded-lg text-sm font-semibold transition ${audience === a ? 'bg-white shadow text-steel-900' : 'text-steel-500'}`}>
+                className={`flex-1 px-3 py-2 min-h-[40px] rounded-lg text-sm font-semibold transition ${audience === a ? 'bg-ofc-surface shadow text-ofc-text' : 'text-ofc-text-3'}`}>
                 {l}
               </button>
             ))}
@@ -106,10 +106,10 @@ export default function PiecesStudio({ tracked }: { tracked: boolean }) {
       </div>
 
       {/* Ilustração da biblioteca no topo da peça */}
-      <div className="border border-steel-200 rounded-2xl p-3">
+      <div className="border border-ofc-line rounded-ofc-card p-3">
         <button type="button" onClick={() => setShowLib(v => !v)} className="w-full flex items-center justify-between min-h-[40px] text-left">
-          <span className="text-sm font-semibold text-steel-800">🎨 Ilustração {illustration ? '(escolhida)' : '(opcional)'}</span>
-          <span className="text-sm font-semibold text-brand-600">{showLib ? 'Fechar' : illustration ? 'Trocar' : 'Escolher'}</span>
+          <span className="text-sm font-semibold text-ofc-text">Ilustração {illustration ? '(escolhida)' : '(opcional)'}</span>
+          <span className="text-sm font-semibold text-ofc-info">{showLib ? 'Fechar' : illustration ? 'Trocar' : 'Escolher'}</span>
         </button>
         {showLib && (
           <div className="mt-2">
@@ -129,18 +129,18 @@ export default function PiecesStudio({ tracked }: { tracked: boolean }) {
 
       <div className="flex gap-2 flex-wrap">
         <button className="btn-primary min-h-[44px]" onClick={() => downloadOne(theme).catch(e => toast.error(e.message))}>
-          ⬇ Baixar {THEMES[theme].label.toLowerCase()} ({f.label})
+          Baixar {THEMES[theme].label.toLowerCase()} ({f.label})
         </button>
         <button className="btn-secondary min-h-[44px]" onClick={downloadAll} disabled={!!zipping}>
           {zipping ? `Gerando ${zipping}…` : `Baixar todas as mensagens em todos os temas (.zip)`}
         </button>
         <button className="btn-ghost min-h-[44px]" onClick={() => setEditing(v => !v)}>
-          ✏️ {editing ? 'Fechar edição' : 'Editar texto'}
+          {editing ? 'Fechar edição' : 'Editar texto'}
         </button>
       </div>
 
       {editing && (
-        <div className="border border-steel-200 rounded-2xl p-4 bg-steel-50 space-y-3">
+        <div className="border border-ofc-line rounded-ofc-card p-4 bg-ofc-muted/60 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="label">Chamada pequena</label>
@@ -171,9 +171,9 @@ export default function PiecesStudio({ tracked }: { tracked: boolean }) {
             </div>
           )}
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <p className="text-xs text-steel-500">O texto editado fica salvo neste navegador para a próxima vez.</p>
+            <p className="text-xs text-ofc-text-3">O texto editado fica salvo neste navegador para a próxima vez.</p>
             {edited && (
-              <button className="text-sm font-semibold text-steel-600 hover:text-alert-600"
+              <button className="text-sm font-semibold text-ofc-text-2 hover:text-ofc-danger"
                 onClick={() => setEdits(e => { const n = { ...e }; delete n[base.id]; return n; })}>
                 Voltar ao texto original
               </button>
@@ -183,13 +183,13 @@ export default function PiecesStudio({ tracked }: { tracked: boolean }) {
       )}
 
       {!f.print && (
-        <div className="border border-steel-200 rounded-2xl p-4">
+        <div className="border border-ofc-line rounded-ofc-card p-4">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <div className="font-semibold text-steel-900 text-sm">Legenda pronta para postar</div>
-            <button className="text-sm font-semibold text-brand-600 hover:underline min-h-[36px]" onClick={copyCaption}>Copiar legenda</button>
+            <div className="font-semibold text-ofc-text text-sm">Legenda pronta para postar</div>
+            <button className="text-sm font-semibold text-ofc-info hover:underline min-h-[36px]" onClick={copyCaption}>Copiar legenda</button>
           </div>
           <textarea className="input text-sm" rows={6} value={message.caption} onChange={e => edit('caption', e.target.value)} />
-          <p className="text-xs text-steel-500 mt-1">
+          <p className="text-xs text-ofc-text-3 mt-1">
             Nas redes, o post leva “link na bio”: deixe o link de cadastro na bio do perfil (copie lá em cima, na seção de links).
           </p>
         </div>
@@ -220,15 +220,15 @@ function ThemePreview({ t, selected, message, format, tracked, illustration, onS
   }, [t, message, format, tracked, illustration, f.w]);
 
   return (
-    <div className={`rounded-2xl border-2 p-2 transition ${selected ? 'border-brand-500 bg-brand-50' : 'border-transparent bg-white'}`}>
-      <button onClick={onSelect} className="block w-full rounded-xl overflow-hidden bg-steel-100" style={{ aspectRatio: `${f.w} / ${f.h}` }}
+    <div className={`rounded-ofc-card border-2 p-2 transition ${selected ? 'border-ofc-primary/40 bg-ofc-primary-soft' : 'border-transparent bg-ofc-surface'}`}>
+      <button onClick={onSelect} className="block w-full rounded-ofc overflow-hidden bg-ofc-muted" style={{ aspectRatio: `${f.w} / ${f.h}` }}
         aria-label={`Escolher tema ${THEMES[t].label}`}>
         {src ? <img src={src} alt={`Tema ${THEMES[t].label}`} className="w-full h-full object-contain" /> : null}
       </button>
       <div className="flex items-center justify-between gap-2 mt-2 px-1">
-        <span className={`text-sm font-semibold ${selected ? 'text-brand-700' : 'text-steel-700'}`}>{THEMES[t].label}</span>
+        <span className={`text-sm font-semibold ${selected ? 'text-ofc-info' : 'text-ofc-text-2'}`}>{THEMES[t].label}</span>
         <button onClick={() => onDownload().catch(e => toast.error(e.message))}
-          className="text-xs font-semibold text-brand-600 hover:underline min-h-[36px] px-1">Baixar</button>
+          className="text-xs font-semibold text-ofc-info hover:underline min-h-[36px] px-1">Baixar</button>
       </div>
     </div>
   );

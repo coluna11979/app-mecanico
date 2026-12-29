@@ -74,9 +74,9 @@ export default function InterestsTab({ onConverted }: { onConverted: () => void 
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-steel-200 dark:border-steel-700 p-4 space-y-2">
+      <section className="rounded-ofc border border-ofc-line p-4 space-y-2">
         <h2 className="font-semibold">Link do formulário para enviar</h2>
-        <p className="text-xs text-steel-500">
+        <p className="text-xs text-ofc-text-3">
           Envie para quem você quer convidar. O formulário não pede CPF, RG nem endereço. Para saber de onde veio cada pessoa,
           acrescente <b>?o=nome</b> ao final do link (ex.: {link}?o=indicacao).
         </p>
@@ -90,44 +90,44 @@ export default function InterestsTab({ onConverted }: { onConverted: () => void 
       <div className="flex items-center gap-2 flex-wrap">
         {['ativos', 'novo', 'contatado', 'conversando', 'convertido', 'descartado', 'todos'].map(k => (
           <button key={k} onClick={() => setFilter(k)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${filter === k ? 'bg-steel-900 text-white border-steel-900' : 'border-steel-300 text-steel-600'}`}>
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${filter === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'border-ofc-line-strong text-ofc-text-2'}`}>
             {k === 'ativos' ? 'Em aberto' : k === 'todos' ? 'Todos' : STATUS[k]}
             {k !== 'ativos' && k !== 'todos' && <span className="ml-1 opacity-70">{rows.filter(r => r.status === k).length}</span>}
           </button>
         ))}
       </div>
 
-      {shown.length === 0 && <p className="text-sm text-steel-500 py-6 text-center">Nenhum interessado por aqui ainda.</p>}
+      {shown.length === 0 && <p className="text-sm text-ofc-text-3 py-6 text-center">Nenhum interessado por aqui ainda.</p>}
       {shown.map(r => (
-        <article key={r.id} className="rounded-xl border border-steel-200 dark:border-steel-700 p-4">
+        <article key={r.id} className="rounded-ofc border border-ofc-line p-4">
           <div className="flex justify-between gap-3 flex-wrap">
             <div>
               <div className="font-semibold">
-                {r.name} {r.status === 'novo' && <span className="ml-1 text-[10px] rounded-full bg-brand-500 text-white px-2 py-0.5 align-middle">NOVO</span>}
+                {r.name} {r.status === 'novo' && <span className="ml-1 text-[10px] rounded-full bg-ofc-primary text-ofc-on-primary px-2 py-0.5 align-middle">NOVO</span>}
               </div>
-              <div className="text-xs text-steel-500">{r.email} · {r.phone}{r.city ? ` · ${r.city}` : ''}</div>
-              <div className="text-xs text-steel-500">{new Date(r.created_at).toLocaleString('pt-BR')}{r.source ? ` · origem: ${r.source}` : ''}</div>
+              <div className="text-xs text-ofc-text-3">{r.email} · {r.phone}{r.city ? ` · ${r.city}` : ''}</div>
+              <div className="text-xs text-ofc-text-3">{new Date(r.created_at).toLocaleString('pt-BR')}{r.source ? ` · origem: ${r.source}` : ''}</div>
             </div>
             <div className="text-right">
               <div className="font-semibold">{r.amount ? brl(r.amount) : r.amount_range ? RANGE[r.amount_range]?.label : '—'}</div>
-              <div className="text-xs text-steel-500">{r.instrument ? L[r.instrument] : ''}</div>
+              <div className="text-xs text-ofc-text-3">{r.instrument ? L[r.instrument] : ''}</div>
             </div>
           </div>
           <div className="mt-3 flex gap-3 text-sm flex-wrap items-center">
             <select className="input !py-1 !w-auto" value={r.status} onChange={e => setStatus(r.id, e.target.value)}>
               {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
-            <a className="text-brand-600" href={waLink(r.phone)} target="_blank" rel="noreferrer">Chamar no WhatsApp</a>
-            <button className="text-brand-600" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Ocultar respostas' : 'Ver respostas'}</button>
-            {r.status !== 'convertido' && <button className="text-brand-600 font-semibold" onClick={() => convert(r)}>Pré-cadastrar como investidor</button>}
+            <a className="text-ofc-info" href={waLink(r.phone)} target="_blank" rel="noreferrer">Chamar no WhatsApp</a>
+            <button className="text-ofc-info" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Ocultar respostas' : 'Ver respostas'}</button>
+            {r.status !== 'convertido' && <button className="text-ofc-info font-semibold" onClick={() => convert(r)}>Pré-cadastrar como investidor</button>}
           </div>
           {open === r.id && (
-            <div className="mt-3 rounded-lg bg-steel-50 dark:bg-steel-900 p-3 text-sm space-y-1">
+            <div className="mt-3 rounded-lg bg-ofc-muted/60 p-3 text-sm space-y-1">
               <p><b>Perfil:</b> {[r.investor_type, r.sector, r.goal].filter(Boolean).map(x => L[x!]).join(' · ') || '—'}</p>
               <p><b>Já investiu em:</b> {r.experience.length ? r.experience.join(', ') : '—'}</p>
               <p><b>Prazo confortável:</b> {r.horizon ? L[r.horizon] : '—'} · <b>Contato preferido:</b> {r.contact_pref ? L[r.contact_pref] : '—'}</p>
               {r.message && <p><b>Mensagem:</b> {r.message}</p>}
-              <label className="block pt-2"><span className="text-xs text-steel-500">Sua anotação (só você vê)</span>
+              <label className="block pt-2"><span className="text-xs text-ofc-text-3">Sua anotação (só você vê)</span>
                 <textarea className="input mt-1" rows={2} value={notes[r.id] ?? ''} onChange={e => setNotes({ ...notes, [r.id]: e.target.value })} /></label>
               <button className="btn-ghost" onClick={() => saveNote(r.id)}>Salvar anotação</button>
             </div>

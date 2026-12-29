@@ -23,8 +23,7 @@ const MECHANIC_SLOTS: DocSlot[] = [
 
 const WORKSHOP_SLOTS: DocSlot[] = [
   { type: 'cnpj_card',     label: 'Cartão CNPJ',                        hint: 'Pode ser o PDF emitido no site da Receita Federal', icon: '🏢' },
-  { type: 'id_front',      label: 'Documento do responsável, frente',   hint: 'CNH ou RG de quem responde pela oficina', icon: '🪪' },
-  { type: 'id_back',       label: 'Documento do responsável, verso',    hint: SAME_PDF, icon: '🪪' },
+  { type: 'id_front',      label: 'Documento do responsável',           hint: 'CNH ou RG de quem responde pela oficina, com foto e CPF aparecendo', icon: '🪪' },
   { type: 'address_proof', label: 'Comprovante de endereço da oficina', hint: ADDRESS_HINT, icon: '🏠' },
   { type: 'facade',        label: 'Foto da fachada da oficina',         hint: 'Ajuda a aprovar seu cadastro mais rápido. Mostre a entrada e a placa, se tiver', icon: '📸', optional: true },
 ];

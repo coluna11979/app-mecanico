@@ -1,3 +1,5 @@
+import { Link as LcLink } from 'lucide-react';
+import { PageHeader } from '@/components/oficina-ui';
 import { DragEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -51,46 +53,46 @@ const PAPEIS: Record<Papel, { label: string; explica: string }> = {
 
 // Classes por extenso para o Tailwind gerar
 const CORES: Record<string, { dot: string; faixa: string }> = {
-  steel:   { dot: 'bg-steel-400',   faixa: 'bg-steel-400' },
-  blue:    { dot: 'bg-blue-500',    faixa: 'bg-blue-500' },
-  violet:  { dot: 'bg-violet-500',  faixa: 'bg-violet-500' },
-  amber:   { dot: 'bg-amber-500',   faixa: 'bg-amber-500' },
-  cyan:    { dot: 'bg-cyan-500',    faixa: 'bg-cyan-500' },
-  emerald: { dot: 'bg-emerald-500', faixa: 'bg-emerald-500' },
-  brand:   { dot: 'bg-brand-500',   faixa: 'bg-brand-500' },
-  rose:    { dot: 'bg-rose-500',    faixa: 'bg-rose-500' },
+  steel:   { dot: 'bg-ofc-line-strong',   faixa: 'bg-ofc-line-strong' },
+  blue:    { dot: 'bg-ofc-navy',    faixa: 'bg-ofc-navy' },
+  violet:  { dot: 'bg-ofc-navy',  faixa: 'bg-ofc-navy' },
+  amber:   { dot: 'bg-ofc-warning',   faixa: 'bg-ofc-warning' },
+  cyan:    { dot: 'bg-ofc-navy',    faixa: 'bg-ofc-navy' },
+  emerald: { dot: 'bg-ofc-navy', faixa: 'bg-ofc-navy' },
+  brand:   { dot: 'bg-ofc-primary',   faixa: 'bg-ofc-navy' },
+  rose:    { dot: 'bg-ofc-navy',    faixa: 'bg-ofc-navy' },
 };
 const cor = (c: string) => CORES[c] ?? CORES.steel;
 
-const FORMATOS: Record<Formato, { label: string; emoji: string; faixa: string; chip: string }> = {
-  carrossel: { label: 'Carrossel', emoji: '🗂️', faixa: 'bg-brand-500',   chip: 'bg-brand-50 text-brand-700' },
-  reel:      { label: 'Reel',      emoji: '🎬', faixa: 'bg-violet-500',  chip: 'bg-violet-50 text-violet-700' },
-  caso_real: { label: 'Caso real', emoji: '🔎', faixa: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700' },
-  dica:      { label: 'Dica técnica', emoji: '🔧', faixa: 'bg-blue-500', chip: 'bg-blue-50 text-blue-700' },
-  bastidor:  { label: 'Bastidor',  emoji: '🎥', faixa: 'bg-amber-500',   chip: 'bg-amber-50 text-amber-700' },
-  post:      { label: 'Post',      emoji: '🖼️', faixa: 'bg-cyan-500',    chip: 'bg-cyan-50 text-cyan-700' },
-  blog:      { label: 'Blog',      emoji: '📝', faixa: 'bg-rose-500',    chip: 'bg-rose-50 text-rose-700' },
-  story:     { label: 'Story',     emoji: '⭕', faixa: 'bg-steel-500',   chip: 'bg-steel-100 text-steel-700' },
+const FORMATOS: Record<Formato, { label: string; faixa: string; chip: string }> = {
+  carrossel: { label: 'Carrossel', faixa: 'bg-ofc-navy',   chip: 'bg-ofc-info-soft text-ofc-info' },
+  reel:      { label: 'Reel',      faixa: 'bg-ofc-navy',  chip: 'bg-ofc-muted text-ofc-text-2' },
+  caso_real: { label: 'Caso real', faixa: 'bg-ofc-navy', chip: 'bg-ofc-muted text-ofc-text-2' },
+  dica:      { label: 'Dica técnica', faixa: 'bg-ofc-navy', chip: 'bg-ofc-muted text-ofc-text-2' },
+  bastidor:  { label: 'Bastidor',  faixa: 'bg-ofc-warning',   chip: 'bg-ofc-warning-soft text-ofc-warning' },
+  post:      { label: 'Post',      faixa: 'bg-ofc-navy',    chip: 'bg-ofc-muted text-ofc-text-2' },
+  blog:      { label: 'Blog',      faixa: 'bg-ofc-navy',    chip: 'bg-ofc-muted text-ofc-text-2' },
+  story:     { label: 'Story',     faixa: 'bg-ofc-text-3',   chip: 'bg-ofc-muted text-ofc-text-2' },
 };
-const PUBLICOS: Record<Publico, { label: string; emoji: string; dot: string; chip: string }> = {
-  mecanico: { label: 'Mecânico', emoji: '🔧', dot: 'bg-blue-500',    chip: 'bg-blue-50 text-blue-700' },
-  oficina:  { label: 'Oficina',  emoji: '🏪', dot: 'bg-brand-500',   chip: 'bg-brand-50 text-brand-700' },
-  ambos:    { label: 'Os dois',  emoji: '🤝', dot: 'bg-violet-500',  chip: 'bg-violet-50 text-violet-700' },
+const PUBLICOS: Record<Publico, { label: string; dot: string; chip: string }> = {
+  mecanico: { label: 'Mecânico', dot: 'bg-ofc-navy',    chip: 'bg-ofc-muted text-ofc-text-2' },
+  oficina:  { label: 'Oficina',  dot: 'bg-ofc-info',   chip: 'bg-ofc-info-soft text-ofc-info' },
+  ambos:    { label: 'Os dois',  dot: 'bg-ofc-navy',  chip: 'bg-ofc-muted text-ofc-text-2' },
 };
-const ORIGENS: Record<Origem, { label: string; emoji: string; dot: string; explica: string }> = {
-  os_real:   { label: 'OS real',          emoji: '🧾', dot: 'bg-emerald-500', explica: 'Ordem de serviço de oficina (sem dados do cliente)' },
-  noticia:   { label: 'Notícia do setor', emoji: '📰', dot: 'bg-blue-500',    explica: 'Matéria, portal ou entidade do setor' },
-  redes:     { label: 'Redes sociais',    emoji: '📱', dot: 'bg-violet-500',  explica: 'Métrica de post, direct ou comentário' },
-  dados_app: { label: 'Dados do app',     emoji: '📊', dot: 'bg-cyan-500',    explica: 'Números da plataforma (cadastros, demandas…)' },
-  marca:     { label: 'Marca e regras',   emoji: '🏷️', dot: 'bg-amber-500',   explica: 'Regra da plataforma, linha editorial, peça aprovada' },
-  outro:     { label: 'Outra / sem fonte', emoji: '💡', dot: 'bg-steel-400',  explica: 'Ideia solta' },
+const ORIGENS: Record<Origem, { label: string; dot: string; explica: string }> = {
+  os_real:   { label: 'OS real',          dot: 'bg-ofc-navy', explica: 'Ordem de serviço de oficina (sem dados do cliente)' },
+  noticia:   { label: 'Notícia do setor', dot: 'bg-ofc-navy',    explica: 'Matéria, portal ou entidade do setor' },
+  redes:     { label: 'Redes sociais',    dot: 'bg-ofc-navy',  explica: 'Métrica de post, direct ou comentário' },
+  dados_app: { label: 'Dados do app',     dot: 'bg-ofc-navy',    explica: 'Números da plataforma (cadastros, demandas…)' },
+  marca:     { label: 'Marca e regras',   dot: 'bg-ofc-warning',   explica: 'Regra da plataforma, linha editorial, peça aprovada' },
+  outro:     { label: 'Outra / sem fonte', dot: 'bg-ofc-line-strong',  explica: 'Ideia solta' },
 };
 const HORARIOS = ['07:00', '12:00', '18:00', '21:00'];
 const hLabel = (h: string | null) => (h ? `${parseInt(h, 10)}h` : '');
 const FORCAS: Record<Forca, { label: string; dot: string; ordem: number }> = {
-  forte: { label: 'Forte', dot: 'bg-signal-500',  ordem: 0 },
-  media: { label: 'Média', dot: 'bg-pending-500', ordem: 1 },
-  fraca: { label: 'Fraca', dot: 'bg-steel-300',   ordem: 2 },
+  forte: { label: 'Forte', dot: 'bg-ofc-success',  ordem: 0 },
+  media: { label: 'Média', dot: 'bg-ofc-warning', ordem: 1 },
+  fraca: { label: 'Fraca', dot: 'bg-ofc-line-strong',   ordem: 2 },
 };
 
 const SELECT = 'id, titulo, angulo, fonte, formato, publico, origem, horario, forca, coluna_id, data_publicacao, link_publicado, notas, posicao, criado_em, publicado_em';
@@ -197,7 +199,7 @@ export default function AdminConteudo() {
 
   // Colunas do quadro conforme o "Agrupar por"
   const grupos: Grupo[] = useMemo(() => {
-    if (agrupar === 'origem') return (Object.keys(ORIGENS) as Origem[]).map(k => ({ id: k, nome: `${ORIGENS[k].emoji} ${ORIGENS[k].label}`, dot: ORIGENS[k].dot, dica: ORIGENS[k].explica }));
+    if (agrupar === 'origem') return (Object.keys(ORIGENS) as Origem[]).map(k => ({ id: k, nome: `${ORIGENS[k].label}`, dot: ORIGENS[k].dot, dica: ORIGENS[k].explica }));
     return colunas.map(c => ({ id: c.id, nome: c.nome, dot: cor(c.cor).dot, papel: c.papel, coluna: c }));
   }, [agrupar, colunas]);
   const grupoDe = (i: Pauta) => (agrupar === 'origem' ? i.origem : i.coluna_id);
@@ -273,61 +275,58 @@ export default function AdminConteudo() {
   return (
     <AdminLayout>
       {/* Cabeçalho */}
-      <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
-        <div>
-          <h1 className="admin-h1">Central de conteúdo</h1>
-          <p className="text-steel-500 text-sm mt-0.5">Da ideia ao post publicado, em um só lugar.</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex rounded-lg border border-steel-200 bg-white p-0.5">
-            {([['quadro', '▦ Quadro'], ['lista', '☰ Lista'], ['semana', '▤ Semana']] as [Vista, string][]).map(([v, l]) => (
+      <div className="mb-4">
+        <PageHeader title="Central de conteúdo" subtitle="Da ideia ao post publicado, em um só lugar."
+          actions={<>
+          <div className="inline-flex rounded-lg border border-ofc-line bg-ofc-surface p-0.5">
+            {([['quadro', 'Quadro'], ['lista', 'Lista'], ['semana', 'Semana']] as [Vista, string][]).map(([v, l]) => (
               <button key={v} onClick={() => setVista(v)}
-                className={`px-3 h-8 rounded-md text-xs font-semibold ${vista === v ? 'bg-steel-900 text-white' : 'text-steel-600 hover:text-steel-900'}`}>{l}</button>
+                className={`px-3 h-8 rounded-md text-xs font-semibold ${vista === v ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:text-ofc-text'}`}>{l}</button>
             ))}
           </div>
           <button onClick={() => setEditing({ coluna_id: primeira('ideia')?.id ?? colunas[0]?.id, publico: quadro })}
-            className="bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-3 h-9 rounded-lg">+ Nova pauta</button>
-        </div>
+            className="bg-ofc-primary hover:bg-ofc-primary text-ofc-on-primary font-semibold text-sm px-3 h-9 rounded-lg">+ Nova pauta</button>
+          </>} />
       </div>
 
       {/* Qual quadro: Mecânico ou Oficina */}
       <div className="flex items-center gap-1.5 mb-4 overflow-x-auto pb-0.5">
         {(['mecanico', 'oficina'] as Quadro[]).map(k => (
           <button key={k} onClick={() => setQuadro(k)}
-            className={`shrink-0 inline-flex items-center gap-2 h-11 px-5 rounded-xl border text-sm font-bold transition ${
-              quadro === k ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-700 border-steel-200 hover:border-steel-300'}`}>
-            <span>{PUBLICOS[k].emoji}</span>Quadro {PUBLICOS[k].label}
-            <span className={`admin-num text-[11px] rounded-full px-1.5 ${quadro === k ? 'bg-white/20' : 'bg-steel-100 text-steel-500'}`}>{contaQuadro[k] ?? 0}</span>
+            className={`shrink-0 inline-flex items-center gap-2 h-11 px-5 rounded-ofc border text-sm font-bold transition ${
+              quadro === k ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
+            Quadro {PUBLICOS[k].label}
+            <span className={`admin-num text-[11px] rounded-full px-1.5 ${quadro === k ? 'bg-ofc-surface/20' : 'bg-ofc-muted text-ofc-text-3'}`}>{contaQuadro[k] ?? 0}</span>
           </button>
         ))}
       </div>
 
       {/* Números */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <Kpi titulo="Pautas fortes prontas" valor={kpi.prontas} sub={`de ${kpi.ideias} ideias`} tom="text-signal-700" />
-        <Kpi titulo="Em produção" valor={kpi.andamento} sub={kpi.aguardando > 0 ? `${kpi.aguardando} esperando seu OK` : 'em andamento e aprovação'} tom="text-violet-700" />
+        <Kpi titulo="Pautas fortes prontas" valor={kpi.prontas} sub={`de ${kpi.ideias} ideias`} tom="text-ofc-success" />
+        <Kpi titulo="Em produção" valor={kpi.andamento} sub={kpi.aguardando > 0 ? `${kpi.aguardando} esperando seu OK` : 'em andamento e aprovação'} tom="text-ofc-text-2" />
         <Kpi titulo="Agendados (7 dias)" valor={kpi.agendados7}
-          sub={kpi.atrasados > 0 ? `⚠ ${kpi.atrasados} com data vencida` : kpi.semData > 0 ? `${kpi.semData} sem dia marcado` : 'tudo com data'}
-          tom="text-cyan-700" alerta={kpi.atrasados > 0} />
-        <Kpi titulo="Publicados no mês" valor={kpi.publicadosMes} sub="no ar" tom="text-steel-800" />
+          sub={kpi.atrasados > 0 ? `${kpi.atrasados} com data vencida` : kpi.semData > 0 ? `${kpi.semData} sem dia marcado` : 'tudo com data'}
+          tom="text-ofc-text-2" alerta={kpi.atrasados > 0} />
+        <Kpi titulo="Publicados no mês" valor={kpi.publicadosMes} sub="no ar" tom="text-ofc-text" />
       </div>
 
       {/* Busca + filtros */}
       <div className="admin-card p-3 mb-4 space-y-2.5">
-        <div className="flex items-center gap-2 border border-steel-200 rounded-lg px-2 bg-steel-50/60">
-          <span className="text-steel-400 text-sm pl-1">⌕</span>
+        <div className="flex items-center gap-2 border border-ofc-line rounded-lg px-2 bg-ofc-muted/60">
+          <span className="text-ofc-text-3 text-sm pl-1">⌕</span>
           <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar pauta ou ângulo…"
             className="flex-1 min-w-0 px-1 py-1.5 text-sm bg-transparent outline-none" />
-          {busca && <button onClick={() => setBusca('')} className="text-steel-400 hover:text-steel-700 text-lg leading-none px-1">×</button>}
+          {busca && <button onClick={() => setBusca('')} className="text-ofc-text-3 hover:text-ofc-text-2 text-lg leading-none px-1">×</button>}
         </div>
         <div className="flex flex-col gap-2">
           <FiltroLinha rotulo="Formato">
             {(Object.keys(FORMATOS) as Formato[]).map(f => (
-              <Chip key={f} ativo={filtros.formato.has(f)} onClick={() => alternar('formato', f)}>{FORMATOS[f].emoji} {FORMATOS[f].label}</Chip>))}
+              <Chip key={f} ativo={filtros.formato.has(f)} onClick={() => alternar('formato', f)}>{FORMATOS[f].label}</Chip>))}
           </FiltroLinha>
           <FiltroLinha rotulo="Fonte">
             {(Object.keys(ORIGENS) as Origem[]).map(o => (
-              <Chip key={o} ativo={filtros.origem.has(o)} onClick={() => alternar('origem', o)}>{ORIGENS[o].emoji} {ORIGENS[o].label}</Chip>))}
+              <Chip key={o} ativo={filtros.origem.has(o)} onClick={() => alternar('origem', o)}>{ORIGENS[o].label}</Chip>))}
           </FiltroLinha>
           <div className="flex gap-x-6 gap-y-2 flex-wrap">
             <FiltroLinha rotulo="Horário">
@@ -339,7 +338,7 @@ export default function AdminConteudo() {
                   <span className={`inline-block h-2 w-2 rounded-full mr-1 ${FORCAS[f].dot}`} />{FORCAS[f].label}</Chip>))}
             </FiltroLinha>
             {nFiltros > 0 && (
-              <button onClick={() => setFiltros(filtrosVazios())} className="text-xs font-semibold text-brand-600 hover:underline self-end pb-1">
+              <button onClick={() => setFiltros(filtrosVazios())} className="text-xs font-semibold text-ofc-info hover:underline self-end pb-1">
                 Limpar filtros ({nFiltros})
               </button>
             )}
@@ -347,23 +346,23 @@ export default function AdminConteudo() {
         </div>
       </div>
 
-      {err && <div className="bg-alert-50 border border-alert-200 rounded-xl p-3 text-sm text-alert-700 mb-4">{err}</div>}
+      {err && <div className="bg-ofc-danger-soft border border-ofc-danger/30 rounded-ofc p-3 text-sm text-ofc-danger mb-4">{err}</div>}
 
       {loading ? (
-        <div className="admin-card p-10 text-center text-steel-500 text-sm">Carregando…</div>
+        <div className="admin-card p-10 text-center text-ofc-text-3 text-sm">Carregando…</div>
       ) : vista === 'quadro' ? (
         /* ================= QUADRO ================= */
         <div>
         <div className="flex items-center gap-2 mb-2.5 flex-wrap">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-steel-500">Agrupar por</span>
-          <div className="inline-flex rounded-lg border border-steel-200 bg-white p-0.5">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-ofc-text-3">Agrupar por</span>
+          <div className="inline-flex rounded-lg border border-ofc-line bg-ofc-surface p-0.5">
             {([['etapa', 'Etapa'], ['origem', 'Fonte']] as [Agrupar, string][]).map(([a, l]) => (
               <button key={a} onClick={() => setAgrupar(a)}
-                className={`px-3 h-7 rounded-md text-xs font-semibold ${agrupar === a ? 'bg-steel-900 text-white' : 'text-steel-600 hover:text-steel-900'}`}>{l}</button>
+                className={`px-3 h-7 rounded-md text-xs font-semibold ${agrupar === a ? 'bg-ofc-navy text-white' : 'text-ofc-text-2 hover:text-ofc-text'}`}>{l}</button>
             ))}
           </div>
           {agrupar !== 'etapa' && (
-            <span className="text-xs text-steel-500">Arraste a pauta para trocar o tipo de fonte. A coluna aparece no cartão.</span>
+            <span className="text-xs text-ofc-text-3">Arraste a pauta para trocar o tipo de fonte. A coluna aparece no cartão.</span>
           )}
         </div>
         <div className="flex gap-3 overflow-x-auto pb-3 -mx-1 px-1 items-start">
@@ -380,25 +379,25 @@ export default function AdminConteudo() {
                 onDragOver={(e: DragEvent) => { e.preventDefault(); setDragOver(g.id); }}
                 onDragLeave={() => setDragOver(d => (d === g.id ? null : d))}
                 onDrop={() => onDrop(g.id)}
-                className={`group/col w-[272px] shrink-0 rounded-xl bg-steel-100/70 p-2 transition ${dragOver === g.id ? 'ring-2 ring-brand-400 bg-brand-50' : ''}`}>
+                className={`group/col w-[272px] shrink-0 rounded-ofc bg-ofc-muted/70 p-2 transition ${dragOver === g.id ? 'ring-2 ring-ofc-primary bg-ofc-primary-soft' : ''}`}>
                 <div className="flex items-center justify-between px-1 pb-2 gap-1">
                   <button onClick={() => col && setEditCol(col)} title={col ? 'Editar coluna' : g.dica}
-                    className={`flex items-center gap-1.5 min-w-0 rounded-md px-1 -mx-1 py-0.5 ${col ? 'hover:bg-white' : 'cursor-default'}`}>
+                    className={`flex items-center gap-1.5 min-w-0 rounded-md px-1 -mx-1 py-0.5 ${col ? 'hover:bg-ofc-surface' : 'cursor-default'}`}>
                     <span className={`admin-dot ${g.dot}`} />
-                    <span className="text-xs font-bold text-steel-800 truncate">{g.nome}</span>
-                    <span className="admin-num text-[11px] font-bold text-steel-500 bg-white rounded-full px-1.5">{cards.length}</span>
+                    <span className="text-xs font-bold text-ofc-text truncate">{g.nome}</span>
+                    <span className="admin-num text-[11px] font-bold text-ofc-text-3 bg-ofc-surface rounded-full px-1.5">{cards.length}</span>
                   </button>
-                  <div className="flex items-center shrink-0 text-steel-400">
+                  <div className="flex items-center shrink-0 text-ofc-text-3">
                     {col && (<>
                       <button onClick={() => trocarOrdem(col, -1)} disabled={idx === 0} title="Mover coluna para a esquerda"
-                        className="h-6 w-6 rounded hover:bg-white hover:text-steel-800 disabled:opacity-0 md:opacity-0 md:group-hover/col:opacity-100">‹</button>
+                        className="h-6 w-6 rounded hover:bg-ofc-surface hover:text-ofc-text disabled:opacity-0 md:opacity-0 md:group-hover/col:opacity-100">‹</button>
                       <button onClick={() => trocarOrdem(col, 1)} disabled={idx === grupos.length - 1} title="Mover coluna para a direita"
-                        className="h-6 w-6 rounded hover:bg-white hover:text-steel-800 disabled:opacity-0 md:opacity-0 md:group-hover/col:opacity-100">›</button>
+                        className="h-6 w-6 rounded hover:bg-ofc-surface hover:text-ofc-text disabled:opacity-0 md:opacity-0 md:group-hover/col:opacity-100">›</button>
                       <button onClick={() => setEditCol(col)} title="Editar coluna"
-                        className="h-6 w-6 rounded hover:bg-white hover:text-steel-800">⋯</button>
+                        className="h-6 w-6 rounded hover:bg-ofc-surface hover:text-ofc-text">⋯</button>
                     </>)}
                     <button onClick={() => setEditing(novo)} title={`Adicionar pauta em ${g.nome}`}
-                      className="h-6 w-6 rounded hover:bg-white hover:text-brand-600 text-lg leading-none">+</button>
+                      className="h-6 w-6 rounded hover:bg-ofc-surface hover:text-ofc-info text-lg leading-none">+</button>
                   </div>
                 </div>
                 <div className="space-y-1.5 max-h-[calc(100vh-420px)] min-h-[120px] overflow-y-auto pr-0.5">
@@ -411,13 +410,13 @@ export default function AdminConteudo() {
                       onOpen={() => setEditing(i)} onAvancar={() => avancar(i)} />
                   ))}
                   {cards.length === 0 && (
-                    <div className="text-[11px] text-steel-400 text-center py-8 italic">
+                    <div className="text-[11px] text-ofc-text-3 text-center py-8 italic">
                       {nFiltros || busca ? 'Nada com esses filtros' : 'Arraste uma pauta para cá'}
                     </div>
                   )}
                   {cards.length > limite && (
                     <button onClick={() => setExpandidas(s => { const n = new Set(s); n.has(g.id) ? n.delete(g.id) : n.add(g.id); return n; })}
-                      className="w-full text-xs font-semibold text-steel-500 hover:text-steel-900 py-1.5 rounded-lg hover:bg-white">
+                      className="w-full text-xs font-semibold text-ofc-text-3 hover:text-ofc-text py-1.5 rounded-lg hover:bg-ofc-surface">
                       {todas ? 'Mostrar menos' : `Ver todas (${cards.length})`}
                     </button>
                   )}
@@ -427,7 +426,7 @@ export default function AdminConteudo() {
           })}
           {agrupar === 'etapa' && (
             <button onClick={() => setEditCol('nova')}
-              className="w-[220px] shrink-0 min-h-[120px] rounded-xl border-2 border-dashed border-steel-200 hover:border-brand-400 hover:bg-brand-50/40 text-steel-400 hover:text-brand-600 text-sm font-semibold grid place-items-center transition">
+              className="w-[220px] shrink-0 min-h-[120px] rounded-ofc border-2 border-dashed border-ofc-line hover:border-ofc-primary/40 hover:bg-ofc-primary-soft text-ofc-text-3 hover:text-ofc-info text-sm font-semibold grid place-items-center transition">
               <span><span className="text-2xl block text-center leading-none mb-1">+</span>Nova coluna</span>
             </button>
           )}
@@ -438,7 +437,7 @@ export default function AdminConteudo() {
         <div className="admin-card overflow-x-auto">
           <table className="w-full text-sm min-w-[820px]">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-steel-500 border-b border-steel-200">
+              <tr className="text-left text-[11px] uppercase tracking-wide text-ofc-text-3 border-b border-ofc-line">
                 <th className="px-3 py-2 font-semibold">Pauta</th>
                 <th className="px-2 py-2 font-semibold">Formato</th>
                 <th className="px-2 py-2 font-semibold">Fonte</th>
@@ -448,25 +447,25 @@ export default function AdminConteudo() {
                 <th className="px-2 py-2 font-semibold">Publicação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-steel-100">
+            <tbody className="divide-y divide-ofc-line">
               {[...visiveis].sort((a, b) => (colDe[a.coluna_id]?.posicao ?? 0) - (colDe[b.coluna_id]?.posicao ?? 0)
                 || FORCAS[a.forca].ordem - FORCAS[b.forca].ordem || a.posicao - b.posicao).map(i => (
-                <tr key={i.id} className="hover:bg-steel-50 cursor-pointer" onClick={() => setEditing(i)}>
-                  <td className="px-3 py-2 max-w-[420px]"><div className="font-semibold text-steel-800 truncate">{i.titulo}</div></td>
+                <tr key={i.id} className="hover:bg-ofc-muted/60 cursor-pointer" onClick={() => setEditing(i)}>
+                  <td className="px-3 py-2 max-w-[420px]"><div className="font-semibold text-ofc-text truncate">{i.titulo}</div></td>
                   <td className="px-2 py-2"><span className={`text-[11px] font-semibold rounded px-1.5 py-0.5 ${FORMATOS[i.formato].chip}`}>{FORMATOS[i.formato].label}</span></td>
-                  <td className="px-2 py-2 text-steel-600 whitespace-nowrap" title={i.fonte ?? ''}>{ORIGENS[i.origem].emoji} {ORIGENS[i.origem].label}</td>
-                  <td className="px-2 py-2 text-steel-600 admin-num">{hLabel(i.horario) || '—'}</td>
-                  <td className="px-2 py-2"><span className="inline-flex items-center gap-1.5 text-steel-600"><span className={`admin-dot ${FORCAS[i.forca].dot}`} />{FORCAS[i.forca].label}</span></td>
+                  <td className="px-2 py-2 text-ofc-text-2 whitespace-nowrap" title={i.fonte ?? ''}>{ORIGENS[i.origem].label}</td>
+                  <td className="px-2 py-2 text-ofc-text-2 admin-num">{hLabel(i.horario) || '—'}</td>
+                  <td className="px-2 py-2"><span className="inline-flex items-center gap-1.5 text-ofc-text-2"><span className={`admin-dot ${FORCAS[i.forca].dot}`} />{FORCAS[i.forca].label}</span></td>
                   <td className="px-2 py-2" onClick={e => e.stopPropagation()}>
                     <select value={i.coluna_id} onChange={e => mover(i.id, e.target.value)}
-                      className="border border-steel-200 rounded-md text-xs px-1.5 py-1 bg-white">
+                      className="border border-ofc-line rounded-md text-xs px-1.5 py-1 bg-ofc-surface">
                       {colunas.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                     </select>
                   </td>
-                  <td className="px-2 py-2 text-steel-600 admin-num">{i.data_publicacao ? fmtData(i.data_publicacao) : '—'}</td>
+                  <td className="px-2 py-2 text-ofc-text-2 admin-num">{i.data_publicacao ? fmtData(i.data_publicacao) : '—'}</td>
                 </tr>
               ))}
-              {visiveis.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-steel-400 text-sm">Nenhuma pauta com esses filtros.</td></tr>}
+              {visiveis.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-ofc-text-3 text-sm">Nenhuma pauta com esses filtros.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -494,7 +493,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
   return (
     <button onClick={onClick}
       className={`h-7 px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap border transition ${
-        ativo ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>
+        ativo ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>
       {children}
     </button>
   );
@@ -505,7 +504,7 @@ function Seg<T extends string>({ valor, opcoes, onChange }: { valor: T; opcoes: 
     <div className="flex flex-wrap gap-1.5">
       {opcoes.map(([v, l]) => (
         <button key={v} type="button" onClick={() => onChange(v)}
-          className={`h-8 px-2.5 rounded-lg text-xs font-semibold border ${valor === v ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:border-steel-300'}`}>{l}</button>
+          className={`h-8 px-2.5 rounded-lg text-xs font-semibold border ${valor === v ? 'bg-ofc-navy text-white border-ofc-navy' : 'bg-ofc-surface text-ofc-text-2 border-ofc-line hover:border-ofc-line-strong'}`}>{l}</button>
       ))}
     </div>
   );
@@ -513,18 +512,18 @@ function Seg<T extends string>({ valor, opcoes, onChange }: { valor: T; opcoes: 
 
 function Rot({ t, children }: { t: string; children: React.ReactNode }) {
   return (
-    <label className="block"><span className="block text-[11px] font-bold uppercase tracking-wide text-steel-500 mb-1">{t}</span>{children}</label>
+    <label className="block"><span className="block text-[11px] font-bold uppercase tracking-wide text-ofc-text-3 mb-1">{t}</span>{children}</label>
   );
 }
 
-const INPUT = 'w-full px-3 py-2 border border-steel-200 rounded-lg text-sm';
+const INPUT = 'w-full px-3 py-2 border border-ofc-line rounded-lg text-sm';
 
 function Kpi({ titulo, valor, sub, tom, alerta }: { titulo: string; valor: number; sub: string; tom: string; alerta?: boolean }) {
   return (
     <div className="admin-card p-3.5">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-steel-500">{titulo}</div>
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-ofc-text-3">{titulo}</div>
       <div className={`admin-num text-3xl font-bold leading-tight mt-0.5 ${tom}`}>{valor}</div>
-      <div className={`text-xs mt-0.5 ${alerta ? 'text-alert-700 font-semibold' : 'text-steel-500'}`}>{sub}</div>
+      <div className={`text-xs mt-0.5 ${alerta ? 'text-ofc-danger font-semibold' : 'text-ofc-text-3'}`}>{sub}</div>
     </div>
   );
 }
@@ -532,7 +531,7 @@ function Kpi({ titulo, valor, sub, tom, alerta }: { titulo: string; valor: numbe
 function FiltroLinha({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-steel-400 w-[54px] shrink-0">{rotulo}</span>
+      <span className="text-[10px] font-bold uppercase tracking-wide text-ofc-text-3 w-[54px] shrink-0">{rotulo}</span>
       {children}
     </div>
   );
@@ -547,32 +546,32 @@ function Cartao({ p, papel, hoje, ultima, dragging, etapa, mostrarPublico = true
   const vencida = papel === 'agendado' && p.data_publicacao && p.data_publicacao < hoje;
   return (
     <div draggable onDragStart={onDragStart} onDragEnd={onDragEnd} onClick={onOpen}
-      className={`group relative bg-white rounded-lg border border-steel-200 hover:border-steel-300 hover:shadow-sm cursor-pointer overflow-hidden pl-2.5 pr-2 py-2 ${dragging ? 'opacity-40' : ''}`}>
+      className={`group relative bg-ofc-surface rounded-lg border border-ofc-line hover:border-ofc-line-strong hover:shadow-sm cursor-pointer overflow-hidden pl-2.5 pr-2 py-2 ${dragging ? 'opacity-40' : ''}`}>
       <span className={`absolute left-0 top-0 bottom-0 w-1 ${f.faixa}`} />
       <div className="flex items-center gap-1.5 text-[10px]">
-        <span className={`font-bold rounded px-1.5 py-0.5 ${f.chip}`}>{f.emoji} {f.label}</span>
-        {p.horario && <span className="admin-num font-semibold text-steel-500">{hLabel(p.horario)}</span>}
-        <span className="ml-auto flex items-center gap-1 text-steel-400" title={`Força: ${FORCAS[p.forca].label}`}>
+        <span className={`font-bold rounded px-1.5 py-0.5 ${f.chip}`}>{f.label}</span>
+        {p.horario && <span className="admin-num font-semibold text-ofc-text-3">{hLabel(p.horario)}</span>}
+        <span className="ml-auto flex items-center gap-1 text-ofc-text-3" title={`Força: ${FORCAS[p.forca].label}`}>
           <span className={`admin-dot ${FORCAS[p.forca].dot}`} />{FORCAS[p.forca].label}
         </span>
       </div>
-      <div className="text-[13px] font-semibold text-steel-800 leading-snug mt-1 line-clamp-3">{p.titulo}</div>
-      <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-steel-500 flex-wrap">
+      <div className="text-[13px] font-semibold text-ofc-text leading-snug mt-1 line-clamp-3">{p.titulo}</div>
+      <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-ofc-text-3 flex-wrap">
         {etapa && (
-          <span className="inline-flex items-center gap-1 rounded bg-steel-100 px-1.5 py-0.5 font-semibold text-steel-700">
+          <span className="inline-flex items-center gap-1 rounded bg-ofc-muted px-1.5 py-0.5 font-semibold text-ofc-text-2">
             <span className={`h-1.5 w-1.5 rounded-full ${cor(etapa.cor).dot}`} />{etapa.nome}
           </span>
         )}
         {mostrarPublico && <span className={`rounded px-1.5 py-0.5 font-semibold ${PUBLICOS[p.publico].chip}`}>{PUBLICOS[p.publico].label}</span>}
-        {mostrarOrigem && <span title={p.fonte ?? ORIGENS[p.origem].label}>{ORIGENS[p.origem].emoji}</span>}
+        {mostrarOrigem && <span title={p.fonte ?? ORIGENS[p.origem].label} className="truncate">{ORIGENS[p.origem].label}</span>}
         {p.data_publicacao && (
-          <span className={`admin-num font-semibold ${vencida ? 'text-alert-700' : ''}`}>{vencida ? '⚠ ' : '📅 '}{fmtData(p.data_publicacao)}</span>
+          <span className={`admin-num font-semibold ${vencida ? 'text-ofc-danger' : ''}`}>{vencida ? 'Venceu ' : ''}{fmtData(p.data_publicacao)}</span>
         )}
-        {papel === 'agendado' && !p.data_publicacao && <span className="font-semibold text-pending-700">sem dia</span>}
-        {p.link_publicado && <span title="Tem link">🔗</span>}
+        {papel === 'agendado' && !p.data_publicacao && <span className="font-semibold text-ofc-warning">sem dia</span>}
+        {p.link_publicado && <span title="Tem link"><LcLink className="w-3 h-3" aria-hidden /></span>}
         {!ultima && (
           <button onClick={e => { e.stopPropagation(); onAvancar(); }} title="Mover para a próxima coluna"
-            className="ml-auto h-6 w-6 grid place-items-center rounded-md text-steel-400 hover:bg-steel-900 hover:text-white md:opacity-0 md:group-hover:opacity-100 transition">→</button>
+            className="ml-auto h-6 w-6 grid place-items-center rounded-md text-ofc-text-3 hover:bg-ofc-navy hover:text-white md:opacity-0 md:group-hover:opacity-100 transition">→</button>
         )}
       </div>
     </div>
@@ -589,31 +588,31 @@ function Semana({ itens, hoje, offset, setOffset, papelDe, onOpen, onNovo }: {
   return (
     <div>
       <div className="flex items-center gap-2 mb-3">
-        <button onClick={() => setOffset(offset - 1)} className="h-8 w-8 rounded-lg border border-steel-200 bg-white hover:bg-steel-50">‹</button>
-        <button onClick={() => setOffset(0)} className="h-8 px-3 rounded-lg border border-steel-200 bg-white hover:bg-steel-50 text-xs font-semibold">Hoje</button>
-        <button onClick={() => setOffset(offset + 1)} className="h-8 w-8 rounded-lg border border-steel-200 bg-white hover:bg-steel-50">›</button>
-        <span className="text-sm font-semibold text-steel-700 ml-1">{fmtData(dias[0])} a {fmtData(dias[6])}</span>
+        <button onClick={() => setOffset(offset - 1)} className="h-8 w-8 rounded-lg border border-ofc-line bg-ofc-surface hover:bg-ofc-muted/60">‹</button>
+        <button onClick={() => setOffset(0)} className="h-8 px-3 rounded-lg border border-ofc-line bg-ofc-surface hover:bg-ofc-muted/60 text-xs font-semibold">Hoje</button>
+        <button onClick={() => setOffset(offset + 1)} className="h-8 w-8 rounded-lg border border-ofc-line bg-ofc-surface hover:bg-ofc-muted/60">›</button>
+        <span className="text-sm font-semibold text-ofc-text-2 ml-1">{fmtData(dias[0])} a {fmtData(dias[6])}</span>
       </div>
       <div className="flex gap-2 overflow-x-auto pb-3 items-start">
         {dias.map((d, n) => {
           const doDia = itens.filter(i => i.data_publicacao === d).sort((a, b) => (a.horario ?? '99').localeCompare(b.horario ?? '99'));
           const ehHoje = d === hoje;
           return (
-            <div key={d} className={`w-[190px] shrink-0 rounded-xl p-2 min-h-[220px] ${ehHoje ? 'bg-brand-50 ring-1 ring-brand-300' : 'bg-steel-100/70'}`}>
+            <div key={d} className={`w-[190px] shrink-0 rounded-ofc p-2 min-h-[220px] ${ehHoje ? 'bg-ofc-primary-soft ring-1 ring-ofc-primary' : 'bg-ofc-muted/70'}`}>
               <div className="flex items-center justify-between px-1 pb-2">
-                <div className="text-xs font-bold text-steel-800">{DIAS[n]} <span className="admin-num font-semibold text-steel-500">{fmtData(d)}</span></div>
-                <button onClick={() => onNovo(d)} title="Agendar neste dia" className="text-steel-400 hover:text-brand-600 text-lg leading-none px-1">+</button>
+                <div className="text-xs font-bold text-ofc-text">{DIAS[n]} <span className="admin-num font-semibold text-ofc-text-3">{fmtData(d)}</span></div>
+                <button onClick={() => onNovo(d)} title="Agendar neste dia" className="text-ofc-text-3 hover:text-ofc-info text-lg leading-none px-1">+</button>
               </div>
               <div className="space-y-1.5">
                 {doDia.map(i => (
                   <button key={i.id} onClick={() => onOpen(i)}
-                    className="w-full text-left bg-white rounded-lg border border-steel-200 hover:border-steel-300 overflow-hidden relative pl-2.5 pr-2 py-1.5">
+                    className="w-full text-left bg-ofc-surface rounded-lg border border-ofc-line hover:border-ofc-line-strong overflow-hidden relative pl-2.5 pr-2 py-1.5">
                     <span className={`absolute left-0 top-0 bottom-0 w-1 ${FORMATOS[i.formato].faixa}`} />
-                    <div className="text-[10px] font-bold text-steel-500">{hLabel(i.horario) || '—'} · {FORMATOS[i.formato].label}{papelDe(i) === 'publicado' ? ' ✓' : ''}</div>
-                    <div className="text-xs font-semibold text-steel-800 leading-snug line-clamp-2">{i.titulo}</div>
+                    <div className="text-[10px] font-bold text-ofc-text-3">{hLabel(i.horario) || '—'} · {FORMATOS[i.formato].label}{papelDe(i) === 'publicado' ? '' : ''}</div>
+                    <div className="text-xs font-semibold text-ofc-text leading-snug line-clamp-2">{i.titulo}</div>
                   </button>
                 ))}
-                {doDia.length === 0 && <div className="text-[11px] text-steel-400 italic text-center py-6">livre</div>}
+                {doDia.length === 0 && <div className="text-[11px] text-ofc-text-3 italic text-center py-6">livre</div>}
               </div>
             </div>
           );
@@ -621,11 +620,11 @@ function Semana({ itens, hoje, offset, setOffset, papelDe, onOpen, onNovo }: {
       </div>
       {semData.length > 0 && (
         <div className="admin-card p-3 mt-2">
-          <div className="text-xs font-bold text-pending-700 mb-2">⚠ Prontas sem dia marcado ({semData.length})</div>
+          <div className="text-xs font-bold text-ofc-warning mb-2">Prontas sem dia marcado ({semData.length})</div>
           <div className="flex gap-2 flex-wrap">
             {semData.map(i => (
               <button key={i.id} onClick={() => onOpen(i)}
-                className="text-left text-xs bg-steel-50 hover:bg-steel-100 border border-steel-200 rounded-lg px-2.5 py-1.5 max-w-[280px] truncate">
+                className="text-left text-xs bg-ofc-muted/60 hover:bg-ofc-muted border border-ofc-line rounded-lg px-2.5 py-1.5 max-w-[280px] truncate">
                 <b>{FORMATOS[i.formato].label}</b> · {i.titulo}
               </button>
             ))}
@@ -676,12 +675,12 @@ function ColunaModal({ coluna, colunas, quadro, cartoes, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 grid place-items-center p-4" onClick={() => !saving && onClose()}>
-      <div className="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-auto" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 grid place-items-center p-4" onClick={() => !saving && onClose()}>
+      <div className="bg-ofc-surface rounded-ofc-card max-w-md w-full max-h-[92vh] overflow-auto" onClick={e => e.stopPropagation()}>
         <form onSubmit={salvar} className="p-5 space-y-3.5">
           <div className="flex items-center justify-between">
             <h2 className="admin-h2">{isNew ? 'Nova coluna' : 'Editar coluna'}</h2>
-            <button type="button" onClick={onClose} className="text-steel-500 hover:text-steel-800 text-2xl leading-none">×</button>
+            <button type="button" onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-2xl leading-none">×</button>
           </div>
 
           <Rot t="Nome">
@@ -692,7 +691,7 @@ function ColunaModal({ coluna, colunas, quadro, cartoes, onClose, onSaved }: {
             <div className="flex gap-2 flex-wrap">
               {Object.keys(CORES).map(c => (
                 <button key={c} type="button" onClick={() => setCorSel(c)} title={c}
-                  className={`h-8 w-8 rounded-full grid place-items-center ${corSel === c ? 'ring-2 ring-offset-2 ring-steel-800' : ''}`}>
+                  className={`h-8 w-8 rounded-full grid place-items-center ${corSel === c ? 'ring-2 ring-offset-2 ring-ofc-navy' : ''}`}>
                   <span className={`h-6 w-6 rounded-full ${CORES[c].dot}`} />
                 </button>
               ))}
@@ -703,13 +702,13 @@ function ColunaModal({ coluna, colunas, quadro, cartoes, onClose, onSaved }: {
             <div className="space-y-1.5">
               {(Object.keys(PAPEIS) as Papel[]).map(k => (
                 <button key={k} type="button" onClick={() => setPapel(k)}
-                  className={`w-full text-left rounded-lg border px-3 py-2 ${papel === k ? 'border-steel-900 bg-steel-50' : 'border-steel-200 hover:border-steel-300'}`}>
-                  <div className="text-sm font-semibold text-steel-800">{PAPEIS[k].label}</div>
-                  <div className="text-xs text-steel-500">{PAPEIS[k].explica}</div>
+                  className={`w-full text-left rounded-lg border px-3 py-2 ${papel === k ? 'border-ofc-navy bg-ofc-muted/60' : 'border-ofc-line hover:border-ofc-line-strong'}`}>
+                  <div className="text-sm font-semibold text-ofc-text">{PAPEIS[k].label}</div>
+                  <div className="text-xs text-ofc-text-3">{PAPEIS[k].explica}</div>
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-steel-400 mt-1.5">Serve para os números do topo e para a tela pedir a data quando o post for agendado.</p>
+            <p className="text-[11px] text-ofc-text-3 mt-1.5">Serve para os números do topo e para a tela pedir a data quando o post for agendado.</p>
           </Rot>
 
           {confirmDel && cartoes > 0 && (
@@ -720,18 +719,18 @@ function ColunaModal({ coluna, colunas, quadro, cartoes, onClose, onSaved }: {
             </Rot>
           )}
 
-          {err && <div className="text-sm text-alert-700 bg-alert-50 border border-alert-200 rounded-lg px-3 py-2">{err}</div>}
+          {err && <div className="text-sm text-ofc-danger bg-ofc-danger-soft border border-ofc-danger/30 rounded-lg px-3 py-2">{err}</div>}
 
           <div className="flex items-center justify-between gap-2 pt-1">
             {!isNew ? (
               <button type="button" onClick={excluir} disabled={saving}
-                className={`text-sm font-semibold px-3 h-9 rounded-lg ${confirmDel ? 'bg-alert-600 text-white' : 'text-alert-700 hover:bg-alert-50'}`}>
+                className={`text-sm font-semibold px-3 h-9 rounded-lg ${confirmDel ? 'bg-ofc-danger text-white' : 'text-ofc-danger hover:bg-ofc-danger-soft'}`}>
                 {confirmDel ? (cartoes > 0 ? 'Mover pautas e excluir' : 'Confirmar exclusão') : 'Excluir coluna'}
               </button>
             ) : <span />}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="text-sm font-semibold text-steel-600 px-3 h-9 rounded-lg hover:bg-steel-100">Cancelar</button>
-              <button type="submit" disabled={saving} className="bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white font-semibold text-sm px-4 h-9 rounded-lg">
+              <button type="button" onClick={onClose} className="text-sm font-semibold text-ofc-text-2 px-3 h-9 rounded-lg hover:bg-ofc-muted">Cancelar</button>
+              <button type="submit" disabled={saving} className="bg-ofc-primary hover:bg-ofc-primary disabled:opacity-60 text-ofc-on-primary font-semibold text-sm px-4 h-9 rounded-lg">
                 {saving ? 'Salvando…' : isNew ? 'Criar coluna' : 'Salvar'}
               </button>
             </div>
@@ -803,23 +802,23 @@ function PautaModal({ item, colunas, onClose, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 bg-steel-900/60 z-50 grid place-items-center p-4" onClick={() => !saving && onClose()}>
-      <div className="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] overflow-auto" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-ofc-navy/60 z-50 grid place-items-center p-4" onClick={() => !saving && onClose()}>
+      <div className="bg-ofc-surface rounded-ofc-card max-w-xl w-full max-h-[92vh] overflow-auto" onClick={e => e.stopPropagation()}>
         <form onSubmit={salvar} className="p-5 space-y-3.5">
           <div className="flex items-center justify-between">
             <h2 className="admin-h2">{isNew ? 'Nova pauta' : 'Editar pauta'}</h2>
-            <button type="button" onClick={onClose} className="text-steel-500 hover:text-steel-800 text-2xl leading-none">×</button>
+            <button type="button" onClick={onClose} className="text-ofc-text-3 hover:text-ofc-text text-2xl leading-none">×</button>
           </div>
 
           <input value={f.titulo} onChange={e => setF({ ...f, titulo: e.target.value })} autoFocus placeholder="Título da pauta"
             className={`${INPUT} font-semibold`} />
 
           <Rot t="Formato"><Seg valor={f.formato} onChange={v => setF({ ...f, formato: v })}
-            opcoes={(Object.keys(FORMATOS) as Formato[]).map(k => [k, `${FORMATOS[k].emoji} ${FORMATOS[k].label}`])} /></Rot>
+            opcoes={(Object.keys(FORMATOS) as Formato[]).map(k => [k, `${FORMATOS[k].label}`])} /></Rot>
           <Rot t="Quadro"><Seg valor={f.publico} onChange={trocarQuadro}
-            opcoes={(['mecanico', 'oficina'] as Quadro[]).map(k => [k, `${PUBLICOS[k].emoji} ${PUBLICOS[k].label}`])} /></Rot>
+            opcoes={(['mecanico', 'oficina'] as Quadro[]).map(k => [k, `${PUBLICOS[k].label}`])} /></Rot>
           <Rot t="De onde veio a ideia"><Seg valor={f.origem} onChange={v => setF({ ...f, origem: v })}
-            opcoes={(Object.keys(ORIGENS) as Origem[]).map(k => [k, `${ORIGENS[k].emoji} ${ORIGENS[k].label}`])} /></Rot>
+            opcoes={(Object.keys(ORIGENS) as Origem[]).map(k => [k, `${ORIGENS[k].label}`])} /></Rot>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <Rot t="Horário"><Seg valor={f.horario} onChange={v => setF({ ...f, horario: v })}
@@ -856,18 +855,18 @@ function PautaModal({ item, colunas, onClose, onSaved }: {
               placeholder="Cuidados, ajustes pedidos, referência…" />
           </Rot>
 
-          {err && <div className="text-sm text-alert-700 bg-alert-50 border border-alert-200 rounded-lg px-3 py-2">{err}</div>}
+          {err && <div className="text-sm text-ofc-danger bg-ofc-danger-soft border border-ofc-danger/30 rounded-lg px-3 py-2">{err}</div>}
 
           <div className="flex items-center justify-between gap-2 pt-1">
             {!isNew ? (
               <button type="button" onClick={excluir} disabled={saving}
-                className={`text-sm font-semibold px-3 h-9 rounded-lg ${confirmDel ? 'bg-alert-600 text-white' : 'text-alert-700 hover:bg-alert-50'}`}>
+                className={`text-sm font-semibold px-3 h-9 rounded-lg ${confirmDel ? 'bg-ofc-danger text-white' : 'text-ofc-danger hover:bg-ofc-danger-soft'}`}>
                 {confirmDel ? 'Confirmar exclusão' : 'Excluir'}
               </button>
             ) : <span />}
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="text-sm font-semibold text-steel-600 px-3 h-9 rounded-lg hover:bg-steel-100">Cancelar</button>
-              <button type="submit" disabled={saving} className="bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white font-semibold text-sm px-4 h-9 rounded-lg">
+              <button type="button" onClick={onClose} className="text-sm font-semibold text-ofc-text-2 px-3 h-9 rounded-lg hover:bg-ofc-muted">Cancelar</button>
+              <button type="submit" disabled={saving} className="bg-ofc-primary hover:bg-ofc-primary disabled:opacity-60 text-ofc-on-primary font-semibold text-sm px-4 h-9 rounded-lg">
                 {saving ? 'Salvando…' : 'Salvar'}
               </button>
             </div>
