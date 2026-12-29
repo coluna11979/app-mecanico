@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { supabase } from '@/lib/supabase';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
@@ -17,6 +17,8 @@ const PointMap = lazy(() => import('@/components/admin/PointMap'));
 
 export default function AdminUserDetail() {
   const { id } = useParams();
+  // Loja aberta (?oficina=): o mesmo login pode ter mais de uma, e recarregar não pode voltar para a primeira
+  const [params, setParams] = useSearchParams();
   const nav = useNavigate();
   const [profile, setProfile]   = useState<Profile | null>(null);
   const [mechanic, setMechanic] = useState<Mechanic | null>(null);
@@ -119,7 +121,7 @@ export default function AdminUserDetail() {
         .order('created_at', { ascending: true });
       const all = (list as Workshop[]) ?? [];
       setWorkshops(all);
-      const w = all[0] ?? null;
+      const w = all.find(x => x.id === params.get('oficina')) ?? all[0] ?? null;
       setWorkshop(w);
       setEdit(e => ({
         ...e,
@@ -150,6 +152,7 @@ export default function AdminUserDetail() {
   function selectWorkshop(wid: string) {
     const w = workshops.find(x => x.id === wid);
     if (!w) return;
+    setParams({ oficina: w.id }, { replace: true });
     setWorkshop(w);
     setEdit(e => ({
       ...e,

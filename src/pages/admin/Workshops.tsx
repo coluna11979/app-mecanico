@@ -65,7 +65,7 @@ export default function AdminWorkshops() {
 
         {filtered.length === 0
           ? <EmptyState title="Nenhuma oficina encontrada" />
-          : <div className="adm-table"><DataTable columns={COLUMNS} rows={filtered} rowKey={r => r.id} onRowClick={r => nav(`/admin/usuario/${r.profile_id}`)} /></div>}
+          : <div className="adm-table"><DataTable columns={COLUMNS} rows={filtered} rowKey={r => r.id} onRowClick={r => nav(`/admin/usuario/${r.profile_id}?oficina=${r.id}`)} /></div>}
       </div>
     </AdminLayout>
   );
@@ -74,7 +74,7 @@ export default function AdminWorkshops() {
 const COLUMNS: Column<Row>[] = [
   { key: 'name', header: 'Nome', render: r => (
     <span className="block min-w-0">
-      <Link to={`/admin/usuario/${r.profile_id}`} onClick={e => e.stopPropagation()} className="block font-semibold break-words hover:underline">{r.business_name}</Link>
+      <Link to={`/admin/usuario/${r.profile_id}?oficina=${r.id}`} onClick={e => e.stopPropagation()} className="block font-semibold break-words hover:underline">{r.business_name}</Link>
       <span className="block text-ofc-caption font-normal text-ofc-text-3 tabular-nums">{r.cnpj}</span>
     </span>
   ) },

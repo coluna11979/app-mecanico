@@ -162,7 +162,7 @@ function RegionDetail({ region, kind, served, structure, hideTitle }: {
                 <ul>
                   {n.rows.map(m => (
                     <li key={m.id} className={structure ? 'flex flex-wrap sm:flex-nowrap items-center gap-2' : 'flex items-center gap-1'}>
-                      <Link to={`/admin/usuario/${m.profileId}`}
+                      <Link to={`/admin/usuario/${m.profileId}${structure ? `?oficina=${m.id}` : ''}`}
                         className={`group flex-1 min-w-0 min-h-[44px] flex rounded-ofc -mx-2 px-2 py-1 hover:bg-ofc-muted transition ${
                           structure ? 'basis-full sm:basis-0 items-center gap-3' : m.googleUrl ? 'flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3' : 'items-center gap-3'
                         }`}>
