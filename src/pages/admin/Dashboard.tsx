@@ -60,7 +60,8 @@ export default function AdminDashboard() {
       { data: feeRow },
       { data: cadastros24h },
       { data: leadsQuentes },
-      { data: jobsRecentes },
+      { data: jobsConcluidos },
+      { data: jobsAceitos },
     ] = await Promise.all([
       supabase.from('mechanics').select('*', { count: 'exact', head: true }),
       supabase.from('workshops').select('*', { count: 'exact', head: true }),
@@ -75,8 +76,9 @@ export default function AdminDashboard() {
       supabase.from('profiles').select('id, full_name, role, created_at').gte('created_at', d1Ago).neq('role', 'admin').order('created_at', { ascending: false }).limit(5),
       // leads quentes recentes
       supabase.from('leads').select('id, name, status, last_contact_at, created_at').in('status', ['interessado', 'cadastro_iniciado']).order('last_contact_at', { ascending: false, nullsFirst: false }).limit(5),
-      // jobs com movimento
-      supabase.from('jobs').select('id, status, price, updated_at').gte('updated_at', d1Ago).order('updated_at', { ascending: false }).limit(8),
+      // jobs concluídos e aceitos (a tabela jobs não tem updated_at)
+      supabase.from('jobs').select('id, status, price, completed_at').eq('status', 'completed').gte('completed_at', d1Ago).order('completed_at', { ascending: false }).limit(8),
+      supabase.from('jobs').select('id, status, price, accepted_at').eq('status', 'assigned').gte('accepted_at', d1Ago).order('accepted_at', { ascending: false }).limit(8),
     ]);
 
     const feePercent = parseFloat((feeRow as any)?.value ?? '15') / 100;
@@ -129,11 +131,11 @@ export default function AdminDashboard() {
         });
       }
     });
-    (jobsRecentes ?? []).forEach((j: any) => {
+    [...(jobsConcluidos ?? []), ...(jobsAceitos ?? [])].forEach((j: any) => {
       const kind = j.status === 'completed' ? 'job_concluido' : j.status === 'assigned' ? 'job_aceito' : null;
       if (!kind) return;
       acts.push({
-        ts: new Date(j.updated_at), kind,
+        ts: new Date(j.completed_at ?? j.accepted_at), kind,
         text: kind === 'job_concluido'
           ? `Job #${String(j.id).slice(0, 6)} concluído — R$ ${fmt(j.price)}`
           : `Job #${String(j.id).slice(0, 6)} foi aceito`,
