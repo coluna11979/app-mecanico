@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ChevronRight, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CHIP, PROFILE_STATUS } from '@/components/admin/ui';
+import { buttonClass } from '@/components/oficina-ui';
 import { dateTimeBR } from '@/lib/relativeTime';
 import { countServing, type Located } from '@/lib/regionMatch';
 import { downloadXlsx, regionSheet, regionSheetName } from '@/lib/regionSheet';
-import { groupByRegion, type Address, type AreaGroup } from '@/lib/regions';
+import { groupByRegion, type Address } from '@/lib/regions';
 
 /** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
 export type RegionRow = Address & {
@@ -17,119 +20,148 @@ export type RegionRow = Address & {
 };
 export type RegionKind = 'mechanic' | 'workshop';
 
-export const STATUS: Record<string, { label: string; cls: string }> = {
-  approved:        { label: 'Aprovado',          cls: 'bg-ofc-success/10 text-ofc-success' },
-  pending:         { label: 'Novo',              cls: 'bg-ofc-warning-soft text-ofc-warning' },
-  under_review:    { label: 'Em análise',        cls: 'bg-ofc-warning/10 text-ofc-warning' },
-  awaiting_region: { label: 'Aguardando região', cls: 'bg-ofc-muted text-ofc-text-2' },
-  rejected:        { label: 'Rejeitado',         cls: 'bg-ofc-danger/10 text-ofc-danger' },
-};
+/** Mesmo nome e mesma cor de situação das outras listas do admin */
+export const STATUS: Record<string, { label: string; cls: string }> = PROFILE_STATUS;
 
 type Served = Map<string, Located[]>;
 
-/** Região → área/cidade → bairro → cadastros. Tudo abre no toque. */
-export function RegionBreakdown({ rows, kind, served }: {
+type Region = ReturnType<typeof groupByRegion<RegionRow>>[number];
+
+const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
+
+/**
+ * Regiões em lista compacta. No computador a escolhida aparece ao lado (a maior já vem aberta);
+ * no celular ela abre logo abaixo da linha tocada.
+ */
+export function RegionBreakdown({ rows, kind, served, expandAll }: {
   rows: RegionRow[]; kind: RegionKind;
+  /** Na busca: mostra os nomes de todas as regiões encontradas, sem precisar escolher uma */
+  expandAll?: boolean;
   /** Só oficina: quem pode atender cada uma. null = ainda calculando */
   served?: Served | null;
 }) {
   const fem = kind === 'workshop';
-  const [open, setOpen] = useState<Set<string>>(new Set());
+  const [picked, setPicked] = useState<string | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
   const regions = groupByRegion(rows);
   const max = Math.max(1, ...regions.map(r => r.rows.length));
 
-  function toggle(key: string) {
-    setOpen(prev => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key); else next.add(key);
-      return next;
-    });
+  if (regions.length === 0) {
+    return <div className="card p-8 text-center text-ofc-text-3">{fem ? 'Nenhuma oficina' : 'Nenhum mecânico'} com esses filtros.</div>;
   }
 
-  if (regions.length === 0) {
-    return <div className="card p-8 text-center text-ofc-text-3">{fem ? 'Nenhuma oficina' : 'Nenhum mecânico'} com esse status.</div>;
+  if (expandAll) {
+    return (
+      <div className="space-y-3">
+        {regions.map(r => (
+          <div key={r.key} className="card p-0 overflow-hidden"><RegionDetail region={r} kind={kind} served={served} /></div>
+        ))}
+      </div>
+    );
   }
+
+  function pick(key: string) {
+    const wide = isWide();
+    setPicked(key === picked && !wide ? null : key);
+    // Quem já rolou a lista ao lado volta para o começo da região nova
+    if (wide && detailRef.current && detailRef.current.getBoundingClientRect().top < 0) detailRef.current.scrollIntoView();
+  }
+
+  const current = regions.find(r => r.key === picked) ?? regions[0];
 
   return (
-    <div className="space-y-3">
-      <DownloadList rows={rows} kind={kind} label="todas as regiões" text={`Baixar todas as regiões (${rows.length})`} />
-      {regions.map(r => {
-        const isOpen = open.has(r.key);
-        const approved = r.rows.filter(x => x.status === 'approved').length;
-        return (
-          <section key={r.key} className="card p-0 overflow-hidden">
-            <button type="button" onClick={() => toggle(r.key)} aria-expanded={isOpen}
-              className="w-full text-left px-4 py-3 hover:bg-ofc-muted/60 transition">
-              <div className="flex items-center gap-3">
-                <span className="flex-1 min-w-0 font-bold text-ofc-text">{r.label}</span>
-                <span className="text-right shrink-0">
-                  <span className="text-xl font-bold tabular-nums">{r.rows.length}</span>
-                  <span className="text-xs text-ofc-text-3 ml-1.5">{Math.round((r.rows.length / rows.length) * 100)}%</span>
-                </span>
-                <Chevron open={isOpen} />
-              </div>
-              <div className="mt-2 h-2 rounded-full bg-ofc-muted overflow-hidden" aria-hidden>
-                <div className="h-full rounded-full bg-ofc-primary" style={{ width: `${(r.rows.length / max) * 100}%` }} />
-              </div>
-              <p className="mt-1.5 text-xs text-ofc-text-3">
-                {approved === 0
-                  ? (fem ? 'Nenhuma aprovada' : 'Nenhum aprovado')
-                  : `${approved} aprovad${fem ? 'a' : 'o'}${approved > 1 ? 's' : ''}`}
-              </p>
-              <Serving rows={r.rows} served={served} />
-            </button>
-            <div className="px-4 pb-3">
-              <DownloadList rows={r.rows} kind={kind} label={r.label} text={`Baixar lista (${r.rows.length})`} />
-            </div>
-            {isOpen && (
-              <div className="border-t border-ofc-line px-4 py-3 space-y-4">
-                {r.areas.map(a => (
-                  <Area key={a.key} area={a} prefix={`${r.key}|${a.key}`} open={open} toggle={toggle} served={served} />
-                ))}
-              </div>
-            )}
-          </section>
-        );
-      })}
+    <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-4 lg:items-start">
+      <div className="card p-0 overflow-hidden lg:sticky lg:top-4">
+        <ul className="divide-y divide-ofc-line">
+          {regions.map(r => {
+            const isOpen = r.key === picked;
+            const isCurrent = r.key === current.key;
+            return (
+              <li key={r.key}>
+                <button type="button" aria-expanded={isOpen}
+                  onClick={() => pick(r.key)}
+                  className={`relative w-full text-left px-4 py-3 transition hover:bg-ofc-muted/60 ${
+                    isCurrent ? 'lg:bg-ofc-muted lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:w-[3px] lg:before:bg-ofc-primary' : ''
+                  }`}>
+                  <span className="flex items-baseline gap-2">
+                    <span className="flex-1 min-w-0 text-ofc-body font-semibold text-ofc-text">{r.label}</span>
+                    <span className="text-base font-bold tabular-nums text-ofc-text">{r.rows.length}</span>
+                    <span className="w-9 text-right text-ofc-caption tabular-nums text-ofc-text-3">{Math.round((r.rows.length / rows.length) * 100)}%</span>
+                    <ChevronRight aria-hidden className={`h-4 w-4 self-center shrink-0 text-ofc-text-3 transition-transform lg:hidden ${isOpen ? 'rotate-90' : ''}`} />
+                  </span>
+                  <span className="mt-2 block h-1 rounded-full bg-ofc-line overflow-hidden" aria-hidden>
+                    <span className="block h-full rounded-full bg-ofc-navy" style={{ width: `${(r.rows.length / max) * 100}%` }} />
+                  </span>
+                </button>
+                {isOpen && (
+                  <div className="lg:hidden border-t border-ofc-line">
+                    <RegionDetail region={r} kind={kind} served={served} hideTitle />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div ref={detailRef} className="card p-0 hidden lg:block overflow-hidden scroll-mt-4">
+        <RegionDetail region={current} kind={kind} served={served} />
+      </div>
     </div>
   );
 }
 
-function Area({ area, prefix, open, toggle, served }: {
-  area: AreaGroup<RegionRow>; prefix: string; open: Set<string>; toggle: (k: string) => void; served?: Served | null;
+/** Uma região inteira: área/cidade → bairro → cadastros, sem precisar abrir mais nada */
+function RegionDetail({ region, kind, served, hideTitle }: {
+  region: Region; kind: RegionKind; served?: Served | null; hideTitle?: boolean;
 }) {
+  const fem = kind === 'workshop';
+  const approved = region.rows.filter(x => x.status === 'approved').length;
+  const noun = fem ? (region.rows.length === 1 ? 'oficina' : 'oficinas') : (region.rows.length === 1 ? 'mecânico' : 'mecânicos');
   return (
-    <div>
-      {area.label && (
-        <h3 className="flex justify-between gap-3 text-sm font-bold text-ofc-text-2 mb-1">
-          <span className="min-w-0">{area.label}<Serving rows={area.rows} served={served} /></span>
-          <span className="tabular-nums">{area.rows.length}</span>
-        </h3>
-      )}
-      <ul className="divide-y divide-ofc-line">
-        {area.neighborhoods.map(n => {
-          const key = `${prefix}|${n.key}`;
-          const isOpen = open.has(key);
-          return (
-            <li key={key}>
-              <button type="button" onClick={() => toggle(key)} aria-expanded={isOpen}
-                className="w-full min-h-[44px] flex items-center gap-3 text-left text-sm">
-                <span className="flex-1 min-w-0 py-1 text-ofc-text-2">{n.label}<Serving rows={n.rows} served={served} /></span>
-                <span className="font-bold tabular-nums">{n.rows.length}</span>
-                <Chevron open={isOpen} />
-              </button>
-              {isOpen && (
-                <ul className="pb-2 space-y-1">
+    <>
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-ofc-line">
+        <div className="flex-1 min-w-0">
+          {!hideTitle && <h2 className="text-base font-bold text-ofc-text">{region.label}</h2>}
+          <p className="text-ofc-caption text-ofc-text-2">
+            {region.rows.length} {noun}{' · '}
+            {approved === 0
+              ? (fem ? 'nenhuma aprovada' : 'nenhum aprovado')
+              : <span className="font-semibold text-ofc-success">{approved} aprovad{fem ? 'a' : 'o'}{approved > 1 ? 's' : ''}</span>}
+          </p>
+          <Serving rows={region.rows} served={served} />
+        </div>
+        <DownloadList rows={region.rows} kind={kind} label={region.label} text="Baixar lista" />
+      </div>
+
+      {region.areas.map(a => (
+        <section key={a.key}>
+          {a.label && (
+            <h3 className="flex items-baseline justify-between gap-3 bg-ofc-muted px-4 py-2 text-ofc-caption font-semibold text-ofc-text-2 border-b border-ofc-line">
+              <span className="min-w-0">{a.label}<Serving rows={a.rows} served={served} /></span>
+              <span className="tabular-nums">{a.rows.length}</span>
+            </h3>
+          )}
+          <ul className="divide-y divide-ofc-line border-b border-ofc-line last:border-b-0">
+            {a.neighborhoods.map(n => (
+              <li key={n.key} className="px-4 py-2 sm:grid sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] sm:gap-4">
+                <p className="pt-1 sm:pt-2.5 text-ofc-caption text-ofc-text-2 break-words">
+                  {n.label}
+                  {n.rows.length > 1 && <span className="ml-1.5 font-bold tabular-nums text-ofc-text">{n.rows.length}</span>}
+                </p>
+                <ul>
                   {n.rows.map(m => (
-                    <li key={m.id} className="flex gap-1">
+                    <li key={m.id} className="flex items-center gap-1">
                       <Link to={`/admin/usuario/${m.profileId}`}
-                        className="flex-1 min-w-0 min-h-[52px] flex items-center gap-2 rounded-lg bg-ofc-muted/60 px-3 py-1.5 text-sm hover:bg-ofc-muted transition">
-                        <span className="flex-1 min-w-0">
-                          <span className="block truncate font-semibold text-ofc-text">{m.name || 'Sem nome'}</span>
-                          <span className="block text-xs text-ofc-text-3">Cadastro em {dateTimeBR(m.createdAt)}</span>
+                        className={`group flex-1 min-w-0 min-h-[44px] flex rounded-ofc -mx-2 px-2 py-1 hover:bg-ofc-muted transition ${
+                          m.googleUrl ? 'flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3' : 'items-center gap-3'
+                        }`}>
+                        <span className="flex-1 min-w-0 max-w-full">
+                          <span className="block truncate text-ofc-body font-semibold text-ofc-text group-hover:underline">{m.name || 'Sem nome'}</span>
+                          <span className="block text-ofc-caption text-ofc-text-3 tabular-nums">Cadastro em {dateTimeBR(m.createdAt)}</span>
                           <Serving rows={[m]} served={served} />
                         </span>
-                        <span className={`shrink-0 text-xs font-bold rounded-full px-2.5 py-0.5 ${STATUS[m.status]?.cls ?? 'bg-ofc-muted text-ofc-text-2'}`}>
+                        <span className={`${CHIP} shrink-0 ${STATUS[m.status]?.cls ?? 'bg-ofc-muted text-ofc-text-2'}`}>
                           {STATUS[m.status]?.label ?? m.status}
                         </span>
                       </Link>
@@ -137,12 +169,12 @@ function Area({ area, prefix, open, toggle, served }: {
                     </li>
                   ))}
                 </ul>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
   );
 }
 
@@ -170,7 +202,7 @@ function Serving({ rows, served }: { rows: RegionRow[]; served?: Served | null }
 }
 
 /** Baixa nome, telefone e endereço de quem está na lista (já com os filtros da tela) */
-function DownloadList({ rows, kind, label, text }: { rows: RegionRow[]; kind: RegionKind; label: string; text: string }) {
+export function DownloadList({ rows, kind, label, text }: { rows: RegionRow[]; kind: RegionKind; label: string; text: string }) {
   const [busy, setBusy] = useState(false);
   async function download() {
     setBusy(true);
@@ -183,12 +215,10 @@ function DownloadList({ rows, kind, label, text }: { rows: RegionRow[]; kind: Re
     }
   }
   return (
-    <button type="button" disabled={busy} aria-label={`${text}: ${label}, com nome e telefone`}
+    <button type="button" disabled={busy} title="Planilha com nome, telefone e endereço" aria-label={`${text}: ${label}, com nome e telefone`}
       onClick={download}
-      className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-ofc-line bg-ofc-surface text-xs font-bold text-ofc-text-2 hover:border-ofc-navy transition disabled:opacity-60">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="h-4 w-4">
-        <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 16h12" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      className={`${buttonClass('secondary')} shrink-0`}>
+      <Download aria-hidden className="h-4 w-4" />
       {text}
     </button>
   );

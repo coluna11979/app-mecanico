@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { RegionBreakdown, type RegionKind, type RegionRow } from '@/components/admin/RegionBreakdown';
+import { DownloadList, RegionBreakdown, type RegionKind, type RegionRow } from '@/components/admin/RegionBreakdown';
 import { RegionMatch } from '@/components/admin/RegionMatch';
 import { googleMapsLink } from '@/lib/googleLink';
 import { DateFilter } from '@/components/admin/DateFilter';
-import { Tabs } from '@/components/admin/ui';
-import { PageHeader, ListSkeleton, EmptyState } from '@/components/oficina-ui';
+import { FIELD, Tabs } from '@/components/admin/ui';
+import { Button, PageHeader, ListSkeleton, EmptyState } from '@/components/oficina-ui';
 import { ANY_DATE, dateRangeOf, inDateRange, type DateFilterValue } from '@/lib/dateRange';
 import { MATCH_KM, servedBy } from '@/lib/regionMatch';
+import { normPlace } from '@/lib/regions';
 import { useLocatedRows } from '@/lib/useLocatedRows';
 import { fetchAll } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase';
@@ -62,6 +64,7 @@ export default function AdminRegioes() {
   const view: View = VIEWS.find(v => v.param === params.get('tipo'))?.key ?? 'mechanic';
   const kind: RegionKind = view === 'workshop' ? 'workshop' : 'mechanic';
   const [status, setStatus] = useState('all');
+  const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState<DateFilterValue>(ANY_DATE);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -77,10 +80,16 @@ export default function AdminRegioes() {
   const { located, failed: cepsFailed } = useLocatedRows(data.workshop, data.mechanic, !loading && view !== 'mechanic');
   const served = useMemo(() => located && servedBy(located.workshops, located.mechanics), [located]);
 
-  // A data vale para as contagens também; o cruzamento usa sempre todos os cadastros
+  // Data e busca valem para as contagens também; o cruzamento usa sempre todos os cadastros
   const range = dateRangeOf(dateFilter);
-  const dated = (k: RegionKind) => data[k].filter(r => inDateRange(r.createdAt, range));
+  const q = normPlace(search);
+  const searching = q.length >= 2;
+  const dated = (k: RegionKind) => data[k].filter(r => inDateRange(r.createdAt, range)
+    && (!searching || [r.name, r.ownerName, r.neighborhood, r.city].some(v => normPlace(v).includes(q))));
   const rows = dated(kind);
+  const otherKind: RegionKind = kind === 'mechanic' ? 'workshop' : 'mechanic';
+  const inOther = searching ? dated(otherKind).length : 0;
+  const goTo = (v: View) => { const p = VIEWS.find(x => x.key === v)!.param; setParams(p ? { tipo: p } : {}, { replace: true }); };
   const shown = status === 'all' ? rows : rows.filter(r => r.status === status);
 
   return (
@@ -90,15 +99,23 @@ export default function AdminRegioes() {
           title="Cadastros por região"
           subtitle={view === 'match'
             ? 'Quais mecânicos podem atender cada oficina, por distância e tipo de veículo.'
-            : 'Toque na região para ver os bairros, e no bairro para ver os nomes. A zona vem do CEP.'}
+            : 'Escolha a região para ver os bairros e os nomes. A zona vem do CEP.'}
+          actions={view !== 'match' && !loading && !failed && shown.length > 0
+            ? <DownloadList rows={shown} kind={kind} label="todas as regiões" text={`Baixar todas (${shown.length})`} />
+            : undefined}
         />
 
         <Tabs value={view}
-          onChange={v => { const p = VIEWS.find(x => x.key === v)!.param; setParams(p ? { tipo: p } : {}, { replace: true }); }}
+          onChange={goTo}
           tabs={VIEWS.map(k => ({ key: k.key, label: k.label, count: k.key === 'match' || loading ? undefined : (view === 'match' ? data[k.key] : dated(k.key)).length }))} />
 
         {view !== 'match' && (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+            <label className="relative block sm:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ofc-text-3" aria-hidden />
+              <input type="search" aria-label="Buscar por nome, bairro ou cidade" className={`${FIELD} w-full pl-9 pr-3`}
+                placeholder="Buscar por nome, bairro ou cidade" value={search} onChange={e => setSearch(e.target.value)} />
+            </label>
             <select aria-label="Situação" value={status} onChange={e => setStatus(e.target.value)}
               className="h-11 sm:h-9 rounded-ofc border border-ofc-line-strong bg-ofc-surface pl-3 pr-8 text-base sm:text-ofc-body text-ofc-text">
               {FILTERS.map(f => <option key={f.key} value={f.key}>{f.label} ({f.key === 'all' ? rows.length : rows.filter(r => r.status === f.key).length})</option>)}
@@ -123,7 +140,17 @@ export default function AdminRegioes() {
               {cepsFailed > 0 && <span className="text-ofc-danger"> {cepsFailed} CEPs não foram localizados agora. Atualize a página para tentar de novo.</span>}
             </p>
           )}
-          <RegionBreakdown key={kind} rows={shown} kind={kind} served={kind === 'workshop' ? served : undefined} />
+          {inOther > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-ofc-body text-ofc-text-2">
+              <span>
+                {otherKind === 'workshop'
+                  ? `${inOther} ${inOther === 1 ? 'oficina encontrada' : 'oficinas encontradas'} com essa busca`
+                  : `${inOther} ${inOther === 1 ? 'mecânico encontrado' : 'mecânicos encontrados'} com essa busca`}
+              </span>
+              <Button size="sm" onClick={() => { setStatus('all'); goTo(otherKind); }}>{otherKind === 'workshop' ? 'Ver oficinas' : 'Ver mecânicos'}</Button>
+            </div>
+          )}
+          <RegionBreakdown key={kind} rows={shown} kind={kind} expandAll={searching} served={kind === 'workshop' ? served : undefined} />
         </>
       )}
     </AdminLayout>
