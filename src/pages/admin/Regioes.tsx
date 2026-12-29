@@ -4,6 +4,8 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { RegionBreakdown, type RegionKind, type RegionRow } from '@/components/admin/RegionBreakdown';
 import { RegionMatch } from '@/components/admin/RegionMatch';
 import { googleMapsLink } from '@/lib/googleLink';
+import { DateFilter } from '@/components/admin/DateFilter';
+import { ANY_DATE, dateRangeOf, inDateRange, type DateFilterValue } from '@/lib/dateRange';
 import { fetchAll } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase';
 
@@ -56,6 +58,7 @@ export default function AdminRegioes() {
   const view: View = VIEWS.find(v => v.param === params.get('tipo'))?.key ?? 'mechanic';
   const kind: RegionKind = view === 'workshop' ? 'workshop' : 'mechanic';
   const [status, setStatus] = useState('all');
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>(ANY_DATE);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
@@ -67,7 +70,10 @@ export default function AdminRegioes() {
     });
   }, []);
 
-  const rows = data[kind];
+  // A data vale para as contagens também; o cruzamento usa sempre todos os cadastros
+  const range = dateRangeOf(dateFilter);
+  const dated = (k: RegionKind) => data[k].filter(r => inDateRange(r.createdAt, range));
+  const rows = dated(kind);
   const shown = status === 'all' ? rows : rows.filter(r => r.status === status);
 
   return (
@@ -89,7 +95,7 @@ export default function AdminRegioes() {
                 : 'bg-white text-steel-600 border-steel-200 hover:border-steel-400'
             }`}>
             <span>{k.label}</span>
-            {k.key !== 'match' && <span className="tabular-nums">{loading ? '…' : data[k.key].length}</span>}
+            {k.key !== 'match' && <span className="tabular-nums">{loading ? '…' : (view === 'match' ? data[k.key] : dated(k.key)).length}</span>}
           </button>
         ))}
       </div>
@@ -105,6 +111,8 @@ export default function AdminRegioes() {
           </button>
         ))}
       </div>}
+
+      {view !== 'match' && <DateFilter value={dateFilter} onChange={setDateFilter} className="mb-4" />}
 
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map(i => <div key={i} className="card h-20 animate-pulse bg-steel-100" />)}</div>
