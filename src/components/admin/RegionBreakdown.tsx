@@ -7,6 +7,7 @@ import { dateTimeBR } from '@/lib/relativeTime';
 import { countServing, type Located } from '@/lib/regionMatch';
 import { downloadXlsx, regionSheet, regionSheetName } from '@/lib/regionSheet';
 import { groupByRegion, type Address } from '@/lib/regions';
+import { STRUCTURE_RATINGS, structureLabel, type StructureRating, type StructureRatings } from '@/lib/structureRating';
 
 /** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
 export type RegionRow = Address & {
@@ -24,6 +25,13 @@ export type RegionKind = 'mechanic' | 'workshop';
 export const STATUS: Record<string, { label: string; cls: string }> = PROFILE_STATUS;
 
 type Served = Map<string, Located[]>;
+/** Só oficina: nota da estrutura e como gravar */
+export type Structure = {
+  /** Filtro em uso, ex.: "Ruim" */
+  filterLabel?: string;
+  ratings: StructureRatings;
+  rate: (workshopId: string, rating: StructureRating | undefined, previous: StructureRating | undefined) => void;
+};
 
 type Region = ReturnType<typeof groupByRegion<RegionRow>>[number];
 
@@ -33,12 +41,13 @@ const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
  * Regiões em lista compacta. No computador a escolhida aparece ao lado (a maior já vem aberta);
  * no celular ela abre logo abaixo da linha tocada.
  */
-export function RegionBreakdown({ rows, kind, served, expandAll }: {
+export function RegionBreakdown({ rows, kind, served, structure, expandAll }: {
   rows: RegionRow[]; kind: RegionKind;
   /** Na busca: mostra os nomes de todas as regiões encontradas, sem precisar escolher uma */
   expandAll?: boolean;
   /** Só oficina: quem pode atender cada uma. null = ainda calculando */
   served?: Served | null;
+  structure?: Structure;
 }) {
   const fem = kind === 'workshop';
   const [picked, setPicked] = useState<string | null>(null);
@@ -54,7 +63,7 @@ export function RegionBreakdown({ rows, kind, served, expandAll }: {
     return (
       <div className="space-y-3">
         {regions.map(r => (
-          <div key={r.key} className="card p-0 overflow-hidden"><RegionDetail region={r} kind={kind} served={served} /></div>
+          <div key={r.key} className="card p-0 overflow-hidden"><RegionDetail region={r} kind={kind} served={served} structure={structure} /></div>
         ))}
       </div>
     );
@@ -95,7 +104,7 @@ export function RegionBreakdown({ rows, kind, served, expandAll }: {
                 </button>
                 {isOpen && (
                   <div className="lg:hidden border-t border-ofc-line">
-                    <RegionDetail region={r} kind={kind} served={served} hideTitle />
+                    <RegionDetail region={r} kind={kind} served={served} structure={structure} hideTitle />
                   </div>
                 )}
               </li>
@@ -105,15 +114,15 @@ export function RegionBreakdown({ rows, kind, served, expandAll }: {
       </div>
 
       <div ref={detailRef} className="card p-0 hidden lg:block overflow-hidden scroll-mt-4">
-        <RegionDetail region={current} kind={kind} served={served} />
+        <RegionDetail region={current} kind={kind} served={served} structure={structure} />
       </div>
     </div>
   );
 }
 
 /** Uma região inteira: área/cidade → bairro → cadastros, sem precisar abrir mais nada */
-function RegionDetail({ region, kind, served, hideTitle }: {
-  region: Region; kind: RegionKind; served?: Served | null; hideTitle?: boolean;
+function RegionDetail({ region, kind, served, structure, hideTitle }: {
+  region: Region; kind: RegionKind; served?: Served | null; structure?: Structure; hideTitle?: boolean;
 }) {
   const fem = kind === 'workshop';
   const approved = region.rows.filter(x => x.status === 'approved').length;
@@ -131,7 +140,8 @@ function RegionDetail({ region, kind, served, hideTitle }: {
           </p>
           <Serving rows={region.rows} served={served} />
         </div>
-        <DownloadList rows={region.rows} kind={kind} label={region.label} text="Baixar lista" />
+        <DownloadList rows={region.rows} kind={kind} label={region.label} text="Baixar lista"
+          ratings={structure?.ratings} suffix={structure?.filterLabel} />
       </div>
 
       {region.areas.map(a => (
@@ -151,10 +161,10 @@ function RegionDetail({ region, kind, served, hideTitle }: {
                 </p>
                 <ul>
                   {n.rows.map(m => (
-                    <li key={m.id} className="flex items-center gap-1">
+                    <li key={m.id} className={structure ? 'flex flex-wrap sm:flex-nowrap items-center gap-2' : 'flex items-center gap-1'}>
                       <Link to={`/admin/usuario/${m.profileId}`}
                         className={`group flex-1 min-w-0 min-h-[44px] flex rounded-ofc -mx-2 px-2 py-1 hover:bg-ofc-muted transition ${
-                          m.googleUrl ? 'flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3' : 'items-center gap-3'
+                          structure ? 'basis-full sm:basis-0 items-center gap-3' : m.googleUrl ? 'flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3' : 'items-center gap-3'
                         }`}>
                         <span className="flex-1 min-w-0 max-w-full">
                           <span className="block truncate text-ofc-body font-semibold text-ofc-text group-hover:underline">{m.name || 'Sem nome'}</span>
@@ -165,6 +175,10 @@ function RegionDetail({ region, kind, served, hideTitle }: {
                           {STATUS[m.status]?.label ?? m.status}
                         </span>
                       </Link>
+                      {structure && (
+                        <StructureSelect name={m.name} value={structure.ratings[m.id]}
+                          onChange={v => structure.rate(m.id, v, structure.ratings[m.id])} />
+                      )}
                       {m.googleUrl && <GoogleLink url={m.googleUrl} name={m.name} />}
                     </li>
                   ))}
@@ -175,6 +189,21 @@ function RegionDetail({ region, kind, served, hideTitle }: {
         </section>
       ))}
     </>
+  );
+}
+
+/** Qualificação da estrutura pelas fotos. Grava ao escolher. */
+function StructureSelect({ name, value, onChange }: {
+  name: string; value: StructureRating | undefined; onChange: (v: StructureRating | undefined) => void;
+}) {
+  const cls = STRUCTURE_RATINGS.find(r => r.key === value)?.cls ?? 'bg-ofc-surface text-ofc-text-2 border-ofc-line-strong';
+  return (
+    <select aria-label={`Estrutura de ${name}`} title="Estrutura da oficina pelas fotos (só o admin vê)"
+      value={value ?? ''} onChange={e => onChange((e.target.value || undefined) as StructureRating | undefined)}
+      className={`shrink-0 w-32 h-11 rounded-ofc border pl-3 pr-2 text-base sm:text-ofc-caption font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ofc-primary ${cls}`}>
+      <option value="" className="bg-ofc-surface text-ofc-text">Estrutura</option>
+      {STRUCTURE_RATINGS.map(r => <option key={r.key} value={r.key} className="bg-ofc-surface text-ofc-text">{r.label}</option>)}
+    </select>
   );
 }
 
@@ -202,12 +231,19 @@ function Serving({ rows, served }: { rows: RegionRow[]; served?: Served | null }
 }
 
 /** Baixa nome, telefone e endereço de quem está na lista (já com os filtros da tela) */
-export function DownloadList({ rows, kind, label, text }: { rows: RegionRow[]; kind: RegionKind; label: string; text: string }) {
+export function DownloadList({ rows, kind, label, text, ratings, suffix }: {
+  rows: RegionRow[]; kind: RegionKind; label: string; text: string;
+  /** Só oficina: leva a qualificação para a planilha */
+  ratings?: StructureRatings;
+  /** Filtro de estrutura em uso, para o nome do arquivo */
+  suffix?: string;
+}) {
   const [busy, setBusy] = useState(false);
   async function download() {
     setBusy(true);
     try {
-      downloadXlsx(regionSheetName(kind, label), await regionSheet(rows, kind, s => STATUS[s]?.label ?? s));
+      downloadXlsx(regionSheetName(kind, [label, suffix].filter(Boolean).join(' ')),
+        await regionSheet(rows, kind, s => STATUS[s]?.label ?? s, ratings && (id => structureLabel(ratings[id]))));
     } catch {
       alert('Não deu para gerar a planilha. Atualize a página e tente de novo.');
     } finally {

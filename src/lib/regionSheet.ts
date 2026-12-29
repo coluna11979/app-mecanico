@@ -7,11 +7,13 @@ import { buildXlsx, type Cell, type Column } from './xlsx';
 
 const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 
-export function regionSheet(rows: RegionRow[], kind: RegionKind, statusLabel: (s: string) => string): Promise<Uint8Array> {
+export function regionSheet(rows: RegionRow[], kind: RegionKind, statusLabel: (s: string) => string,
+  /** Só oficina: qualificação da estrutura, pelo id da loja */
+  structureOf?: (id: string) => string): Promise<Uint8Array> {
   const shop = kind === 'workshop';
   const columns: Column[] = [
     ...(shop ? ['Oficina', 'Responsável'] : ['Nome']),
-    'Telefone', 'WhatsApp', 'Situação', 'Região', 'Área', 'Bairro', 'Cidade', 'UF', 'CEP', 'Veículos', 'Cadastro em',
+    'Telefone', 'WhatsApp', 'Situação', ...(structureOf ? ['Estrutura'] : []), 'Região', 'Área', 'Bairro', 'Cidade', 'UF', 'CEP', 'Veículos', 'Cadastro em',
   ].map(title => ({ title }));
 
   const lines = rows
@@ -27,6 +29,7 @@ export function regionSheet(rows: RegionRow[], kind: RegionKind, statusLabel: (s
       return [
         ...(shop ? [clean(r.name), clean(r.ownerName)] : [clean(r.name)]),
         fmtPhone(r.phone), wa ? { text: 'Abrir conversa', url: `https://wa.me/${wa}` } : '', statusLabel(r.status),
+        ...(structureOf ? [structureOf(r.id)] : []),
         REGION_LABEL[place.region], place.area, clean(r.neighborhood), clean(r.city), clean(r.state),
         cep.length === 8 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep,
         r.vehicleTypes.map(t => vehicleTypeInfo(t)?.short ?? t).join(', '), new Date(r.createdAt),
