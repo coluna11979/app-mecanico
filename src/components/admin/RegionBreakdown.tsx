@@ -1,0 +1,123 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { groupByRegion, type Address, type AreaGroup } from '@/lib/regions';
+
+export type RegionRow = Address & { id: string; name: string; status: string };
+
+const STATUS: Record<string, { label: string; cls: string }> = {
+  approved:        { label: 'Aprovado',          cls: 'bg-signal-500/10 text-signal-700' },
+  pending:         { label: 'Novo',              cls: 'bg-brand-50 text-brand-700' },
+  under_review:    { label: 'Em análise',        cls: 'bg-pending-500/10 text-pending-700' },
+  awaiting_region: { label: 'Aguardando região', cls: 'bg-steel-100 text-steel-700' },
+  rejected:        { label: 'Rejeitado',         cls: 'bg-alert-500/10 text-alert-700' },
+};
+
+/** Região → área/cidade → bairro → mecânicos. Tudo abre no toque. */
+export function RegionBreakdown({ rows }: { rows: RegionRow[] }) {
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const regions = groupByRegion(rows);
+  const max = Math.max(1, ...regions.map(r => r.rows.length));
+
+  function toggle(key: string) {
+    setOpen(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  }
+
+  if (regions.length === 0) {
+    return <div className="card p-8 text-center text-steel-500">Nenhum mecânico com esse status.</div>;
+  }
+
+  return (
+    <div className="space-y-3">
+      {regions.map(r => {
+        const isOpen = open.has(r.key);
+        const approved = r.rows.filter(x => x.status === 'approved').length;
+        return (
+          <section key={r.key} className="card p-0 overflow-hidden">
+            <button type="button" onClick={() => toggle(r.key)} aria-expanded={isOpen}
+              className="w-full text-left px-4 py-3 hover:bg-steel-50 transition">
+              <div className="flex items-center gap-3">
+                <span className="flex-1 min-w-0 font-bold text-steel-900">{r.label}</span>
+                <span className="text-right shrink-0">
+                  <span className="text-xl font-bold tabular-nums">{r.rows.length}</span>
+                  <span className="text-xs text-steel-500 ml-1.5">{Math.round((r.rows.length / rows.length) * 100)}%</span>
+                </span>
+                <Chevron open={isOpen} />
+              </div>
+              <div className="mt-2 h-2 rounded-full bg-steel-100 overflow-hidden" aria-hidden>
+                <div className="h-full rounded-full bg-brand-500" style={{ width: `${(r.rows.length / max) * 100}%` }} />
+              </div>
+              <p className="mt-1.5 text-xs text-steel-500">
+                {approved === 0 ? 'Nenhum aprovado' : `${approved} aprovado${approved > 1 ? 's' : ''}`}
+              </p>
+            </button>
+            {isOpen && (
+              <div className="border-t border-steel-100 px-4 py-3 space-y-4">
+                {r.areas.map(a => (
+                  <Area key={a.key} area={a} prefix={`${r.key}|${a.key}`} open={open} toggle={toggle} />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function Area({ area, prefix, open, toggle }: {
+  area: AreaGroup<RegionRow>; prefix: string; open: Set<string>; toggle: (k: string) => void;
+}) {
+  return (
+    <div>
+      {area.label && (
+        <h3 className="flex justify-between gap-3 text-sm font-bold text-steel-700 mb-1">
+          <span>{area.label}</span><span className="tabular-nums">{area.rows.length}</span>
+        </h3>
+      )}
+      <ul className="divide-y divide-steel-100">
+        {area.neighborhoods.map(n => {
+          const key = `${prefix}|${n.key}`;
+          const isOpen = open.has(key);
+          return (
+            <li key={key}>
+              <button type="button" onClick={() => toggle(key)} aria-expanded={isOpen}
+                className="w-full min-h-[44px] flex items-center gap-3 text-left text-sm">
+                <span className="flex-1 min-w-0 text-steel-700">{n.label}</span>
+                <span className="font-bold tabular-nums">{n.rows.length}</span>
+                <Chevron open={isOpen} />
+              </button>
+              {isOpen && (
+                <ul className="pb-2 space-y-1">
+                  {n.rows.map(m => (
+                    <li key={m.id}>
+                      <Link to={`/admin/usuario/${m.id}`}
+                        className="min-h-[44px] flex items-center gap-2 rounded-lg bg-steel-50 px-3 text-sm hover:bg-steel-100 transition">
+                        <span className="flex-1 min-w-0 truncate font-semibold text-steel-900">{m.name || 'Sem nome'}</span>
+                        <span className={`shrink-0 text-xs font-bold rounded-full px-2.5 py-0.5 ${STATUS[m.status]?.cls ?? 'bg-steel-100 text-steel-700'}`}>
+                          {STATUS[m.status]?.label ?? m.status}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden
+      className={`h-4 w-4 shrink-0 text-steel-400 transition-transform ${open ? 'rotate-180' : ''}`}>
+      <path d="M5 7.5l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

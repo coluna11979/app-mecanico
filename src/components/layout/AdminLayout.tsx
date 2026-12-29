@@ -40,6 +40,7 @@ const NAV_GROUPS: NavGroup[] = [
   ]},
   { label: 'Cadastros', items: [
     { to: '/admin/mecanicos', label: 'Mecânicos', icon: IconWrench },
+    { to: '/admin/regioes',   label: 'Por região', icon: IconRadar },
     { to: '/admin/oficinas',  label: 'Oficinas',  icon: IconBuilding },
   ]},
   { label: 'Financeiro', items: [
