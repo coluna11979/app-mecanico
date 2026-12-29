@@ -78,6 +78,7 @@ export function RegionMatch({ workshops, mechanics }: { workshops: RegionRow[]; 
       <div className="space-y-2">
         {list.map(({ w, matches }) => {
           const isOpen = open === w.id;
+          const approved = matches.filter(x => x.mechanic.status === 'approved').length;
           return (
             <section key={w.id} className="card p-0 overflow-hidden">
               <button type="button" onClick={() => setOpen(isOpen ? null : w.id)} aria-expanded={isOpen}
@@ -88,8 +89,17 @@ export function RegionMatch({ workshops, mechanics }: { workshops: RegionRow[]; 
                     {[w.neighborhood, STATUS[w.status]?.label, ...vehicleLabels(w.vehicleTypes)].filter(Boolean).join(' · ')}
                     {w.approx && ' · local aproximado'}
                   </span>
+                  <span className={`block mt-1 text-sm font-bold ${matches.length === 0 ? 'text-alert-700' : 'text-steel-900'}`}>
+                    {matches.length === 0
+                      ? `Nenhum mecânico até ${radius} km`
+                      : `${matches.length} ${matches.length === 1 ? 'mecânico pode' : 'mecânicos podem'} atender`}
+                    {matches.length > 0 && !onlyApproved && (
+                      <span className="font-normal text-steel-500">
+                        {' · '}{approved === 0 ? 'nenhum aprovado' : `${approved} aprovado${approved > 1 ? 's' : ''}`}
+                      </span>
+                    )}
+                  </span>
                 </span>
-                <span className={`text-xl font-bold tabular-nums ${matches.length === 0 ? 'text-alert-600' : ''}`}>{matches.length}</span>
                 <Chevron open={isOpen} />
               </button>
               {isOpen && (
