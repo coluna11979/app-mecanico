@@ -1,41 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Chevron, GoogleLink, STATUS, type RegionRow } from '@/components/admin/RegionBreakdown';
-import { cleanCep, geocodeCeps, pointOfCep, type Point } from '@/lib/cepGeo';
+import { Chevron, GoogleLink, STATUS } from '@/components/admin/RegionBreakdown';
 import { formatDistance } from '@/lib/geo';
 import { dateTimeBR } from '@/lib/relativeTime';
-import { matchWorkshop } from '@/lib/regionMatch';
+import { MATCH_KM, matchWorkshop } from '@/lib/regionMatch';
+import type { LocatedRows } from '@/lib/useLocatedRows';
 import { vehicleTypeInfo } from '@/lib/vehicleTypes';
 
 const RADII = [5, 10, 15, 20];
 
 /** Para cada oficina, os mecânicos perto dela que atendem o mesmo tipo de veículo */
-export function RegionMatch({ workshops, mechanics }: { workshops: RegionRow[]; mechanics: RegionRow[] }) {
-  const [points, setPoints] = useState<Record<string, Point | null> | null>(null);
-  const [failed, setFailed] = useState(0);
-  const [radius, setRadius] = useState(10);
+export function RegionMatch({ located, failed }: { located: LocatedRows | null; failed: number }) {
+  const [radius, setRadius] = useState(MATCH_KM);
   const [onlyApproved, setOnlyApproved] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    geocodeCeps([...workshops, ...mechanics].map(r => cleanCep(r.cep))).then(r => {
-      if (alive) { setPoints(r.points); setFailed(r.failed); }
-    });
-    return () => { alive = false; };
-  }, [workshops, mechanics]);
-
-  const located = useMemo(() => {
-    if (!points) return null;
-    const locate = (r: RegionRow) => ({
-      ...r,
-      ...(r.lat != null && r.lng != null
-        ? { point: { lat: r.lat, lng: r.lng }, approx: false }
-        : pointOfCep(cleanCep(r.cep), points)),
-    });
-    const valid = (r: RegionRow) => r.status !== 'rejected';
-    return { workshops: workshops.filter(valid).map(locate), mechanics: mechanics.filter(valid).map(locate) };
-  }, [points, workshops, mechanics]);
 
   if (!located) {
     return <div className="card p-8 text-center text-steel-500">Localizando os CEPs… na primeira vez leva alguns segundos.</div>;

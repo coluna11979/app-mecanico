@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dateTimeBR } from '@/lib/relativeTime';
+import { countServing, type Located } from '@/lib/regionMatch';
 import { groupByRegion, type Address, type AreaGroup } from '@/lib/regions';
 
 /** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
@@ -20,8 +21,14 @@ export const STATUS: Record<string, { label: string; cls: string }> = {
   rejected:        { label: 'Rejeitado',         cls: 'bg-alert-500/10 text-alert-700' },
 };
 
+type Served = Map<string, Located[]>;
+
 /** Região → área/cidade → bairro → cadastros. Tudo abre no toque. */
-export function RegionBreakdown({ rows, kind }: { rows: RegionRow[]; kind: RegionKind }) {
+export function RegionBreakdown({ rows, kind, served }: {
+  rows: RegionRow[]; kind: RegionKind;
+  /** Só oficina: quem pode atender cada uma. null = ainda calculando */
+  served?: Served | null;
+}) {
   const fem = kind === 'workshop';
   const [open, setOpen] = useState<Set<string>>(new Set());
   const regions = groupByRegion(rows);
@@ -64,11 +71,12 @@ export function RegionBreakdown({ rows, kind }: { rows: RegionRow[]; kind: Regio
                   ? (fem ? 'Nenhuma aprovada' : 'Nenhum aprovado')
                   : `${approved} aprovad${fem ? 'a' : 'o'}${approved > 1 ? 's' : ''}`}
               </p>
+              <Serving rows={r.rows} served={served} />
             </button>
             {isOpen && (
               <div className="border-t border-steel-100 px-4 py-3 space-y-4">
                 {r.areas.map(a => (
-                  <Area key={a.key} area={a} prefix={`${r.key}|${a.key}`} open={open} toggle={toggle} />
+                  <Area key={a.key} area={a} prefix={`${r.key}|${a.key}`} open={open} toggle={toggle} served={served} />
                 ))}
               </div>
             )}
@@ -79,14 +87,15 @@ export function RegionBreakdown({ rows, kind }: { rows: RegionRow[]; kind: Regio
   );
 }
 
-function Area({ area, prefix, open, toggle }: {
-  area: AreaGroup<RegionRow>; prefix: string; open: Set<string>; toggle: (k: string) => void;
+function Area({ area, prefix, open, toggle, served }: {
+  area: AreaGroup<RegionRow>; prefix: string; open: Set<string>; toggle: (k: string) => void; served?: Served | null;
 }) {
   return (
     <div>
       {area.label && (
         <h3 className="flex justify-between gap-3 text-sm font-bold text-steel-700 mb-1">
-          <span>{area.label}</span><span className="tabular-nums">{area.rows.length}</span>
+          <span className="min-w-0">{area.label}<Serving rows={area.rows} served={served} /></span>
+          <span className="tabular-nums">{area.rows.length}</span>
         </h3>
       )}
       <ul className="divide-y divide-steel-100">
@@ -97,7 +106,7 @@ function Area({ area, prefix, open, toggle }: {
             <li key={key}>
               <button type="button" onClick={() => toggle(key)} aria-expanded={isOpen}
                 className="w-full min-h-[44px] flex items-center gap-3 text-left text-sm">
-                <span className="flex-1 min-w-0 text-steel-700">{n.label}</span>
+                <span className="flex-1 min-w-0 py-1 text-steel-700">{n.label}<Serving rows={n.rows} served={served} /></span>
                 <span className="font-bold tabular-nums">{n.rows.length}</span>
                 <Chevron open={isOpen} />
               </button>
@@ -110,6 +119,7 @@ function Area({ area, prefix, open, toggle }: {
                         <span className="flex-1 min-w-0">
                           <span className="block truncate font-semibold text-steel-900">{m.name || 'Sem nome'}</span>
                           <span className="block text-xs text-steel-500">Cadastro em {dateTimeBR(m.createdAt)}</span>
+                          <Serving rows={[m]} served={served} />
                         </span>
                         <span className={`shrink-0 text-xs font-bold rounded-full px-2.5 py-0.5 ${STATUS[m.status]?.cls ?? 'bg-steel-100 text-steel-700'}`}>
                           {STATUS[m.status]?.label ?? m.status}
@@ -125,6 +135,29 @@ function Area({ area, prefix, open, toggle }: {
         })}
       </ul>
     </div>
+  );
+}
+
+/** "12 mecânicos podem atender · 2 aprovados", sem repetir mecânico que atende mais de uma oficina */
+function Serving({ rows, served }: { rows: RegionRow[]; served?: Served | null }) {
+  if (served === undefined) return null;
+  const active = rows.filter(r => r.status !== 'rejected');
+  if (active.length === 0) return null;
+  const n = served && countServing(active.map(r => r.id), served);
+  const [cls, text] =
+    !served       ? ['text-steel-500', 'Contando mecânicos…'] :
+    !n            ? ['text-steel-500', 'Sem CEP para contar mecânicos'] :
+    n.total === 0 ? ['text-alert-700 font-bold', 'Nenhum mecânico para atender'] :
+                    ['text-steel-700 font-bold', `🔧 ${n.total} ${n.total === 1 ? 'mecânico pode' : 'mecânicos podem'} atender`];
+  return (
+    <span className={`block mt-0.5 text-xs ${cls}`}>
+      {text}
+      {!!n?.total && (
+        <span className="font-normal text-steel-500 whitespace-nowrap">
+          {' · '}{n.approved === 0 ? 'nenhum aprovado' : `${n.approved} aprovado${n.approved > 1 ? 's' : ''}`}
+        </span>
+      )}
+    </span>
   );
 }
 

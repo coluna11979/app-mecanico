@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { RegionBreakdown, type RegionKind, type RegionRow } from '@/components/admin/RegionBreakdown';
@@ -6,6 +6,8 @@ import { RegionMatch } from '@/components/admin/RegionMatch';
 import { googleMapsLink } from '@/lib/googleLink';
 import { DateFilter } from '@/components/admin/DateFilter';
 import { ANY_DATE, dateRangeOf, inDateRange, type DateFilterValue } from '@/lib/dateRange';
+import { MATCH_KM, servedBy } from '@/lib/regionMatch';
+import { useLocatedRows } from '@/lib/useLocatedRows';
 import { fetchAll } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase';
 
@@ -70,6 +72,9 @@ export default function AdminRegioes() {
     });
   }, []);
 
+  const { located, failed: cepsFailed } = useLocatedRows(data.workshop, data.mechanic, !loading && view !== 'mechanic');
+  const served = useMemo(() => located && servedBy(located.workshops, located.mechanics), [located]);
+
   // A data vale para as contagens também; o cruzamento usa sempre todos os cadastros
   const range = dateRangeOf(dateFilter);
   const dated = (k: RegionKind) => data[k].filter(r => inDateRange(r.createdAt, range));
@@ -119,9 +124,18 @@ export default function AdminRegioes() {
       ) : failed ? (
         <div className="card p-8 text-center text-steel-600">Não foi possível carregar os cadastros. Atualize a página.</div>
       ) : view === 'match' ? (
-        <RegionMatch workshops={data.workshop} mechanics={data.mechanic} />
+        <RegionMatch located={located} failed={cepsFailed} />
       ) : (
-        <RegionBreakdown key={kind} rows={shown} kind={kind} />
+        <>
+          {kind === 'workshop' && (
+            <p className="text-xs text-steel-500 mb-3">
+              Pode atender = mecânico a até {MATCH_KM} km (linha reta) de pelo menos uma oficina dali, com o mesmo tipo de veículo.
+              Cada mecânico conta uma vez; rejeitados ficam de fora.
+              {cepsFailed > 0 && <span className="text-alert-700"> {cepsFailed} CEPs não foram localizados agora. Atualize a página para tentar de novo.</span>}
+            </p>
+          )}
+          <RegionBreakdown key={kind} rows={shown} kind={kind} served={kind === 'workshop' ? served : undefined} />
+        </>
       )}
     </AdminLayout>
   );
