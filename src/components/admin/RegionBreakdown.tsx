@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dateTimeBR } from '@/lib/relativeTime';
 import { countServing, type Located } from '@/lib/regionMatch';
-import { downloadCsv, regionCsv, regionCsvName } from '@/lib/regionCsv';
+import { downloadXlsx, regionSheet, regionSheetName } from '@/lib/regionSheet';
 import { groupByRegion, type Address, type AreaGroup } from '@/lib/regions';
 
 /** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
@@ -171,10 +171,21 @@ function Serving({ rows, served }: { rows: RegionRow[]; served?: Served | null }
 
 /** Baixa nome, telefone e endereço de quem está na lista (já com os filtros da tela) */
 function DownloadList({ rows, kind, label, text }: { rows: RegionRow[]; kind: RegionKind; label: string; text: string }) {
+  const [busy, setBusy] = useState(false);
+  async function download() {
+    setBusy(true);
+    try {
+      downloadXlsx(regionSheetName(kind, label), await regionSheet(rows, kind, s => STATUS[s]?.label ?? s));
+    } catch {
+      alert('Não deu para gerar a planilha. Atualize a página e tente de novo.');
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <button type="button" aria-label={`${text}: ${label}, com nome e telefone`}
-      onClick={() => downloadCsv(regionCsvName(kind, label), regionCsv(rows, kind, s => STATUS[s]?.label ?? s))}
-      className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-steel-200 bg-white text-xs font-bold text-steel-700 hover:border-steel-400 transition">
+    <button type="button" disabled={busy} aria-label={`${text}: ${label}, com nome e telefone`}
+      onClick={download}
+      className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-steel-200 bg-white text-xs font-bold text-steel-700 hover:border-steel-400 transition disabled:opacity-60">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="h-4 w-4">
         <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 16h12" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
