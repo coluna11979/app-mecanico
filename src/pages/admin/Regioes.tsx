@@ -26,7 +26,6 @@ type DbRow = {
 };
 
 const FILTERS = [
-  { key: 'all',             label: 'Todos' },
   { key: 'approved',        label: 'Aprovados' },
   { key: 'pending',         label: 'Novos' },
   { key: 'under_review',    label: 'Em análise' },
@@ -65,7 +64,7 @@ export default function AdminRegioes() {
   const [params, setParams] = useSearchParams();
   const view: View = VIEWS.find(v => v.param === params.get('tipo'))?.key ?? 'mechanic';
   const kind: RegionKind = view === 'workshop' ? 'workshop' : 'mechanic';
-  const [status, setStatus] = useState('all');
+  const [status, setStatus] = useState<string[]>([]); // vazio = todas
   const [search, setSearch] = useState('');
   const [structureFilter, setStructureFilter] = useState<string[]>([]); // vazio = todas
   const { ratings, failed: ratingsFailed, rate } = useStructureRatings();
@@ -94,7 +93,7 @@ export default function AdminRegioes() {
   const otherKind: RegionKind = kind === 'mechanic' ? 'workshop' : 'mechanic';
   const inOther = searching ? dated(otherKind).length : 0;
   const goTo = (v: View) => { const p = VIEWS.find(x => x.key === v)!.param; setParams(p ? { tipo: p } : {}, { replace: true }); };
-  const byStatus = status === 'all' ? rows : rows.filter(r => r.status === status);
+  const byStatus = status.length === 0 ? rows : rows.filter(r => status.includes(r.status));
   const inStructure = (key: string) => byStatus.filter(r => (ratings?.[r.id] ?? 'none') === key);
   const structureOptions = [...STRUCTURE_RATINGS.map(r => ({ key: r.key as string, label: r.label })), { key: 'none', label: 'Sem qualificação' }]
     .map(o => ({ ...o, count: inStructure(o.key).length }));
@@ -102,6 +101,7 @@ export default function AdminRegioes() {
     : structureOptions.filter(o => structureFilter.includes(o.key)).map(o => o.label).join(', ');
   const shown = kind === 'workshop' && ratings && structureFilter.length > 0
     ? byStatus.filter(r => structureFilter.includes(ratings[r.id] ?? 'none')) : byStatus;
+  const applyLabel = `Mostrar ${shown.length} ${kind === 'workshop' ? 'oficina' : 'mecânico'}${shown.length === 1 ? '' : 's'}`;
 
   return (
     <AdminLayout>
@@ -128,13 +128,11 @@ export default function AdminRegioes() {
               <input type="search" aria-label="Buscar por nome, bairro ou cidade" className={`${FIELD} w-full pl-9 pr-3`}
                 placeholder="Buscar por nome, bairro ou cidade" value={search} onChange={e => setSearch(e.target.value)} />
             </label>
-            <select aria-label="Situação" value={status} onChange={e => setStatus(e.target.value)}
-              className="h-11 sm:h-9 rounded-ofc border border-ofc-line-strong bg-ofc-surface pl-3 pr-8 text-base sm:text-ofc-body text-ofc-text">
-              {FILTERS.map(f => <option key={f.key} value={f.key}>{f.label} ({f.key === 'all' ? rows.length : rows.filter(r => r.status === f.key).length})</option>)}
-            </select>
+            <MultiSelectFilter label="Situação" selected={status} onChange={setStatus} applyLabel={applyLabel}
+              options={FILTERS.map(f => ({ ...f, count: rows.filter(r => r.status === f.key).length }))} />
             {kind === 'workshop' && ratings && (
               <MultiSelectFilter label="Estrutura" options={structureOptions} selected={structureFilter} onChange={setStructureFilter}
-                applyLabel={`Mostrar ${shown.length} ${shown.length === 1 ? 'oficina' : 'oficinas'}`} />
+                applyLabel={applyLabel} />
             )}
             <DateFilter value={dateFilter} onChange={setDateFilter} />
           </div>
@@ -164,7 +162,7 @@ export default function AdminRegioes() {
                   ? `${inOther} ${inOther === 1 ? 'oficina encontrada' : 'oficinas encontradas'} com essa busca`
                   : `${inOther} ${inOther === 1 ? 'mecânico encontrado' : 'mecânicos encontrados'} com essa busca`}
               </span>
-              <Button size="sm" onClick={() => { setStatus('all'); setStructureFilter([]); goTo(otherKind); }}>{otherKind === 'workshop' ? 'Ver oficinas' : 'Ver mecânicos'}</Button>
+              <Button size="sm" onClick={() => { setStatus([]); setStructureFilter([]); goTo(otherKind); }}>{otherKind === 'workshop' ? 'Ver oficinas' : 'Ver mecânicos'}</Button>
             </div>
           )}
           <RegionBreakdown key={kind} rows={shown} kind={kind} expandAll={searching} served={kind === 'workshop' ? served : undefined}
