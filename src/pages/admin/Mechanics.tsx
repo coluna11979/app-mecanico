@@ -9,9 +9,10 @@ import { CHIP, FIELD, LastSeen, LocationCell, StatusTag, Tabs } from '@/componen
 import {
   buildSkillOptions, matchesSkills, orderSkills, skillKey, skillOptionCounts, type SkillMode,
 } from '@/lib/skillFilter';
+import { matchesReference, parseReferences, type ReferenceFilter, type WorkReference } from '@/lib/workReference';
 import type { Mechanic, Profile } from '@/types/database';
 
-type Row = Mechanic & { profile: Profile };
+type Row = Mechanic & { profile: Profile; refs: WorkReference[] };
 
 type StatusFilter = 'all' | 'approved' | 'pending' | 'under_review' | 'awaiting_region' | 'rejected';
 const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
@@ -23,13 +24,19 @@ const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'rejected',        label: 'Rejeitados' },
 ];
 const STATUS_KEYS = STATUS_FILTERS.map(f => f.key);
+const REF_FILTERS: { key: ReferenceFilter; label: string; param: string | null }[] = [
+  { key: 'all',      label: 'Referências: todos',       param: null },
+  { key: 'with',     label: 'Com referência',           param: 'com' },
+  { key: 'callable', label: 'Com telefone para ligar',  param: 'ligar' },
+  { key: 'none',     label: 'Sem referência',           param: 'sem' },
+];
 
 export default function AdminMechanics() {
   const nav = useNavigate();
   const [rows, setRows] = useState<Row[]>([]);
   const [lateCancels, setLateCancels] = useState<Record<string, number>>({});
 
-  // Filtros ficam no endereço da página (?status=&q=&hab=&modo=): dá para mandar o link
+  // Filtros ficam no endereço da página (?status=&q=&hab=&modo=&ref=): dá para mandar o link
   // filtrado e, ao abrir um mecânico e voltar, a lista continua como estava.
   const [params, setParams] = useSearchParams();
   const rawStatus = params.get('status') as StatusFilter | null;
@@ -37,6 +44,8 @@ export default function AdminMechanics() {
   const search = params.get('q') ?? '';
   const skillFilter = (params.get('hab') ?? '').split(',').map(s => s.trim()).filter(Boolean);
   const skillMode: SkillMode = params.get('modo') === 'todas' ? 'all' : 'any';
+
+  const refFilter = REF_FILTERS.find(f => f.param === params.get('ref'))?.key ?? 'all';
 
   function setParam(patch: Record<string, string | null>) {
     setParams(prev => {
@@ -51,7 +60,8 @@ export default function AdminMechanics() {
   const setSearch = (q: string) => setParam({ q: q || null });
   const setSkillFilter = (keys: string[]) => setParam({ hab: keys.length ? keys.join(',') : null });
   const setSkillMode = (m: SkillMode) => setParam({ modo: m === 'all' ? 'todas' : null });
-  const clearFilters = () => setParam({ q: null, hab: null, modo: null });
+  const setRefFilter = (k: ReferenceFilter) => setParam({ ref: REF_FILTERS.find(f => f.key === k)!.param });
+  const clearFilters = () => setParam({ q: null, hab: null, modo: null, ref: null });
 
   useEffect(() => {
     // Cancelamentos por atraso (oficina cancelou porque o mecânico passou do prazo de chegada)
@@ -67,16 +77,19 @@ export default function AdminMechanics() {
       .from('mechanics')
       .select('*, profile:profiles!inner(*)')
       .order('created_at', { ascending: false })
-      .then(({ data }) => setRows((data as unknown as Row[]) ?? []));
+      .then(({ data }) => setRows(((data as unknown as Row[]) ?? [])
+        .map(r => ({ ...r, refs: parseReferences(r.work_reference, r.profile.phone) }))));
   }, []);
 
-  // Ordem: status (aba) → busca por texto → habilidade.
+  // Ordem: status (aba) → busca por texto → referência → habilidade.
   const statusRows = rows.filter(r => statusFilter === 'all' || r.profile.status === statusFilter);
   const q = search.trim().toLowerCase();
-  const baseRows = !q ? statusRows : statusRows.filter(r =>
+  const inReference = (r: Row) => !!q && (r.work_reference ?? '').toLowerCase().includes(q);
+  const searched = !q ? statusRows : statusRows.filter(r => inReference(r) ||
     [r.profile.full_name, r.cpf, r.city, r.neighborhood, r.cep, r.state]
       .filter(Boolean).join(' ').toLowerCase().includes(q),
   );
+  const baseRows = searched.filter(r => matchesReference(r.refs, refFilter));
   const filtered = baseRows.filter(r => matchesSkills(r.skills, skillFilter, skillMode));
 
   // Opções em lista fixa (todas as habilidades existentes); o número ao lado acompanha
@@ -85,7 +98,9 @@ export default function AdminMechanics() {
   const skillOptions = buildSkillOptions(rows.map(r => r.skills))
     .map(o => ({ ...o, count: counts.get(o.key) ?? 0 }));
   const skillLabel = (key: string) => skillOptions.find(o => o.key === key)?.label ?? key;
-  const hasFilters = !!q || skillFilter.length > 0;
+  const hasFilters = !!q || skillFilter.length > 0 || refFilter !== 'all';
+  // A coluna só aparece quando interessa: filtrando por referência ou quando a busca achou algo nela
+  const showRefs = refFilter === 'with' || refFilter === 'callable' || filtered.some(inReference);
   const plural = (n: number) => `${n} mecânico${n !== 1 ? 's' : ''}`;
 
   const statusCounts = STATUS_FILTERS.reduce((acc, f) => {
@@ -102,6 +117,7 @@ export default function AdminMechanics() {
     ) },
     { key: 'place',  header: 'Localização', render: r => <span className="text-ofc-text-2"><LocationCell cep={r.cep} neighborhood={r.neighborhood} city={r.city} state={r.state} /></span> },
     { key: 'skills', header: 'Habilidades', render: r => <span className="text-ofc-text-2"><SkillList skills={r.skills} selected={skillFilter} max={3} /></span> },
+    ...(showRefs ? [{ key: 'refs', header: 'Referências', render: (r: Row) => <ReferenceList refs={r.refs} /> }] : []),
     { key: 'rate',   header: 'R$/h', align: 'right', render: r => r.hourly_rate.toFixed(0) },
     { key: 'rating', header: 'Nota', align: 'right', render: r => r.rating.toFixed(1).replace('.', ',') },
     { key: 'late',   header: 'Atrasos', align: 'right', render: r => (
@@ -120,12 +136,20 @@ export default function AdminMechanics() {
           tabs={STATUS_FILTERS.map(f => ({ ...f, count: statusCounts[f.key] }))} />
 
         {/* Busca + habilidade */}
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <label className="relative flex-1 max-w-xl">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ofc-text-3" aria-hidden />
             <input type="search" aria-label="Buscar mecânico" className={`${FIELD} w-full pl-9 pr-3`}
-              placeholder="Buscar por nome, CPF, cidade, bairro ou CEP" value={search} onChange={e => setSearch(e.target.value)} />
+              placeholder="Buscar por nome, CPF, cidade, bairro, CEP ou referência" value={search} onChange={e => setSearch(e.target.value)} />
           </label>
+          <select aria-label="Referências" value={refFilter} onChange={e => setRefFilter(e.target.value as ReferenceFilter)}
+            className={`${FIELD} pl-3 pr-8`}>
+            {REF_FILTERS.map(f => (
+              <option key={f.key} value={f.key}>
+                {f.label} ({searched.filter(r => matchesReference(r.refs, f.key)).length})
+              </option>
+            ))}
+          </select>
           <MultiSelectFilter
             label="Habilidades"
             options={skillOptions}
@@ -146,6 +170,7 @@ export default function AdminMechanics() {
               : plural(statusRows.length)}
           </span>
           {q && <FilterPill onRemove={() => setSearch('')}>Busca: “{search.trim()}”</FilterPill>}
+          {refFilter !== 'all' && <FilterPill onRemove={() => setRefFilter('all')}>{REF_FILTERS.find(f => f.key === refFilter)!.label}</FilterPill>}
           {skillFilter.length > 0 && (
             <>
               {skillFilter.length > 1 && (
@@ -184,6 +209,26 @@ function SkillList({ skills, selected, max }: { skills: string[]; selected: stri
         </span>
       ))}
       {rest > 0 && <span className="text-ofc-text-3"> +{rest}</span>}
+    </span>
+  );
+}
+
+/** Quem indicou, com o telefone para ligar; número que não serve aparece com o motivo. */
+function ReferenceList({ refs }: { refs: WorkReference[] }) {
+  if (refs.length === 0) return <span className="text-ofc-text-3">—</span>;
+  return (
+    <span className="block space-y-1.5 md:max-w-xs">
+      {refs.map((r, i) => (
+        <span key={i} className="block">
+          <span className="block break-words text-ofc-text">{r.name || 'Referência'}</span>
+          {r.phone && r.callable && (
+            <a href={`tel:+55${r.phone.replace(/\D/g, '')}`} onClick={e => e.stopPropagation()}
+              className="block text-ofc-caption font-medium text-ofc-info tabular-nums whitespace-nowrap hover:underline">{r.phone}</a>
+          )}
+          {r.problem && <span className="block text-ofc-caption text-ofc-warning">{r.phone && `${r.phone}, `}{r.problem}</span>}
+          {r.note && <span className="block text-ofc-caption font-normal text-ofc-text-3 break-words">{r.note}</span>}
+        </span>
+      ))}
     </span>
   );
 }
