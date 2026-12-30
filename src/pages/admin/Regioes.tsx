@@ -6,18 +6,20 @@ import { DownloadList, RegionBreakdown, type RegionKind, type RegionRow } from '
 import { RegionMatch } from '@/components/admin/RegionMatch';
 import { googleMapsLink } from '@/lib/googleLink';
 import { DateFilter } from '@/components/admin/DateFilter';
+import { MultiSelectFilter } from '@/components/admin/ListFilters';
 import { FIELD, Tabs } from '@/components/admin/ui';
 import { Button, PageHeader, ListSkeleton, EmptyState } from '@/components/oficina-ui';
 import { ANY_DATE, dateRangeOf, inDateRange, type DateFilterValue } from '@/lib/dateRange';
 import { MATCH_KM, servedBy } from '@/lib/regionMatch';
 import { normPlace } from '@/lib/regions';
-import { STRUCTURE_RATINGS, structureLabel, useStructureRatings, type StructureRating } from '@/lib/structureRating';
+import { STRUCTURE_RATINGS, useStructureRatings } from '@/lib/structureRating';
 import { useLocatedRows } from '@/lib/useLocatedRows';
+import { parseReferences } from '@/lib/workReference';
 import { fetchAll } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase';
 
 type DbRow = {
-  id: string; profile_id: string; business_name?: string;
+  id: string; profile_id: string; business_name?: string; work_reference?: string | null;
   address?: string | null; number?: string | null; google_review_url?: string | null;
   vehicle_types: string[] | null; lat?: number | null; lng?: number | null;
   cep: string | null; neighborhood: string | null; city: string | null; state: string | null;
@@ -25,7 +27,6 @@ type DbRow = {
 };
 
 const FILTERS = [
-  { key: 'all',             label: 'Todos' },
   { key: 'approved',        label: 'Aprovados' },
   { key: 'pending',         label: 'Novos' },
   { key: 'under_review',    label: 'Em análise' },
@@ -44,7 +45,7 @@ async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: u
   const base = 'id, profile_id, vehicle_types, cep, neighborhood, city, state, profile:profiles!inner(full_name, phone, status, created_at)';
   const { data, error } = await fetchAll<DbRow>((from, to) => (
     kind === 'mechanic'
-      ? supabase.from('mechanics').select(base).eq('profile.role', 'mechanic').order('id').range(from, to)
+      ? supabase.from('mechanics').select(`work_reference, ${base}`).eq('profile.role', 'mechanic').order('id').range(from, to)
       : supabase.from('workshops').select(`business_name, address, number, google_review_url, lat, lng, ${base}`).order('id').range(from, to)
   ) as unknown as PromiseLike<{ data: DbRow[] | null; error: unknown }>);
   return {
@@ -53,6 +54,7 @@ async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: u
       id: r.id, profileId: r.profile_id, name: r.business_name ?? r.profile.full_name, status: r.profile.status,
       createdAt: r.profile.created_at, phone: r.profile.phone, ownerName: r.profile.full_name,
       googleUrl: r.business_name ? googleMapsLink({ ...r, business_name: r.business_name }) : null,
+      refs: parseReferences(r.work_reference, r.profile.phone),
       cep: r.cep, neighborhood: r.neighborhood, city: r.city, state: r.state,
       vehicleTypes: r.vehicle_types ?? [], lat: r.lat ?? null, lng: r.lng ?? null,
     })),
@@ -64,9 +66,9 @@ export default function AdminRegioes() {
   const [params, setParams] = useSearchParams();
   const view: View = VIEWS.find(v => v.param === params.get('tipo'))?.key ?? 'mechanic';
   const kind: RegionKind = view === 'workshop' ? 'workshop' : 'mechanic';
-  const [status, setStatus] = useState('all');
+  const [status, setStatus] = useState<string[]>([]); // vazio = todas
   const [search, setSearch] = useState('');
-  const [structureFilter, setStructureFilter] = useState('all');
+  const [structureFilter, setStructureFilter] = useState<string[]>([]); // vazio = todas
   const { ratings, failed: ratingsFailed, rate } = useStructureRatings();
   const [dateFilter, setDateFilter] = useState<DateFilterValue>(ANY_DATE);
   const [loading, setLoading] = useState(true);
@@ -93,10 +95,15 @@ export default function AdminRegioes() {
   const otherKind: RegionKind = kind === 'mechanic' ? 'workshop' : 'mechanic';
   const inOther = searching ? dated(otherKind).length : 0;
   const goTo = (v: View) => { const p = VIEWS.find(x => x.key === v)!.param; setParams(p ? { tipo: p } : {}, { replace: true }); };
-  const byStatus = status === 'all' ? rows : rows.filter(r => r.status === status);
+  const byStatus = status.length === 0 ? rows : rows.filter(r => status.includes(r.status));
   const inStructure = (key: string) => byStatus.filter(r => (ratings?.[r.id] ?? 'none') === key);
-  const filterLabel = structureFilter === 'all' ? undefined : structureLabel(structureFilter as StructureRating);
-  const shown = kind === 'workshop' && ratings && structureFilter !== 'all' ? inStructure(structureFilter) : byStatus;
+  const structureOptions = [...STRUCTURE_RATINGS.map(r => ({ key: r.key as string, label: r.label })), { key: 'none', label: 'Sem qualificação' }]
+    .map(o => ({ ...o, count: inStructure(o.key).length }));
+  const filterLabel = structureFilter.length === 0 ? undefined
+    : structureOptions.filter(o => structureFilter.includes(o.key)).map(o => o.label).join(', ');
+  const shown = kind === 'workshop' && ratings && structureFilter.length > 0
+    ? byStatus.filter(r => structureFilter.includes(ratings[r.id] ?? 'none')) : byStatus;
+  const applyLabel = `Mostrar ${shown.length} ${kind === 'workshop' ? 'oficina' : 'mecânico'}${shown.length === 1 ? '' : 's'}`;
 
   return (
     <AdminLayout>
@@ -123,17 +130,11 @@ export default function AdminRegioes() {
               <input type="search" aria-label="Buscar por nome, bairro ou cidade" className={`${FIELD} w-full pl-9 pr-3`}
                 placeholder="Buscar por nome, bairro ou cidade" value={search} onChange={e => setSearch(e.target.value)} />
             </label>
-            <select aria-label="Situação" value={status} onChange={e => setStatus(e.target.value)}
-              className="h-11 sm:h-9 rounded-ofc border border-ofc-line-strong bg-ofc-surface pl-3 pr-8 text-base sm:text-ofc-body text-ofc-text">
-              {FILTERS.map(f => <option key={f.key} value={f.key}>{f.label} ({f.key === 'all' ? rows.length : rows.filter(r => r.status === f.key).length})</option>)}
-            </select>
+            <MultiSelectFilter label="Situação" selected={status} onChange={setStatus} applyLabel={applyLabel}
+              options={FILTERS.map(f => ({ ...f, count: rows.filter(r => r.status === f.key).length }))} />
             {kind === 'workshop' && ratings && (
-              <select aria-label="Estrutura" value={structureFilter} onChange={e => setStructureFilter(e.target.value)}
-                className={`${FIELD} pl-3 pr-8`}>
-                <option value="all">Toda estrutura ({byStatus.length})</option>
-                {STRUCTURE_RATINGS.map(r => <option key={r.key} value={r.key}>{r.label} ({inStructure(r.key).length})</option>)}
-                <option value="none">Sem qualificação ({inStructure('none').length})</option>
-              </select>
+              <MultiSelectFilter label="Estrutura" options={structureOptions} selected={structureFilter} onChange={setStructureFilter}
+                applyLabel={applyLabel} />
             )}
             <DateFilter value={dateFilter} onChange={setDateFilter} />
           </div>
@@ -163,7 +164,7 @@ export default function AdminRegioes() {
                   ? `${inOther} ${inOther === 1 ? 'oficina encontrada' : 'oficinas encontradas'} com essa busca`
                   : `${inOther} ${inOther === 1 ? 'mecânico encontrado' : 'mecânicos encontrados'} com essa busca`}
               </span>
-              <Button size="sm" onClick={() => { setStatus('all'); setStructureFilter('all'); goTo(otherKind); }}>{otherKind === 'workshop' ? 'Ver oficinas' : 'Ver mecânicos'}</Button>
+              <Button size="sm" onClick={() => { setStatus([]); setStructureFilter([]); goTo(otherKind); }}>{otherKind === 'workshop' ? 'Ver oficinas' : 'Ver mecânicos'}</Button>
             </div>
           )}
           <RegionBreakdown key={kind} rows={shown} kind={kind} expandAll={searching} served={kind === 'workshop' ? served : undefined}

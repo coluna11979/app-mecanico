@@ -7,6 +7,7 @@ import { dateTimeBR } from '@/lib/relativeTime';
 import { countServing, type Located } from '@/lib/regionMatch';
 import { downloadXlsx, regionSheet, regionSheetName } from '@/lib/regionSheet';
 import { groupByRegion, type Address } from '@/lib/regions';
+import type { WorkReference } from '@/lib/workReference';
 import { STRUCTURE_RATINGS, structureLabel, type StructureRating, type StructureRatings } from '@/lib/structureRating';
 
 /** id = chave da linha (cadastro ou loja); profileId = dono, para abrir a página dele */
@@ -17,6 +18,8 @@ export type RegionRow = Address & {
   ownerName: string;
   /** Só oficina */
   googleUrl: string | null;
+  /** Só mecânico: referências de trabalho */
+  refs: WorkReference[];
   vehicleTypes: string[]; lat: number | null; lng: number | null;
 };
 export type RegionKind = 'mechanic' | 'workshop';

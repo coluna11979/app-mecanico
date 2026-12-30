@@ -135,7 +135,7 @@ export function MultiSelectFilter({
               </div>
             )}
 
-            {options.length > 6 && (
+            {options.length > 8 && (
               <div className="px-4 pb-2">
                 <input
                   ref={searchRef}
