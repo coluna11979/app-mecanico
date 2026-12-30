@@ -9,6 +9,7 @@ import { CHIP, FIELD, LastSeen, LocationCell, StatusTag, Tabs } from '@/componen
 import {
   buildSkillOptions, matchesSkills, orderSkills, skillKey, skillOptionCounts, type SkillMode,
 } from '@/lib/skillFilter';
+import { normPlace } from '@/lib/regions';
 import { matchesReference, parseReferences, type ReferenceFilter, type WorkReference } from '@/lib/workReference';
 import type { Mechanic, Profile } from '@/types/database';
 
@@ -31,12 +32,26 @@ const REF_FILTERS: { key: ReferenceFilter; label: string; param: string | null }
   { key: 'none',     label: 'Sem referência',           param: 'sem' },
 ];
 
+/** Mesmo bairro escrito diferente ("ITAPARK ", "itapark") é um só; a cidade separa bairros de mesmo nome */
+const NO_PLACE = 'sem-bairro';
+const placeKey = (r: Row) => (r.neighborhood?.trim() ? `${normPlace(r.neighborhood)}/${normPlace(r.city)}` : NO_PLACE);
+/** Entre "ITAPARK", "itapark" e "Itapark", mostra a mais bem escrita (a última do Map vence) */
+const wellWritten = (r: Row) => {
+  const n = r.neighborhood?.trim() ?? '';
+  return Number(/^\p{Lu}/u.test(n) && n !== n.toUpperCase()) * 2 + Number(/[^\x00-\x7F]/.test(n));
+};
+const placeLabel = (r: Row) => {
+  if (!r.neighborhood?.trim()) return 'Sem bairro';
+  const city = r.city?.trim();
+  return city && normPlace(city) !== 'sao paulo' ? `${r.neighborhood.trim()} (${city})` : r.neighborhood.trim();
+};
+
 export default function AdminMechanics() {
   const nav = useNavigate();
   const [rows, setRows] = useState<Row[]>([]);
   const [lateCancels, setLateCancels] = useState<Record<string, number>>({});
 
-  // Filtros ficam no endereço da página (?status=&q=&hab=&modo=&ref=): dá para mandar o link
+  // Filtros ficam no endereço da página (?status=&q=&hab=&modo=&ref=&bairro=): dá para mandar o link
   // filtrado e, ao abrir um mecânico e voltar, a lista continua como estava.
   const [params, setParams] = useSearchParams();
   const rawStatus = params.get('status') as StatusFilter | null;
@@ -45,6 +60,7 @@ export default function AdminMechanics() {
   const skillFilter = (params.get('hab') ?? '').split(',').map(s => s.trim()).filter(Boolean);
   const skillMode: SkillMode = params.get('modo') === 'todas' ? 'all' : 'any';
 
+  const placeFilter = (params.get('bairro') ?? '').split('|').filter(Boolean);
   const refFilter = REF_FILTERS.find(f => f.param === params.get('ref'))?.key ?? 'all';
 
   function setParam(patch: Record<string, string | null>) {
@@ -61,7 +77,8 @@ export default function AdminMechanics() {
   const setSkillFilter = (keys: string[]) => setParam({ hab: keys.length ? keys.join(',') : null });
   const setSkillMode = (m: SkillMode) => setParam({ modo: m === 'all' ? 'todas' : null });
   const setRefFilter = (k: ReferenceFilter) => setParam({ ref: REF_FILTERS.find(f => f.key === k)!.param });
-  const clearFilters = () => setParam({ q: null, hab: null, modo: null, ref: null });
+  const setPlaceFilter = (keys: string[]) => setParam({ bairro: keys.length ? keys.join('|') : null });
+  const clearFilters = () => setParam({ bairro: null, q: null, hab: null, modo: null, ref: null });
 
   useEffect(() => {
     // Cancelamentos por atraso (oficina cancelou porque o mecânico passou do prazo de chegada)
@@ -81,7 +98,7 @@ export default function AdminMechanics() {
         .map(r => ({ ...r, refs: parseReferences(r.work_reference, r.profile.phone) }))));
   }, []);
 
-  // Ordem: status (aba) → busca por texto → referência → habilidade.
+  // Ordem: status (aba) → busca por texto → referência → bairro → habilidade.
   const statusRows = rows.filter(r => statusFilter === 'all' || r.profile.status === statusFilter);
   const q = search.trim().toLowerCase();
   const inReference = (r: Row) => !!q && (r.work_reference ?? '').toLowerCase().includes(q);
@@ -89,7 +106,9 @@ export default function AdminMechanics() {
     [r.profile.full_name, r.cpf, r.city, r.neighborhood, r.cep, r.state]
       .filter(Boolean).join(' ').toLowerCase().includes(q),
   );
-  const baseRows = searched.filter(r => matchesReference(r.refs, refFilter));
+  const refRows = searched.filter(r => matchesReference(r.refs, refFilter));
+  const inPlace = (r: Row) => placeFilter.length === 0 || placeFilter.includes(placeKey(r));
+  const baseRows = refRows.filter(inPlace);
   const filtered = baseRows.filter(r => matchesSkills(r.skills, skillFilter, skillMode));
 
   // Opções em lista fixa (todas as habilidades existentes); o número ao lado acompanha
@@ -97,8 +116,14 @@ export default function AdminMechanics() {
   const counts = skillOptionCounts(baseRows.map(r => r.skills), skillFilter, skillMode);
   const skillOptions = buildSkillOptions(rows.map(r => r.skills))
     .map(o => ({ ...o, count: counts.get(o.key) ?? 0 }));
+  // Bairros de todos os cadastros, em ordem alfabética; o número acompanha os outros filtros
+  const placeCounts = new Map<string, number>();
+  for (const r of refRows) if (matchesSkills(r.skills, skillFilter, skillMode)) placeCounts.set(placeKey(r), (placeCounts.get(placeKey(r)) ?? 0) + 1);
+  const placeOptions = [...new Map([...rows].sort((a, b) => wellWritten(a) - wellWritten(b)).map(r => [placeKey(r), placeLabel(r)])).entries()]
+    .map(([key, label]) => ({ key, label, count: placeCounts.get(key) ?? 0 }))
+    .sort((a, b) => Number(a.key === NO_PLACE) - Number(b.key === NO_PLACE) || a.label.localeCompare(b.label, 'pt-BR'));
   const skillLabel = (key: string) => skillOptions.find(o => o.key === key)?.label ?? key;
-  const hasFilters = !!q || skillFilter.length > 0 || refFilter !== 'all';
+  const hasFilters = !!q || skillFilter.length > 0 || refFilter !== 'all' || placeFilter.length > 0;
   // A coluna só aparece quando interessa: filtrando por referência ou quando a busca achou algo nela
   const showRefs = refFilter === 'with' || refFilter === 'callable' || filtered.some(inReference);
   const plural = (n: number) => `${n} mecânico${n !== 1 ? 's' : ''}`;
@@ -151,6 +176,14 @@ export default function AdminMechanics() {
             ))}
           </select>
           <MultiSelectFilter
+            label="Bairros"
+            options={placeOptions}
+            selected={placeFilter}
+            onChange={setPlaceFilter}
+            applyLabel={`Mostrar ${plural(filtered.length)}`}
+            searchPlaceholder="Buscar bairro ou cidade…"
+          />
+          <MultiSelectFilter
             label="Habilidades"
             options={skillOptions}
             selected={skillFilter}
@@ -171,6 +204,11 @@ export default function AdminMechanics() {
           </span>
           {q && <FilterPill onRemove={() => setSearch('')}>Busca: “{search.trim()}”</FilterPill>}
           {refFilter !== 'all' && <FilterPill onRemove={() => setRefFilter('all')}>{REF_FILTERS.find(f => f.key === refFilter)!.label}</FilterPill>}
+          {placeFilter.map(k => (
+            <FilterPill key={k} onRemove={() => setPlaceFilter(placeFilter.filter(x => x !== k))}>
+              {placeOptions.find(o => o.key === k)?.label ?? k}
+            </FilterPill>
+          ))}
           {skillFilter.length > 0 && (
             <>
               {skillFilter.length > 1 && (
