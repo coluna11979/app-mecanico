@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom';
 import { CHIP, PROFILE_STATUS } from '@/components/admin/ui';
 import { buttonClass } from '@/components/oficina-ui';
 import { dateTimeBR } from '@/lib/relativeTime';
-import { countServing, type Located } from '@/lib/regionMatch';
+import { MatchList, matchExtras } from '@/components/admin/MatchList';
+import type { LocatedRow } from '@/lib/useLocatedRows';
+import { countServing, type Match } from '@/lib/regionMatch';
 import { downloadXlsx, regionSheet, regionSheetName } from '@/lib/regionSheet';
 import { groupByRegion, type Address } from '@/lib/regions';
 import type { WorkReference } from '@/lib/workReference';
@@ -27,7 +29,7 @@ export type RegionKind = 'mechanic' | 'workshop';
 /** Mesmo nome e mesma cor de situação das outras listas do admin */
 export const STATUS: Record<string, { label: string; cls: string }> = PROFILE_STATUS;
 
-type Served = Map<string, Located[]>;
+type Served = Map<string, { workshop: LocatedRow; matches: Match<LocatedRow>[] }>;
 /** Só oficina: nota da estrutura e como gravar */
 export type Structure = {
   /** Filtro em uso, ex.: "Ruim" */
@@ -164,7 +166,8 @@ function RegionDetail({ region, kind, served, structure, hideTitle }: {
                 </p>
                 <ul>
                   {n.rows.map(m => (
-                    <li key={m.id} className={structure ? 'flex flex-wrap sm:flex-nowrap items-center gap-2' : 'flex items-center gap-1'}>
+                    <li key={m.id}>
+                      <div className={structure ? 'flex flex-wrap sm:flex-nowrap items-center gap-2' : 'flex items-center gap-1'}>
                       <Link to={`/admin/usuario/${m.profileId}${structure ? `?oficina=${m.id}` : ''}`}
                         className={`group flex-1 min-w-0 min-h-[44px] flex rounded-ofc -mx-2 px-2 py-1 hover:bg-ofc-muted transition ${
                           structure ? 'basis-full sm:basis-0 items-center gap-3' : m.googleUrl ? 'flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3' : 'items-center gap-3'
@@ -172,7 +175,6 @@ function RegionDetail({ region, kind, served, structure, hideTitle }: {
                         <span className="flex-1 min-w-0 max-w-full">
                           <span className="block truncate text-ofc-body font-semibold text-ofc-text group-hover:underline">{m.name || 'Sem nome'}</span>
                           <span className="block text-ofc-caption text-ofc-text-3 tabular-nums">Cadastro em {dateTimeBR(m.createdAt)}</span>
-                          <Serving rows={[m]} served={served} />
                         </span>
                         <span className={`${CHIP} shrink-0 ${STATUS[m.status]?.cls ?? 'bg-ofc-muted text-ofc-text-2'}`}>
                           {STATUS[m.status]?.label ?? m.status}
@@ -183,6 +185,8 @@ function RegionDetail({ region, kind, served, structure, hideTitle }: {
                           onChange={v => structure.rate(m.id, v, structure.ratings[m.id])} />
                       )}
                       {m.googleUrl && <GoogleLink url={m.googleUrl} name={m.name} />}
+                      </div>
+                      <ServingList row={m} served={served} />
                     </li>
                   ))}
                 </ul>
@@ -230,6 +234,28 @@ function Serving({ rows, served }: { rows: RegionRow[]; served?: Served | null }
         </span>
       )}
     </span>
+  );
+}
+
+/** Uma oficina: a contagem vira botão e abre ali mesmo a lista de quem pode atender */
+function ServingList({ row, served }: { row: RegionRow; served?: Served | null }) {
+  const [open, setOpen] = useState(false);
+  const found = row.status === 'rejected' ? undefined : served?.get(row.id);
+  if (!found?.matches.length) return <Serving rows={[row]} served={served} />;
+  const { matches, workshop } = found;
+  const extras = matchExtras(matches);
+  return (
+    <div className="mb-1">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
+        className="-mx-2 px-2 min-h-[44px] sm:min-h-[32px] flex items-center gap-1.5 rounded-ofc text-left text-xs text-ofc-text-3 hover:bg-ofc-muted transition">
+        <span>
+          <span className="font-bold text-ofc-info">{matches.length} {matches.length === 1 ? 'mecânico pode' : 'mecânicos podem'} atender</span>
+          {' · '}{extras.approved}{' · '}{extras.withRefs}
+        </span>
+        <Chevron open={open} />
+      </button>
+      {open && <div className="mt-1 mb-2 max-h-[420px] overflow-y-auto"><MatchList matches={matches} approx={workshop.approx} /></div>}
+    </div>
   );
 }
 

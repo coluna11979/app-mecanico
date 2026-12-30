@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Chevron, GoogleLink, STATUS } from '@/components/admin/RegionBreakdown';
-import { formatDistance } from '@/lib/geo';
+import { MatchList, matchExtras, vehicleLabels } from '@/components/admin/MatchList';
 import { dateTimeBR } from '@/lib/relativeTime';
 import { MATCH_KM, matchWorkshop } from '@/lib/regionMatch';
 import type { LocatedRows } from '@/lib/useLocatedRows';
-import { vehicleTypeInfo } from '@/lib/vehicleTypes';
-import type { WorkReference } from '@/lib/workReference';
-import { CHIP } from '@/components/admin/ui';
 
 const RADII = [5, 10, 15, 20];
 
@@ -64,8 +61,7 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
       <div className="space-y-2">
         {list.map(({ w, matches }) => {
           const isOpen = open === w.id;
-          const withRefs = matches.filter(x => x.mechanic.refs.length > 0).length;
-          const approved = matches.filter(x => x.mechanic.status === 'approved').length;
+          const extras = matchExtras(matches);
           return (
             <section key={w.id} className="card p-0 overflow-hidden">
               <button type="button" onClick={() => setOpen(isOpen ? null : w.id)} aria-expanded={isOpen}
@@ -82,12 +78,12 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
                       : `${matches.length} ${matches.length === 1 ? 'mecânico pode' : 'mecânicos podem'} atender`}
                     {matches.length > 0 && !onlyApproved && (
                       <span className="font-normal text-ofc-text-3">
-                        {' · '}{approved === 0 ? 'nenhum aprovado' : `${approved} aprovado${approved > 1 ? 's' : ''}`}
+                        {' · '}{extras.approved}
                       </span>
                     )}
                     {matches.length > 0 && !onlyRefs && (
                       <span className="font-normal text-ofc-text-3">
-                        {' · '}{withRefs === 0 ? 'nenhum com referência' : `${withRefs} com referência`}
+                        {' · '}{extras.withRefs}
                       </span>
                     )}
                   </span>
@@ -100,27 +96,7 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
                   {matches.length === 0 && (
                     <p className="text-sm text-ofc-text-3">Nenhum mecânico compatível nessa distância. Aumente os km.</p>
                   )}
-                  <ul className="space-y-1">
-                    {matches.map(({ mechanic: m, km }) => (
-                      <li key={m.id}>
-                        <Link to={`/admin/usuario/${m.profileId}`}
-                          className="min-h-[52px] flex items-center gap-2 rounded-lg bg-ofc-muted/60 px-3 py-1.5 text-sm hover:bg-ofc-muted transition">
-                          <span className="flex-1 min-w-0">
-                            <span className="block truncate font-semibold text-ofc-text">{m.name || 'Sem nome'}</span>
-                            <span className="block truncate text-xs text-ofc-text-3">
-                              {[m.neighborhood, ...vehicleLabels(m.vehicleTypes)].filter(Boolean).join(' · ')}
-                            </span>
-                            <span className="block text-xs text-ofc-text-3">Cadastro em {dateTimeBR(m.createdAt)}</span>
-                            <References refs={m.refs} />
-                          </span>
-                          <span className="shrink-0 text-right">
-                            <span className="block font-bold tabular-nums">{m.approx || w.approx ? '~' : ''}{formatDistance(km)}</span>
-                            <span className="block text-xs text-ofc-text-3">{STATUS[m.status]?.label ?? m.status}</span>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <MatchList matches={matches} approx={w.approx} />
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <Link to={`/admin/usuario/${w.profileId}`}
                       className="min-h-[44px] flex items-center text-sm font-bold text-ofc-info">Abrir cadastro da oficina</Link>
@@ -146,23 +122,3 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
     </div>
   );
 }
-
-/** Verde = tem telefone para ligar; cinza = informou, mas o telefone não serve */
-function References({ refs }: { refs: WorkReference[] }) {
-  if (refs.length === 0) return null;
-  const callable = refs.some(r => r.callable);
-  return (
-    <span className="mt-1 block">
-      <span className={`${CHIP} ${callable ? 'bg-ofc-success-soft text-ofc-success' : 'bg-ofc-muted text-ofc-text-2'}`}>
-        {callable ? 'Com referência' : 'Referência sem telefone válido'}
-      </span>
-      {refs.map((r, i) => (
-        <span key={i} className="mt-0.5 block text-xs text-ofc-text-2 break-words">
-          {[r.name, r.callable ? r.phone : r.problem].filter(Boolean).join(' · ')}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-const vehicleLabels = (types: string[]) => types.map(t => vehicleTypeInfo(t)?.short ?? t);

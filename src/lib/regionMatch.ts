@@ -23,16 +23,16 @@ export function matchWorkshop<W extends Located, M extends Located>(w: W, mechan
     .sort((a, b) => a.km - b.km);
 }
 
-/** Oficina → mecânicos que podem atender. Oficina sem ponto no mapa fica de fora. */
-export function servedBy<W extends Located, M extends Located>(workshops: W[], mechanics: M[], radiusKm = MATCH_KM): Map<string, M[]> {
+/** Oficina → mecânicos que podem atender, do mais perto ao mais longe. Oficina sem ponto no mapa fica de fora. */
+export function servedBy<W extends Located, M extends Located>(workshops: W[], mechanics: M[], radiusKm = MATCH_KM): Map<string, { workshop: W; matches: Match<M>[] }> {
   return new Map(workshops.filter(w => w.point)
-    .map(w => [w.id, matchWorkshop(w, mechanics, radiusKm).map(x => x.mechanic)]));
+    .map(w => [w.id, { workshop: w, matches: matchWorkshop(w, mechanics, radiusKm) }]));
 }
 
 /** Mecânicos que atendem pelo menos uma das oficinas, cada um contado uma vez. null = nenhuma localizada */
-export function countServing(ids: string[], served: Map<string, Located[]>): { total: number; approved: number } | null {
+export function countServing(ids: string[], served: Map<string, { matches: Match<Located>[] }>): { total: number; approved: number } | null {
   const known = ids.filter(id => served.has(id));
   if (known.length === 0) return null;
-  const unique = new Map(known.flatMap(id => served.get(id)!.map(m => [m.id, m] as const)));
+  const unique = new Map(known.flatMap(id => served.get(id)!.matches.map(({ mechanic: m }) => [m.id, m] as const)));
   return { total: unique.size, approved: [...unique.values()].filter(m => m.status === 'approved').length };
 }
