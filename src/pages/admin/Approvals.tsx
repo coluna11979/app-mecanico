@@ -9,6 +9,7 @@ import {
 import { PageHeader, Button, DataTable, EmptyState, ListSkeleton, type Column } from '@/components/oficina-ui';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
 import { googleMapsLink } from '@/lib/googleLink';
+import { matchesNumber } from '@/lib/numberSearch';
 import { dateTimeBR } from '@/lib/relativeTime';
 import { regionOf, REGION_LABEL } from '@/lib/regions';
 import { ANY_DATE, dateRangeOf, type DateFilterValue } from '@/lib/dateRange';
@@ -242,7 +243,7 @@ export default function AdminApprovals() {
       r.workshop?.city, r.workshop?.neighborhood, r.workshop?.cep, r.workshop?.state,
       r.workshop?.business_name, r.workshop?.cnpj,
     ].filter(Boolean).join(' ').toLowerCase();
-    return hay.includes(q);
+    return hay.includes(q) || matchesNumber(search, [r.phone, r.mechanic?.cpf, r.workshop?.cnpj]);
   });
   const emptyLabel = q
     ? `Nenhum resultado para "${search}"`
@@ -266,7 +267,7 @@ export default function AdminApprovals() {
           <label className="relative lg:flex-1 lg:min-w-[220px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ofc-text-3" aria-hidden />
             <input type="search" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar por nome, cidade, bairro, CEP ou CPF" aria-label="Buscar cadastro"
+              placeholder="Buscar por nome, telefone, bairro, CEP, CPF ou CNPJ" aria-label="Buscar cadastro"
               className={`${FIELD} w-full pl-9 pr-3`} />
           </label>
           <div className="ofc-scroll flex items-center gap-2 overflow-x-auto p-1 -m-1">
