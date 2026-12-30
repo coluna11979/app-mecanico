@@ -14,11 +14,12 @@ import { MATCH_KM, servedBy } from '@/lib/regionMatch';
 import { normPlace } from '@/lib/regions';
 import { STRUCTURE_RATINGS, useStructureRatings } from '@/lib/structureRating';
 import { useLocatedRows } from '@/lib/useLocatedRows';
+import { parseReferences } from '@/lib/workReference';
 import { fetchAll } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase';
 
 type DbRow = {
-  id: string; profile_id: string; business_name?: string;
+  id: string; profile_id: string; business_name?: string; work_reference?: string | null;
   address?: string | null; number?: string | null; google_review_url?: string | null;
   vehicle_types: string[] | null; lat?: number | null; lng?: number | null;
   cep: string | null; neighborhood: string | null; city: string | null; state: string | null;
@@ -44,7 +45,7 @@ async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: u
   const base = 'id, profile_id, vehicle_types, cep, neighborhood, city, state, profile:profiles!inner(full_name, phone, status, created_at)';
   const { data, error } = await fetchAll<DbRow>((from, to) => (
     kind === 'mechanic'
-      ? supabase.from('mechanics').select(base).eq('profile.role', 'mechanic').order('id').range(from, to)
+      ? supabase.from('mechanics').select(`work_reference, ${base}`).eq('profile.role', 'mechanic').order('id').range(from, to)
       : supabase.from('workshops').select(`business_name, address, number, google_review_url, lat, lng, ${base}`).order('id').range(from, to)
   ) as unknown as PromiseLike<{ data: DbRow[] | null; error: unknown }>);
   return {
@@ -53,6 +54,7 @@ async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: u
       id: r.id, profileId: r.profile_id, name: r.business_name ?? r.profile.full_name, status: r.profile.status,
       createdAt: r.profile.created_at, phone: r.profile.phone, ownerName: r.profile.full_name,
       googleUrl: r.business_name ? googleMapsLink({ ...r, business_name: r.business_name }) : null,
+      refs: parseReferences(r.work_reference, r.profile.phone),
       cep: r.cep, neighborhood: r.neighborhood, city: r.city, state: r.state,
       vehicleTypes: r.vehicle_types ?? [], lat: r.lat ?? null, lng: r.lng ?? null,
     })),

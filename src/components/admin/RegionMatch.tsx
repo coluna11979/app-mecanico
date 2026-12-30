@@ -6,6 +6,8 @@ import { dateTimeBR } from '@/lib/relativeTime';
 import { MATCH_KM, matchWorkshop } from '@/lib/regionMatch';
 import type { LocatedRows } from '@/lib/useLocatedRows';
 import { vehicleTypeInfo } from '@/lib/vehicleTypes';
+import type { WorkReference } from '@/lib/workReference';
+import { CHIP } from '@/components/admin/ui';
 
 const RADII = [5, 10, 15, 20];
 
@@ -13,13 +15,14 @@ const RADII = [5, 10, 15, 20];
 export function RegionMatch({ located, failed }: { located: LocatedRows | null; failed: number }) {
   const [radius, setRadius] = useState(MATCH_KM);
   const [onlyApproved, setOnlyApproved] = useState(false);
+  const [onlyRefs, setOnlyRefs] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
 
   if (!located) {
     return <div className="card p-8 text-center text-ofc-text-3">Localizando os CEPs… na primeira vez leva alguns segundos.</div>;
   }
 
-  const pool = onlyApproved ? located.mechanics.filter(m => m.status === 'approved') : located.mechanics;
+  const pool = located.mechanics.filter(m => (!onlyApproved || m.status === 'approved') && (!onlyRefs || m.refs.length > 0));
   const list = located.workshops
     .filter(w => w.point)
     .map(w => ({ w, matches: matchWorkshop(w, pool, radius) }))
@@ -44,10 +47,15 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
             onChange={e => setOnlyApproved(e.target.checked)} />
           Só mecânicos aprovados
         </label>
+        <label className="flex items-center gap-2 min-h-[44px] px-1 text-sm font-semibold text-ofc-text-2 cursor-pointer">
+          <input type="checkbox" className="h-5 w-5 accent-ofc-navy" checked={onlyRefs}
+            onChange={e => setOnlyRefs(e.target.checked)} />
+          Só com referência
+        </label>
       </div>
 
       <p className="text-sm text-ofc-text-2 mb-3">
-        <b>{covered} de {list.length}</b> oficinas têm mecânico a até {radius} km. Distância em linha reta; rejeitados ficam de fora.
+        <b>{covered} de {list.length}</b> oficinas têm mecânico{onlyRefs && ' com referência'} a até {radius} km. Distância em linha reta; rejeitados ficam de fora.
       </p>
       {failed > 0 && (
         <p className="text-sm text-ofc-danger mb-3">{failed} CEPs não foram localizados agora. Atualize a página para tentar de novo.</p>
@@ -56,6 +64,7 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
       <div className="space-y-2">
         {list.map(({ w, matches }) => {
           const isOpen = open === w.id;
+          const withRefs = matches.filter(x => x.mechanic.refs.length > 0).length;
           const approved = matches.filter(x => x.mechanic.status === 'approved').length;
           return (
             <section key={w.id} className="card p-0 overflow-hidden">
@@ -69,11 +78,16 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
                   </span>
                   <span className={`block mt-1 text-sm font-bold ${matches.length === 0 ? 'text-ofc-danger' : 'text-ofc-text'}`}>
                     {matches.length === 0
-                      ? `Nenhum mecânico até ${radius} km`
+                      ? `Nenhum mecânico${onlyRefs ? ' com referência' : ''} até ${radius} km`
                       : `${matches.length} ${matches.length === 1 ? 'mecânico pode' : 'mecânicos podem'} atender`}
                     {matches.length > 0 && !onlyApproved && (
                       <span className="font-normal text-ofc-text-3">
                         {' · '}{approved === 0 ? 'nenhum aprovado' : `${approved} aprovado${approved > 1 ? 's' : ''}`}
+                      </span>
+                    )}
+                    {matches.length > 0 && !onlyRefs && (
+                      <span className="font-normal text-ofc-text-3">
+                        {' · '}{withRefs === 0 ? 'nenhum com referência' : `${withRefs} com referência`}
                       </span>
                     )}
                   </span>
@@ -97,6 +111,7 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
                               {[m.neighborhood, ...vehicleLabels(m.vehicleTypes)].filter(Boolean).join(' · ')}
                             </span>
                             <span className="block text-xs text-ofc-text-3">Cadastro em {dateTimeBR(m.createdAt)}</span>
+                            <References refs={m.refs} />
                           </span>
                           <span className="shrink-0 text-right">
                             <span className="block font-bold tabular-nums">{m.approx || w.approx ? '~' : ''}{formatDistance(km)}</span>
@@ -129,6 +144,24 @@ export function RegionMatch({ located, failed }: { located: LocatedRows | null; 
         </div>
       )}
     </div>
+  );
+}
+
+/** Verde = tem telefone para ligar; cinza = informou, mas o telefone não serve */
+function References({ refs }: { refs: WorkReference[] }) {
+  if (refs.length === 0) return null;
+  const callable = refs.some(r => r.callable);
+  return (
+    <span className="mt-1 block">
+      <span className={`${CHIP} ${callable ? 'bg-ofc-success-soft text-ofc-success' : 'bg-ofc-muted text-ofc-text-2'}`}>
+        {callable ? 'Com referência' : 'Referência sem telefone válido'}
+      </span>
+      {refs.map((r, i) => (
+        <span key={i} className="mt-0.5 block text-xs text-ofc-text-2 break-words">
+          {[r.name, r.callable ? r.phone : r.problem].filter(Boolean).join(' · ')}
+        </span>
+      ))}
+    </span>
   );
 }
 
