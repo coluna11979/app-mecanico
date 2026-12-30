@@ -5,6 +5,8 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOperator } from '@/lib/operators';
 import { toast } from '@/components/ui/Toast';
+import { useMediaUrl } from '@/lib/inbox';
+import MaterialsLibrary, { saveMaterial, type Material } from '@/components/inbox/MaterialsLibrary';
 
 type Kind = 'text' | 'image' | 'video';
 type PostStatus = 'scheduled' | 'sending' | 'posted' | 'failed' | 'cancelled';
@@ -72,6 +74,12 @@ export default function InboxStatus() {
   const [font, setFont] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
+  /** Arquivo que já está na biblioteca (não sobe de novo) */
+  const [material, setMaterial] = useState<Material | null>(null);
+  const [keep, setKeep] = useState(false);
+  const [libOpen, setLibOpen] = useState(false);
+  const materialUrl = useMediaUrl(material?.media_path ?? null);
+  const previewUrl = material ? materialUrl : fileUrl;
   const [when, setWhen] = useState<'now' | 'later'>('later');
   const [at, setAt] = useState(() => { const d = new Date(Date.now() + 3_600_000); d.setMinutes(0, 0, 0); return toLocalInput(d); });
   const [saving, setSaving] = useState(false);
@@ -103,11 +111,14 @@ export default function InboxStatus() {
 
   // Miniaturas das fotos/vídeos da fila (links temporários)
   useEffect(() => {
-    const paths = (posts ?? []).filter(p => p.media_path && !thumbs[p.media_path]).map(p => p.media_path!);
+    const paths = (posts ?? []).filter(p => p.media_path && thumbs[p.media_path] === undefined).map(p => p.media_path!);
     if (!paths.length) return;
     supabase.storage.from('whatsapp-media').createSignedUrls(paths, 3600).then(({ data }) => {
       if (!data) return;
-      setThumbs(t => { const n = { ...t }; data.forEach(d => { if (d.path && d.signedUrl) n[d.path] = d.signedUrl; }); return n; });
+      setThumbs(t => { const n = { ...t }; 
+        // '' = arquivo não existe mais (não pede o link de novo sem parar)
+        paths.forEach((p, i) => { n[p] = data[i]?.signedUrl ?? ''; });
+        return n; });
     });
   }, [posts, thumbs]);
 
@@ -128,15 +139,23 @@ export default function InboxStatus() {
     if ((kind === 'video' && !isVideo) || (kind === 'image' && !isImage)) { toast.error(kind === 'video' ? 'Escolha um vídeo (MP4)' : 'Escolha uma foto (JPG ou PNG)'); return; }
     const max = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
     if (f.size > max * 1024 * 1024) { toast.error(`Arquivo grande demais: até ${max} MB`); return; }
-    setFile(f);
+    setFile(f); setMaterial(null);
   }
 
-  function resetForm() { setText(''); setFile(null); }
+  function pickMaterial(m: Material) {
+    const isVideo = m.kind === 'video';
+    if (isVideo ? m.media_mime !== 'video/mp4' : !/^image\/(jpeg|png|webp)$/.test(m.media_mime)) { toast.error(isVideo ? 'O status só aceita vídeo MP4' : 'O status só aceita foto JPG, PNG ou WEBP'); return; }
+    const max = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
+    if ((m.size_bytes ?? 0) > max * 1024 * 1024) { toast.error(`Arquivo grande demais para o status: até ${max} MB`); return; }
+    setKind(isVideo ? 'video' : 'image'); setMaterial(m); setFile(null); setLibOpen(false);
+  }
+
+  function resetForm() { setText(''); setFile(null); setMaterial(null); setKeep(false); }
 
   async function submit() {
     if (!wid) return;
     if (kind === 'text' && !text.trim()) { toast.error('Escreva o texto do status'); return; }
-    if (kind !== 'text' && !file) { toast.error(kind === 'image' ? 'Escolha a foto' : 'Escolha o vídeo'); return; }
+    if (kind !== 'text' && !file && !material) { toast.error(kind === 'image' ? 'Escolha a foto' : 'Escolha o vídeo'); return; }
     const scheduled = when === 'now' ? new Date() : new Date(at);
     if (when === 'later') {
       if (Number.isNaN(scheduled.getTime())) { toast.error('Escolha a data e a hora'); return; }
@@ -146,7 +165,11 @@ export default function InboxStatus() {
     try {
       let media_path: string | null = null;
       let mimetype: string | null = null;
-      if (file) {
+      if (material) {
+        media_path = material.media_path; mimetype = material.media_mime;
+      } else if (file && keep) {
+        media_path = await saveMaterial(wid, file, profile?.id ?? null); mimetype = file.type || null;
+      } else if (file) {
         const ext = (file.name.split('.').pop() || (kind === 'video' ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '');
         media_path = `${wid}/status/${crypto.randomUUID()}.${ext}`;
         mimetype = file.type || null;
@@ -196,7 +219,8 @@ export default function InboxStatus() {
     if (!window.confirm('Apagar da lista? (não apaga do WhatsApp o que já foi publicado)')) return;
     const { error } = await supabase.from('whatsapp_status_posts').delete().eq('id', p.id);
     if (error) { toast.error('Não apagou: ' + error.message); return; }
-    if (p.media_path && p.status !== 'posted') void supabase.storage.from('whatsapp-media').remove([p.media_path]);
+    // Arquivo da biblioteca fica guardado: só sai o que foi enviado direto para o status
+    if (p.media_path?.includes('/status/') && p.status !== 'posted') void supabase.storage.from('whatsapp-media').remove([p.media_path]);
     void load();
   }
 
@@ -214,7 +238,10 @@ export default function InboxStatus() {
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">📣 Status do WhatsApp</h1>
             <p className="text-xs text-steel-500 dark:text-steel-400 mt-0.5">Programe fotos, vídeos e textos para aparecerem no status do número da oficina.</p>
           </div>
-          <Link to="/oficina/inbox" className="btn-secondary text-sm !py-2">💬 Abrir conversas</Link>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setLibOpen(true)} className="btn text-sm !py-2 border border-steel-300 bg-white text-steel-800 hover:bg-steel-50">📁 Biblioteca</button>
+            <Link to="/oficina/inbox" className="btn-secondary text-sm !py-2">💬 Abrir conversas</Link>
+          </div>
         </div>
 
         {connected === false && (
@@ -228,7 +255,7 @@ export default function InboxStatus() {
           <div className="card space-y-5">
             <div className="grid grid-cols-3 gap-2">
               {([['text', '✍️ Texto'], ['image', '🖼️ Foto'], ['video', '🎬 Vídeo']] as [Kind, string][]).map(([k, label]) => (
-                <button key={k} type="button" onClick={() => { setKind(k); setFile(null); }}
+                <button key={k} type="button" onClick={() => { setKind(k); if (k !== kind) { setFile(null); setMaterial(null); } }}
                   className={`min-h-[44px] rounded-xl border text-sm font-semibold transition ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300' : 'border-steel-200 dark:border-steel-700 text-steel-600 dark:text-steel-300'}`}>
                   {label}
                 </button>
@@ -241,9 +268,19 @@ export default function InboxStatus() {
                 <label className="flex min-h-[64px] cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-steel-300 dark:border-steel-600 px-4 py-3 text-sm text-steel-500 hover:border-brand-400">
                   <input type="file" className="hidden" accept={kind === 'image' ? 'image/jpeg,image/png,image/webp' : 'video/mp4'}
                     onChange={e => { pickFile(e.target.files?.[0] ?? null); e.target.value = ''; }} />
-                  {file ? <span className="font-semibold text-steel-800 dark:text-steel-100 truncate">{file.name} · trocar</span>
+                  {material ? <span className="font-semibold text-steel-800 dark:text-steel-100 truncate">📁 {material.title} · trocar</span>
+                    : file ? <span className="font-semibold text-steel-800 dark:text-steel-100 truncate">{file.name} · trocar</span>
                     : <span>Toque para escolher {kind === 'image' ? `a foto (até ${MAX_IMAGE_MB} MB)` : `o vídeo MP4 (até ${MAX_VIDEO_MB} MB, ideal até 30 s)`}</span>}
                 </label>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <button type="button" onClick={() => setLibOpen(true)} className="min-h-[44px] text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">📁 Escolher da biblioteca</button>
+                  {file && (
+                    <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-steel-600 dark:text-steel-300">
+                      <input type="checkbox" className="h-4 w-4 accent-brand-500" checked={keep} onChange={e => setKeep(e.target.checked)} />
+                      Guardar na biblioteca para usar de novo
+                    </label>
+                  )}
+                </div>
               </div>
             )}
 
@@ -312,9 +349,9 @@ export default function InboxStatus() {
                 </div>
               ) : (
                 <div className="flex h-full items-center justify-center">
-                  {fileUrl ? (kind === 'image'
-                    ? <img src={fileUrl} alt="" className="max-h-full w-full object-contain" />
-                    : <video src={fileUrl} className="max-h-full w-full object-contain" muted playsInline autoPlay loop />)
+                  {previewUrl ? (kind === 'image'
+                    ? <img src={previewUrl} alt="" className="max-h-full w-full object-contain" />
+                    : <video src={previewUrl} className="max-h-full w-full object-contain" muted playsInline autoPlay loop />)
                     : <p className="px-6 text-center text-sm text-white/60">{kind === 'image' ? 'A foto aparece aqui' : 'O vídeo aparece aqui'}</p>}
                   {text.trim() && <p className="absolute inset-x-0 bottom-0 bg-black/50 px-4 py-3 text-center text-sm text-white whitespace-pre-wrap break-words">{text}</p>}
                 </div>
@@ -348,6 +385,7 @@ export default function InboxStatus() {
           </div>
         )}
       </div>
+      {libOpen && wid && <MaterialsLibrary workshopId={wid} onPick={pickMaterial} onClose={() => setLibOpen(false)} />}
     </WorkshopLayout>
   );
 }

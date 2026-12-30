@@ -24,9 +24,28 @@ const kindOf = (mime: string): Material['kind'] =>
   mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : mime.startsWith('audio/') ? 'audio' : 'document';
 const MAX_MB = 16;
 
-/** Escolhe um ou mais materiais e devolve para o chat enviar */
-export default function MaterialsLibrary({ workshopId, onSend, onClose }: {
-  workshopId: string; onSend: (items: Material[]) => Promise<void>; onClose: () => void;
+/** Sobe o arquivo e guarda na biblioteca. Lança erro com a mensagem pronta. */
+export async function saveMaterial(workshopId: string, f: File, userId: string | null) {
+  if (f.size > MAX_MB * 1024 * 1024) throw new Error(`${f.name}: maior que ${MAX_MB} MB`);
+  const mime = f.type || 'application/octet-stream';
+  const safe = f.name.normalize('NFD').replace(/[^\w.-]+/g, '_').slice(-80);
+  const path = `${workshopId}/materials/${Date.now()}-${safe}`;
+  const up = await supabase.storage.from('whatsapp-media').upload(path, f, { contentType: mime });
+  if (up.error) throw new Error(`${f.name}: ${up.error.message}`);
+  const { error } = await supabase.from('whatsapp_materials').insert({
+    workshop_id: workshopId, title: f.name.replace(/\.[^.]+$/, ''), kind: kindOf(mime),
+    media_path: path, media_mime: mime, file_name: f.name, size_bytes: f.size, created_by: userId,
+  });
+  if (error) throw new Error(`${f.name}: ${error.message}`);
+  return path;
+}
+
+/**
+ * Biblioteca da oficina (a mesma na conversa e no Status).
+ * Conversa: `onSend` recebe um ou mais materiais. Status: `onPick` recebe uma foto ou um vídeo.
+ */
+export default function MaterialsLibrary({ workshopId, onSend, onPick, onClose }: {
+  workshopId: string; onSend?: (items: Material[]) => Promise<void>; onPick?: (m: Material) => void; onClose: () => void;
 }) {
   const { user } = useAuth();
   const [list, setList] = useState<Material[]>([]);
@@ -49,7 +68,10 @@ export default function MaterialsLibrary({ workshopId, onSend, onClose }: {
   useEffect(() => { load(); }, [load]);
 
   const q = search.trim().toLowerCase();
-  const shown = list.filter(m => (kind === 'all' || m.kind === kind)
+  // No Status só entram fotos e vídeos
+  const usable = onPick ? list.filter(m => m.kind === 'image' || m.kind === 'video') : list;
+  const kinds = onPick ? KINDS.filter(k => ['all', 'image', 'video'].includes(k.key)) : KINDS;
+  const shown = usable.filter(m => (kind === 'all' || m.kind === kind)
     && (!q || m.title.toLowerCase().includes(q) || (m.description ?? '').toLowerCase().includes(q) || (m.file_name ?? '').toLowerCase().includes(q)));
 
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
@@ -58,17 +80,8 @@ export default function MaterialsLibrary({ workshopId, onSend, onClose }: {
     if (!files?.length) return;
     setUploading(true);
     for (const f of Array.from(files)) {
-      if (f.size > MAX_MB * 1024 * 1024) { toast.error(`${f.name}: maior que ${MAX_MB} MB`); continue; }
-      const mime = f.type || 'application/octet-stream';
-      const safe = f.name.normalize('NFD').replace(/[^\w.-]+/g, '_').slice(-80);
-      const path = `${workshopId}/materials/${Date.now()}-${safe}`;
-      const up = await supabase.storage.from('whatsapp-media').upload(path, f, { contentType: mime });
-      if (up.error) { toast.error(`${f.name}: ${up.error.message}`); continue; }
-      const { error } = await supabase.from('whatsapp_materials').insert({
-        workshop_id: workshopId, title: f.name.replace(/\.[^.]+$/, ''), kind: kindOf(mime),
-        media_path: path, media_mime: mime, file_name: f.name, size_bytes: f.size, created_by: user?.id ?? null,
-      });
-      if (error) toast.error(`${f.name}: ${error.message}`);
+      try { await saveMaterial(workshopId, f, user?.id ?? null); }
+      catch (e) { toast.error(e instanceof Error ? e.message : `${f.name}: não subiu`); }
     }
     setUploading(false);
     load();
@@ -83,6 +96,11 @@ export default function MaterialsLibrary({ workshopId, onSend, onClose }: {
   }
 
   async function remove(m: Material) {
+    // Status agendado usa este mesmo arquivo: apagar agora faria ele não sair
+    const { count, error: e1 } = await supabase.from('whatsapp_status_posts').select('id', { count: 'exact', head: true })
+      .eq('workshop_id', workshopId).eq('media_path', m.media_path).in('status', ['scheduled', 'sending']);
+    if (e1) { toast.error('Não consegui conferir os agendamentos: ' + e1.message); return; }
+    if (count) { toast.error(`“${m.title}” está em um status agendado. Cancele o agendamento antes de apagar.`); return; }
     if (!confirm(`Apagar “${m.title}” da biblioteca? (o que já foi enviado continua nas conversas)`)) return;
     const { error } = await supabase.from('whatsapp_materials').delete().eq('id', m.id);
     if (error) { toast.error('Não apagou: ' + error.message); return; }
@@ -93,7 +111,7 @@ export default function MaterialsLibrary({ workshopId, onSend, onClose }: {
 
   async function send() {
     const items = picked.map(id => list.find(m => m.id === id)).filter(Boolean) as Material[];
-    if (!items.length) return;
+    if (!items.length || !onSend) return;
     setSending(true);
     try {
       await onSend(items);
@@ -108,19 +126,19 @@ export default function MaterialsLibrary({ workshopId, onSend, onClose }: {
       <div className="card max-w-2xl w-full max-h-[88vh] flex flex-col !p-0" onClick={e => e.stopPropagation()}>
         <div className="px-5 pt-4 pb-3 border-b border-steel-100 flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold">📁 Biblioteca de materiais</h2>
-          <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl">✕</button>
+          <button type="button" onClick={onClose} className="text-steel-400 hover:text-steel-700 text-xl h-10 w-10 -mr-2" aria-label="Fechar">✕</button>
         </div>
 
         <div className="px-5 py-3 space-y-2">
           <div className="flex gap-2">
             <input className="input !py-2 text-sm flex-1" placeholder="🔍 Buscar…" value={search} onChange={e => setSearch(e.target.value)} />
-            <input ref={fileInput} type="file" multiple className="hidden" onChange={e => { upload(e.target.files); e.target.value = ''; }} />
+            <input ref={fileInput} type="file" multiple accept={onPick ? 'image/jpeg,image/png,image/webp,video/mp4' : undefined} className="hidden" onChange={e => { upload(e.target.files); e.target.value = ''; }} />
             <button type="button" className="btn-secondary !py-2 text-sm shrink-0" disabled={uploading} onClick={() => fileInput.current?.click()}>
               {uploading ? 'Enviando…' : '+ Adicionar'}
             </button>
           </div>
           <div className="flex flex-wrap gap-1">
-            {KINDS.map(k => (
+            {kinds.map(k => (
               <button key={k.key} type="button" onClick={() => setKind(k.key)}
                 className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${kind === k.key ? 'bg-steel-900 text-white border-steel-900' : 'bg-white text-steel-600 border-steel-200 hover:bg-steel-50'}`}>
                 {k.icon} {k.label}
@@ -135,36 +153,41 @@ export default function MaterialsLibrary({ workshopId, onSend, onClose }: {
           ) : shown.length === 0 ? (
             <div className="text-center py-10">
               <div className="text-4xl mb-2">📂</div>
-              <p className="font-semibold text-steel-700">{list.length ? 'Nada encontrado' : 'Nenhum material ainda'}</p>
-              {!list.length && (
+              <p className="font-semibold text-steel-700">{usable.length ? 'Nada encontrado' : 'Nenhum material ainda'}</p>
+              {!usable.length && (
                 <p className="text-sm text-steel-500 mt-1 max-w-sm mx-auto">
-                  Suba o que vocês mandam sempre: tabela de revisões, PDF de garantia, fotos da oficina, vídeo explicando um serviço.
+                  {onPick ? 'Toque em “+ Adicionar” e guarde as fotos e os vídeos que vocês mais usam no status.'
+                    : 'Suba o que vocês mandam sempre: tabela de revisões, PDF de garantia, fotos da oficina, vídeo explicando um serviço.'}
                 </p>
               )}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {shown.map(m => (
-                <MaterialCard key={m.id} m={m} selected={picked.includes(m.id)} onToggle={() => toggle(m.id)}
+                <MaterialCard key={m.id} m={m} selected={picked.includes(m.id)} onToggle={() => (onPick ? onPick(m) : toggle(m.id))} single={!!onPick}
                   onRename={() => rename(m)} onRemove={() => remove(m)} />
               ))}
             </div>
           )}
         </div>
 
+        {onPick ? (
+          <p className="px-5 py-3 border-t border-steel-100 text-xs text-steel-500">Toque numa foto ou num vídeo para usar no status. São os mesmos materiais da conversa.</p>
+        ) : (
         <div className="px-5 py-3 border-t border-steel-100 flex items-center justify-between gap-2">
           <span className="text-xs text-steel-500">{picked.length ? `${picked.length} selecionado${picked.length > 1 ? 's' : ''}` : 'Toque nos materiais para escolher'}</span>
           <button type="button" className="btn-primary text-sm" disabled={!picked.length || sending} onClick={send}>
             {sending ? 'Enviando…' : picked.length > 1 ? `Enviar ${picked.length} materiais` : 'Enviar material'}
           </button>
         </div>
+        )}
       </div>
     </div>
   );
 }
 
-function MaterialCard({ m, selected, onToggle, onRename, onRemove }: {
-  m: Material; selected: boolean; onToggle: () => void; onRename: () => void; onRemove: () => void;
+function MaterialCard({ m, selected, single, onToggle, onRename, onRemove }: {
+  m: Material; selected: boolean; single?: boolean; onToggle: () => void; onRename: () => void; onRemove: () => void;
 }) {
   const url = useMediaUrl(m.kind === 'image' ? m.media_path : null);
   return (
@@ -180,10 +203,10 @@ function MaterialCard({ m, selected, onToggle, onRename, onRemove }: {
           <p className="text-[10px] text-steel-400 truncate">{m.file_name}{m.size_bytes ? ` · ${(m.size_bytes / 1024 / 1024).toFixed(1)} MB` : ''}</p>
         </div>
       </button>
-      <span className={`absolute top-1.5 left-1.5 h-5 w-5 rounded-full border-2 grid place-items-center text-[11px] font-bold ${selected ? 'bg-brand-500 border-brand-500 text-white' : 'bg-white/90 border-steel-300 text-transparent'}`}>✓</span>
-      <div className="absolute top-1.5 right-1.5 flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition">
-        <button type="button" onClick={onRename} title="Renomear" className="h-6 w-6 rounded-md bg-white/90 text-xs shadow">✏️</button>
-        <button type="button" onClick={onRemove} title="Apagar" className="h-6 w-6 rounded-md bg-white/90 text-xs shadow">🗑️</button>
+      {!single && <span className={`absolute top-1.5 left-1.5 h-5 w-5 rounded-full border-2 grid place-items-center text-[11px] font-bold ${selected ? 'bg-brand-500 border-brand-500 text-white' : 'bg-white/90 border-steel-300 text-transparent'}`}>✓</span>}
+      <div className="absolute top-1.5 right-1.5 flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition">
+        <button type="button" onClick={onRename} title="Renomear" aria-label={`Renomear ${m.title}`} className="h-9 w-9 sm:h-7 sm:w-7 rounded-md bg-white/90 text-xs shadow">✏️</button>
+        <button type="button" onClick={onRemove} title="Apagar" aria-label={`Apagar ${m.title}`} className="h-9 w-9 sm:h-7 sm:w-7 rounded-md bg-white/90 text-xs shadow">🗑️</button>
       </div>
     </div>
   );
