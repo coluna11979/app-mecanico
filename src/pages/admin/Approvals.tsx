@@ -9,7 +9,7 @@ import {
 import { PageHeader, Button, DataTable, EmptyState, ListSkeleton, type Column } from '@/components/oficina-ui';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
 import { googleMapsLink } from '@/lib/googleLink';
-import { matchesNumber } from '@/lib/numberSearch';
+import { dddOf, hasDdd, matchesNumber } from '@/lib/numberSearch';
 import { dateTimeBR } from '@/lib/relativeTime';
 import { regionOf, REGION_LABEL } from '@/lib/regions';
 import { ANY_DATE, dateRangeOf, type DateFilterValue } from '@/lib/dateRange';
@@ -236,7 +236,9 @@ export default function AdminApprovals() {
 
   const q = search.trim().toLowerCase();
   const byNiche = nicheFilter === 'all' ? rows : rows.filter(r => vehicleTypesOf(r).includes(nicheFilter));
+  const ddd = dddOf(search); // só 2 números = todos os telefones daquele DDD
   const filtered = !q ? byNiche : byNiche.filter(r => {
+    if (ddd) return hasDdd(r.phone, ddd);
     const hay = [
       r.full_name,
       r.mechanic?.city, r.mechanic?.neighborhood, r.mechanic?.cep, r.mechanic?.state, r.mechanic?.cpf,
@@ -246,7 +248,7 @@ export default function AdminApprovals() {
     return hay.includes(q) || matchesNumber(search, [r.phone, r.mechanic?.cpf, r.workshop?.cnpj]);
   });
   const emptyLabel = q
-    ? `Nenhum resultado para "${search}"`
+    ? (ddd ? `Nenhum telefone com DDD ${ddd}` : `Nenhum resultado para "${search}"`)
     : `Nenhum cadastro em "${TABS.find(t => t.key === tab)?.label}"${range.start || range.end ? ' na data escolhida' : ''}`;
 
   return (

@@ -11,3 +11,12 @@ export function matchesNumber(search: string, values: (string | null | undefined
   const short = q.replace(/^55(?=\d{10,11}$)/, '').replace(/^0(?=\d{10,11}$)/, '');
   return values.some(v => { const d = digits(v); return d.includes(q) || d.includes(short); });
 }
+
+/** "11" ou "(11)" = busca por DDD. Devolve o DDD digitado, ou null se não for só isso. */
+export function dddOf(search: string): string | null {
+  return search.trim().match(/^\(?([1-9][1-9])\)?$/)?.[1] ?? null;
+}
+
+export function hasDdd(phone: string | null | undefined, ddd: string): boolean {
+  return digits(phone).replace(/^0+/, '').replace(/^55(?=\d{10,11}$)/, '').startsWith(ddd);
+}
