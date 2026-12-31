@@ -9,6 +9,7 @@ import {
 import { PageHeader, Button, DataTable, EmptyState, ListSkeleton, type Column } from '@/components/oficina-ui';
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
 import { googleMapsLink } from '@/lib/googleLink';
+import { dddOf, hasDdd, matchesNumber } from '@/lib/numberSearch';
 import { dateTimeBR } from '@/lib/relativeTime';
 import { regionOf, REGION_LABEL } from '@/lib/regions';
 import { ANY_DATE, dateRangeOf, type DateFilterValue } from '@/lib/dateRange';
@@ -235,17 +236,19 @@ export default function AdminApprovals() {
 
   const q = search.trim().toLowerCase();
   const byNiche = nicheFilter === 'all' ? rows : rows.filter(r => vehicleTypesOf(r).includes(nicheFilter));
+  const ddd = dddOf(search); // só 2 números = todos os telefones daquele DDD
   const filtered = !q ? byNiche : byNiche.filter(r => {
+    if (ddd) return hasDdd(r.phone, ddd);
     const hay = [
       r.full_name,
       r.mechanic?.city, r.mechanic?.neighborhood, r.mechanic?.cep, r.mechanic?.state, r.mechanic?.cpf,
       r.workshop?.city, r.workshop?.neighborhood, r.workshop?.cep, r.workshop?.state,
       r.workshop?.business_name, r.workshop?.cnpj,
     ].filter(Boolean).join(' ').toLowerCase();
-    return hay.includes(q);
+    return hay.includes(q) || matchesNumber(search, [r.phone, r.mechanic?.cpf, r.workshop?.cnpj]);
   });
   const emptyLabel = q
-    ? `Nenhum resultado para "${search}"`
+    ? (ddd ? `Nenhum telefone com DDD ${ddd}` : `Nenhum resultado para "${search}"`)
     : `Nenhum cadastro em "${TABS.find(t => t.key === tab)?.label}"${range.start || range.end ? ' na data escolhida' : ''}`;
 
   return (
@@ -266,7 +269,7 @@ export default function AdminApprovals() {
           <label className="relative lg:flex-1 lg:min-w-[220px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ofc-text-3" aria-hidden />
             <input type="search" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar por nome, cidade, bairro, CEP ou CPF" aria-label="Buscar cadastro"
+              placeholder="Buscar por nome, telefone, bairro, CEP, CPF ou CNPJ" aria-label="Buscar cadastro"
               className={`${FIELD} w-full pl-9 pr-3`} />
           </label>
           <div className="ofc-scroll flex items-center gap-2 overflow-x-auto p-1 -m-1">
