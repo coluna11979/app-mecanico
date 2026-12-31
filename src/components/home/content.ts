@@ -1,7 +1,7 @@
 /**
- * Conteúdo editável da home. Números e depoimentos ficam aqui de propósito:
+ * Conteúdo editável da home. Os números ficam aqui de propósito:
  * nada inventado vai pro ar. Enquanto um valor for `null`, a home mostra os
- * fatos verificáveis no lugar (e, só em dev, um placeholder sinalizado).
+ * fatos verificáveis no lugar. Depoimentos entram quando houver material real.
  */
 
 export interface Metric {
@@ -26,29 +26,6 @@ export const FACTS: { title: string; desc: string }[] = [
   { title: 'Sem disputa por vaga', desc: 'Sem leilão de preço entre profissionais.' },
 ];
 
-export interface Testimonial {
-  quote: string;
-  name: string;
-  role: string;
-  side: 'oficina' | 'mecanico';
-}
-
-/**
- * TODO(depoimentos reais): só entram com autorização por escrito de quem falou.
- * Vazio = a home mostra o convite "primeiras oficinas" no lugar.
- */
-export const TESTIMONIALS: Testimonial[] = [];
-
-/** Estrutura de exemplo — renderizada SÓ em dev, com selo de placeholder. */
-export const TESTIMONIAL_PLACEHOLDERS: Testimonial[] = [
-  { side: 'oficina', name: 'Nome do responsável', role: 'Oficina · Cidade/UF',
-    quote: 'Depoimento real sobre um dia em que faltou mão de obra e o serviço foi entregue mesmo assim.' },
-  { side: 'mecanico', name: 'Nome do mecânico', role: 'Especialidade · Cidade/UF',
-    quote: 'Depoimento real sobre usar a plataforma nas folgas e voltar a trabalhar com a mesma oficina.' },
-  { side: 'oficina', name: 'Nome do responsável', role: 'Centro automotivo · Cidade/UF',
-    quote: 'Depoimento real sobre montar a própria lista de profissionais preferidos.' },
-];
-
 export const FAQ: { q: string; a: string }[] = [
   { q: 'O MecânicoApp substitui a minha equipe?',
     a: 'Não. Sua equipe continua sendo a base da oficina. O MecânicoApp entra quando você precisa de reforço: alguém faltou, o pátio encheu ou chegou um serviço fora da especialidade do time.' },
@@ -61,7 +38,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'Como funciona o pagamento?',
     a: 'O pagamento do serviço é feito pela plataforma. O mecânico recebe depois que a oficina confirma a conclusão, e tudo fica registrado no histórico dos dois lados.' },
   { q: 'Posso ser mecânico na plataforma tendo carteira assinada?',
-    a: 'Pode. Muitos profissionais usam nas folgas, aos sábados ou no contraturno. Vale só conferir se o seu contrato tem cláusula de exclusividade.' },
+    a: 'Pode. A plataforma também foi pensada para folgas, sábados e contraturno. Vale só conferir se o seu contrato tem cláusula de exclusividade.' },
   { q: 'Preciso ter ferramenta ou espaço próprio?',
     a: 'Não. O serviço é feito na oficina, com a estrutura dela. O mecânico entra com a mão de obra e o conhecimento.' },
   { q: 'O sistema de gestão é obrigatório?',

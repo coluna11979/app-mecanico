@@ -4,14 +4,15 @@ import { Logo } from '@/components/Logo';
 import { useAuth } from '@/contexts/AuthContext';
 import { LeadCaptureModal, isLeadCaptured } from '@/components/LeadCaptureModal';
 import {
-  Button, ButtonLink, Check, Container, FeatureCard, Icon, Kicker, PlaceholderTag, Reveal, Section, SectionHead,
+  Button, ButtonLink, Check, Container, FeatureCard, Icon, Kicker, Reveal, Section, SectionHead,
 } from '@/components/home/ui';
 import {
   HeroProduct, ManagementMockup, MockCaption, NetworkMockup, PhoneFrame, PhoneOpportunity, ProfileMockup,
 } from '@/components/home/mockups';
 import { ImpactCalculator } from '@/components/home/ImpactCalculator';
 import { PLATFORM_CNPJ, PLATFORM_CONTACT_EMAIL } from '@/data/legal/termsContent';
-import { FACTS, FAQ, METRICS, TESTIMONIALS, TESTIMONIAL_PLACEHOLDERS } from '@/components/home/content';
+import { LaunchProof } from '@/components/home/LaunchProof';
+import { FACTS, FAQ, METRICS } from '@/components/home/content';
 
 type Intent = 'mechanic' | 'workshop';
 
@@ -29,14 +30,13 @@ const NAV: { label: string; href?: string; intent?: Intent }[] = [
   { label: 'Para Mecânicos', intent: 'mechanic' },
   { label: 'Como funciona',  href: '#como-funciona' },
   { label: 'Segurança',      href: '#seguranca' },
-  { label: 'Depoimentos',    href: '#depoimentos' },
   { label: 'FAQ',            href: '#faq' },
 ];
 
 /**
  * Home institucional. Duas portas de entrada (oficina e mecânico), produto
  * como protagonista e nenhuma promessa que a operação ainda não sustenta.
- * Números e depoimentos vêm de `components/home/content.ts`.
+ * Números vêm de `components/home/content.ts`.
  */
 export default function Landing() {
   const [scrolled, setScrolled] = useState(false);
@@ -86,7 +86,6 @@ export default function Landing() {
   }
 
   const hasMetrics = METRICS.some(m => m.value);
-  const testimonials = TESTIMONIALS.length ? TESTIMONIALS : import.meta.env.DEV ? TESTIMONIAL_PLACEHOLDERS : [];
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white text-steel-900 antialiased">
@@ -164,8 +163,8 @@ export default function Landing() {
                 <span className="text-brand-500">Nenhuma hora desperdiçada.</span>
               </h1>
               <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-steel-600 sm:mt-6 sm:text-lg">
-                Sua oficina encontra profissionais disponíveis quando falta mão de obra.
-                Você, mecânico, encontra serviços reais em oficinas da sua região, no horário que tem livre.
+                Para a oficina, um jeito direto de chamar reforço quando falta mão de obra.
+                Para o mecânico, um jeito de atender oficinas da região nas horas que tem livres.
               </p>
 
               <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
@@ -173,6 +172,7 @@ export default function Landing() {
                 <ButtonLink to={SIGNUP_MECHANIC} variant="dark" arrow className="sm:px-6">Quero ser mecânico</ButtonLink>
               </div>
               <p className="mt-4 text-sm text-steel-500">Cadastro gratuito · sem mensalidade · cada perfil é analisado pela nossa equipe</p>
+              <LaunchProof className="mt-6 max-w-md border-t border-steel-100 pt-6" />
             </div>
 
             <div className="animate-slide-up px-1 sm:px-0">
@@ -196,12 +196,6 @@ export default function Landing() {
               </dl>
             ) : (
               <>
-                {import.meta.env.DEV && (
-                  <div className="mb-6 flex flex-wrap items-center justify-center gap-3 text-xs text-steel-500">
-                    <PlaceholderTag />
-                    Faixa de métricas oculta até {METRICS.map(m => m.label).join(', ')} terem dados reais em content.ts
-                  </div>
-                )}
                 <ul className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-6 lg:grid-cols-4">
                   {FACTS.map(f => (
                     <li key={f.title} className="flex gap-2.5 sm:gap-3">
@@ -243,7 +237,6 @@ export default function Landing() {
               <div className="relative">
                 <div aria-hidden className="absolute -inset-3 -z-10 rounded-[2rem] sm:-inset-6 bg-gradient-to-br from-brand-50 to-steel-50" />
                 <ProfileMockup />
-                <MockCaption />
               </div>
             </Reveal>
           </Container>
@@ -256,15 +249,14 @@ export default function Landing() {
             <Reveal className="order-2 flex justify-center lg:order-1">
               <div>
                 <PhoneFrame><PhoneOpportunity /></PhoneFrame>
-                <MockCaption dark />
               </div>
             </Reveal>
             <div className="order-1 lg:order-2">
               <SectionHead id="mecanicos-title" kicker="Para mecânicos" dark
                 title={<>Sua hora. Sua agenda. <span className="text-brand-400">Seu dinheiro.</span></>}
-                sub="Use a experiência que você já tem para ganhar mais. Em tempo integral, por conta própria ou nas folgas do seu emprego." />
+                sub="Use a experiência que você já tem. Em tempo integral, por conta própria ou nas folgas do seu emprego." />
               <div className="-mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden [&>*]:w-[80%] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-auto">
-                <FeatureCard dark icon="megaphone" title="Oportunidades de oficinas" desc="Serviços reais, perto de você, com valor visível antes de aceitar." />
+                <FeatureCard dark icon="megaphone" title="Oportunidades de oficinas" desc="Veja o serviço, a distância e o valor antes de aceitar." />
                 <FeatureCard dark icon="clock" title="Você escolhe o horário" desc="Fique disponível quando puder. Sem jornada mínima." />
                 <FeatureCard dark icon="star" title="Reputação que acompanha você" desc="Cada avaliação fortalece seu perfil para as próximas oficinas." />
                 <FeatureCard dark icon="repeat" title="Oficinas que chamam de novo" desc="Bom trabalho vira preferência e chamado direto." />
@@ -367,7 +359,6 @@ export default function Landing() {
             </div>
             <Reveal>
               <NetworkMockup />
-              <MockCaption dark />
             </Reveal>
           </Container>
         </Section>
@@ -380,7 +371,6 @@ export default function Landing() {
               sub="Clientes, veículos, ordens de serviço e agenda no mesmo lugar onde você pede reforço. O profissional confirmado já aparece na OS." />
             <Reveal className="mx-auto mt-8 max-w-4xl sm:mt-12">
               <ManagementMockup />
-              <MockCaption />
             </Reveal>
             <ul className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2 sm:mt-10">
               {['Clientes', 'Veículos', 'Ordens de serviço', 'Agenda', 'Demandas', 'Profissionais', 'Pagamentos'].map(m => (
@@ -391,43 +381,8 @@ export default function Landing() {
           </Container>
         </Section>
 
-        {/* ── 11. PROVA SOCIAL ── */}
-        <Section id="depoimentos" tone="muted" labelledBy="depoimentos-title">
-          <Container>
-            <SectionHead id="depoimentos-title" kicker="Quem usa" center
-              title="Oficinas e mecânicos, nas palavras deles." />
-            {testimonials.length ? (
-              <>
-              <ul aria-label="Depoimentos" className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
-                {testimonials.map((t, i) => (
-                  <li key={i} className="flex w-[86%] shrink-0 snap-start flex-col rounded-2xl border border-steel-100 bg-white p-6 shadow-sm sm:w-[60%] md:w-auto">
-                    {!TESTIMONIALS.length && <div className="mb-3"><PlaceholderTag /></div>}
-                    <span className="text-xs font-bold uppercase tracking-widest text-brand-600">{t.side === 'oficina' ? 'Oficina' : 'Mecânico'}</span>
-                    <blockquote className="mt-3 flex-1 text-steel-700">“{t.quote}”</blockquote>
-                    <p className="mt-5 font-bold text-steel-900">{t.name}</p>
-                    <p className="text-sm text-steel-500">{t.role}</p>
-                  </li>
-                ))}
-              </ul>
-              {testimonials.length > 1 && <p className="mt-2 text-center text-xs text-steel-500 md:hidden">Deslize para ver mais →</p>}
-              </>
-            ) : (
-              <div className="mx-auto mt-8 max-w-2xl rounded-3xl border border-dashed border-steel-300 bg-white p-6 text-center sm:mt-10 sm:p-8">
-                <p className="font-display text-xl font-bold text-steel-900">Estamos formando a primeira rede.</p>
-                <p className="mt-2 text-steel-600">
-                  As primeiras oficinas e profissionais ajudam a definir como o MecânicoApp evolui. Os relatos deles vão aparecer aqui.
-                </p>
-                <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                  <ButtonLink to={SIGNUP_WORKSHOP}>Quero participar como oficina</ButtonLink>
-                  <ButtonLink to={SIGNUP_MECHANIC} variant="outline">Quero participar como mecânico</ButtonLink>
-                </div>
-              </div>
-            )}
-          </Container>
-        </Section>
-
-        {/* ── 12. SEGURANÇA ── */}
-        <Section id="seguranca" labelledBy="seguranca-title">
+        {/* ── 11. SEGURANÇA ── */}
+        <Section id="seguranca" tone="muted" labelledBy="seguranca-title">
           <Container>
             <SectionHead id="seguranca-title" kicker="Segurança" center
               title="Cada serviço registrado. Cada parte protegida."
@@ -443,7 +398,7 @@ export default function Landing() {
           </Container>
         </Section>
 
-        {/* ── 13. MANIFESTO ── */}
+        {/* ── 12. MANIFESTO ── */}
         <section id="manifesto" aria-labelledby="manifesto-title" className="relative overflow-hidden bg-brand-500 py-16 text-white sm:py-24 lg:py-32">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.18),transparent_45%),radial-gradient(circle_at_10%_90%,rgba(11,17,23,0.35),transparent_50%)]" />
           <Container className="relative">
@@ -477,7 +432,7 @@ export default function Landing() {
           </Container>
         </Section>
 
-        {/* ── 14. CTA FINAL ── */}
+        {/* ── 13. CTA FINAL ── */}
         <section ref={finalRef} aria-labelledby="final-title" className="bg-steel-900 py-16 text-white sm:py-24 lg:py-32">
           <Container className="text-center">
             <h2 id="final-title" className="mx-auto max-w-3xl font-display text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-5xl sm:leading-[1.05] lg:text-6xl">
@@ -492,7 +447,7 @@ export default function Landing() {
         </section>
       </main>
 
-      {/* ── 15. FOOTER ── */}
+      {/* ── 14. FOOTER ── */}
       <footer className="border-t border-steel-800 bg-steel-900 pb-10 pt-12 text-steel-300 sm:pt-14">
         <Container>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
@@ -524,7 +479,6 @@ export default function Landing() {
           </div>
           <div className="mt-10 flex flex-col gap-2 border-t border-steel-800 pt-6 text-xs text-steel-400 sm:mt-12 sm:flex-row sm:justify-between">
             <p>© {new Date().getFullYear()} MecânicoApp · CNPJ {PLATFORM_CNPJ}</p>
-            <p>Telas do produto nesta página são ilustrativas.</p>
           </div>
         </Container>
       </footer>
