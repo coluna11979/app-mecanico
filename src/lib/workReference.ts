@@ -33,6 +33,22 @@ export function parseReferences(text: string | null | undefined, ownPhone: strin
   });
 }
 
+/** Sequência com cara de telefone; período de anos (2015 - 2019) fica */
+const hidePhones = (s: string) => s
+  .replace(/\+?\(?\d[\d\s().-]{6,}\d/g, n => n.replace(/\D/g, '').length < 8 || /^(19|20)\d{2}\D+(19|20)\d{2}$/.test(n) ? n : '')
+  .replace(/\s{2,}/g, ' ').replace(/^[\s·—–-]+|[\s·—–-]+$/g, '');
+
+/**
+ * O que a oficina vê: quem indicou e o que fez, sem o telefone (é contato de outra pessoa, dado para a nossa avaliação).
+ * Fica de fora a referência com telefone falso ou do próprio mecânico.
+ */
+export function referencesForWorkshop(text: string | null | undefined, ownPhone: string | null | undefined): { name: string; note: string }[] {
+  return parseReferences(text, ownPhone)
+    .filter(r => r.callable || !r.phone)
+    .map(r => ({ name: hidePhones(r.name), note: hidePhones(r.note) }))
+    .filter(r => r.name);
+}
+
 export type ReferenceFilter = 'all' | 'with' | 'callable' | 'none';
 
 export function matchesReference(refs: WorkReference[], filter: ReferenceFilter): boolean {
