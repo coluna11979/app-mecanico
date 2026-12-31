@@ -7,7 +7,7 @@ import { IconStar } from '@/components/mecanico/icons';
 import type { Job } from '@/types/database';
 
 /** Quem aceitou a demanda, como a oficina vê no card */
-export type AcceptedMechanic = { name: string; avatar: string | null; rating: number; total_jobs: number };
+export type AcceptedMechanic = { name: string; avatar: string | null; rating: number; total_jobs: number; references: { name: string; note: string; phone: string | null }[] };
 
 /**
  * Janela de troca: a oficina pode trocar o mecânico (a demanda volta a ficar aberta) ou confirmar antes.
@@ -44,6 +44,7 @@ export function AcceptedMechanicRow({ j, m, onChanged }: { j: Job; m: AcceptedMe
   const canSwap = !!end && left > 0;
   const scheduled = isAdvanceScheduled(j);
   const [reviews, setReviews] = useState(false);
+  const [showRefs, setShowRefs] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function swap() {
@@ -88,6 +89,40 @@ export function AcceptedMechanicRow({ j, m, onChanged }: { j: Job; m: AcceptedMe
         </button>
       </div>
       {reviews && <div className="mt-2 pt-2 border-t border-steel-200"><MechanicReviews mechanicId={j.mechanic_id!} /></div>}
+
+      {m.references.length > 0 && (
+        <div className="mt-2 border-t border-steel-200">
+          <button type="button" onClick={() => setShowRefs(s => !s)} aria-expanded={showRefs}
+            className="w-full min-h-[44px] flex items-center justify-between gap-2 text-left text-xs font-semibold text-steel-800">
+            <span>Referências de trabalho ({m.references.length})</span>
+            <span className="text-brand-600">{showRefs ? 'Ocultar' : 'Ver'}</span>
+          </button>
+          {showRefs && (
+            <>
+              <ul className="space-y-1.5">
+                {m.references.map((r, i) => (
+                  <li key={i} className="rounded-lg border border-steel-200 bg-white p-2.5 text-xs">
+                    <div className="font-semibold text-steel-900 break-words">{r.name}</div>
+                    {r.note && <div className="mt-0.5 text-steel-600 leading-snug break-words">{r.note}</div>}
+                    {r.phone && (
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <span className="tabular-nums text-steel-800">{r.phone}</span>
+                        <span className="flex shrink-0">
+                          <a href={`tel:+55${r.phone.replace(/\D/g, '')}`}
+                            className="min-h-[44px] px-2.5 inline-flex items-center font-semibold text-brand-600">Ligar</a>
+                          <a href={`https://wa.me/55${r.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
+                            className="min-h-[44px] pl-2.5 inline-flex items-center font-semibold text-brand-600">WhatsApp</a>
+                        </span>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1.5 text-[11px] text-steel-500">Informadas pelo mecânico no cadastro.</p>
+            </>
+          )}
+        </div>
+      )}
 
       {canSwap && (
         <div className="mt-2.5 pt-2.5 border-t border-steel-200">

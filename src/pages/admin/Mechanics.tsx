@@ -91,7 +91,7 @@ export default function AdminMechanics() {
         setLateCancels(count);
       });
     supabase
-      .from('mechanics')
+      .from('mechanics_private')
       .select('*, profile:profiles!inner(*)')
       .order('created_at', { ascending: false })
       .then(({ data }) => setRows(((data as unknown as Row[]) ?? [])

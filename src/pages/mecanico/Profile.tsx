@@ -60,7 +60,7 @@ export default function MechanicProfile() {
   useEffect(() => { if (user) load(); }, [user]);
 
   async function load() {
-    const { data: m } = await supabase.from('mechanics').select('*').eq('profile_id', user!.id).maybeSingle();
+    const { data: m } = await supabase.from('mechanics_private').select('*').eq('profile_id', user!.id).maybeSingle();
     setMe(m as Mechanic);
     if (m?.id) {
       const { data: jobs } = await supabase

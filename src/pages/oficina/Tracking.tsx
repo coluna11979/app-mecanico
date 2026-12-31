@@ -5,6 +5,7 @@ import { Link, useParams, useLocation, useNavigate } from 'react-router-dom';
 import MapView from '@/components/maps/MapView';
 import { ChatBox } from '@/components/chat/ChatBox';
 import { supabase } from '@/lib/supabase';
+import { MECHANIC_PUBLIC_COLS } from '@/lib/mechanicCols';
 import { getSetting } from '@/lib/settings';
 import { getPublicStripeConfig } from '@/lib/stripeConfig';
 import { useMechanicLive } from '@/hooks/useMechanicLive';
@@ -145,7 +146,7 @@ export default function WorkshopTracking() {
       const [{ data: w }, { data: m }] = await Promise.all([
         supabase.from('workshops').select('*').eq('id', j.workshop_id).maybeSingle(),
         j.mechanic_id
-          ? supabase.from('mechanics').select('*, profile:profiles!inner(*)').eq('id', j.mechanic_id).maybeSingle()
+          ? supabase.from('mechanics').select(`${MECHANIC_PUBLIC_COLS}, profile:profiles!inner(*)`).eq('id', j.mechanic_id).maybeSingle()
           : Promise.resolve({ data: null }),
       ]);
       setShop(w as Workshop);

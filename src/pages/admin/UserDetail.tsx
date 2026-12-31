@@ -91,7 +91,7 @@ export default function AdminUserDetail() {
     }
 
     if (p.role === 'mechanic') {
-      const { data: m } = await supabase.from('mechanics').select('*').eq('profile_id', id).maybeSingle();
+      const { data: m } = await supabase.from('mechanics_private').select('*').eq('profile_id', id).maybeSingle();
       setMechanic(m as Mechanic);
       setEdit(e => ({
         ...e,

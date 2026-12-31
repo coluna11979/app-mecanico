@@ -65,7 +65,7 @@ export default function AdminDashboard() {
       { data: jobsConcluidos },
       { data: jobsAceitos },
     ] = await Promise.all([
-      supabase.from('mechanics').select('*', { count: 'exact', head: true }),
+      supabase.from('mechanics').select('id', { count: 'exact', head: true }),
       supabase.from('workshops').select('*', { count: 'exact', head: true }),
       supabase.from('jobs').select('price').eq('status', 'completed'),
       supabase.from('jobs').select('price').eq('status', 'completed').gte('completed_at', todayStart),

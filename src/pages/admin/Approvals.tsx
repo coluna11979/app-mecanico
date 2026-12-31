@@ -220,7 +220,7 @@ export default function AdminApprovals() {
     for (const p of tabProfiles) {
       const row: Row = { ...p, docs: tabDocs[p.id] };
       if (p.role === 'mechanic') {
-        const { data } = await supabase.from('mechanics').select('*').eq('profile_id', p.id).maybeSingle();
+        const { data } = await supabase.from('mechanics_private').select('*').eq('profile_id', p.id).maybeSingle();
         row.mechanic = data as Mechanic;
       } else if (p.role === 'workshop') {
         const { data } = await supabase.from('workshops').select('*').eq('profile_id', p.id).maybeSingle();
