@@ -45,7 +45,7 @@ async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: u
   const base = 'id, profile_id, vehicle_types, cep, neighborhood, city, state, profile:profiles!inner(full_name, phone, status, created_at)';
   const { data, error } = await fetchAll<DbRow>((from, to) => (
     kind === 'mechanic'
-      ? supabase.from('mechanics').select(`work_reference, ${base}`).eq('profile.role', 'mechanic').order('id').range(from, to)
+      ? supabase.from('mechanics_private').select(`work_reference, ${base}`).eq('profile.role', 'mechanic').order('id').range(from, to)
       : supabase.from('workshops').select(`business_name, address, number, google_review_url, lat, lng, ${base}`).order('id').range(from, to)
   ) as unknown as PromiseLike<{ data: DbRow[] | null; error: unknown }>);
   return {

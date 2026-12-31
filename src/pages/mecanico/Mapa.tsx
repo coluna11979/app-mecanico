@@ -55,7 +55,7 @@ export default function MechanicMapa() {
     let alive = true;
     (async () => {
       const { data: m } = await supabase
-        .from('mechanics').select('*').eq('profile_id', user.id).maybeSingle();
+        .from('mechanics_private').select('*').eq('profile_id', user.id).maybeSingle();
       if (alive) setMe(m as Mechanic);
 
       const { data } = await supabase

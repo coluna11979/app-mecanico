@@ -59,7 +59,7 @@ export default function AdminRepasses() {
       .select(`
         id, title, cancelled_at, cancellation_fee, cancellation_fee_paid_at, cancellation_fee_waived_at,
         fee_repasse_pago_at, fee_repasse_valor,
-        mechanic:mechanics!jobs_mechanic_id_fkey!inner(
+        mechanic:mechanics_private!jobs_mechanic_id_fkey!inner(
           pix_key,
           profile:profiles!inner(full_name)
         ),
@@ -103,7 +103,7 @@ export default function AdminRepasses() {
         price_per_hour,
         price,
         stripe_payment_intent_id,
-        mechanic:mechanics!jobs_mechanic_id_fkey!inner(
+        mechanic:mechanics_private!jobs_mechanic_id_fkey!inner(
           pix_key,
           profile:profiles!inner(full_name, phone)
         ),

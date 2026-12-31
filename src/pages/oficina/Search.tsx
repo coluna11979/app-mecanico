@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/oficina-ui/PageHeader';
 import { FormEvent, useEffect, useState } from 'react';
 import WorkshopLayout from '@/components/layout/WorkshopLayout';
 import { supabase } from '@/lib/supabase';
+import { MECHANIC_PUBLIC_COLS } from '@/lib/mechanicCols';
 import { useAuth } from '@/contexts/AuthContext';
 import { MechanicReviews } from '@/components/MechanicReviews';
 import { PendingFeesBanner, usePendingFees } from '@/components/PendingFeesGate';
@@ -110,7 +111,7 @@ export default function WorkshopSearch() {
 
   async function search() {
     setLoading(true);
-    let q = supabase.from('mechanics').select('*, profile:profiles!inner(*)').eq('is_available', true).gte('rating', filter.minRating).lte('hourly_rate', filter.maxRate);
+    let q = supabase.from('mechanics').select(`${MECHANIC_PUBLIC_COLS}, profile:profiles!inner(*)`).eq('is_available', true).gte('rating', filter.minRating).lte('hourly_rate', filter.maxRate);
     if (filter.skill) q = q.contains('skills', [filter.skill]);
     const { data } = await q.limit(50);
     const rows = (data as unknown as MechRow[] ?? []).filter(r => r.profile?.status === 'approved');

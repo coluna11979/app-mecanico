@@ -26,7 +26,6 @@ import MicButton from '@/components/agents/MicButton';
 import { useStoredOpen } from '@/hooks/useStoredOpen';
 import { splitJobVehicle } from '@/lib/jobDescription';
 import RateMechanicModal from '@/components/marketplace/RateMechanic';
-import { referencesForWorkshop } from '@/lib/workReference';
 import { AcceptedMechanicRow, type AcceptedMechanic } from '@/components/marketplace/AcceptedMechanic';
 import { AvailableMechanics, CallAgain, DemandHero, HowItWorks, JobProgress } from '@/components/marketplace/DemandBoard';
 import { FavoriteMechanics, StatusCounters, type HomeMechanic } from '@/components/marketplace/PlatformHome';
@@ -295,13 +294,15 @@ export default function WorkshopDashboard() {
       ...(h ?? []).flatMap(j => [(j as Job).invited_mechanic_id, (j as Job).mechanic_id]),
     ].filter((x): x is string => !!x))];
     if (invited.length) {
-      const { data: ms } = await supabase.from('mechanics')
-        .select('id, rating, total_jobs, work_reference, profile:profiles(full_name, avatar_url, phone)').in('id', invited);
+      const [{ data: ms }, { data: refs }] = await Promise.all([
+        supabase.from('mechanics').select('id, rating, total_jobs, profile:profiles(full_name, avatar_url)').in('id', invited),
+        supabase.rpc('get_job_mechanic_references', { p_workshop_id: workshopId }),
+      ]);
       setInviteNames(Object.fromEntries((ms ?? []).map((m: any) => [m.id, m.profile?.full_name ?? 'Mecânico'])));
       setAcceptedBy(Object.fromEntries((ms ?? []).map((m: any) => [m.id, {
         name: m.profile?.full_name ?? 'Mecânico', avatar: m.profile?.avatar_url ?? null,
         rating: Number(m.rating ?? 0), total_jobs: m.total_jobs ?? 0,
-        references: referencesForWorkshop(m.work_reference, m.profile?.phone),
+        references: ((refs ?? []) as { mechanic_id: string; name: string; note: string }[]).filter(r => r.mechanic_id === m.id),
       }])));
     }
     setPendingConfirm((pc as Job[]) ?? []);

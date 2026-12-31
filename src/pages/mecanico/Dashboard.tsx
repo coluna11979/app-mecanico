@@ -102,7 +102,7 @@ export default function MechanicDashboard() {
 
   async function load() {
     setLoading(true);
-    const { data: m } = await supabase.from('mechanics').select('*').eq('profile_id', user!.id).maybeSingle();
+    const { data: m } = await supabase.from('mechanics_private').select('*').eq('profile_id', user!.id).maybeSingle();
     setMe(m as Mechanic);
     await fetchJobs(m?.id ?? '');
     setLoading(false);
@@ -155,8 +155,8 @@ export default function MechanicDashboard() {
   async function toggleAvailable() {
     if (!me) return;
     unlockAudio(); // destrava AudioContext no clique do usuário
-    const { data } = await supabase.from('mechanics').update({ is_available: !me.is_available }).eq('id', me.id).select().single();
-    setMe(data as Mechanic);
+    const { data } = await supabase.from('mechanics').update({ is_available: !me.is_available }).eq('id', me.id).select('is_available').single();
+    if (data) setMe({ ...me, is_available: data.is_available });
   }
 
   /* Jobs decorados com distância (quando há posição) e ordenados por proximidade */
