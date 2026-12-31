@@ -302,7 +302,7 @@ export default function WorkshopDashboard() {
       setAcceptedBy(Object.fromEntries((ms ?? []).map((m: any) => [m.id, {
         name: m.profile?.full_name ?? 'Mecânico', avatar: m.profile?.avatar_url ?? null,
         rating: Number(m.rating ?? 0), total_jobs: m.total_jobs ?? 0,
-        references: ((refs ?? []) as { mechanic_id: string; name: string; note: string }[]).filter(r => r.mechanic_id === m.id),
+        references: ((refs ?? []) as { mechanic_id: string; name: string; note: string; phone: string | null }[]).filter(r => r.mechanic_id === m.id),
       }])));
     }
     setPendingConfirm((pc as Job[]) ?? []);

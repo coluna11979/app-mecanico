@@ -483,7 +483,8 @@ export default function SignupMechanic() {
                     <b>Referências aceleram sua aprovação.</b>
                     <div className="text-steel-600 mt-0.5">
                       Indique uma oficina, cliente ou colega que já trabalhou com você. Não é obrigatório,
-                      mas cadastros com referência são avaliados com mais confiança.
+                      mas cadastros com referência são avaliados com mais confiança. A oficina que tiver um serviço
+                      com você poderá ver o contato e ligar para confirmar, então avise a pessoa.
                     </div>
                   </div>
                 </div>

@@ -7,7 +7,7 @@ import { IconStar } from '@/components/mecanico/icons';
 import type { Job } from '@/types/database';
 
 /** Quem aceitou a demanda, como a oficina vê no card */
-export type AcceptedMechanic = { name: string; avatar: string | null; rating: number; total_jobs: number; references: { name: string; note: string }[] };
+export type AcceptedMechanic = { name: string; avatar: string | null; rating: number; total_jobs: number; references: { name: string; note: string; phone: string | null }[] };
 
 /**
  * Janela de troca: a oficina pode trocar o mecânico (a demanda volta a ficar aberta) ou confirmar antes.
@@ -104,6 +104,17 @@ export function AcceptedMechanicRow({ j, m, onChanged }: { j: Job; m: AcceptedMe
                   <li key={i} className="rounded-lg border border-steel-200 bg-white p-2.5 text-xs">
                     <div className="font-semibold text-steel-900 break-words">{r.name}</div>
                     {r.note && <div className="mt-0.5 text-steel-600 leading-snug break-words">{r.note}</div>}
+                    {r.phone && (
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <span className="tabular-nums text-steel-800">{r.phone}</span>
+                        <span className="flex shrink-0">
+                          <a href={`tel:+55${r.phone.replace(/\D/g, '')}`}
+                            className="min-h-[44px] px-2.5 inline-flex items-center font-semibold text-brand-600">Ligar</a>
+                          <a href={`https://wa.me/55${r.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
+                            className="min-h-[44px] pl-2.5 inline-flex items-center font-semibold text-brand-600">WhatsApp</a>
+                        </span>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
