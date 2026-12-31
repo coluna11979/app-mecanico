@@ -81,7 +81,7 @@ export default function LandingOficina() {
               </div>
             </div>
 
-            {/* Mock: pedido indo primeiro para os preferidos */}
+            {/* Mock: pedido enviado para os preferidos (a oficina escolhe para quem enviar) */}
             <div className="relative">
               <div className="bg-white rounded-3xl p-5 shadow-2xl border border-steel-100">
                 <div className="flex items-center justify-between pb-3 border-b border-steel-100">
@@ -264,8 +264,8 @@ export default function LandingOficina() {
             </h2>
             <p className="mt-5 text-lg text-steel-300 leading-relaxed">
               Todo mecânico que trabalha bem na sua oficina pode entrar na sua lista de{' '}
-              <strong className="text-white">★ Preferidos</strong>. Na próxima vez que faltar gente, você manda o
-              pedido primeiro para eles, que já conhecem seu jeito de trabalhar.
+              <strong className="text-white">★ Preferidos</strong>. Na próxima vez que faltar gente, você escolhe:
+              chama direto quem já conhece seu jeito de trabalhar ou publica para a região.
             </p>
           </div>
 
@@ -275,7 +275,7 @@ export default function LandingOficina() {
             <NetworkStep n={2} title="Avalie"
               desc="Depois do serviço, dê sua nota. Gostou do trabalho? Salve nos preferidos." />
             <NetworkStep n={3} title="Chame de novo"
-              desc="Publique pedidos só para a sua rede. Quem já conhece sua oficina responde primeiro." />
+              desc="Publique um pedido só para a sua rede ou convide direto o mecânico que você quer." />
           </div>
 
           <div className="mt-12 text-center">
@@ -334,32 +334,56 @@ export default function LandingOficina() {
         </div>
       </section>
 
-      {/* ── GESTÃO INTEGRADA ── */}
+      {/* ── GESTÃO (opcional, contratada à parte — não citar preço aqui) ── */}
       <section className="py-20 lg:py-28 px-5 lg:px-8">
-        <div className="max-w-5xl mx-auto grid lg:grid-cols-2 gap-10 items-center">
-          <div>
-            <div className="text-xs font-bold text-brand-600 uppercase tracking-widest">De bônus</div>
-            <h2 className="mt-3 text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-steel-900">
-              O reforço entra direto na rotina da oficina.
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <div className="text-xs font-bold text-brand-600 uppercase tracking-widest">Gestão opcional</div>
+            <h2 className="mt-3 text-3xl lg:text-5xl font-bold tracking-tight leading-tight text-steel-900">
+              Um sistema completo para o dia a dia da oficina.
             </h2>
-            <p className="mt-4 text-base text-steel-600 leading-relaxed">
-              Além da mão de obra, sua oficina ganha um sistema de gestão gratuito. O serviço feito pelo
-              profissional de fora fica no mesmo histórico da OS, do cliente e do veículo.
+            <p className="mt-5 text-lg text-steel-600 leading-relaxed">
+              Além da mão de obra, sua oficina pode contratar o nosso sistema de gestão. Da chegada do carro à entrega,
+              tudo fica no mesmo lugar, inclusive o serviço feito pelo profissional de fora.
             </p>
           </div>
-          <ul className="space-y-3">
-            {[
-              'Ordens de serviço, clientes e veículos',
-              'Agenda e histórico de cada carro',
-              'Várias lojas no mesmo login',
-              'Comece só com o reforço de mão de obra e adote a gestão no seu ritmo',
-            ].map(item => (
-              <li key={item} className="flex items-start gap-3 bg-white border border-steel-200 rounded-xl p-4 shadow-sm">
-                <span className="text-signal-500 font-bold">✓</span>
-                <span className="text-sm text-steel-700">{item}</span>
-              </li>
-            ))}
-          </ul>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Win title="Ordem de serviço e agenda"
+              desc="Abra a OS com serviços, peças e responsável por item. Imprima ou envie pelo WhatsApp e marque o dia do serviço." />
+            <Win title="Clientes e carros"
+              desc="Ficha de cada cliente com os carros e tudo o que já foi feito neles." />
+            <Win title="Check-up e orçamento pelo link"
+              desc="O cliente vê a inspeção no celular, aprova item por item e escolhe o horário. Você sabe quem ainda não respondeu." />
+            <Win title="WhatsApp da equipe"
+              desc="As conversas da oficina num lugar só, com setores, mensagens automáticas e os dados do cliente ao lado." />
+            <Win title="Caixa e contas a pagar"
+              desc="Recebimento da OS, venda de peças no balcão, vales, despesas e vencimentos organizados." />
+            <Win title="Peças, estoque e compras"
+              desc="Estoque mínimo, contagem, fornecedores e notas de compra." />
+            <Win title="Nota fiscal de peças e serviços"
+              desc="Peças: NF-e e cupom fiscal (NFC-e) direto da OS, com os arquivos XML para o contador. Serviços: NFS-e em breve." />
+            <Win title="Equipe e comissões"
+              desc="Comissão calculada pelas OS, folha do mês e acesso de cada colaborador conforme a função." />
+            <Win title="Mais de uma loja"
+              desc="Todas as unidades no mesmo login, com transferência de peças entre elas." />
+          </div>
+
+          <div className="mt-4 bg-steel-900 text-white rounded-2xl p-6 lg:p-8 grid lg:grid-cols-[1fr_1.6fr] gap-6 lg:gap-10 items-center">
+            <div>
+              <div className="text-xs font-bold text-brand-300 uppercase tracking-widest">No plano VIP</div>
+              <h3 className="mt-2 text-2xl font-bold leading-tight">Agentes de IA trabalhando com a sua equipe.</h3>
+            </div>
+            <ul className="space-y-3 text-sm text-steel-300 leading-relaxed">
+              <li><strong className="text-white">Recepção:</strong> responde os clientes no WhatsApp da oficina e passa para a equipe.</li>
+              <li><strong className="text-white">Orçamentista:</strong> você conversa, ele abre a OS e lança os serviços com as peças.</li>
+              <li><strong className="text-white">Sócio operacional:</strong> pergunte por texto ou voz o que está parado, vencendo ou faltando.</li>
+            </ul>
+          </div>
+
+          <p className="mt-10 text-center text-base text-steel-600">
+            Comece só com o reforço de mão de obra e adote a gestão no seu ritmo.
+          </p>
         </div>
       </section>
 
@@ -375,7 +399,7 @@ export default function LandingOficina() {
 
           <div className="space-y-3">
             <Faq q="Preciso pagar para me cadastrar?"
-              a="Não. O cadastro e o sistema de gestão são gratuitos, sem mensalidade. Você só paga pelos serviços que contratar." />
+              a="Não. O cadastro é gratuito e chamar mecânicos não tem mensalidade: você só paga pelos serviços que contratar. O sistema de gestão é opcional e contratado à parte." />
             <Faq q="Posso continuar com minha equipe atual?"
               a="Pode, e é para isso que o app existe. O MecânicoApp complementa sua equipe nos picos, nas faltas e em serviços específicos. Não tem exclusividade nem fidelidade." />
             <Faq q="Como sei se o mecânico é bom?"
