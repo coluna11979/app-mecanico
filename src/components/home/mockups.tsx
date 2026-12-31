@@ -3,15 +3,15 @@ import { Icon } from './ui';
 
 /*
  * Telas do produto em HTML/Tailwind (leves, nítidas em qualquer densidade e
- * sem imagem pra baixar). Nomes e valores são de exemplo — por isso todo
- * mockup sai com a legenda "Tela ilustrativa".
+ * sem imagem pra baixar). Nomes e valores são de exemplo: cada página leva UMA
+ * legenda <MockCaption />, junto da primeira tela.
  * TODO(design): trocar por capturas reais quando o produto estiver estável.
  */
 
 export function MockCaption({ dark = false }: { dark?: boolean }) {
   return (
     <p className={`mt-3 text-center text-[11px] ${dark ? 'text-steel-400' : 'text-steel-500'}`}>
-      Tela ilustrativa · nomes e valores de exemplo
+      Telas ilustrativas, com dados de exemplo.
     </p>
   );
 }
@@ -90,25 +90,23 @@ export function HeroProduct() {
 
           <p className="mt-5 text-[11px] font-semibold text-steel-500">2 profissionais aceitaram</p>
           <ul className="mt-2 space-y-2">
-            <li className="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/50 p-3">
-              <Avatar initials="AL" tone="brand" />
+            <li className="flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50/50 p-2.5">
+              <Avatar initials="ER" tone="brand" />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 truncate text-sm font-bold text-steel-900">
-                  André L. <Icon name="heart" size={12} className="fill-brand-500 text-brand-500" />
+                  Edson R. <Icon name="heart" size={12} className="fill-brand-500 text-brand-500" />
                 </p>
-                <p className="truncate text-[11px] text-steel-500">Transmissão · 38 serviços</p>
+                <p className="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-steel-500"><Rating value="4,6" />· 11 serviços</p>
               </div>
-              <Rating value="4,9" />
-              <span className="rounded-lg bg-steel-900 px-3 py-1.5 text-[11px] font-bold text-white">Confirmar</span>
+              <span className="rounded-lg bg-steel-900 px-2 py-1.5 text-[11px] font-bold text-white">Confirmar</span>
             </li>
-            <li className="flex items-center gap-3 rounded-xl border border-steel-100 p-3">
-              <Avatar initials="MT" />
+            <li className="flex items-center gap-2 rounded-xl border border-steel-100 p-2.5">
+              <Avatar initials="TM" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-steel-900">Marcos T.</p>
-                <p className="truncate text-[11px] text-steel-500">Mecânica geral · 12 serviços</p>
+                <p className="truncate text-sm font-bold text-steel-900">Tiago M.</p>
+                <p className="whitespace-nowrap text-[11px] text-steel-500">Perfil novo · 6 anos</p>
               </div>
-              <Rating value="4,8" />
-              <span className="rounded-lg border border-steel-200 px-3 py-1.5 text-[11px] font-bold text-steel-700">Ver perfil</span>
+              <span className="rounded-lg border border-steel-200 px-2 py-1.5 text-[11px] font-bold text-steel-700">Ver perfil</span>
             </li>
           </ul>
         </div>
@@ -136,7 +134,7 @@ export function PhoneOpportunity({ compact = false }: { compact?: boolean }) {
   return (
     <div className="text-white">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold">Olá, André</p>
+        <p className="text-[11px] font-bold">Olá, Edson</p>
         <span className="inline-flex items-center gap-1 rounded-full bg-signal-500/15 px-2 py-0.5 text-[9px] font-bold text-signal-400">
           <span className="h-1.5 w-1.5 rounded-full bg-signal-400" />Disponível
         </span>
@@ -145,7 +143,7 @@ export function PhoneOpportunity({ compact = false }: { compact?: boolean }) {
       <div className="mt-3 rounded-2xl bg-steel-700/60 p-3 ring-1 ring-white/5">
         <p className="text-[9px] font-bold uppercase tracking-widest text-brand-400">Nova oportunidade</p>
         <p className="mt-1.5 text-sm font-bold leading-tight">Troca de embreagem</p>
-        <p className="text-[11px] text-steel-300">Auto Center Exemplo · 4,2 km</p>
+        <p className="text-[11px] text-steel-300">Oficina em Interlagos · 4,2 km</p>
         <div className="mt-2.5 flex flex-wrap gap-1.5 text-[10px] text-steel-200">
           <span className="rounded-md bg-white/10 px-1.5 py-0.5">Hoje, 14h</span>
           <span className="rounded-md bg-white/10 px-1.5 py-0.5">~3h</span>
@@ -159,16 +157,16 @@ export function PhoneOpportunity({ compact = false }: { compact?: boolean }) {
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-steel-700/60 p-2.5 ring-1 ring-white/5">
               <p className="text-[9px] text-steel-400">Sua nota</p>
-              <Rating value="4,9" dark />
+              <Rating value="4,6" dark />
             </div>
             <div className="rounded-xl bg-steel-700/60 p-2.5 ring-1 ring-white/5">
               <p className="text-[9px] text-steel-400">Oficinas que voltaram</p>
-              <p className="text-sm font-bold">6</p>
+              <p className="text-sm font-bold">2</p>
             </div>
           </div>
           <div className="mt-2 rounded-xl bg-steel-700/60 p-2.5 ring-1 ring-white/5">
             <p className="text-[9px] text-steel-400">Chamado direto</p>
-            <p className="text-[11px] font-semibold">Oficina Exemplo te adicionou aos preferidos</p>
+            <p className="text-[11px] font-semibold">Uma oficina salvou você nos preferidos</p>
           </div>
         </>
       )}
@@ -182,34 +180,34 @@ export function ProfileMockup() {
   return (
     <div className="mx-auto w-full max-w-sm rounded-2xl border border-steel-100 bg-white p-5 shadow-2xl shadow-steel-900/10">
       <div className="flex items-center gap-3">
-        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-100 text-lg font-bold text-brand-700">AL</span>
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-100 text-lg font-bold text-brand-700">ER</span>
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 font-display text-lg font-bold text-steel-900">
-            André L.
+            Edson R.
             <span className="grid h-5 w-5 place-items-center rounded-full bg-signal-500 text-white" title="Perfil verificado">
               <Icon name="check" size={12} />
             </span>
           </p>
-          <p className="text-xs text-steel-500">Perfil verificado · na plataforma desde 2026</p>
+          <p className="text-xs text-steel-500">Cadastro analisado · 14 anos de oficina</p>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {['Transmissão', 'Embreagem', 'Suspensão', 'Freios'].map(s => <Chip key={s}>{s}</Chip>)}
+        {['Transmissão', 'Embreagem', 'Suspensão'].map(s => <Chip key={s}>{s}</Chip>)}
       </div>
 
       <div className="mt-4 grid grid-cols-3 divide-x divide-steel-100 rounded-xl bg-steel-50 py-3 text-center">
-        <div><p className="font-display text-lg font-bold text-steel-900">4,9</p><p className="text-[10px] text-steel-500">avaliação</p></div>
-        <div><p className="font-display text-lg font-bold text-steel-900">38</p><p className="text-[10px] text-steel-500">serviços</p></div>
-        <div><p className="font-display text-lg font-bold text-steel-900">6</p><p className="text-[10px] text-steel-500">oficinas</p></div>
+        <div><p className="font-display text-lg font-bold text-steel-900">4,6</p><p className="text-[10px] text-steel-500">avaliação</p></div>
+        <div><p className="font-display text-lg font-bold text-steel-900">11</p><p className="text-[10px] text-steel-500">serviços</p></div>
+        <div><p className="font-display text-lg font-bold text-steel-900">5</p><p className="text-[10px] text-steel-500">oficinas</p></div>
       </div>
 
       <div className="mt-4 rounded-xl border border-steel-100 p-3">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold text-steel-900">Avaliação de oficina</p>
-          <Rating value="5,0" />
+          <Rating value="4,0" />
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-steel-600">“Pontual, organizado e entregou no prazo combinado.”</p>
+        <p className="mt-1 text-xs leading-relaxed text-steel-600">“Serviço bem feito. Atrasou uns 15 minutos, mas avisou antes.”</p>
       </div>
 
       <div className="mt-4 flex gap-2">
@@ -226,9 +224,9 @@ export function ProfileMockup() {
 
 export function NetworkMockup() {
   const pros = [
-    { i: 'AL', n: 'André L.',  s: 'Transmissão',      times: 7 },
-    { i: 'JP', n: 'Júlio P.',  s: 'Injeção eletrônica', times: 4 },
-    { i: 'CS', n: 'Célia S.',  s: 'Suspensão e freios', times: 3 },
+    { i: 'ER', n: 'Edson R.',  s: 'Transmissão',         times: 3 },
+    { i: 'SP', n: 'Sidnei P.', s: 'Injeção eletrônica',  times: 1 },
+    { i: 'CS', n: 'Célia S.',  s: 'Suspensão e freios', times: 2 },
   ];
   return (
     <div className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-steel-800 p-5 shadow-2xl">
@@ -242,7 +240,7 @@ export function NetworkMockup() {
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-500/20 text-xs font-bold text-brand-300">{p.i}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-white">{p.n}</p>
-              <p className="truncate text-[11px] text-steel-400">{p.s} · {p.times} serviços com você</p>
+              <p className="truncate text-[11px] text-steel-400">{p.s} · {p.times} {p.times === 1 ? 'serviço' : 'serviços'} com você</p>
             </div>
             <span className="rounded-lg bg-brand-500 px-2.5 py-1.5 text-[11px] font-bold text-white">Chamar</span>
           </li>
@@ -267,7 +265,7 @@ const MODULES: { icon: Parameters<typeof Icon>[0]['name']; label: string; active
 export function ManagementMockup() {
   const rows = [
     { os: '#1042', car: 'Onix 2019 · Revisão',    who: 'Equipe · Lucas',        st: 'Em execução', tone: 'brand' as const },
-    { os: '#1043', car: 'Gol 1.6 · Embreagem',    who: 'Reforço · André L.',    st: 'Confirmado',  tone: 'signal' as const },
+    { os: '#1043', car: 'Gol 1.6 · Embreagem',    who: 'Reforço · Edson R.',    st: 'Confirmado',  tone: 'signal' as const },
     { os: '#1044', car: 'HB20 · Freios',          who: 'Equipe · Rodrigo',      st: 'Agendado',    tone: 'steel' as const },
   ];
   return (

@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
+import { Icon } from '@/components/home/ui';
+import { MockCaption } from '@/components/home/mockups';
+import { LaunchProof } from '@/components/home/LaunchProof';
 
 // Semanas médias por mês (52 / 12)
 const WEEKS_PER_MONTH = 4.3;
@@ -58,7 +61,7 @@ export default function LandingOficina() {
 
               <p className="mt-6 text-lg text-steel-600 leading-relaxed">
                 Reforce sua equipe nos dias de pico, nas faltas e nos serviços que não cabem na agenda.
-                Encontre mecânicos verificados na sua região e, com o tempo,{' '}
+                Chame mecânicos com cadastro analisado e, com o tempo,{' '}
                 <strong className="text-steel-900">monte a sua própria rede de profissionais de confiança.</strong>
               </p>
 
@@ -79,9 +82,10 @@ export default function LandingOficina() {
                 <span className="flex items-center gap-1.5"><span className="text-signal-500">✓</span> Sem mensalidade</span>
                 <span className="flex items-center gap-1.5"><span className="text-signal-500">✓</span> Sem exclusividade</span>
               </div>
+              <LaunchProof className="mt-6 max-w-md border-t border-steel-100 pt-6" />
             </div>
 
-            {/* Mock: pedido enviado para os preferidos (a oficina escolhe para quem enviar) */}
+            {/* Mock: pedido publicado para a região (a oficina escolhe para quem enviar) */}
             <div className="relative">
               <div className="bg-white rounded-3xl p-5 shadow-2xl border border-steel-100">
                 <div className="flex items-center justify-between pb-3 border-b border-steel-100">
@@ -92,7 +96,6 @@ export default function LandingOficina() {
                       <div className="text-[9px] text-steel-500">Novo pedido de reforço</div>
                     </div>
                   </div>
-                  <div className="text-[9px] text-steel-400">Painel</div>
                 </div>
 
                 <div className="mt-3 p-3 bg-steel-50 rounded-xl">
@@ -100,24 +103,25 @@ export default function LandingOficina() {
                   <div className="mt-1 font-bold text-steel-900 text-sm">Suspensão dianteira · Gol 2015</div>
                   <div className="text-[11px] text-steel-500 mt-0.5">Hoje à tarde · valor combinado pelo serviço</div>
                   <div className="mt-2 inline-flex items-center gap-1 bg-brand-50 border border-brand-200 text-brand-700 rounded-full px-2 py-0.5 text-[10px] font-bold">
-                    ★ Enviado para seus preferidos (4)
+                    Enviado para mecânicos da região
                   </div>
                 </div>
 
                 <div className="mt-3 text-[10px] font-bold text-steel-500 uppercase tracking-widest">2 respostas</div>
-                <MockMechanic initials="CS" name="Carlos S." meta="★ 4,9 · 37 serviços" preferred />
-                <MockMechanic initials="RM" name="Rafael M." meta="★ 4,8 · 21 serviços · Suspensão" preferred />
+                <MockMechanic initials="ER" name="Edson R." meta="★ 4,6 · 11 serviços · Suspensão" preferred />
+                <MockMechanic initials="TM" name="Tiago M." meta="Perfil novo · 6 anos de oficina" />
 
-                <div className="mt-3 flex items-center gap-2 p-2.5 rounded-xl bg-signal-50 border border-signal-200 text-[11px] text-signal-800">
-                  <span>🔒</span>
+                <div className="mt-3 flex items-center gap-2 p-2.5 rounded-xl bg-steel-50 border border-steel-200 text-[11px] text-steel-700">
+                  <Icon name="lock" size={14} className="shrink-0 text-steel-500" />
                   <span>Pagamento protegido até você confirmar o serviço</span>
                 </div>
               </div>
 
-              <div className="absolute -top-3 -right-3 bg-steel-900 text-white rounded-2xl px-4 py-2 shadow-xl rotate-[3deg]">
+              <div className="absolute -top-3 -right-3 bg-steel-900 text-white rounded-2xl px-4 py-2 shadow-xl">
                 <div className="text-[10px] font-bold uppercase tracking-widest text-brand-300">Sua rede</div>
                 <div className="text-sm font-bold">★ Quem você já confia</div>
               </div>
+              <MockCaption />
             </div>
           </div>
         </div>
@@ -322,13 +326,13 @@ export default function LandingOficina() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Trust icon="🪪" title="Cadastro verificado"
+            <Trust icon="id" title="Cadastro verificado"
               desc="Todo mecânico passa por análise de documentos antes de ser aprovado." />
-            <Trust icon="★" title="Reputação real"
+            <Trust icon="star" title="Reputação real"
               desc="Cada serviço gera uma avaliação. Você vê nota, número de serviços e especialidades." />
-            <Trust icon="🔒" title="Pagamento protegido"
+            <Trust icon="lock" title="Pagamento protegido"
               desc="O valor fica guardado na plataforma e só é liberado depois que você confirma a conclusão." />
-            <Trust icon="📋" title="Tudo registrado"
+            <Trust icon="history" title="Tudo registrado"
               desc="Histórico de cada serviço: quem fez, quanto custou e como foi avaliado." />
           </div>
         </div>
@@ -413,7 +417,7 @@ export default function LandingOficina() {
             <Faq q="O mecânico vira funcionário da minha oficina?"
               a="Não. Ele é um profissional independente que presta um serviço pontual pela plataforma. Para dúvidas trabalhistas do seu caso específico, consulte seu contador." />
             <Faq q="Atendem minha cidade?"
-              a="Estamos crescendo região por região. Cadastre sua oficina e avisamos quando houver profissionais disponíveis perto de você." />
+              a="Cadastre sua oficina e avisamos quando houver profissionais disponíveis perto de você." />
           </div>
         </div>
       </section>
@@ -590,10 +594,10 @@ function FlowStep({ n, title, desc }: { n: number; title: string; desc: string }
   );
 }
 
-function Trust({ icon, title, desc }: { icon: string; title: string; desc: string }) {
+function Trust({ icon, title, desc }: { icon: Parameters<typeof Icon>[0]['name']; title: string; desc: string }) {
   return (
     <div className="bg-white border border-steel-200 rounded-2xl p-5 shadow-sm">
-      <div className="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center text-lg text-brand-600">{icon}</div>
+      <div className="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center text-brand-600"><Icon name={icon} size={20} /></div>
       <h3 className="mt-3 font-bold text-base text-steel-900">{title}</h3>
       <p className="mt-1.5 text-sm text-steel-600 leading-relaxed">{desc}</p>
     </div>
