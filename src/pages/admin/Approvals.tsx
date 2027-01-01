@@ -55,20 +55,21 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'pending',         label: 'Novos' },
   { key: 'under_review',    label: 'Em análise' },
   { key: 'awaiting_docs',   label: 'Aguardando documentação' },
-  { key: 'complete',        label: 'Concluídos' },
+  { key: 'complete',        label: 'Aguardando aprovação' },
   { key: 'approved',        label: 'Aprovados' },
   { key: 'awaiting_region', label: 'Aguardando região' },
   { key: 'rejected',        label: 'Rejeitados' },
 ];
 
 /** Mudanças internas da fila: não avisam a pessoa. O texto fica no histórico e diz em que aba o cadastro está. */
-type QueueMove = 'pending' | 'under_review' | 'awaiting_docs';
+type QueueMove = 'pending' | 'under_review' | 'awaiting_docs' | 'complete';
 const MOVE_NOTE: Record<QueueMove, string> = {
   pending:       'cadastro reaberto como pendente',
   under_review:  'cadastro marcado como em análise',
   awaiting_docs: 'cadastro marcado como aguardando documentação',
+  complete:      'cadastro marcado como aguardando aprovação',
 };
-const MOVE_LABEL: Record<QueueMove, string> = { pending: 'Novo', under_review: 'Em análise', awaiting_docs: 'Aguardando documentação' };
+const MOVE_LABEL: Record<QueueMove, string> = { pending: 'Novo', under_review: 'Em análise', awaiting_docs: 'Aguardando documentação', complete: 'Aguardando aprovação' };
 /** Decisões que mandam e-mail: a lista só abre a ficha, quem confirma é o admin */
 type Decision = 'approved' | 'awaiting_region' | 'rejected';
 
@@ -186,7 +187,7 @@ export default function AdminApprovals() {
       return out;
     }
 
-    // Cadastros em análise: quem já mandou todos os documentos vai para "Concluídos";
+    // Cadastros em análise: quem já mandou todos os documentos vai para "Aguardando aprovação";
     // em análise com documento já pedido e ainda faltando vai para "Aguardando documentação";
     // o resto fica em "Novos" ou "Em análise" conforme o status.
     const reviewProfiles = await fetchProfiles(['pending', 'under_review']);
@@ -199,13 +200,14 @@ export default function AdminApprovals() {
         : Promise.resolve({ data: [] as { profile_id: string; kind: string; content: string }[] }),
     ]);
     // Vale o último movimento: pedir documento ou marcar na lista; "em análise" tira da espera
-    const docsRequested = new Set<string>();
+    const lastMove = new Map<string, TabKey>();
     for (const m of docRequests ?? []) {
-      if (m.kind === 'request_documents' || m.content === MOVE_NOTE.awaiting_docs) docsRequested.add(m.profile_id);
-      else if (m.content === MOVE_NOTE.under_review) docsRequested.delete(m.profile_id);
+      if (m.kind === 'request_documents' || m.content === MOVE_NOTE.awaiting_docs) lastMove.set(m.profile_id, 'awaiting_docs');
+      else if (m.content === MOVE_NOTE.complete) lastMove.set(m.profile_id, 'complete');
+      else if (m.content === MOVE_NOTE.under_review || m.content === MOVE_NOTE.pending) lastMove.delete(m.profile_id);
     }
     const reviewTabOf = (p: Profile): TabKey =>
-      reviewDocs[p.id]?.complete ? 'complete' : docsRequested.has(p.id) ? 'awaiting_docs' : (p.status as TabKey);
+      reviewDocs[p.id]?.complete ? 'complete' : lastMove.get(p.id) ?? (p.status as TabKey);
 
     // Contagens das outras abas (respeitando os filtros de tipo e data, pra bater com a lista)
     const countByRole = (status: TabKey, role: 'mechanic' | 'workshop') => {
@@ -268,13 +270,13 @@ export default function AdminApprovals() {
     const name = row.workshop?.business_name ?? row.full_name;
     if (row.status === 'approved' && !confirm(`${name} já está aprovado. Tirar a aprovação e voltar para "${MOVE_LABEL[to]}"? Ele perde o acesso ao painel.`)) return;
     setMoving(row.id);
-    const { error } = await supabase.from('profiles').update({ status: to === 'awaiting_docs' ? 'under_review' : to }).eq('id', row.id);
+    const { error } = await supabase.from('profiles').update({ status: to === 'pending' ? 'pending' : 'under_review' }).eq('id', row.id);
     const { error: noteError } = error ? { error } : await supabase.from('approval_messages').insert({
       profile_id: row.id, sender_id: user.id, sender_role: 'admin', kind: 'note', content: MOVE_NOTE[to],
     });
     setMoving(null);
     if (error || noteError) toast.error('Não foi possível mudar a situação: ' + (error ?? noteError)!.message);
-    else toast.success(`${name}: ${row.docs?.complete ? 'os documentos estão completos, então fica em Concluídos' : `foi para ${MOVE_LABEL[to]}`}.`);
+    else toast.success(`${name}: ${row.docs?.complete ? 'os documentos estão completos, então fica em Aguardando aprovação' : `foi para ${MOVE_LABEL[to]}`}.`);
     load();
   }
 
@@ -429,7 +431,8 @@ function StatusPicker({ row, disabled, onMove, onDecide }: {
   const current: TabKey = row.tab ?? row.status;
   const cls = current === 'awaiting_docs' ? PROFILE_STATUS.pending.cls
     : current === 'complete' ? PROFILE_STATUS.approved.cls : PROFILE_STATUS[current].cls;
-  const moves: QueueMove[] = ['pending', 'under_review', 'awaiting_docs'];
+  const moves: QueueMove[] = ['pending', 'under_review', 'awaiting_docs', 'complete'];
+  const docsDone = current === 'complete' && !!row.docs?.complete;
   const decisions: [Decision, string][] = [['approved', 'Aprovar…'], ['awaiting_region', 'Aguardando região…'], ['rejected', 'Rejeitar…']];
   return (
     <span className="inline-block" onClick={e => e.stopPropagation()}>
@@ -439,11 +442,11 @@ function StatusPicker({ row, disabled, onMove, onDecide }: {
           if (moves.includes(v as QueueMove)) onMove(v as QueueMove); else onDecide(v as Decision);
         }}
         className={`h-11 md:h-7 max-w-full rounded-ofc border border-transparent pl-2 pr-7 text-base md:text-ofc-caption font-semibold cursor-pointer hover:border-ofc-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ofc-primary disabled:opacity-60 ${cls}`}>
-        {!moves.includes(current as QueueMove) && (
-          <option value={current}>{current === 'complete' ? 'Concluído' : PROFILE_STATUS[current as ProfileStatus].label}</option>
+        {(docsDone || !moves.includes(current as QueueMove)) && (
+          <option value={current}>{docsDone ? MOVE_LABEL.complete : PROFILE_STATUS[current as ProfileStatus].label}</option>
         )}
         {/* Documentos completos: a aba é automática, só sai daqui com uma decisão */}
-        {current !== 'complete' && (
+        {!docsDone && (
           <optgroup label="Muda na hora, sem avisar a pessoa">
             {moves.map(m => <option key={m} value={m}>{MOVE_LABEL[m]}</option>)}
           </optgroup>
@@ -898,7 +901,7 @@ function ApprovalDrawer({
         <div className="sticky bottom-0 bg-ofc-surface border-t border-ofc-line px-4 sm:px-6 py-3 space-y-2">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <Button variant="danger" onClick={() => setRejOpen(true)} disabled={busy !== null || row.status === 'rejected'}>Rejeitar</Button>
-            <Button onClick={() => changeStatus('under_review')} disabled={busy !== null || (row.status === 'under_review' && row.tab !== 'awaiting_docs')}>Em análise</Button>
+            <Button onClick={() => changeStatus('under_review')} disabled={busy !== null || (row.status === 'under_review' && row.tab === 'under_review')}>Em análise</Button>
             <Button onClick={() => openRequest()} disabled={busy !== null}>Solicitar docs</Button>
             <Button variant="primary" icon={Check} onClick={() => changeStatus('approved')} disabled={busy !== null || row.status === 'approved'}>
               {busy === 'approved' ? '…' : 'Aprovar'}
