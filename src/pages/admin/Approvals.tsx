@@ -42,9 +42,9 @@ const firstRequestTemplate = (label: string) => `Olá! 👋
 Para concluir a análise do seu cadastro, pode enviar "${label}" pela tela do seu cadastro? Pelo celular dá para tirar a foto na hora.
 
 — Equipe Mecânico App`;
-type TabKey = 'pending' | 'under_review' | 'complete' | 'approved' | 'rejected' | 'awaiting_region';
+type TabKey = 'pending' | 'under_review' | 'awaiting_docs' | 'complete' | 'approved' | 'rejected' | 'awaiting_region';
 /** Abas que olham os cadastros ainda em análise (pending/under_review), separados por documentos */
-const REVIEW_TABS: TabKey[] = ['pending', 'under_review', 'complete'];
+const REVIEW_TABS: TabKey[] = ['pending', 'under_review', 'awaiting_docs', 'complete'];
 type RoleFilter = 'all' | 'mechanic' | 'workshop';
 type NicheFilter = 'all' | VehicleType;
 
@@ -53,6 +53,7 @@ const vehicleTypesOf = (r: Row): string[] => r.mechanic?.vehicle_types ?? r.work
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'pending',         label: 'Novos' },
   { key: 'under_review',    label: 'Em análise' },
+  { key: 'awaiting_docs',   label: 'Aguardando documentação' },
   { key: 'complete',        label: 'Concluídos' },
   { key: 'approved',        label: 'Aprovados' },
   { key: 'awaiting_region', label: 'Aguardando região' },
@@ -100,7 +101,7 @@ Seus dados ficam salvos no sistema. Obrigado pela compreensão!
 export default function AdminApprovals() {
   const { user } = useAuth();
   const [rows, setRows] = useState<Row[]>([]);
-  const [counts, setCounts] = useState<Record<TabKey, number>>({ pending: 0, under_review: 0, complete: 0, approved: 0, rejected: 0, awaiting_region: 0 });
+  const [counts, setCounts] = useState<Record<TabKey, number>>({ pending: 0, under_review: 0, awaiting_docs: 0, complete: 0, approved: 0, rejected: 0, awaiting_region: 0 });
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
   const [search, setSearch] = useState('');
   const [nicheFilter, setNicheFilter] = useState<NicheFilter>('all');
@@ -172,11 +173,19 @@ export default function AdminApprovals() {
     }
 
     // Cadastros em análise: quem já mandou todos os documentos vai para "Concluídos";
+    // em análise com documento já pedido e ainda faltando vai para "Aguardando documentação";
     // o resto fica em "Novos" ou "Em análise" conforme o status.
     const reviewProfiles = await fetchProfiles(['pending', 'under_review']);
-    const reviewDocs = await docsFor(reviewProfiles);
+    const inReview = reviewProfiles.filter(p => p.status === 'under_review').map(p => p.id);
+    const [reviewDocs, { data: docRequests }] = await Promise.all([
+      docsFor(reviewProfiles),
+      inReview.length
+        ? supabase.from('approval_messages').select('profile_id').eq('kind', 'request_documents').in('profile_id', inReview)
+        : Promise.resolve({ data: [] as { profile_id: string }[] }),
+    ]);
+    const docsRequested = new Set((docRequests ?? []).map(r => r.profile_id));
     const reviewTabOf = (p: Profile): TabKey =>
-      reviewDocs[p.id]?.complete ? 'complete' : (p.status as TabKey);
+      reviewDocs[p.id]?.complete ? 'complete' : docsRequested.has(p.id) ? 'awaiting_docs' : (p.status as TabKey);
 
     // Contagens das outras abas (respeitando os filtros de tipo e data, pra bater com a lista)
     const countByRole = (status: TabKey, role: 'mechanic' | 'workshop') => {
