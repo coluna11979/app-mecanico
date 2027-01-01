@@ -9,21 +9,15 @@ import { CHIP, FIELD, LastSeen, LocationCell, StatusTag, Tabs } from '@/componen
 import {
   buildSkillOptions, matchesSkills, orderSkills, skillKey, skillOptionCounts, type SkillMode,
 } from '@/lib/skillFilter';
+import { loadQueue, QUEUE_FILTERS, type QueueStatus } from '@/lib/approvalQueue';
 import { normPlace } from '@/lib/regions';
 import { matchesReference, parseReferences, type ReferenceFilter, type WorkReference } from '@/lib/workReference';
 import type { Mechanic, Profile } from '@/types/database';
 
-type Row = Mechanic & { profile: Profile; refs: WorkReference[] };
+type Row = Mechanic & { profile: Profile; refs: WorkReference[]; queue: QueueStatus };
 
-type StatusFilter = 'all' | 'approved' | 'pending' | 'under_review' | 'awaiting_region' | 'rejected';
-const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
-  { key: 'all',             label: 'Todos' },
-  { key: 'approved',        label: 'Aprovados' },
-  { key: 'pending',         label: 'Novos' },
-  { key: 'under_review',    label: 'Em análise' },
-  { key: 'awaiting_region', label: 'Aguardando região' },
-  { key: 'rejected',        label: 'Rejeitados' },
-];
+type StatusFilter = 'all' | QueueStatus;
+const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [{ key: 'all', label: 'Todos' }, ...QUEUE_FILTERS];
 const STATUS_KEYS = STATUS_FILTERS.map(f => f.key);
 const REF_FILTERS: { key: ReferenceFilter; label: string; param: string | null }[] = [
   { key: 'all',      label: 'Referências: todos',       param: null },
@@ -94,12 +88,15 @@ export default function AdminMechanics() {
       .from('mechanics_private')
       .select('*, profile:profiles!inner(*)')
       .order('created_at', { ascending: false })
-      .then(({ data }) => setRows(((data as unknown as Row[]) ?? [])
-        .map(r => ({ ...r, refs: parseReferences(r.work_reference, r.profile.phone) }))));
+      .then(async ({ data }) => {
+        const list = (data as unknown as Row[]) ?? [];
+        const { queue } = await loadQueue(list.map(r => r.profile));
+        setRows(list.map(r => ({ ...r, queue: queue[r.profile.id], refs: parseReferences(r.work_reference, r.profile.phone) })));
+      });
   }, []);
 
   // Ordem: status (aba) → busca por texto → referência → bairro → habilidade.
-  const statusRows = rows.filter(r => statusFilter === 'all' || r.profile.status === statusFilter);
+  const statusRows = rows.filter(r => statusFilter === 'all' || r.queue === statusFilter);
   const q = search.trim().toLowerCase();
   const inReference = (r: Row) => !!q && (r.work_reference ?? '').toLowerCase().includes(q);
   const searched = !q ? statusRows : statusRows.filter(r => inReference(r) ||
@@ -129,7 +126,7 @@ export default function AdminMechanics() {
   const plural = (n: number) => `${n} mecânico${n !== 1 ? 's' : ''}`;
 
   const statusCounts = STATUS_FILTERS.reduce((acc, f) => {
-    acc[f.key] = f.key === 'all' ? rows.length : rows.filter(r => r.profile.status === f.key).length;
+    acc[f.key] = f.key === 'all' ? rows.length : rows.filter(r => r.queue === f.key).length;
     return acc;
   }, {} as Record<StatusFilter, number>);
 
@@ -149,7 +146,7 @@ export default function AdminMechanics() {
       lateCancels[r.id] ? <span className={`${CHIP} bg-ofc-warning-soft text-ofc-warning`}>{lateCancels[r.id]}</span> : <span className="text-ofc-text-3">0</span>
     ) },
     { key: 'seen',   header: 'Último acesso', render: r => <LastSeen iso={r.profile.last_seen_at} /> },
-    { key: 'status', header: 'Situação', render: r => <StatusTag status={r.profile.status} /> },
+    { key: 'status', header: 'Situação', render: r => <StatusTag status={r.queue} /> },
   ];
 
   return (

@@ -1,19 +1,21 @@
 /** Peças comuns das listas do admin: mesmo nome e mesma cor de status em todas as telas. */
-import type { ProfileStatus } from '@/types/database';
+import type { QueueStatus } from '@/lib/approvalQueue';
 import { timeAgo, isRecent } from '@/lib/relativeTime';
 
 export const CHIP = 'inline-flex items-center gap-1 h-6 px-2 rounded-ofc text-ofc-caption font-semibold whitespace-nowrap';
 export const FIELD = 'h-11 sm:h-9 rounded-ofc border border-ofc-line-strong bg-ofc-surface text-base sm:text-ofc-body text-ofc-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ofc-primary';
 
-export const PROFILE_STATUS: Record<ProfileStatus, { label: string; cls: string }> = {
+export const PROFILE_STATUS: Record<QueueStatus, { label: string; cls: string }> = {
   pending:         { label: 'Novo',              cls: 'bg-ofc-warning-soft text-ofc-warning' },
   under_review:    { label: 'Em análise',        cls: 'bg-ofc-info-soft text-ofc-info' },
+  awaiting_docs:   { label: 'Aguardando documentação', cls: 'bg-ofc-warning-soft text-ofc-warning' },
+  complete:        { label: 'Aguardando aprovação', cls: 'bg-ofc-success-soft text-ofc-success' },
   approved:        { label: 'Aprovado',          cls: 'bg-ofc-success-soft text-ofc-success' },
   rejected:        { label: 'Rejeitado',         cls: 'bg-ofc-danger-soft text-ofc-danger' },
   awaiting_region: { label: 'Aguardando região', cls: 'bg-ofc-muted text-ofc-text-2' },
 };
 
-export function StatusTag({ status }: { status: ProfileStatus }) {
+export function StatusTag({ status }: { status: QueueStatus }) {
   const s = PROFILE_STATUS[status];
   return <span className={`${CHIP} ${s?.cls ?? 'bg-ofc-muted text-ofc-text-2'}`}>{s?.label ?? status}</span>;
 }

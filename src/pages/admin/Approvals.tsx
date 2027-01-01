@@ -10,6 +10,7 @@ import { PageHeader, Button, DataTable, EmptyState, ListSkeleton, type Column } 
 import { ApprovalMessageItem } from '@/components/ApprovalMessageItem';
 import { googleMapsLink } from '@/lib/googleLink';
 import { dddOf, hasDdd, matchesNumber } from '@/lib/numberSearch';
+import { loadQueue, MOVE_NOTE, type QueueMove, type QueueStatus } from '@/lib/approvalQueue';
 import { dateTimeBR } from '@/lib/relativeTime';
 import { regionOf, REGION_LABEL } from '@/lib/regions';
 import { ANY_DATE, dateRangeOf, type DateFilterValue } from '@/lib/dateRange';
@@ -24,7 +25,7 @@ import { sendApprovalEmail } from '@/lib/approvalEmail';
 import { fillMissingLocations, pendingLocationText } from '@/lib/locateWorkshop';
 import { getApprovalAttachmentUrl } from '@/lib/approvalAttachments';
 import {
-  docSlotsFor, docStates, docsSummary, summarizeDocs, type DocSlot, type DocsSummary,
+  docSlotsFor, docStates, docsSummary, type DocSlot, type DocsSummary,
 } from '@/lib/signupDocuments';
 import type { Profile, Mechanic, Workshop, ApprovalMessage, ProfileStatus, DocType } from '@/types/database';
 
@@ -43,7 +44,7 @@ const firstRequestTemplate = (label: string) => `Olá! 👋
 Para concluir a análise do seu cadastro, pode enviar "${label}" pela tela do seu cadastro? Pelo celular dá para tirar a foto na hora.
 
 — Equipe Mecânico App`;
-type TabKey = 'pending' | 'under_review' | 'awaiting_docs' | 'complete' | 'approved' | 'rejected' | 'awaiting_region';
+type TabKey = QueueStatus;
 /** Abas que olham os cadastros ainda em análise (pending/under_review), separados por documentos */
 const REVIEW_TABS: TabKey[] = ['pending', 'under_review', 'awaiting_docs', 'complete'];
 type RoleFilter = 'all' | 'mechanic' | 'workshop';
@@ -61,14 +62,6 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'rejected',        label: 'Rejeitados' },
 ];
 
-/** Mudanças internas da fila: não avisam a pessoa. O texto fica no histórico e diz em que aba o cadastro está. */
-type QueueMove = 'pending' | 'under_review' | 'awaiting_docs' | 'complete';
-const MOVE_NOTE: Record<QueueMove, string> = {
-  pending:       'cadastro reaberto como pendente',
-  under_review:  'cadastro marcado como em análise',
-  awaiting_docs: 'cadastro marcado como aguardando documentação',
-  complete:      'cadastro marcado como aguardando aprovação',
-};
 const MOVE_LABEL: Record<QueueMove, string> = { pending: 'Novo', under_review: 'Em análise', awaiting_docs: 'Aguardando documentação', complete: 'Aguardando aprovação' };
 /** Decisões que mandam e-mail: a lista só abre a ficha, quem confirma é o admin */
 type Decision = 'approved' | 'awaiting_region' | 'rejected';
@@ -170,44 +163,10 @@ export default function AdminApprovals() {
       );
     }
 
-    // Documentos da lista "Finalize seu cadastro" de cada perfil
-    async function docsFor(ps: Profile[]): Promise<Record<string, DocsSummary>> {
-      const out: Record<string, DocsSummary> = {};
-      if (ps.length === 0) return out;
-      const { data: docMsgs } = await supabase
-        .from('approval_messages')
-        .select('id, profile_id, doc_type, sender_role, kind, content, attachment_path, created_at')
-        .in('profile_id', ps.map(p => p.id))
-        .not('doc_type', 'is', null);
-      const byProfile: Record<string, ApprovalMessage[]> = {};
-      for (const m of (docMsgs ?? []) as ApprovalMessage[]) (byProfile[m.profile_id] ??= []).push(m);
-      for (const p of ps) {
-        out[p.id] = summarizeDocs(p.role === 'workshop' ? 'workshop' : 'mechanic', byProfile[p.id] ?? []);
-      }
-      return out;
-    }
-
-    // Cadastros em análise: quem já mandou todos os documentos vai para "Aguardando aprovação";
-    // em análise com documento já pedido e ainda faltando vai para "Aguardando documentação";
-    // o resto fica em "Novos" ou "Em análise" conforme o status.
+    // Cadastros em análise: a aba de cada um vem da regra única da fila (lib/approvalQueue)
     const reviewProfiles = await fetchProfiles(['pending', 'under_review']);
-    const inReview = reviewProfiles.filter(p => p.status === 'under_review').map(p => p.id);
-    const [reviewDocs, { data: docRequests }] = await Promise.all([
-      docsFor(reviewProfiles),
-      inReview.length
-        ? supabase.from('approval_messages').select('profile_id, kind, content')
-            .eq('sender_role', 'admin').in('kind', ['request_documents', 'note']).in('profile_id', inReview).order('created_at')
-        : Promise.resolve({ data: [] as { profile_id: string; kind: string; content: string }[] }),
-    ]);
-    // Vale o último movimento: pedir documento ou marcar na lista; "em análise" tira da espera
-    const lastMove = new Map<string, TabKey>();
-    for (const m of docRequests ?? []) {
-      if (m.kind === 'request_documents' || m.content === MOVE_NOTE.awaiting_docs) lastMove.set(m.profile_id, 'awaiting_docs');
-      else if (m.content === MOVE_NOTE.complete) lastMove.set(m.profile_id, 'complete');
-      else if (m.content === MOVE_NOTE.under_review || m.content === MOVE_NOTE.pending) lastMove.delete(m.profile_id);
-    }
-    const reviewTabOf = (p: Profile): TabKey =>
-      reviewDocs[p.id]?.complete ? 'complete' : lastMove.get(p.id) ?? (p.status as TabKey);
+    const { queue, docs: reviewDocs } = await loadQueue(reviewProfiles);
+    const reviewTabOf = (p: Profile): TabKey => queue[p.id];
 
     // Contagens das outras abas (respeitando os filtros de tipo e data, pra bater com a lista)
     const countByRole = (status: TabKey, role: 'mechanic' | 'workshop') => {
@@ -244,7 +203,7 @@ export default function AdminApprovals() {
       tabDocs = reviewDocs;
     } else {
       tabProfiles = await fetchProfiles([tab]);
-      tabDocs = await docsFor(tabProfiles);
+      tabDocs = (await loadQueue(tabProfiles)).docs;
     }
 
     const result: Row[] = [];
