@@ -210,7 +210,7 @@ export default function LandingMecanico() {
             <FlowStep n={3} title="Fique disponível quando puder"
               desc="Ativou, recebe alertas. Desativou, ninguém te chama. Pode ser só no sábado, só à noite ou a semana toda." />
             <FlowStep n={4} title="Escolha o serviço"
-              desc="Antes de aceitar você vê o serviço, a oficina, a distância, as horas estimadas e o valor. Aceita o que fizer sentido, recusa o resto, sem penalidade." />
+              desc="Antes de aceitar você vê o serviço, a oficina, a distância, as horas estimadas e o valor. Quem aceita primeiro fica com o serviço. Não fez sentido? É só não aceitar, sem penalidade." />
             <FlowStep n={5} title="Execute e registre"
               desc="Faz o serviço na oficina, com a estrutura dela. A oficina confirma, o valor entra no seu histórico de ganhos e o pagamento vai para a sua chave PIX." />
           </div>
@@ -259,7 +259,7 @@ export default function LandingMecanico() {
             <DarkCard title="Histórico que acumula"
               desc="Serviços feitos, especialidades e anos de experiência ficam no seu perfil. É o seu currículo prático." />
             <DarkCard title="Oficinas que voltam a chamar"
-              desc="Oficina que gosta do seu trabalho tende a chamar de novo. É assim que nasce um relacionamento recorrente." />
+              desc="A oficina que gostou salva você nos preferidos e pode publicar serviços só para essa lista ou convidar você direto." />
           </div>
 
           <p className="mt-8 text-center text-sm text-steel-400">
