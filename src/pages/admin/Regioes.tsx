@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
+import { loadQueue, QUEUE_FILTERS } from '@/lib/approvalQueue';
+import type { ProfileStatus } from '@/types/database';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { DownloadList, RegionBreakdown, type RegionKind, type RegionRow } from '@/components/admin/RegionBreakdown';
 import { RegionMatch } from '@/components/admin/RegionMatch';
@@ -23,16 +25,8 @@ type DbRow = {
   address?: string | null; number?: string | null; google_review_url?: string | null;
   vehicle_types: string[] | null; lat?: number | null; lng?: number | null;
   cep: string | null; neighborhood: string | null; city: string | null; state: string | null;
-  profile: { full_name: string; phone: string | null; status: string; created_at: string };
+  profile: { full_name: string; phone: string | null; status: ProfileStatus; created_at: string };
 };
-
-const FILTERS = [
-  { key: 'approved',        label: 'Aprovados' },
-  { key: 'pending',         label: 'Novos' },
-  { key: 'under_review',    label: 'Em análise' },
-  { key: 'awaiting_region', label: 'Aguardando região' },
-  { key: 'rejected',        label: 'Rejeitados' },
-];
 
 type View = RegionKind | 'match';
 const VIEWS: { key: View; label: string; param: string | null }[] = [
@@ -48,10 +42,11 @@ async function loadRows(kind: RegionKind): Promise<{ rows: RegionRow[]; error: u
       ? supabase.from('mechanics_private').select(`work_reference, ${base}`).eq('profile.role', 'mechanic').order('id').range(from, to)
       : supabase.from('workshops').select(`business_name, address, number, google_review_url, lat, lng, ${base}`).order('id').range(from, to)
   ) as unknown as PromiseLike<{ data: DbRow[] | null; error: unknown }>);
+  const { queue } = await loadQueue(data.map(r => ({ id: r.profile_id, role: kind, status: r.profile.status })));
   return {
     error,
     rows: data.map(r => ({
-      id: r.id, profileId: r.profile_id, name: r.business_name ?? r.profile.full_name, status: r.profile.status,
+      id: r.id, profileId: r.profile_id, name: r.business_name ?? r.profile.full_name, status: queue[r.profile_id],
       createdAt: r.profile.created_at, phone: r.profile.phone, ownerName: r.profile.full_name,
       googleUrl: r.business_name ? googleMapsLink({ ...r, business_name: r.business_name }) : null,
       refs: parseReferences(r.work_reference, r.profile.phone),
@@ -131,7 +126,7 @@ export default function AdminRegioes() {
                 placeholder="Buscar por nome, bairro ou cidade" value={search} onChange={e => setSearch(e.target.value)} />
             </label>
             <MultiSelectFilter label="Situação" selected={status} onChange={setStatus} applyLabel={applyLabel}
-              options={FILTERS.map(f => ({ ...f, count: rows.filter(r => r.status === f.key).length }))} />
+              options={QUEUE_FILTERS.map(f => ({ ...f, count: rows.filter(r => r.status === f.key).length }))} />
             {kind === 'workshop' && ratings && (
               <MultiSelectFilter label="Estrutura" options={structureOptions} selected={structureFilter} onChange={setStructureFilter}
                 applyLabel={applyLabel} />

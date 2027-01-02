@@ -11,6 +11,7 @@ import {
 import { ArrowLeft, Building2, Check, CircleAlert, MapPin, Trash2, UserX, Wrench } from 'lucide-react';
 import { Button, EmptyState, ListSkeleton, buttonClass } from '@/components/oficina-ui';
 import { StatusTag } from '@/components/admin/ui';
+import { loadQueue, MOVE_NOTE, type QueueStatus } from '@/lib/approvalQueue';
 import type { Profile, Mechanic, Workshop, ApprovalMessage, ProfileStatus } from '@/types/database';
 
 const PointMap = lazy(() => import('@/components/admin/PointMap'));
@@ -21,6 +22,7 @@ export default function AdminUserDetail() {
   const [params, setParams] = useSearchParams();
   const nav = useNavigate();
   const [profile, setProfile]   = useState<Profile | null>(null);
+  const [queue, setQueue] = useState<QueueStatus | null>(null);
   const [mechanic, setMechanic] = useState<Mechanic | null>(null);
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
   // Alguns admins/donos tem MAIS DE UMA oficina (ex.: JC Pneus + Jota Car no
@@ -81,6 +83,7 @@ export default function AdminUserDetail() {
 
     const { data: p } = await supabase.from('profiles').select('*').eq('id', id).maybeSingle();
     if (!p) { setLoading(false); return; }
+    setQueue((await loadQueue([p as Profile])).queue[p.id]);
     setProfile(p as Profile);
 
     // Busca email via RPC admin
@@ -288,6 +291,14 @@ export default function AdminUserDetail() {
       void sendApprovalEmail(profile.id, content, 'status_change', status);
     }
 
+    // Movimento interno da fila: fica no histórico (é o que define a aba em Aprovações), sem avisar a pessoa
+    if (status === 'under_review') {
+      const { data: { user } } = await supabase.auth.getUser();
+      await supabase.from('approval_messages').insert({
+        profile_id: profile.id, sender_id: user?.id, sender_role: 'admin', kind: 'note', content: MOVE_NOTE.under_review,
+      });
+    }
+
     if (status === 'approved' && profile.role === 'workshop') {
       const pending = await fillMissingLocations(profile.id);
       if (pending.length) alert(pendingLocationText(pending));
@@ -381,7 +392,7 @@ export default function AdminUserDetail() {
               {isMechanic ? <Wrench className="w-3.5 h-3.5" aria-hidden /> : <Building2 className="w-3.5 h-3.5" aria-hidden />}
               {isMechanic ? 'Mecânico' : 'Oficina'}
             </span>
-            <StatusTag status={profile.status} />
+            <StatusTag status={queue ?? profile.status} />
           </div>
           <h1 className="text-ofc-title font-bold break-words">
             {workshop?.business_name ?? profile.full_name}
@@ -392,7 +403,7 @@ export default function AdminUserDetail() {
         {/* Mudança rápida de situação */}
         <div className="flex gap-2 flex-wrap">
           <Button variant="danger" disabled={busy || profile.status === 'rejected'} onClick={() => changeStatus('rejected')}>Rejeitar</Button>
-          <Button disabled={busy || profile.status === 'under_review'} onClick={() => changeStatus('under_review')}>Em análise</Button>
+          <Button disabled={busy || (queue ?? profile.status) === 'under_review'} onClick={() => changeStatus('under_review')}>Em análise</Button>
           <Button variant="primary" icon={Check} disabled={busy || profile.status === 'approved'} onClick={() => changeStatus('approved')}>Aprovar</Button>
         </div>
       </div>

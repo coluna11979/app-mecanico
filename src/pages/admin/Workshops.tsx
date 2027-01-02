@@ -5,19 +5,13 @@ import { supabase } from '@/lib/supabase';
 import { Search } from 'lucide-react';
 import { PageHeader, DataTable, EmptyState, type Column } from '@/components/oficina-ui';
 import { FIELD, LastSeen, LocationCell, StatusTag, Tabs } from '@/components/admin/ui';
+import { loadQueue, QUEUE_FILTERS, type QueueStatus } from '@/lib/approvalQueue';
 import type { Workshop, Profile } from '@/types/database';
 
-type Row = Workshop & { profile: Profile };
+type Row = Workshop & { profile: Profile; queue: QueueStatus };
 
-type StatusFilter = 'all' | 'approved' | 'pending' | 'under_review' | 'awaiting_region' | 'rejected';
-const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
-  { key: 'all',             label: 'Todas' },
-  { key: 'approved',        label: 'Aprovados' },
-  { key: 'pending',         label: 'Novos' },
-  { key: 'under_review',    label: 'Em análise' },
-  { key: 'awaiting_region', label: 'Aguardando região' },
-  { key: 'rejected',        label: 'Rejeitados' },
-];
+type StatusFilter = 'all' | QueueStatus;
+const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [{ key: 'all', label: 'Todas' }, ...QUEUE_FILTERS];
 
 export default function AdminWorkshops() {
   const nav = useNavigate();
@@ -30,11 +24,15 @@ export default function AdminWorkshops() {
       .from('workshops')
       .select('*, profile:profiles!inner(*)')
       .order('created_at', { ascending: false })
-      .then(({ data }) => setRows((data as unknown as Row[]) ?? []));
+      .then(async ({ data }) => {
+        const list = (data as unknown as Row[]) ?? [];
+        const { queue } = await loadQueue(list.map(r => r.profile));
+        setRows(list.map(r => ({ ...r, queue: queue[r.profile.id] })));
+      });
   }, []);
 
   const filtered = rows.filter(r => {
-    if (statusFilter !== 'all' && r.profile.status !== statusFilter) return false;
+    if (statusFilter !== 'all' && r.queue !== statusFilter) return false;
     const q = search.trim().toLowerCase();
     if (!q) return true;
     const hay = [
@@ -45,7 +43,7 @@ export default function AdminWorkshops() {
   });
 
   const statusCounts = STATUS_FILTERS.reduce((acc, f) => {
-    acc[f.key] = f.key === 'all' ? rows.length : rows.filter(r => r.profile.status === f.key).length;
+    acc[f.key] = f.key === 'all' ? rows.length : rows.filter(r => r.queue === f.key).length;
     return acc;
   }, {} as Record<StatusFilter, number>);
 
@@ -81,5 +79,5 @@ const COLUMNS: Column<Row>[] = [
   { key: 'place',  header: 'Localização',   render: r => <span className="text-ofc-text-2"><LocationCell cep={r.cep} neighborhood={r.neighborhood} city={r.city} state={r.state} /></span> },
   { key: 'jobs',   header: 'Jobs',          align: 'right', render: r => r.total_jobs },
   { key: 'seen',   header: 'Último acesso', render: r => <LastSeen iso={r.profile.last_seen_at} /> },
-  { key: 'status', header: 'Situação',      render: r => <StatusTag status={r.profile.status} /> },
+  { key: 'status', header: 'Situação',      render: r => <StatusTag status={r.queue} /> },
 ];
