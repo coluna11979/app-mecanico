@@ -72,7 +72,7 @@ function Chip({ children, tone = 'steel' }: { children: ReactNode; tone?: 'steel
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${t}`}>{children}</span>;
 }
 
-/* ── 1. Hero: oficina confirma, mecânico aceita ── */
+/* ── 1. Hero: oficina publica, o primeiro mecânico que aceita fica com o serviço ── */
 
 export function HeroProduct() {
   return (
@@ -85,30 +85,22 @@ export function HeroProduct() {
               <p className="mt-1 font-display text-base font-bold text-steel-900 sm:text-lg">Troca de embreagem · Gol 1.6</p>
               <p className="text-xs text-steel-500">Hoje, 14h · estimativa de 3h</p>
             </div>
-            <Chip tone="brand"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />Aberta</Chip>
+            <Chip tone="signal"><Icon name="check" size={10} />Aceita</Chip>
           </div>
 
-          <p className="mt-5 text-[11px] font-semibold text-steel-500">2 profissionais aceitaram</p>
-          <ul className="mt-2 space-y-2">
-            <li className="flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50/50 p-2.5">
-              <Avatar initials="ER" tone="brand" />
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 truncate text-sm font-bold text-steel-900">
-                  Edson R. <Icon name="heart" size={12} className="fill-brand-500 text-brand-500" />
-                </p>
-                <p className="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-steel-500"><Rating value="4,6" />· 11 serviços</p>
-              </div>
-              <span className="rounded-lg bg-steel-900 px-2 py-1.5 text-[11px] font-bold text-white">Confirmar</span>
-            </li>
-            <li className="flex items-center gap-2 rounded-xl border border-steel-100 p-2.5">
-              <Avatar initials="TM" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-steel-900">Tiago M.</p>
-                <p className="whitespace-nowrap text-[11px] text-steel-500">Perfil novo · 6 anos</p>
-              </div>
-              <span className="rounded-lg border border-steel-200 px-2 py-1.5 text-[11px] font-bold text-steel-700">Ver perfil</span>
-            </li>
-          </ul>
+          <p className="mt-5 text-[11px] font-semibold text-steel-500">Quem vai atender</p>
+          <div className="mt-2 flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50/50 p-2.5">
+            <Avatar initials="ER" tone="brand" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-steel-900">Edson R.</p>
+              <p className="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-steel-500"><Rating value="4,6" />· 11 serviços</p>
+            </div>
+            <span className="rounded-lg border border-steel-200 bg-white px-2 py-1.5 text-[11px] font-bold text-steel-700">Ver perfil</span>
+          </div>
+          <div className="mt-2 flex items-center gap-2 rounded-xl border border-steel-100 p-2.5 text-[11px] text-steel-600">
+            <Icon name="heart" size={14} className="shrink-0 text-brand-500" />
+            <span>Gostou do trabalho? Salve nos preferidos.</span>
+          </div>
         </div>
       </BrowserFrame>
 
@@ -122,7 +114,7 @@ export function HeroProduct() {
       {/* Toast de confirmação */}
       <div className="absolute bottom-1 left-4 flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-xl ring-1 ring-steel-100">
         <span className="grid h-6 w-6 place-items-center rounded-full bg-signal-500 text-white"><Icon name="check" size={14} /></span>
-        <span className="text-xs font-bold text-steel-900">Profissional confirmado</span>
+        <span className="text-xs font-bold text-steel-900">Edson aceitou o serviço</span>
       </div>
     </div>
   );
@@ -211,7 +203,7 @@ export function ProfileMockup() {
       </div>
 
       <div className="mt-4 flex gap-2">
-        <span className="flex-1 rounded-xl bg-steel-900 py-2.5 text-center text-xs font-bold text-white">Confirmar profissional</span>
+        <span className="flex-1 rounded-xl bg-steel-900 py-2.5 text-center text-xs font-bold text-white">Chamar direto</span>
         <span className="grid w-11 place-items-center rounded-xl border border-brand-200 text-brand-600" title="Adicionar aos preferidos">
           <Icon name="heart" size={16} />
         </span>

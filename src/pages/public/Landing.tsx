@@ -218,11 +218,11 @@ export default function Landing() {
             <div>
               <SectionHead id="oficinas-title" kicker="Para oficinas"
                 title={<>Mão de obra <span className="text-brand-500">quando você precisa.</span></>}
-                sub="Faltou alguém, o pátio encheu ou chegou um serviço fora da especialidade do time? Publique a demanda e confirme um profissional com perfil, histórico e avaliações à vista." />
+                sub="Faltou alguém, o pátio encheu ou chegou um serviço fora da especialidade do time? Publique a demanda: o primeiro profissional que aceita fica com o serviço, e você vê quem vai atender." />
               <ul className="mt-6 grid gap-3 text-steel-700 sm:mt-8 sm:grid-cols-2">
                 <Check>Publique demandas em poucos minutos</Check>
-                <Check>Veja quem está disponível</Check>
-                <Check>Analise perfil e especialidade</Check>
+                <Check>Defina o serviço, o dia e o valor</Check>
+                <Check>Veja quem aceitou, com nota e histórico</Check>
                 <Check>Avalie depois do serviço</Check>
                 <Check>Salve os melhores nos preferidos</Check>
                 <Check>Atenda mais sem aumentar a folha fixa</Check>
@@ -275,8 +275,8 @@ export default function Landing() {
         <Section id="impacto" tone="muted" labelledBy="impacto-title">
           <Container>
             <SectionHead id="impacto-title" kicker="Simulador para oficinas" center
-              title="Quanto sua oficina pode estar deixando de faturar por falta de mão de obra?"
-              sub="Coloque seus números. Leva dez segundos." />
+              title="Quantos serviços sua oficina deixa de atender por falta de mão de obra?"
+              sub="Uma pergunta só. Leva dez segundos." />
             <Reveal className="mx-auto mt-8 max-w-5xl sm:mt-12"><ImpactCalculator ctaTo={SIGNUP_WORKSHOP} /></Reveal>
           </Container>
         </Section>
@@ -290,9 +290,9 @@ export default function Landing() {
             <ol className="mt-8 grid gap-3 sm:mt-14 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
               {[
                 { t: 'Cadastre sua oficina', d: 'Gratuito. Nossa equipe analisa e libera o acesso.' },
-                { t: 'Publique sua demanda', d: 'Serviço, dia, horário e estimativa de tempo.' },
-                { t: 'Escolha o profissional', d: 'Quem está disponível aceita. Você confirma quem entra.' },
-                { t: 'Avalie e chame de novo', d: 'Gostou? Salve nos preferidos e chame direto da próxima vez.' },
+                { t: 'Publique sua demanda', d: 'Serviço, dia, horário e valor. Ela vai para os mecânicos disponíveis.' },
+                { t: 'Um mecânico aceita', d: 'O primeiro que aceita fica com o serviço. Você vê quem é na hora.' },
+                { t: 'Avalie e chame de novo', d: 'Gostou? Salve nos preferidos e publique só para eles da próxima vez.' },
               ].map((s, i) => (
                 <Reveal key={s.t} delay={i * 80}>
                   <li className="relative flex h-full gap-4 rounded-2xl border border-steel-100 bg-white p-4 shadow-sm sm:block sm:p-6">
@@ -306,7 +306,7 @@ export default function Landing() {
               ))}
             </ol>
             <p className="mx-auto mt-6 max-w-md text-center text-[15px] text-steel-600 sm:mt-8 sm:text-sm sm:text-steel-500">
-              Já tem um profissional de confiança? Pule direto para o passo 4: chame quem está nos seus preferidos.
+              Já salvou alguém nos preferidos? Na próxima demanda, publique só para a sua lista ou convide direto quem você quer.
             </p>
           </Container>
         </Section>
@@ -318,8 +318,8 @@ export default function Landing() {
               <SectionHead id="confianca-title" kicker="Confiança"
                 title={<>Você sabe quem está entrando <span className="text-brand-500">na sua oficina.</span></>} />
               <p className="text-base leading-relaxed text-steel-600 sm:text-lg lg:pb-2">
-                Antes de confirmar, você vê tudo o que importa sobre o profissional.
-                <strong className="block text-steel-900">E você decide com quem trabalha.</strong>
+                Quando um profissional aceita, você vê na hora quem vai atender.
+                <strong className="block text-steel-900">Gostou do trabalho? Ele entra na sua lista de preferidos.</strong>
               </p>
             </div>
             <div className="mt-8 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
@@ -328,7 +328,7 @@ export default function Landing() {
               <FeatureCard icon="star" title="Avaliações de oficinas" desc="Notas deixadas por quem já trabalhou com ele na plataforma." />
               <FeatureCard icon="history" title="Histórico de serviços" desc="Quantos serviços fez e com quantas oficinas." />
               <FeatureCard icon="trend" title="Reputação construída" desc="Quem trabalha bem cresce no perfil, serviço a serviço." />
-              <FeatureCard icon="heart" title="Seus preferidos" desc="Os profissionais que você aprovou ficam a um toque." />
+              <FeatureCard icon="heart" title="Seus preferidos" desc="Publique só para os profissionais que você salvou, quando quiser." />
             </div>
           </Container>
         </Section>
@@ -345,7 +345,7 @@ export default function Landing() {
                   ['Conheça', 'Trabalhe com um profissional pela primeira vez.'],
                   ['Avalie', 'Dê sua nota ao fim do serviço.'],
                   ['Adicione aos preferidos', 'Um toque e ele entra na sua lista.'],
-                  ['Chame de novo', 'Na próxima demanda, chame direto quem você já aprovou.'],
+                  ['Chame de novo', 'Na próxima demanda, publique só para os seus preferidos ou convide um deles direto.'],
                 ].map(([t, d], i, arr) => (
                   <li key={t} className="relative flex gap-4 pb-6 last:pb-0">
                     {i < arr.length - 1 && <span aria-hidden className="absolute left-[17px] top-9 h-[calc(100%-2.25rem)] w-px bg-gradient-to-b from-brand-500/60 to-brand-500/10" />}
@@ -368,7 +368,7 @@ export default function Landing() {
           <Container>
             <SectionHead id="gestao-title" kicker="Gestão integrada" center
               title={<>Mais que um marketplace. <span className="text-brand-500">Um sistema para sua oficina.</span></>}
-              sub="Clientes, veículos, ordens de serviço e agenda no mesmo lugar onde você pede reforço. O profissional confirmado já aparece na OS." />
+              sub="Clientes, veículos, ordens de serviço e agenda no mesmo lugar onde você pede reforço. O profissional que aceitou já aparece na OS." />
             <Reveal className="mx-auto mt-8 max-w-4xl sm:mt-12">
               <ManagementMockup />
             </Reveal>

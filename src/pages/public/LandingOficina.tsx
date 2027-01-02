@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Icon } from '@/components/home/ui';
 import { MockCaption } from '@/components/home/mockups';
+import { EXAMPLE_TICKET } from '@/components/home/ImpactCalculator';
 import { LaunchProof } from '@/components/home/LaunchProof';
 
-// Semanas médias por mês (52 / 12)
-const WEEKS_PER_MONTH = 4.3;
+// Semanas médias por mês
+const WEEKS_PER_MONTH = 52 / 12;
 
 /**
  * Landing de captura — APENAS para oficina.
@@ -15,11 +16,11 @@ const WEEKS_PER_MONTH = 4.3;
  */
 export default function LandingOficina() {
   const [refusedPerWeek, setRefusedPerWeek] = useState(3);
-  const [avgTicket, setAvgTicket]           = useState(400);
 
-  const monthlyLost = refusedPerWeek * avgTicket * WEEKS_PER_MONTH;
-  const yearlyLost  = monthlyLost * 12;
-  const brl = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+  // O valor em R$ usa um ticket de exemplo fixo, só para ilustrar.
+  const monthlyMissed = Math.round(refusedPerWeek * WEEKS_PER_MONTH);
+  const yearlyMissed  = refusedPerWeek * 52;
+  const brl = (v: number) => `R$ ${v.toLocaleString('pt-BR')}`;
 
   return (
     <div className="min-h-screen bg-white text-steel-900 overflow-x-hidden pb-20 md:pb-0">
@@ -85,7 +86,7 @@ export default function LandingOficina() {
               <LaunchProof className="mt-6 max-w-md border-t border-steel-100 pt-6" />
             </div>
 
-            {/* Mock: pedido publicado para a região (a oficina escolhe para quem enviar) */}
+            {/* Mock: pedido publicado para a região; o primeiro que aceita fica com o serviço */}
             <div className="relative">
               <div className="bg-white rounded-3xl p-5 shadow-2xl border border-steel-100">
                 <div className="flex items-center justify-between pb-3 border-b border-steel-100">
@@ -107,11 +108,15 @@ export default function LandingOficina() {
                   </div>
                 </div>
 
-                <div className="mt-3 text-[10px] font-bold text-steel-500 uppercase tracking-widest">2 respostas</div>
-                <MockMechanic initials="ER" name="Edson R." meta="★ 4,6 · 11 serviços · Suspensão" preferred />
-                <MockMechanic initials="TM" name="Tiago M." meta="Perfil novo · 6 anos de oficina" />
+                <div className="mt-3 text-[10px] font-bold text-steel-500 uppercase tracking-widest">Aceito por</div>
+                <MockMechanic initials="ER" name="Edson R." meta="★ 4,6 · 11 serviços" />
 
-                <div className="mt-3 flex items-center gap-2 p-2.5 rounded-xl bg-steel-50 border border-steel-200 text-[11px] text-steel-700">
+                <div className="mt-2 flex items-center gap-2 p-2.5 rounded-xl bg-brand-50 border border-brand-200 text-[11px] text-brand-700">
+                  <Icon name="heart" size={14} className="shrink-0" />
+                  <span>Gostou do trabalho? Salve nos preferidos.</span>
+                </div>
+
+                <div className="mt-2 flex items-center gap-2 p-2.5 rounded-xl bg-steel-50 border border-steel-200 text-[11px] text-steel-700">
                   <Icon name="lock" size={14} className="shrink-0 text-steel-500" />
                   <span>Pagamento protegido até você confirmar o serviço</span>
                 </div>
@@ -158,62 +163,56 @@ export default function LandingOficina() {
         </div>
       </section>
 
-      {/* ── CALCULADORA DE PERDA ── */}
+      {/* ── SIMULADOR DE SERVIÇOS NÃO ATENDIDOS ── */}
       <section className="py-20 lg:py-28 px-5 lg:px-8">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10 max-w-3xl mx-auto">
             <div className="text-xs font-bold text-brand-600 uppercase tracking-widest">Simulação rápida</div>
             <h2 className="mt-3 text-3xl lg:text-5xl font-bold tracking-tight leading-tight text-steel-900">
-              Quanto a falta de mão de obra <span className="text-brand-500">pode estar custando?</span>
+              Quantos serviços você <span className="text-brand-500">deixa de atender?</span>
             </h2>
             <p className="mt-4 text-base lg:text-lg text-steel-600 leading-relaxed">
-              Responda duas perguntas e veja uma estimativa do faturamento que sua oficina deixa
-              de realizar quando precisa adiar ou recusar serviços.
+              Responda uma pergunta e veja quantos serviços sua oficina adia ou recusa
+              por falta de mão de obra.
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6 lg:gap-8 items-stretch bg-white rounded-3xl p-5 lg:p-8 shadow-xl border border-steel-100">
-            {/* Perguntas */}
+            {/* Pergunta */}
             <div className="flex flex-col justify-center gap-6">
               <CalcQuestion
-                n={1}
                 question="Quantos serviços sua oficina adia ou recusa por semana?"
                 hint="Conte os que você não conseguiu atender na hora por falta de gente."
                 value={refusedPerWeek} display={`${refusedPerWeek} ${refusedPerWeek === 1 ? 'serviço' : 'serviços'}`}
                 min={1} max={20} step={1} onChange={setRefusedPerWeek}
                 ticks={['1', '10', '20']}
               />
-              <CalcQuestion
-                n={2}
-                question="Qual é o ticket médio desses serviços?"
-                hint="Valor médio cobrado do cliente por serviço."
-                value={avgTicket} display={`R$ ${brl(avgTicket)}`}
-                min={100} max={3000} step={50} onChange={setAvgTicket}
-                ticks={['R$ 100', 'R$ 1.500', 'R$ 3.000']}
-              />
             </div>
 
             {/* Resultado */}
             <div className="bg-steel-900 rounded-2xl p-6 lg:p-7 text-white flex flex-col">
-              <div className="text-sm font-semibold text-steel-300">Estimativa de faturamento perdido</div>
+              <div className="text-sm font-semibold text-steel-300">Serviços que você deixa de atender</div>
               <div className="mt-2 flex items-baseline gap-2 flex-wrap">
                 <span className="text-5xl lg:text-6xl font-bold font-display leading-none text-brand-400">
-                  R$ {brl(monthlyLost)}
+                  {monthlyMissed}
                 </span>
                 <span className="text-lg text-steel-300">por mês</span>
               </div>
+              <div className="mt-3 text-xl text-steel-200">
+                Cerca de <strong className="text-brand-400">{brl(monthlyMissed * EXAMPLE_TICKET)}</strong> em serviços
+              </div>
               <div className="mt-3 text-base text-steel-200">
-                Cerca de <strong className="text-white">R$ {brl(yearlyLost)}</strong> por ano
+                <strong className="text-white">{yearlyMissed} serviços</strong> por ano, cerca de <strong className="text-white">{brl(yearlyMissed * EXAMPLE_TICKET)}</strong>
               </div>
 
               <div className="mt-5 rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-xs text-steel-300 leading-relaxed">
                 <div className="font-semibold text-steel-200">Como calculamos</div>
-                {refusedPerWeek} {refusedPerWeek === 1 ? 'serviço' : 'serviços'} × R$ {brl(avgTicket)} × 4,3 semanas no mês
+                {refusedPerWeek} {refusedPerWeek === 1 ? 'serviço' : 'serviços'} por semana dá cerca de {monthlyMissed} por mês.
+                Ticket médio de {brl(EXAMPLE_TICKET)}, só para ilustrar.
               </div>
 
               <p className="mt-5 text-sm text-white/85 leading-relaxed">
-                É faturamento que deixa de entrar no caixa, não lucro. Com reforço de mão de obra quando
-                precisar, sua oficina consegue aceitar mais desses serviços.
+                Com reforço de mão de obra quando precisar, sua oficina consegue aceitar mais desses serviços.
               </p>
 
               <div className="mt-auto pt-6">
@@ -227,8 +226,8 @@ export default function LandingOficina() {
           </div>
 
           <p className="mt-5 text-center text-xs text-steel-500 max-w-2xl mx-auto leading-relaxed">
-            Simulação com base nos números que você informou. Considera o valor cobrado do cliente, sem descontar
-            peças e custos, e não é garantia de resultado.
+            Valores ilustrativos, com ticket médio de {brl(EXAMPLE_TICKET)} por serviço. Não é garantia de resultado. Quantos deles dá para atender com reforço depende da
+            disponibilidade de mecânicos na sua região.
           </p>
         </div>
       </section>
@@ -245,7 +244,7 @@ export default function LandingOficina() {
 
           <div className="grid md:grid-cols-2 gap-4">
             <Win title="Mais capacidade nos picos"
-              desc="Entrou mais serviço do que a equipe dá conta? Publique o pedido e receba mecânicos interessados da sua região." />
+              desc="Entrou mais serviço do que a equipe dá conta? Publique o pedido: o primeiro mecânico da região que aceitar fica com o serviço." />
             <Win title="Cobertura para faltas"
               desc="Alguém faltou ou está de férias? Chame um reforço para o dia, sem refazer a agenda inteira." />
             <Win title="Especialistas quando precisar"
@@ -268,14 +267,14 @@ export default function LandingOficina() {
             </h2>
             <p className="mt-5 text-lg text-steel-300 leading-relaxed">
               Todo mecânico que trabalha bem na sua oficina pode entrar na sua lista de{' '}
-              <strong className="text-white">★ Preferidos</strong>. Na próxima vez que faltar gente, você escolhe:
-              chama direto quem já conhece seu jeito de trabalhar ou publica para a região.
+              <strong className="text-white">★ Preferidos</strong>. Na próxima vez que faltar gente, você
+              publica só para essa lista, convida um deles direto ou abre para a região.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-4">
             <NetworkStep n={1} title="Conheça"
-              desc="Publique para a região e receba profissionais verificados, com nota e histórico." />
+              desc="Publique para a região. O primeiro profissional verificado que aceitar faz o serviço." />
             <NetworkStep n={2} title="Avalie"
               desc="Depois do serviço, dê sua nota. Gostou do trabalho? Salve nos preferidos." />
             <NetworkStep n={3} title="Chame de novo"
@@ -306,11 +305,11 @@ export default function LandingOficina() {
             <FlowStep n={1} title="Cadastre sua oficina"
               desc="Leva poucos minutos. Nossa equipe confere os dados e libera seu acesso." />
             <FlowStep n={2} title="Publique o que precisa"
-              desc="Serviço, dia, valor e prazo. Escolha: só para seus preferidos ou para mecânicos verificados da região." />
-            <FlowStep n={3} title="Escolha quem vai"
-              desc="Veja nota, histórico e especialidades antes de confirmar. O pagamento fica protegido na plataforma." />
+              desc="Serviço, dia, valor e prazo. O pedido vai para os mecânicos verificados da região." />
+            <FlowStep n={3} title="Um mecânico aceita"
+              desc="O primeiro que aceita fica com o serviço. Você vê na hora quem é, a nota e quantos serviços já fez." />
             <FlowStep n={4} title="Confirme e avalie"
-              desc="Serviço feito, você confirma e o pagamento é liberado. Gostou? Salve nos preferidos." />
+              desc="Serviço feito, você confirma e o pagamento é liberado. Gostou? Salve nos preferidos e, na próxima, publique só para eles." />
           </div>
         </div>
       </section>
@@ -407,13 +406,13 @@ export default function LandingOficina() {
             <Faq q="Posso continuar com minha equipe atual?"
               a="Pode, e é para isso que o app existe. O MecânicoApp complementa sua equipe nos picos, nas faltas e em serviços específicos. Não tem exclusividade nem fidelidade." />
             <Faq q="Como sei se o mecânico é bom?"
-              a="Todo profissional passa por análise de cadastro antes de ser aprovado. Cada serviço gera uma avaliação, e você vê nota, quantidade de serviços e especialidades antes de escolher." />
+              a="Todo profissional passa por análise de cadastro antes de ser aprovado. Cada serviço gera uma avaliação, e você vê a nota e a quantidade de serviços de quem aceitou o seu pedido." />
             <Faq q="O que são os mecânicos preferidos?"
-              a="É a sua lista pessoal de profissionais de confiança. Gostou de um trabalho? Salve o mecânico. Depois, você pode publicar pedidos só para essa lista." />
+              a="É a sua lista pessoal de profissionais de confiança. Gostou de um trabalho? Salve o mecânico. Depois, você pode publicar pedidos só para essa lista ou convidar um deles direto." />
             <Faq q="Como funciona o pagamento?"
               a="O valor combinado fica protegido na plataforma e só é liberado ao mecânico depois que você confirma que o serviço foi concluído." />
             <Faq q="Quanto tempo leva para achar um mecânico?"
-              a="Depende da sua região, do dia e do tipo de serviço. Publicar com antecedência e ter uma lista de preferidos ajuda bastante. Quem já conhece sua oficina costuma responder primeiro." />
+              a="Depende da sua região, do dia e do tipo de serviço. Publicar com antecedência ajuda. O primeiro que aceitar fica com o serviço." />
             <Faq q="O mecânico vira funcionário da minha oficina?"
               a="Não. Ele é um profissional independente que presta um serviço pontual pela plataforma. Para dúvidas trabalhistas do seu caso específico, consulte seu contador." />
             <Faq q="Atendem minha cidade?"
@@ -507,35 +506,27 @@ export default function LandingOficina() {
 
 /* ─── Componentes auxiliares ─── */
 
-function MockMechanic({ initials, name, meta, preferred }: { initials: string; name: string; meta: string; preferred?: boolean }) {
+function MockMechanic({ initials, name, meta }: { initials: string; name: string; meta: string }) {
   return (
     <div className="mt-2 p-3 bg-white border border-steel-200 rounded-xl flex items-center gap-3">
       <div className="h-9 w-9 rounded-full bg-steel-800 grid place-items-center text-white font-bold text-xs shrink-0">{initials}</div>
       <div className="flex-1 min-w-0">
-        <div className="text-xs font-bold text-steel-900 flex items-center gap-1.5">
-          {name}
-          {preferred && <span className="text-[9px] font-bold text-brand-600 bg-brand-50 rounded px-1.5 py-0.5">★ Preferido</span>}
-        </div>
+        <div className="text-xs font-bold text-steel-900">{name}</div>
         <div className="text-[10px] text-steel-500 truncate">{meta}</div>
       </div>
-      <div className="text-[10px] font-bold text-white bg-brand-500 rounded-lg px-2.5 py-1.5">Escolher</div>
+      <div className="text-[10px] font-bold text-signal-700 bg-signal-50 rounded-lg px-2.5 py-1.5">Aceitou</div>
     </div>
   );
 }
 
-function CalcQuestion({ n, question, hint, value, display, min, max, step, onChange, ticks }: {
-  n: number; question: string; hint: string; value: number; display: string;
+function CalcQuestion({ question, hint, value, display, min, max, step, onChange, ticks }: {
+  question: string; hint: string; value: number; display: string;
   min: number; max: number; step: number; onChange: (v: number) => void; ticks: string[];
 }) {
   return (
     <div className="rounded-2xl bg-steel-50 border border-steel-100 p-4 lg:p-5">
-      <div className="flex items-start gap-3">
-        <div className="h-7 w-7 rounded-full bg-steel-900 text-white grid place-items-center text-xs font-bold shrink-0">{n}</div>
-        <div>
-          <div className="font-bold text-steel-900 leading-snug">{question}</div>
-          <div className="mt-0.5 text-xs text-steel-500 leading-snug">{hint}</div>
-        </div>
-      </div>
+      <div className="font-bold text-steel-900 leading-snug">{question}</div>
+      <div className="mt-0.5 text-xs text-steel-500 leading-snug">{hint}</div>
       <div className="mt-4 text-2xl font-bold text-steel-900 font-display">{display}</div>
       <input
         type="range" min={min} max={max} step={step} value={value}
